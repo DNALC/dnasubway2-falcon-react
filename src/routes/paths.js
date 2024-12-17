@@ -33,13 +33,19 @@ export const rootPaths = {
   picturesRoot: 'pictures',
   videosRoot: 'videos',
   utilitiesRoot: 'utilities',
-  docRoot: 'documentation'
+  docRoot: 'documentation',
+  introRoot:'intro'
 };
 
 export default {
   changelog: '/changelog',
   widgets: '/widgets',
   landing: '/landing',
+  home:'/userDash',
+  signIn:'/signIn',
+  createAccount:'/createAccount',
+  userDash:`/${rootPaths.pagesRoot}/userDash`,
+  intro:`/${rootPaths.pagesRoot}/intro`,
   starter: `/${rootPaths.pagesRoot}/starter`,
   error404: `/${rootPaths.errorsRoot}/404`,
   error500: `/${rootPaths.errorsRoot}/500`,

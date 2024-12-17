@@ -7,11 +7,11 @@ export const settings = {
   isRTL: false,
   isDark: false,
   theme: 'light',
-  navbarPosition: 'vertical',
+  navbarPosition: 'top',
   showBurgerMenu: false, // controls showing vertical nav on mobile
   currency: '$',
   isNavbarVerticalCollapsed: false, // toggle vertical navbar collapse
-  navbarStyle: 'transparent'
+  navbarStyle: 'vibrant'
 };
 
 export default { version, navbarBreakPoint, topNavbarBreakpoint, settings };

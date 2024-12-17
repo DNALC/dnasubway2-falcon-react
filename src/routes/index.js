@@ -77,7 +77,7 @@ import DarkMode from 'components/documentation/DarkMode';
 import Plugins from 'components/documentation/Plugins';
 import Styling from 'components/documentation/Styling';
 import DesignFile from 'components/documentation/DesignFile';
-import Starter from 'components/pages/Starter';
+import Starter from 'components/pages/BlueLine/Starter';
 import AnimatedIcons from 'components/doc-components/AnimatedIcons';
 import DatePicker from 'components/doc-components/DatePicker';
 import FontAwesome from 'components/doc-components/FontAwesome';
@@ -193,7 +193,10 @@ import QuickLinks from 'components/app/support-desk/quick-links/QuickLinks';
 import Reports from 'components/app/support-desk/reports/Reports';
 import InputMaskExample from 'components/doc-components/InputMaskExample';
 import RangeSlider from 'components/doc-components/RangeSlider';
-
+import ProjectIntro from 'components/pages/BlueLine/components/ProjectIntro';
+import UserDashboard from 'components/pages/BlueLine/components/UserDashboard';
+import CreateAccount from 'components/pages/BlueLine/CreateAccount';
+import SignIn from 'components/pages/BlueLine/SignIn';
 const routes = [
   {
     element: <App />,
@@ -201,6 +204,14 @@ const routes = [
       {
         path: 'landing',
         element: <Landing />
+      },
+      {
+        path:'createAccount',
+        element:<CreateAccount/>
+      },
+      {
+        path:'signIn',
+        element:<SignIn/>
       },
       {
         path: rootPaths.errorsRoot,
@@ -562,6 +573,23 @@ const routes = [
               }
             ]
           },
+          {path: rootPaths.pagesRoot,
+            children:[
+              {
+                path:paths.intro,
+                element:<ProjectIntro></ProjectIntro>
+              }
+            ]
+          },
+          {path: rootPaths.pagesRoot,
+            children:[
+              {
+                path:paths.userDash,
+                element:<UserDashboard></UserDashboard>
+              }
+            ]
+          },
+      
           {
             path: rootPaths.userRoot,
             children: [

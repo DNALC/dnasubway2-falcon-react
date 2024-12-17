@@ -26,10 +26,10 @@ $grays: (
   '900': $gray-900,
   '1000': $gray-1000,
   '1100': $gray-1100,
-) !default;
+  ) !default;
 
 // color-variables
-$blue: #2c7be5 !default;
+$blue: #0039A6 !default;
 $indigo: #727cf5 !default;
 $purple: #6b5eae !default;
 $pink: #ff679b !default;
@@ -60,7 +60,7 @@ $theme-colors: (
   'danger': $danger,
   'light': $light,
   'dark': $dark,
-) !default;
+  ) !default;
 
 // brand-color-variables
 $linkedin: #0077b5 !default;
@@ -71,14 +71,14 @@ $github: #333333 !default;
 $youtube: #ff0001 !default;
 
 // brand-color-map
-$brand-colors:(
+$brand-colors: (
   'facebook': $facebook,
   'google-plus': $google-plus,
   'twitter': $twitter,
   'linkedin': $linkedin,
   'youtube': $youtube,
   'github': $github,
-) !default;
+  ) !default;
 
 // icon-circle-color-map
 $icon-circle-colors: (
@@ -86,7 +86,7 @@ $icon-circle-colors: (
   'success': $success,
   'info': $info,
   'warning': $warning,
-) !default;
+  ) !default;
 
 // scss-docs-start theme-text-variables
 $primary-text-emphasis: shade-color($primary, 25%) !default;

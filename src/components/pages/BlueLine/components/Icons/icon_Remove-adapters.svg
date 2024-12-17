@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+  <g id="Group_73" data-name="Group 73">
+    <path id="Path_63" data-name="Path 63" d="M67.4905,61.34867c-2.69298-5.28342-4.34256-13.5931-12.92285-14.09672-13.28005-.77707-7.969,19.48724-21.91161,20.2666-13.94261.77935-8.63384-21.04367-24.567-20.2666" style="fill: none; stroke: #000; stroke-linecap: square; stroke-width: 4.08363px;"/>
+    <path id="Path_64" data-name="Path 64" d="M66.36334,47.26106c-10.61755,0-7.29931,19.48497-20.56968,20.26432-13.27037.77935-7.96188-19.48497-21.89538-20.26432-10.50076-.58565-10.07376,11.6413-16.44646,17.77244" style="fill: none; stroke: #000; stroke-linecap: square; stroke-width: 4.08363px;"/>
+  </g>
+  <g id="Group_74" data-name="Group 74">
+    <path id="Path_65" data-name="Path 65" d="M10.86555,3.86091c-.82069,5.87309-4.23067,13.62834,2.51248,18.95798,10.438,8.24693,17.69788-11.40362,29.57077-4.05254" style="fill: none; stroke: #000; stroke-linecap: square; stroke-miterlimit: 4; stroke-width: 4.08363px;"/>
+    <path id="Path_66" data-name="Path 66" d="M3.71592,16.05225c8.70132,6.08436,17.14776-11.78551,28.46972-4.81966,7.66777,4.7176,2.821,12.46201,2.3019,19.64827" style="fill: none; stroke: #000; stroke-linecap: square; stroke-miterlimit: 4; stroke-width: 4.08363px;"/>
+  </g>
+  <g>
+    <line id="Line_138" data-name="Line 138" x1="45.75754" y1="28.45432" x2="59.07284" y2="41.81177" style="fill: none; stroke: #000; stroke-width: 3.88233px;"/>
+    <path id="Path_67" data-name="Path 67" d="M45.89508,39.48902v-10.89938h10.89938" style="fill: none; stroke: #000; stroke-width: 3.88233px;"/>
+  </g>
+</svg>

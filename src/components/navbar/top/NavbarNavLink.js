@@ -27,7 +27,7 @@ const NavbarNavLink = ({ title, route }) => {
       as={title ? 'p' : Link}
       className={classNames('fw-medium', {
         'text-500': !route?.active,
-        'text-700 mb-0 fw-bold': title,
+        'text-700 mb-0 fw-semibold': title,
         'py-1': !title,
         'link-600': !title && route?.active
       })}

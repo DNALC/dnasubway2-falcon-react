@@ -1,0 +1,507 @@
+import { Box, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, GlobalStyles, IconButton,Typography, Modal, Paper, Portal, Stack, TextField, useMediaQuery } from "@mui/material";
+import Flex from "components/common/Flex";
+
+import React, { createContext, Fragment, useContext, useState } from "react"
+import { Card, Row, Col, ButtonGroup, AccordionCollapse, Accordion, useAccordionButton, AccordionContext} from "react-bootstrap"
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faAngleRight } from '@fortawesome/free-solid-svg-icons'
+import Divider from "components/common/Divider";
+import { createTheme, styled, ThemeProvider, useTheme } from '@mui/material/styles';
+import Button from '@mui/material/Button';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import { Add, CloseOutlined, ContentPaste, ManageSearch, PostAdd, Remove, TravelExplore } from "@mui/icons-material";
+import PasteFiles from "./PasteFiles";
+import { GridCloseIcon } from "@mui/x-data-grid";
+import DNALCGrid from "./DNALCGrid";
+import SavedSequences from "./SavedSequences";
+import { blue } from "./Colors";
+import { postData } from "./FetchData.tsx";
+const BootstrapDialog = styled(Dialog)(({ theme }) => ({
+
+}));
+
+const ExpandContext=createContext(null) 
+const boldSystems = "BOLD\u00A0Systems"
+const VisuallyHiddenInput = styled('input')({
+  clip: 'rect(0 0 0 0)',
+  clipPath: 'inset(50%)',
+  height: 1,
+  overflow: 'hidden',
+  position: 'absolute',
+  bottom: 0,
+  left: 0,
+  whiteSpace: 'nowrap',
+  width: 1,
+}); 
+const ImportFiles = ({projectData}) => {
+const [expand, setExpand]=React.useState(false);
+  const expandClick=()=>{
+    setExpand(!expand)
+  }
+const [clickDisplay, setClickDisplay]=useState('')
+const theme = createTheme({
+  palette:{
+    primary:{
+      main:blue
+    }
+  },
+  typography:{
+    fontFamily:'poppins',
+    textTranform:'none',
+    button:{
+      textTransform:'none',
+      fontFamily:'poppins'
+    }
+
+  },
+  components:{
+    MuiButton:{
+      styleOverrides:{
+        root:{
+          boxShadow:'none'
+
+
+        },
+        contained:{
+          "&:disabled":{
+            color:'darkgrey'
+          }
+          
+        },
+        outlined:{
+          color:blue,
+           borderColor:blue,
+          '&:disabled':{
+            borderColor:'grey',
+            color:'grey'
+          }
+        },
+        disabled:{
+          
+          
+        }
+      }
+    }
+  }
+  
+})
+function CustomToggle({ children, eventKey, callback,  }) {
+
+  const { activeEventKey } = useContext(AccordionContext);
+  const decoratedOnClick = useAccordionButton(eventKey,
+      () => callback && callback(eventKey)
+  );
+  const isCurrentEventKey = activeEventKey === eventKey;
+  
+  return (
+    <Button style={{borderRadius:6, color:'#0039A6', margin:1, fontFamily:'poppins', textTransform:'none', marginTop:10}}
+      className=" align-content-center my-1" 
+     
+      role={undefined}
+      variant="text"
+     
+      endIcon={expand?<Remove/>:<Add />}
+      onClick={expandClick}>
+{expand?'Less Import Options':'More Import Options'}
+      </Button>
+       
+  );
+}
+
+function PasteToggle({   }) {
+
+ 
+
+  return (
+   <Button
+   style={{borderRadius:6, fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
+      className="align-content-center bg-primary text-base " 
+     
+      role={undefined}
+      variant="contained"
+    
+      startIcon={<ContentPaste />} 
+      onClick={()=>setClickDisplay('paste')}
+    >Paste Sequences
+   </Button>
+       
+  );
+}
+function GenBankToggle() {
+
+
+  return (
+    <Button 
+    className="align-content-center bg-primary text-base " 
+    style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+    role={undefined}
+    variant="contained"
+
+    startIcon={<TravelExplore />} 
+    onClick={()=>setClickDisplay('genbank')}
+  >GenBank
+  </Button>
+       
+  );
+}
+function BOLDToggle({ }) {
+  
+  const [currentExpand, setCurrentExpand] = useState(ExpandContext);
+
+  return (
+    <Button
+    style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+    className="align-content-center bg-primary text-base " 
+   
+    role={undefined}
+    variant="contained"
+   
+    startIcon={<TravelExplore />} 
+    onClick={()=>setClickDisplay('boldsystems')}
+  >BOLD Systems
+  </Button>
+       
+  );
+}
+function GenBankDisplay(){
+  const [accessionNumber, setAccessionNumber] = useState('');
+
+  // Handle the text field value change
+  const handleInputChange = (event) => {
+    setAccessionNumber(event.target.value);
+  };
+
+  // Handle the button click
+  const handleSubmit = () => {
+    postData("upload_genbank_data", {"pid": projectData?.project?.id, "accessions": accessionNumber});
+  };
+  return(
+    <Stack direction='row' pt={2} gap={1}>
+      <TextField
+
+      size='small'
+      id="outlined-textarea"
+      label="Enter Accession Number:"
+      fullWidth
+      sx={{maxWidth:'400px'}}
+      onChange={handleInputChange}
+     >
+      
+
+      </TextField>
+   
+      <Button 
+      className="align-content-center" 
+      component="label"
+      role={undefined}
+      variant="outlined"
+      sx={{WebkitTextFillColor:blue, borderColor:blue}}
+      onClick={handleSubmit}
+      >
+      Submit
+     </Button>
+     
+      </Stack>
+  );
+  
+  
+}
+function BoldDisplay(){
+  const [processId, setProcessId] = useState('');
+
+  // Handle the text field value change
+  const handleInputChange = (event) => {
+    setProcessId(event.target.value);
+  };
+
+  // Handle the button click
+  const handleSubmit = () => {
+    postData("upload_bold_data", {"pid": projectData?.project?.id, "processids": processId});
+  };
+ 
+  return(
+    
+    <Stack direction={'row'} pt={2} gap={1}>
+      <TextField
+
+      size='small'
+      id="outlined-textarea"
+      label="Enter Process ID:"
+      fullWidth
+      sx={{maxWidth:'400px'}}
+      value={processId}
+      onChange={handleInputChange}
+     >
+      
+
+      </TextField>
+     
+      <Button 
+        className="align-content-center " 
+        component="label"
+        role={undefined}
+        variant="outlined"
+        sx={{WebkitTextFillColor:blue, borderColor:blue}}
+        onClick={handleSubmit}
+      >
+      Submit
+     </Button>
+    
+      </Stack>
+  );
+  
+}
+
+
+function ExpandDisplay(){
+  const {currentExpand} = useState(ExpandContext);
+  
+if (currentExpand === 'paste'){
+  return(
+
+    <PasteFiles projectData={projectData}></PasteFiles>
+  )
+}else if (currentExpand==='genbank'){
+  return(
+    <GenBankDisplay></GenBankDisplay>
+  )
+}else if (currentExpand==='boldsystems'){
+  return(
+  <BoldDisplay/>
+)
+}
+
+}
+
+  
+  const [currentExpand, setCurrentExpand] = useState(null);
+    const style = {
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+      
+        bgcolor: 'background.paper',
+        border: '2px solid #000',
+        boxShadow: 24,
+        p: 4,
+      };
+      
+    
+        const [show, setShow] = React.useState(false);
+        const container = React.useRef(null);
+        const handleClick = () => {
+            setShow(!show);
+          };
+
+          const [open, setOpen] = React.useState(false);
+
+          const handleClickOpen = () => {
+            setOpen(true);
+          };
+          const handleClose = () => {
+            setOpen(false);
+          };
+          const [open2, setOpen2] = React.useState(false);
+
+          const handleClickOpen2 = () => {
+            setOpen2(true);
+          };
+          const handleClose2 = () => {
+            setOpen2(false);
+          };
+        const [current, setCurrent]=React.useState(false)
+        const handleCurrent = (props) =>{
+         setCurrent(true) 
+        }
+   
+const fileReader= new FileReader();
+    // Helper function to encode ArrayBuffer to Base64
+    const arrayBufferToBase64 = (buffer) => {
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    };
+    const dialogTheme=useTheme();
+    const fullScreen = useMediaQuery(dialogTheme.breakpoints.down('md'));
+    return (
+      <ThemeProvider theme={theme}>
+     <Fragment>
+      
+        <Card className=' justify-content-start align-content-end text-start flex-fill' style={{boxShadow:'none' }}>
+ <Card.Header className=' pb-3'>
+ <GlobalStyles styles={{p:{fontFamily:'poppins', textTransform:'none'}, button:{fontFamily:'poppins', textTransform:'none'}}}/>
+            <div className='h5'>Import Sequences</div>
+            <Typography style={{fontSize:'.95em'}} >Add DNA sequences to your project from several source options</Typography>
+                
+            
+</Card.Header>
+<Accordion>
+<Card.Body className='mt-0 pt-0 px-3'>
+
+            <Flex className='flex-wrap mt-0'>
+          
+
+                <ButtonGroup className='flex-wrap' style={{ gap: 8 }}>   
+                    <Button style={{borderRadius:6, boxShadow:'none',  fontFamily:'poppins', textTransform:'none'}}
+            className="bg-primary text-base" 
+  
+      role={undefined}
+      variant="contained"
+  
+      startIcon={<ManageSearch />} 
+      onClick={handleClickOpen}
+    >
+    DNALC Trace Files
+    </Button>
+                   <Button
+                   style={{borderRadius:6,boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+            className="bg-primary text-base" 
+      component="label"
+      role={undefined}
+      variant="contained"
+      tabIndex={-1}
+      startIcon={<CloudUploadIcon />}
+    >
+      Upload from device
+      <VisuallyHiddenInput 
+      type="file" 
+      accept=".fasta,.fa,.txt,.abi,.ab1"
+      onChange={async (event) => {
+        const acceptedFiles = event.target.files;
+        console.log(acceptedFiles);
+        const fileContents = {};
+        for (const file of acceptedFiles) {
+          const content = await file.arrayBuffer();
+          const base64Content = arrayBufferToBase64(content);
+          fileContents[file.webkitRelativePath || file.path || file.name] = {
+            content: base64Content,
+          };
+        }
+        postData("upload_sanger_files", { files: fileContents, pid: projectData?.project?.id });
+      }}
+      multiple
+      />
+    </Button>
+    <Button
+                  style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+            className="bg-primary text-base" 
+   
+      role={undefined}
+      variant="contained"
+     
+      startIcon={<PostAdd />}
+      onClick={handleClickOpen2}
+    >
+      Saved Sequences 
+      
+    </Button>
+    {expand &&
+   <>
+  <PasteToggle ></PasteToggle>
+  <GenBankToggle/>
+  <BOLDToggle/>
+ </>
+  }
+
+                </ButtonGroup>
+
+            </Flex>
+{expand &&
+            <Box >
+              <Collapse in={!!clickDisplay}>
+{ clickDisplay==='paste' ? 
+<PasteFiles projectData={projectData}></PasteFiles> :
+clickDisplay==='genbank' ?
+<GenBankDisplay></GenBankDisplay> :
+clickDisplay==='boldsystems' ?
+<BoldDisplay></BoldDisplay> :
+<></>
+
+
+}</Collapse></Box>}
+            
+<CustomToggle eventKey='1' ></CustomToggle>
+              
+              
+                 </Card.Body>
+                 </Accordion>
+
+             <BootstrapDialog onClose={handleClose}
+             
+             maxWidth='lg'
+             fullWidth
+             fullScreen={fullScreen}
+             aria-labelledby="customized-dialog-title"
+             open={open}
+             className='flex-fill'
+             scroll='paper'>
+<DialogTitle sx={{ fontFamily:'poppins' }} id="customized-dialog-title" >
+<Stack pt={4}>
+  <div className='h5'>DNALC Trace Files</div>
+<Typography style={{fontSize:'.8em'}} >Click on a project to view trace files</Typography>
+   
+</Stack>
+             
+            
+</DialogTitle>
+<IconButton
+aria-label='close'
+onClick={handleClose}
+sx={{
+  position: 'absolute',
+  right: 8,
+  top: 8,
+  color: (theme) => theme.palette.grey[500],
+}}>
+<CloseOutlined></CloseOutlined>
+</IconButton>
+<DialogContent sx={{py:0, height:'100%', overflowY:'auto', maxHeight:'900px'}}>
+<DNALCGrid projectData={projectData}></DNALCGrid>
+</DialogContent>
+<DialogActions sx={{pb:4}}>
+  <Button onClick={handleClose} variant="outlined" sx={{fontFamily:'poppins', textTransform:'none', color:blue, mx:4}}>
+Close
+  </Button>
+</DialogActions>
+</BootstrapDialog>
+
+             <BootstrapDialog onClose={handleClose2}
+             maxWidth='xl'
+             fullWidth
+             aria-labelledby="customized-dialog-title"
+             open={open2}
+             className='flex-fill'
+             scroll='paper'>
+<DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title" >
+Saved Sequences
+</DialogTitle>
+<IconButton
+aria-label='close'
+onClick={handleClose2}
+sx={{
+  position: 'absolute',
+  right: 8,
+  top: 8,
+  color: (theme) => theme.palette.grey[500],
+}}>
+<CloseOutlined></CloseOutlined>
+</IconButton>
+<DialogContent >
+<SavedSequences></SavedSequences>
+</DialogContent>
+<DialogActions >
+  <Button onClick={handleClose2}
+  sx={{mb:2}}
+  >
+Close
+  </Button>
+</DialogActions>
+             </BootstrapDialog>
+        </Card>  </Fragment></ThemeProvider>
+    );
+};
+export default ImportFiles

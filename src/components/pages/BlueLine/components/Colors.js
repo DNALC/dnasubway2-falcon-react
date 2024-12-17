@@ -1,0 +1,9 @@
+export const blue='#0039A6';
+export const purple='#B933AD';
+export const green='#00933C';
+export const grey='#474555';
+export const white='#EFEFEF';
+export const darkBlue='#0B1727';
+export const lightGrey='#ABA9BB'
+export const mutedGreen='#008C5E'
+export const brown='#914800'

@@ -32,15 +32,15 @@ const WizardLayout = ({ variant, validation, progressBar }) => {
   const navItems = [
     {
       icon: 'lock',
-      label: 'Account'
+      label: 'Select'
     },
     {
       icon: 'user',
-      label: 'Personal'
+      label: 'Edit'
     },
     {
       icon: 'dollar-sign',
-      label: 'Billing'
+      label: 'Analyze'
     },
     {
       icon: 'thumbs-up',

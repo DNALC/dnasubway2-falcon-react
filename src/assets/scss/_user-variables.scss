@@ -3,3 +3,20 @@
 // user-variables.scss
 //
 // Place your own variable overrides here, these will override any Bootstrap and theme variables.
+@import 'theme/colors';
+
+div.container {
+    margin: auto;
+    align-content: center;
+}
+
+$primary: #0039A6 !default;
+$secondary: $gray-600 !default;
+$success: $green !default;
+$info: $cyan !default;
+$warning: $yellow !default;
+$danger: $red !default;
+$light: $gray-100 !default;
+$dark: $gray-1100 !default;
+
+$btn-reveal-focus-bg:#041639;

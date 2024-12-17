@@ -1,0 +1,370 @@
+import React, { useState, useEffect } from 'react';
+import "./muscle.css";
+import { Table } from 'react-bootstrap';
+import { Box, Button, IconButton, Grid, SvgIcon, Typography, Tooltip, Stack } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';  // Import Add icon for +
+import RemoveIcon from '@mui/icons-material/Remove';  // Import Remove icon for -
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import UndoIcon from '@mui/icons-material/Undo';
+import { blue } from './Colors';
+import { ZoomIn, ZoomOut } from '@mui/icons-material';
+
+function DNAIcon(props) {
+  return (
+    <SvgIcon {...props} viewBox="0 0 36 24" sx={{ width: 36, height: 24 }}>
+      {/* Black Bars */}
+      <rect x="2" y="2" width="2" height="20" />
+      {/* White space */}
+      {/* Red Bars */}
+      <rect x="6" y="2" width="4" height="20"  />
+      {/* White space */}
+      {/* Blue Bars */}
+      <rect x="12" y="2" width="3" height="20"  />
+      {/* White space */}
+      {/* Green Bars */}
+      <rect x="16" y="2" width="2" height="20"  />
+      {/* White space */}
+      {/* Black Bars */}
+      <rect x="18" y="2" width="2" height="20"  />
+      {/* White space */}
+      {/* Red Bars */}
+      <rect x="22" y="2" width="2" height="20" />
+      {/* White space */}
+      {/* Blue Bars */}
+      <rect x="26" y="2" width="2" height="20" />
+      {/* White space */}
+      {/* Green Bars */}
+      <rect x="30" y="2" width="4" height="20"  />
+      {/* White space */}
+      {/* Black Bars */}
+
+    </SvgIcon>
+  );
+}
+
+function DNASequenceIcon(props) {
+  return (
+    <SvgIcon {...props} viewBox="0 0 36 24" sx={{ width: 36, height: 24 }}>
+      <text x="0" y="15" fontSize="12" fontWeight={600} fontFamily="Arial">A</text> {/* A in green */}
+      <text x="9" y="15" fontSize="12" fontWeight={600} fontFamily="Arial">T</text>    {/* T in red */}
+      <text x="18" y="15" fontSize="12" fontWeight={600} fontFamily="Arial">C</text>   {/* C in blue */}
+      <text x="27" y="15" fontSize="12" fontWeight={600} fontFamily="Arial">G</text>  {/* G in black */}
+    </SvgIcon>
+  );
+}
+
+export default function MuscleViewer({ projectData }) {
+  const data = projectData?.project?.muscle_data ?? undefined;
+  const job = projectData?.project?.muscle_job ?? undefined;
+  if (job && !data) {
+    return '';
+  }
+  else if (!data) {
+    return '';
+  }
+
+  // State for bar width
+  const [barWidth, setBarWidth] = useState(1);
+  const [removeBg, setRemoveBg] = useState(false);
+
+  const [trimStart, setTrimStart] = useState(-1);
+  const [trimEnd, setTrimEnd] = useState(-1);
+  // Function to handle the + button click
+  const increaseBarWidth = () => {
+    if (barWidth === 12) {
+      setRemoveBg(true); // remove background color when width is 12px
+    } else {
+      setBarWidth(prevWidth => Math.min(prevWidth * 2, 12)); // Double the width up to 12px
+    }
+  };
+
+  const decreaseBarWidth = () => {
+    if (barWidth === 1) {
+      return; // Don't reduce the width below 1px
+    }
+    if (!removeBg) {
+        setBarWidth(prevWidth => Math.max(prevWidth / 2, 1)); // Halve the width down to 1px
+    }
+
+    // Restore background color if the width is less than 12px
+    if (barWidth <= 12) {
+      setRemoveBg(false);
+    }
+  };
+
+  const minimizeBarWidth = () => {
+    if (barWidth === 1) {
+      return; // Don't reduce the width below 1px
+    }
+    setBarWidth(1);
+    setRemoveBg(false);
+  };
+  const maximizeBarWidth = () => {
+    setBarWidth(12);
+    setRemoveBg(true);
+  };
+
+  const sequenceData = data.sequences;
+  const trimMuscle = () => {
+    if (trimStart === -1 && trimEnd === -1) {
+      const keys = Object.keys(sequenceData);
+      const length = sequenceData[keys[0]].length;
+
+      let firstIndex = -1;
+      let lastIndex = -1;
+
+      for (let i = 0; i < length; i++) {
+        if (keys.every(key => sequenceData[key][i] !== "-")) {
+            if (firstIndex === -1) firstIndex = i; // Set firstIndex
+            lastIndex = i; // Update lastIndex
+        }
+      }
+      if (firstIndex > -1) {
+        setTrimStart(firstIndex);
+      }
+      if (lastIndex > -1) {
+        setTrimEnd(lastIndex);
+      }
+    } else {
+      setTrimStart(-1);
+      setTrimEnd(-1);
+    }
+  };
+
+  function adjustSequenceReads(sequenceReads, trimStart, trimEnd) {
+    return sequenceReads.map((read) => {
+      const start = trimStart > -1 ? trimStart : 0;
+      const end = trimEnd > -1 ? trimEnd + 1 : read.length;
+      return read.slice(start, end);
+    });
+  }
+
+  const sequenceNames = Object.keys(sequenceData);
+  const sequenceReads = adjustSequenceReads(Object.values(sequenceData), trimStart, trimEnd);
+  const conservations = data.conservations.slice();
+  const variations = data.variations.slice();
+  const consensus = data.consensus.split("");
+  if (trimStart > -1 || trimEnd > -1) {
+    const start = trimStart > -1 ? trimStart : 0;
+    const end = trimEnd > -1 ? trimEnd + 1 : consensus.length;
+    consensus.splice(end);
+    consensus.splice(0, start);
+    conservations.splice(end);
+    conservations.splice(0, start);
+    variations.splice(end);
+    variations.splice(0, start);
+  }
+  const similarity = data.similarity;
+  const disabledStyles={ border: "1px solid grey", color:'grey', borderRadius: 1, }
+  const enabledStyles={ border: `1px solid ${blue}`,color:blue, borderRadius: 1,  '&:hover': { backgroundColor: blue, color:'white' } }
+  const activeStyles={backgroundColor:blue, color:'white', borderRadius:1, border: `1px solid ${blue}`, '&:hover': { backgroundColor: blue, color:'white' } }
+  return (
+    <Box display={'inline-block'} className="w-100">
+      <Stack direction='row' gap={1}>
+        <Tooltip title='Min. Zoom'>
+      <IconButton 
+        onClick={minimizeBarWidth} 
+        
+        color="primary" 
+        aria-label="Min. Zoom"
+        sx={barWidth === 1?{...activeStyles}:{...enabledStyles}}
+        size='small'
+      >
+        <DNAIcon />
+      </IconButton></Tooltip>
+      <IconButton 
+        onClick={decreaseBarWidth} 
+        disabled={barWidth === 1}
+        color="primary" 
+        aria-label="decrease zoom"
+         size='small'
+        sx={barWidth === 1?{...disabledStyles}:{...enabledStyles}}
+      >
+        <ZoomOut/>
+      </IconButton>
+      <IconButton 
+        onClick={increaseBarWidth} 
+        disabled={removeBg}
+        color="primary" 
+        aria-label="increase zoom"
+        size='small'
+        sx={removeBg?{...disabledStyles}:{...enabledStyles}}
+      >
+        <ZoomIn/>
+      </IconButton>
+      <Tooltip title='Max. Zoom'>
+      <IconButton 
+        onClick={maximizeBarWidth} 
+       
+        size='small'
+        aria-label="Max. Zoom"
+        sx={removeBg?{...activeStyles}:{...enabledStyles}}
+      >
+        <DNASequenceIcon />
+      </IconButton>
+      </Tooltip>
+      <Tooltip title='Auto Trim'>
+
+    
+      <IconButton 
+        onClick={trimMuscle} 
+        color="primary" 
+         size='small'
+        aria-label="Trim Sequence"
+        sx={{...enabledStyles}}
+      >
+        {trimStart === -1 && trimEnd === -1 && <ContentCutIcon />}
+        {(trimStart !== -1 || trimEnd !== -1) && <UndoIcon />}
+      </IconButton> 
+       </Tooltip>
+       </Stack>
+      <Box className='muscle'>
+          <div className="viewport">
+              <div id="labels" className='text-start'>
+                  <div className="labels row-m">&nbsp;</div>
+                  <div className="labels row-m">Sequence Conservation</div>
+                  <div className="labels row-m">Sequence Variation</div>
+                  <div className="labels row-m">Consensus</div>
+                  {sequenceNames.map((sequence, i) => (
+                  <div key={i} className="labels row-m">{i + 1}. {sequence}</div>
+                  ))}
+              </div>
+              <Box id="alignment" sx={{maxWidth:'75vw'}} overflow={'auto'}>
+              
+                  <div className="row_1">
+                      <div className="row-m">
+                          {conservations.map((conservation, i) => (
+                          <div key={i} className="bar" title={`${conservation}%`} style={{ width: `${barWidth}px` }}>
+                              {(i === 0 || (i + 1) % 100 === 0) && 
+                              <div style={{position: "absolute", color: "black", top: "-21px", backgroundColor: "white", width: `${barWidth}px`}}>{i + 1}</div>
+                              }
+                              <div className="hgram" style={{height: `${conservation}%`, width: `${barWidth}px`}}>&nbsp;</div>
+                          </div>
+                          ))}
+                      </div>
+                  </div>
+                  <div className="row-m">
+                      {variations.map((variation, i) => (
+                      <div key={i} className="bar" style={{ width: `${barWidth}px` }}>
+                          {variation.length === 0 && 
+                          <div className="hbar cons_cons" style={{width: `${barWidth}px`}}>&nbsp;</div>
+                          }
+                          {variation.length < 3 && variation.map((base, j) => (
+                          <div key={j} aria-label={`${base}`} className={`hbar ${j === 0 ? 'cons_hundred' : 'cons_fifty'} cons_${base}`} style={{ width: `${barWidth}px` }}>&nbsp;</div>
+                          ))}
+                          {variation.length === 3 && variation.map((base, j) => (
+                          <div key={j} className={`hbar ${j === 0 ? 'cons_hundred' : j === 1 ? 'cons_sixtysix' : 'cons_thirtythree'} cons_${base}`} style={{ width: `${barWidth}px` }}>&nbsp;</div>
+                          ))}
+                      </div>
+                      ))}
+                  </div>
+                  <div className="row-m">
+                      {consensus.map((base, i) => (
+                      <div key={i} className={removeBg ? `${base}` : `fingerprint_${base} ${base}`} style={{ width: `${barWidth}px` }}>{base}</div>
+                      ))}
+                  </div>
+                  {sequenceReads.map((sequence, i) => (
+                  <div className="row-m" key={i}>
+                      {sequence.map((base, j) => (
+                      <div className={base === '-' ? (removeBg ? 'dash' : 'fingerprint_dash dash') : base === '' ? (removeBg ? 'no-base' : 'fingerprint_no-base no-base') : (removeBg ? `${base}` : `fingerprint_${base} ${base}`)} style={{ width: `${barWidth}px` }} key={j}>{base ? base : '.'}</div>
+                      ))}
+                  </div>
+                  ))}
+              
+              </Box>
+          </div>
+   
+    <Box>
+{similarity &&
+<Button onClick={() => document.querySelector("table#similarity").classList.toggle("d-none")}>View Sequence Similarity Table</Button>
+}
+{false &&
+    <Box id="similarity" className="d-none" sx={{ overflowX: 'auto', border: '1px solid #ccc', borderRadius: '4px' }}>
+      {/* Header Row */}
+      <Grid container sx={{ textAlign: 'center', backgroundColor: 'grey.100' }}>
+        <Grid item xs={1}>
+          <Box>&nbsp;</Box>
+        </Grid>
+        <Grid item xs={1}>
+          <Typography>C</Typography>
+        </Grid>
+        {sequenceNames.map((sequence, i) => (
+          <Grid item xs={1} key={i}>
+            <Typography>{i + 1}</Typography>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Consensus Row */}
+      <Grid container sx={{ textAlign: 'center', '&:hover': { backgroundColor: 'grey.200' } }}>
+        <Grid item xs={1} sx={{ backgroundColor: 'grey.100' }}>
+          <Typography>C</Typography>
+        </Grid>
+        <Grid item xs={1}>
+          <Typography>{similarity["consensus"]["consensus"]}</Typography>
+        </Grid>
+        {sequenceNames.map((sequence, i) => (
+          <Grid item xs={1} key={i}>
+            <Typography>{similarity["consensus"][sequence]}</Typography>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Data Rows */}
+      {sequenceNames.map((sequence, i) => (
+        <Grid container key={i} sx={{ textAlign: 'center', '&:hover': { backgroundColor: 'grey.200' }, flexDirection: { xs: 'column', sm: 'row' } }}>
+          <Grid item xs={1} sx={{ backgroundColor: 'grey.100' }}>
+            <Typography>{i + 1}</Typography>
+          </Grid>
+          <Grid item xs={1}>
+            <Typography>{similarity[sequence]["consensus"]}</Typography>
+          </Grid>
+          {sequenceNames.map((sequence2, j) => (
+            <Grid item xs={1} key={j}>
+              <Typography>{similarity[sequence][sequence2]}</Typography>
+            </Grid>
+          ))}
+        </Grid>
+      ))}
+    </Box>
+}
+{similarity &&
+<Table id="similarity" responsive bordered hover size='sm' className='justify-content-center text-center d-none' style={{fontSize: '12px'}}>
+              <thead className='bg-100'style={{}}>
+                  <tr>
+                      <td>&nbsp;</td>
+                      <td>C</td>
+                      {sequenceNames.map((sequence, i) => (
+                      <td key={i}>{i+1}</td>
+                      ))}
+                  </tr>
+              </thead>
+              <tbody>
+                  <tr>
+                      <td className='bg-100'>C</td>
+                      <td>{similarity["consensus"]["consensus"]}</td>
+                      {sequenceNames.map((sequence, i) => (
+                      <td key={i}>{similarity["consensus"][sequence]}</td>
+                      ))}
+                  </tr>
+                  {sequenceNames.map((sequence, i) => (
+                  <tr key={i}>
+                      <td className='bg-100'>{i + 1}</td>
+                      <td>{similarity[sequence]["consensus"]}</td>
+                      {sequenceNames.map((sequence2, j) => (
+                      <td key={j}>{similarity[sequence][sequence2]}</td>
+                      ))}
+                  </tr>
+                  ))}
+              </tbody>
+          </Table>
+}
+
+          
+          </Box>
+      
+        
+      </Box>
+      </Box>
+  );
+}

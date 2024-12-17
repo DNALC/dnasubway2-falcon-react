@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 71.84 71.84">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke-width: 0px;
+      }
+
+      .cls-1, .cls-2 {
+        fill: #231f20;
+      }
+
+      .cls-3 {
+        letter-spacing: -.07em;
+      }
+
+      .cls-2 {
+        font-family: Arial-BoldMT, Arial;
+        font-size: 23.37px;
+        font-weight: 700;
+      }
+    </style>
+  </defs>
+  <text class="cls-2" transform="translate(3.78 20.13)"><tspan class="cls-3" x="0" y="0">A</tspan><tspan x="15.14" y="0">TGC</tspan></text>
+  <g>
+    <polygon class="cls-1" points="28.07 24.57 17.53 22.69 20.54 32.97 54.44 63.38 61.97 54.98 28.07 24.57"/>
+    <rect class="cls-1" x="57.61" y="59.62" width="11.28" height="8.17" transform="translate(-26.41 68.25) rotate(-48.11)"/>
+  </g>
+</svg>

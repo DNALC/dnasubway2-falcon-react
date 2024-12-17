@@ -7,7 +7,7 @@ import paths from 'routes/paths';
 const Starter = () => {
   return (
     <Card>
-      <Card.Body className="overflow-hidden p-lg-6">
+      <Card.Body className="overflowX-hidden p-lg-6">
         <Row className="align-items-center justify-content-between">
           <Col lg={6}>
             <img src={editing} className="img-fluid" alt="" />

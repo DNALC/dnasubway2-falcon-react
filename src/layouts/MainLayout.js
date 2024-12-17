@@ -9,6 +9,7 @@ import CourseProvider from 'providers/CourseProvider';
 import ModalAuth from 'components/authentication/modal/ModalAuth';
 
 import { useAppContext } from 'providers/AppProvider';
+import AppBarMui from 'components/pages/BlueLine/AppBar';
 
 const MainLayout = () => {
   const { hash, pathname } = useLocation();
@@ -36,17 +37,15 @@ const MainLayout = () => {
   }, [pathname]);
 
   return (
-    <div className={isFluid ? 'container-fluid' : 'container'}>
-      {(navbarPosition === 'vertical' || navbarPosition === 'combo') && (
-        <NavbarVertical />
-      )}
+    <div style={{minHeight:'100dvh'}}>
+  
       <ProductProvider>
         <CourseProvider>
-          <div className={classNames('content', { 'pb-0': isKanban })}>
-            <NavbarTop />
+          <div >
+            
             {/*------ Main Routes ------*/}
             <Outlet />
-            {!isKanban && <Footer />}
+            
           </div>
         </CourseProvider>
       </ProductProvider>

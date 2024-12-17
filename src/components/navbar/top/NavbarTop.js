@@ -10,6 +10,10 @@ import autoCompleteInitialItem from 'data/autocomplete/autocomplete';
 import TopNavRightSideNavItem from './TopNavRightSideNavItem';
 import { useLocation } from 'react-router-dom';
 import { useAppContext } from 'providers/AppProvider';
+import NavbarNavLink from './NavbarNavLink';
+import { grey } from 'components/pages/BlueLine/components/Colors';
+import { Box, Stack } from '@mui/material';
+import { AccountCircle, DescriptionRounded, HelpOutlineRounded, HelpRounded } from '@mui/icons-material';
 
 const NavbarTop = () => {
   const {
@@ -47,7 +51,8 @@ const NavbarTop = () => {
 
   return (
     <Navbar
-      className={classNames('navbar-glass fs-10 navbar-top sticky-kit', {
+    style={{backgroundColor:'#0B1727', WebkitTextFillColor:'white', justifyContent:'left', px:2}}
+      className={classNames('navbar-glass fs-10 navbar-top sticky-kit px-3 justify-content-normal', {
         // 'navbar-glass-shadow': showDropShadow
         'navbar-glass-shadow': showDropShadow && !isChat
       })}
@@ -61,7 +66,7 @@ const NavbarTop = () => {
     >
       {navbarPosition === 'double-top' ? (
         <div className="w-100">
-          <div className="d-flex flex-between-center">
+          <div className="d-flex flex-center">
             <NavbarTopElements
               navbarCollapsed={navbarCollapsed}
               navbarPosition={navbarPosition}
@@ -108,8 +113,10 @@ const NavbarTopElements = ({
       >
         <button
           className="navbar-toggler-humburger-icon btn btn-link d-flex flex-center"
+          style={{color:'white'}}
           onClick={handleBurgerMenu}
           id="burgerMenu"
+          name='button'
         >
           <span className="navbar-toggle-icon">
             <span className="toggle-line" />
@@ -117,15 +124,48 @@ const NavbarTopElements = ({
         </button>
       </Navbar.Toggle>
 
-      <Logo at="navbar-top" textClass="text-primary" width={40} id="topLogo" />
+      <Logo at="navbar-top" textClass="text-primary" width={180} id="topLogo" style={{justifySelf:'center'}}/>
 
       {navbarPosition === 'top' || navbarPosition === 'combo' ? (
         <Navbar.Collapse
           in={navbarCollapsed}
-          className="scrollbar pb-3 pb-lg-0"
+          className="scrollbar pb-3 pb-lg-0 ms-auto"
+
         >
-          <Nav navbar>
-            <NavbarTopDropDownMenus />
+          <Nav navbar style={{justifySelf:'end'}}>
+           <Stack direction={'row'} textAlign={'center'} alignItems={'center'} ml={3}>
+           <AccountCircle sx={{color:'white'}}/>
+            <NavbarNavLink 
+            
+     title='Profile'
+     route={{
+      name: 'intro',
+      to: `/`,
+      active: true
+     }}
+     /></Stack>
+     <Stack direction={'row'} textAlign={'center'} alignItems={'center'} ml={3}>
+      <HelpRounded sx={{color:'white'}}></HelpRounded>
+     <NavbarNavLink 
+     title='FAQ'
+     route={{
+      name: 'intro',
+      to: `/pages/intro`,
+      active: false
+     }}
+     />
+     </Stack>
+<Stack  direction={'row'} textAlign={'center'} alignItems={'center'} ml={3}>
+  <DescriptionRounded sx={{color:'white'}}/>
+     <NavbarNavLink 
+     title='Resources'
+     route={{
+      name: 'intro',
+      to: `/intro`,
+      active: false
+     }}
+     />
+     </Stack>
           </Nav>
         </Navbar.Collapse>
       ) : (
@@ -139,7 +179,7 @@ const NavbarTopElements = ({
           </Nav.Item>
         </Nav>
       )}
-      <TopNavRightSideNavItem />
+      
     </>
   );
 };

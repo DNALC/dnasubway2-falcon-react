@@ -7,13 +7,17 @@ import {
   modulesRoutes,
   documentationRoutes
 } from 'routes/siteMaps';
-import { Dropdown } from 'react-bootstrap';
+import { Dropdown, Nav } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { flatRoutes } from 'helpers/utils';
 import NavbarDropdownApp from './NavbarDropdownApp';
 import NavbarDropdownPages from './NavbarDropdownPages';
 import NavbarDropdownModules from './NavbarDropdownModules';
 import { useAppContext } from 'providers/AppProvider';
+import NavbarNavLink from './NavbarNavLink';
+import ProjectIntro from 'components/pages/BlueLine/components/ProjectIntro';
+import Starter from 'components/pages/BlueLine/Starter';
+import paths, { rootPaths } from 'routes/paths';
 
 const NavbarTopDropDownMenus = () => {
   const {
@@ -31,7 +35,7 @@ const NavbarTopDropDownMenus = () => {
   };
   return (
     <>
-      <NavbarDropdown title="dashboard">
+      {/* <NavbarDropdown title="dashboard">
         {dashboardRoutes.children[0].children.map(route => (
           <Dropdown.Item
             key={route.name}
@@ -43,20 +47,27 @@ const NavbarTopDropDownMenus = () => {
             {route.name}
           </Dropdown.Item>
         ))}
-      </NavbarDropdown>
+      </NavbarDropdown> */}
 
-      <NavbarDropdown title="app">
+      {/* <NavbarDropdown title="app">
         <NavbarDropdownApp items={appRoutes.children} />
-      </NavbarDropdown>
+      </NavbarDropdown> */}
 
       <NavbarDropdown title="pages">
         <NavbarDropdownPages items={pagesRoutes.children} />
       </NavbarDropdown>
-      <NavbarDropdown title="modules">
-        <NavbarDropdownModules items={modulesRoutes.children} />
-      </NavbarDropdown>
+     <NavbarNavLink
+     title='Dashboard'
+     route={{
+      name: 'intro',
+      to: `/intro`,
+      active: true
+     }}
+     >
+    
+     </NavbarNavLink>
 
-      <NavbarDropdown title="documentation">
+      {/* <NavbarDropdown title="documentation">
         {flatRoutes(documentationRoutes.children).map(route => (
           <Dropdown.Item
             key={route.name}
@@ -68,7 +79,7 @@ const NavbarTopDropDownMenus = () => {
             {route.name}
           </Dropdown.Item>
         ))}
-      </NavbarDropdown>
+      </NavbarDropdown> */}
     </>
   );
 };

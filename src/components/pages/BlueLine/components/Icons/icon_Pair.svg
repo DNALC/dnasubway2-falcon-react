@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 71.84 71.84">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: #000;
+        stroke-miterlimit: 10;
+        stroke-width: 6.61px;
+      }
+    </style>
+  </defs>
+  <line class="cls-1" x1=".64" y1="13.18" x2="71.2" y2="13.18"/>
+  <line class="cls-1" x1=".64" y1="24.24" x2="71.2" y2="24.24"/>
+  <line class="cls-1" x1=".64" y1="48.46" x2="71.2" y2="48.46"/>
+  <line class="cls-1" x1=".64" y1="59.52" x2="71.2" y2="59.52"/>
+</svg>

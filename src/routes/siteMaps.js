@@ -324,7 +324,13 @@ export const appRoutes = {
     }
   ]
 };
+export const introRoute={
+label:'intro',
+name: 'intro',
+to: paths.starter,
+active: true,
 
+};
 export const pagesRoutes = {
   label: 'pages',
   children: [
@@ -334,6 +340,18 @@ export const pagesRoutes = {
       to: paths.starter,
       active: true
     },
+    {
+name:'Project Intro',
+icon:'flag',
+to:paths.intro,
+active:true
+    },
+    {
+      name:'User Dashboard',
+      icon:'flag',
+      to:paths.userDash,
+      active:true
+          },
     {
       name: 'Landing',
       icon: 'globe',

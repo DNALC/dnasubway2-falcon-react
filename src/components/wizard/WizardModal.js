@@ -9,7 +9,7 @@ import animationData from './lottie/warning-light.json';
 const WizardModal = ({ modal, setModal }) => {
   return (
     <Modal show={modal} centered dialogClassName="wizard-modal">
-      <Modal.Body className="p-4">
+      <Modal.Body className="p-1">
         <FalconCloseButton
           size="sm"
           className="position-absolute top-0 end-0 me-2 mt-2"

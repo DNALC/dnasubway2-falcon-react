@@ -5,19 +5,21 @@ import ProfileDropdown from 'components/navbar/top/ProfileDropdown';
 import { Nav } from 'react-bootstrap';
 import NineDotMenu from './NineDotMenu';
 import ThemeControlDropdown from './ThemeControlDropdown';
+import { AccountCircle, Settings } from '@mui/icons-material';
+import NavbarNavLink from './NavbarNavLink';
+import { introRoute } from 'routes/siteMaps';
+import paths from 'routes/paths';
 
 const TopNavRightSideNavItem = () => {
   return (
     <Nav
       navbar
-      className="navbar-nav-icons ms-auto flex-row align-items-center"
+      className="navbar-nav-icons  flex-row align-items-center gap-2"
       as="ul"
+      style={{WebkitTextFillColor:'white', mx:0}}
     >
-      <ThemeControlDropdown />
-      <CartNotification />
-      <NotificationDropdown />
-      <NineDotMenu />
-      <ProfileDropdown />
+     
+      <Settings sx={{color:'white'}}/>
     </Nav>
   );
 };

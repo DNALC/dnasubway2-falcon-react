@@ -1,6 +1,11 @@
 /* -------------------------------------------------------------------------- */
 /*                                Falcon Button                               */
 /* -------------------------------------------------------------------------- */
+div.container {
+  margin: auto;
+  align-content: center;
+}
+
 /* prettier-ignore */
 
 /*# sourceMappingURL=user.css.map*/

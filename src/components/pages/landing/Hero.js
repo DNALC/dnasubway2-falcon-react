@@ -1,90 +1,196 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useAppContext } from 'providers/AppProvider';
-import bg1 from 'assets/img/generic/bg-1.jpg';
+import bg1 from 'assets/img/minion_gif_08.gif';
 import dashboardDark from 'assets/img/generic/dashboard-alt-dark.png';
+import subwayMap from 'assets/img/SubwayMap.jpeg'
 import dashboard from 'assets/img/generic/dashboard-alt.jpg';
 import Section from 'components/common/Section';
-import { Button, Col, Row } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { getData, postData } from "../BlueLine/components/FetchData.tsx";
+import { Col, Row } from 'react-bootstrap';
+import { Link, useNavigate, useRoutes } from 'react-router-dom';
 import { Typewriter } from 'react-simple-typewriter';
+import Background from 'components/common/Background';
+import { Box, Button, Divider, Popover, Stack, Typography } from '@mui/material';
+import { blue, darkBlue, grey } from '../BlueLine/components/Colors.js';
+import { AddCircleOutline, Login, Logout } from '@mui/icons-material';
+import { motion } from "framer-motion";
 
 const Hero = () => {
-  const {
-    config: { isDark, isRTL }
-  } = useAppContext();
+ const navigate = useNavigate(); 
 
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+        const result = await getData("profile");
+        setData(result);
+        setLoading(false);
+    })();
+  }, []);
+  const [anchorEl, setAnchorEl] = React.useState(null);
+
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+  const container=document.querySelector('main')
+  const open = Boolean(anchorEl);
+  const id = open ? 'create-popover' : undefined;
+  const visible = { opacity: 1, y: 0, transition: { duration: 0.5 } };
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible
+};
   return (
-    <Section
-      className="py-0 overflow-hidden"
-      data-bs-theme="light"
-      image={bg1}
-      position="center bottom"
-      overlay
-    >
-      <Row className="justify-content-center align-items-center pt-8 pt-lg-10 pb-lg-9 pb-xl-0">
-        <Col
-          md={11}
-          lg={8}
-          xl={4}
-          className="pb-7 pb-xl-9 text-center text-xl-start"
-        >
-          <Button
-            as={Link}
-            variant="outline-danger"
-            className="mb-4 fs-10 border-2 rounded-pill"
-            to="#!"
-          >
-            <span className="me-2" role="img" aria-label="Gift">
-              🎁
-            </span>
-            Become a pro
-          </Button>
-          <h1 className="text-white fw-light">
-            Bring{' '}
-            <span className="fw-bold">
-              <Typewriter
-                words={['design', 'beauty', 'elegance', 'perfection']}
+    // <Section
+    //   className="py-0 overflow-hidden"
+    //   // data-bs-theme="light"
+     
+    //   position="center bottom"
+    //   overlay
+
+    // >
+<Stack direction={'column'}   margin='auto' backgroundColor={darkBlue}>
+ <Box sx={{display:'flex',  backgroundImage:`linear-gradient(to left, #0B172790, #0B1727),url(${subwayMap})`, backgroundSize:'100dvw', backgroundRepeat:'no-repeat'}}>
+      <Stack sx={{ }} direction={'column'} p={{sm:8, xs:5}} maxWidth={'750px'}  justifyContent={'start'}>
+        <motion.div
+        
+        initial="hidden"
+        animate="visible"
+        exit={{ opacity: 0, transition: { duration: 1 } }}
+        variants={{ visible: { transition: { staggerChildren: 0.3 } } }}>
+
+      
+          <motion.h1 
+           variants={{
+            hidden: { opacity: 0},
+            visible
+          }}
+          className=" text-white pb-4"
+          style={{}}>
+            
+            {/* <span className="fw-bold">
+               <Typewriter
+                words={['Analyze', 'Explore', 'Edit', 'Examine']}
                 loop={false}
-                cursor={!isRTL ? true : false}
+                cursor={false}
                 cursorStyle="|"
                 typeSpeed={70}
                 deleteSpeed={50}
                 delaySpeed={1000}
               />
-            </span>
+        
+            </span> */}
             <br />
-            to your webapp
-          </h1>
-          <p className="lead text-white opacity-75">
-            With the power of Falcon, you can now focus only on functionaries
-            for your digital products, while leaving the UI design on us!
-          </p>
+            Explore DNA Sequences 
+            <br/>
+            With DNA Subway
+          </motion.h1>
+          <motion.p variants={itemVariants} className="lead text-white">
+            
+            DNA Subway 2.0 ties together powerful bioinformatics tools and databases to bring you the ability to assemble gene models, investigate genomes, work with phylogenetic trees, and analyze DNA barcodes.
+          </motion.p>
+          <motion.div variants={itemVariants}>
+          <Stack direction={'row'} flexWrap={'wrap'} py={2} gap={2}>
+	  {!data?.username && 
+          <>
           <Button
-            as={Link}
-            variant="outline-light"
-            size="lg"
-            className="border-2 rounded-pill mt-4 fs-9 py-2"
-            to="#!"
-          >
-            Start building with the falcon
-            <FontAwesomeIcon icon="play" transform="shrink-6 down-1 right-5" />
+            
+            size='large'
+            variant='contained'
+            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
+            onClick={() => navigate('/signIn')}
+            >
+            Sign In
+           
           </Button>
-        </Col>
-        <Col
-          xl={{ span: 7, offset: 1 }}
-          className="align-self-end mt-4 mt-xl-0"
+          <Button
+            
+            size='large'
+            variant='contained'
+            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
+            onClick={() => navigate('/createAccount')}
+            >
+           
+            Create Account
+          
+          </Button>
+          <Button
+            onClick={() => postData("guest")}
+            
+            size='large'
+            variant='contained'
+            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
+         >
+            Continue as Guest
+            
+          </Button>
+          </>
+	  }
+	  {data?.username && 
+          <>
+            <Button
+            onClick={() => { postData("logout"); setData(null); }}
+            size='medium'
+            variant='contained'
+            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
+            >
+            Log Out of {data.username}
+          </Button>
+          <Button
+          aria-describedby={id} 
+          onClick={() => navigate('/pages/intro')}
+          size='medium'
+          variant='contained'
+          sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
+          >
+          Create New Project
+        </Button>
+        {/* <Popover
+        
+          container={container}
+             id={id}
+             open={open}
+             anchorEl={anchorEl}
+             onClose={handleClose}
+             anchorOrigin={{
+               vertical: 'bottom',
+               horizontal: 'left',
+             }}
+             sx={{width:'100vw'}}
         >
-          <Link to="/" className="img-landing-banner">
-            <img
-              className="img-fluid"
-              src={isDark ? dashboardDark : dashboard}
-              alt=""
-            />
-          </Link>
-        </Col>
-      </Row>
-    </Section>
+          <Box sx={{backgroundColor:'white', }}>
+
+          
+          <Button>
+            Blue Line
+          </Button>
+          </Box>
+        </Popover> */}
+            </>
+           
+          }</Stack>
+          </motion.div>  
+          </motion.div>
+          
+        </Stack></Box>
+        {/* <Divider sx={{borderColor:'white'}} /> */}
+         <Stack></Stack>
+{/* <Box width={'100%'} maxHeight={'600px'}>
+         <img src={bg1} style={{ width:"100%"}} alt='Nanopore Sequencing computer visual'></img>
+          </Box> */}
+          
+          
+
+    </Stack>
+    // </Section>
+
   );
 };
 

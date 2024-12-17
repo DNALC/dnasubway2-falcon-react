@@ -29,6 +29,9 @@ import TopProducts from './TopProducts';
 import Weather from './Weather';
 
 const Dashboard = () => {
+  if (true) {
+    return "";
+  }
   return (
     <>
       <Row className="g-3 mb-3">

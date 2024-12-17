@@ -33,7 +33,7 @@ const NavbarStandard = () => {
     >
       <Container>
         <Navbar.Brand className="text-white" as={Link} to="/">
-          Falcon
+          DNA Subway
         </Navbar.Brand>
         <Flex alignItems="center" className="gap-2">
           <ThemeControlDropdown dropdownClassName="d-lg-none" />

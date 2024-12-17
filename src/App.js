@@ -9,6 +9,8 @@ import SettingsPanel from 'components/settings-panel/SettingsPanel';
 import { useAppContext } from 'providers/AppProvider';
 import 'react-datepicker/dist/react-datepicker.css';
 import 'react-toastify/dist/ReactToastify.css';
+import { MotionConfig } from 'framer-motion';
+import { GlobalStyles } from '@mui/material';
 
 ChartJS.register(...registerables);
 
@@ -39,17 +41,17 @@ const App = () => {
     }
     return () => HTMLClassList.remove('double-top-nav-layout');
   }, [navbarPosition]);
-
+  const inputGlobalStyles=<GlobalStyles styles={{button:{boxShadow:'none', textTransform:'none'}, p:{fontFamily:'poppins'}}}></GlobalStyles>;
   return (
-    <>
+    <><MotionConfig reducedMotion='user'>
       <Outlet />
-      <SettingsToggle />
+     {inputGlobalStyles}
       <SettingsPanel />
       <ToastContainer
         closeButton={CloseButton}
         icon={false}
         position="bottom-left"
-      />
+      /></MotionConfig>
     </>
   );
 };

@@ -1,0 +1,533 @@
+import { MenuItem, Box, Button, Stack, Typography, FormControl, InputLabel, Alert, FormHelperText, Menu } from "@mui/material";
+import React, { useRef, useLayoutEffect, useEffect, useState } from "react";
+import { phylotree } from 'phylotree';
+import { blue } from "./Colors";
+import { postData } from "./FetchData.tsx";
+import "../../../../../node_modules/phylotree/dist/phylotree.css";
+import Select from 'react-select';
+import SelectLabel from "./SelectLabel";
+import { InfoOutlined, SaveAlt } from "@mui/icons-material";
+import InfoAlert from "./InfoAlert";
+
+const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
+  if (!newick) {
+    return "";
+  }
+  const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
+
+  // Update vw when window is resized
+  useEffect(() => {
+    const handleResize = () => {
+      setVw(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    // Cleanup listener on unmount
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+  const treeContainerRef = useRef(null);
+  let tidyTreeInstance = null;
+
+  const getRootNode = (node, rootName) => {
+    let nodeData = node.__data__ ? node.__data__.data : node;
+       
+    if (nodeData.children.length === 0) {
+      /*if (nodeData.id === rootName) {
+        console.log(nodeData);
+      }*/
+      return nodeData.id === rootName;
+    } else {
+      return nodeData.children.every(getRootNode);
+    }
+  }
+  useEffect(() => {
+    if (window.TidyTree && treeContainerRef.current) {
+      try {
+        if (newick) {
+          d3.select(treeContainerRef.current).selectAll('*').remove();
+          tidyTreeInstance = new TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8 });
+          if (sampleRoot) {
+              const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
+              /*console.log("NodeGUIDs");
+              console.log(sampleRoot);
+              console.log(nodeList);*/
+              //tidyTreeInstance.setColorOptions({ nodeColorMode: "list", branchColorMode: "monophyletic", nodeList: nodeList, defaultNodeColor: "#4682B4", defaultBranchColor: "#cccccc", highlightColor: "#feb640" });
+          }
+        } else {
+          console.error('Newick data is missing or invalid.');
+        }
+      } catch (error) {
+        console.error('Error initializing TidyTree:', error);
+      }
+    }
+    // Cleanup function to remove TidyTree on unmount
+    return () => {
+      if (treeContainerRef.current) {
+        d3.select(treeContainerRef.current).selectAll('*').interrupt();
+        treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
+        tidyTreeInstance = null; // Clean up any instance
+      }
+    };
+  }, [newick, vw]);
+
+  const downloadSVG = () => {
+    const svgElement = treeContainerRef.current.firstElementChild;
+    // Serialize the SVG to a string
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svgElement);
+
+    // Create a Blob from the SVG string
+    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+
+    // Create a temporary download link
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "tree.svg";
+
+    // Trigger the download
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  const downloadPNG = () => {
+    const scale = 2;
+    const svgElement = treeContainerRef.current.firstElementChild;
+
+    // Get the bounding box of the SVG
+    const width = svgElement.clientWidth || svgElement.getBoundingClientRect().width;
+    const height = svgElement.clientHeight || svgElement.getBoundingClientRect().height;
+
+    if (!width || !height) {
+      console.error("SVG element must have defined dimensions (width/height)!");
+      return;
+    }
+
+    // Serialize the SVG to a string
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svgElement);
+
+    // Add XML namespace if missing
+    const svgWithNamespace = svgString.includes("xmlns")
+      ? svgString
+      : svgString.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+
+    // Create an image and a blob
+    const img = new Image();
+    const svgBlob = new Blob([svgWithNamespace], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = function () {
+      // Create a canvas element
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale; // Scale up for better resolution
+      canvas.height = height * scale;
+      const context = canvas.getContext("2d");
+
+      // Scale the context to ensure high resolution
+      context.scale(scale, scale);
+
+      // Draw the SVG onto the canvas
+      context.drawImage(img, 0, 0, width, height);
+
+      // Export the canvas content as a PNG
+      const pngDataUrl = canvas.toDataURL("image/png");
+
+      // Trigger the download
+      const link = document.createElement("a");
+      link.href = pngDataUrl;
+      link.download = "tree.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clean up the object URL
+      URL.revokeObjectURL(url);
+    };
+
+    // Handle errors
+    img.onerror = function () {
+      console.error("Error loading SVG as image.");
+      URL.revokeObjectURL(url);
+    };
+
+    // Set the image source to the SVG Blob
+    img.src = url;
+  }
+
+  const downloadNewick = () => {
+    const blob = new Blob([newick], { type: "text/x-nh;charset=utf-8" });
+    const nwkObjectUrl = URL.createObjectURL(blob);
+
+    // Trigger the download
+    const link = document.createElement("a");
+    link.href = nwkObjectUrl;
+    link.download = "tree.nwk";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Clean up the object URL
+    URL.revokeObjectURL(nwkObjectUrl);
+  }
+const [anchorEl, setAnchorEl]=useState(null);
+const open=Boolean(anchorEl);
+const handleOpenMenu=(event)=>{
+  setAnchorEl(event.currentTarget);
+};
+const handleCloseMenu=()=>{
+  setAnchorEl(null);
+};
+return (
+    <div> 
+      <Stack direction={'column'} justifyContent={'space-between'}>
+        <SelectLabel>Current outgroup: {sampleRoot}</SelectLabel>
+        <div>
+        <Button
+        id='download-button'
+        size='small'
+        aria-controls={open ? 'download-menu':undefined}
+        aria-haspopup="true"
+        aria-expanded={open ? 'true' : undefined}
+        onClick={handleOpenMenu}
+        startIcon={<SaveAlt/>}
+        >
+          Download File
+        </Button>
+        <Menu
+        id='download-menu'
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleCloseMenu}
+        MenuListProps={{
+          'aria-labbeledby':'download-button',
+        }}
+        >
+          <MenuItem onClick={downloadSVG}>SVG</MenuItem>
+          <MenuItem onClick={downloadPNG}>PNG</MenuItem>
+          <MenuItem onClick={downloadNewick}>Newick</MenuItem>
+        </Menu>
+        </div>
+      </Stack>
+          
+      <div
+        ref={treeContainerRef}
+        style={{ height: `${totalSequences * 75}px`}}
+      >
+       
+      </div>
+      {/* <Button onClick={downloadSVG}>Download SVG</Button>
+      <Button onClick={downloadPNG}>Download PNG</Button>
+      <Button onClick={downloadNewick}>Download Newick</Button> */}
+    </div>
+  );
+};
+ 
+export default function PhylipUI({projectData}) {
+  const [scriptsLoaded, setScriptsLoaded] = useState(false);
+
+  useEffect(() => {
+    const loadScripts = async () => {
+      // Check if D3.js is already loaded
+      if (!window.d3) {
+        const d3Script = document.createElement('script');
+        d3Script.src = 'https://d3js.org/d3.v5.min.js';
+        d3Script.id = 'd3script';
+        
+        d3Script.onerror = () => {
+          console.error('Error loading D3.js script.');
+        };
+        
+        document.body.appendChild(d3Script);
+        await new Promise((resolve) => {
+          d3Script.onload = () => {
+            resolve();
+          };
+        });
+      }
+
+      // Check if TidyTree is already loaded
+      if (!window.TidyTree) {
+        const tidytreeScript = document.createElement('script');
+        tidytreeScript.src = 'https://unpkg.com/tidytree@0.7.0/dist/tidytree.min.js';
+        tidytreeScript.id = 'tidytreescript';
+
+        tidytreeScript.onerror = () => {
+          console.error('Error loading TidyTree script.');
+        };
+
+        document.body.appendChild(tidytreeScript);
+        await new Promise((resolve) => {
+          tidytreeScript.onload = () => {
+            resolve();
+          };
+        });
+      }
+
+      setScriptsLoaded(true); // Mark scripts as loaded
+    };
+
+    loadScripts();
+    
+    return () => {
+      // Cleanup: Remove scripts if necessary
+      const d3ScriptElement = document.getElementById('d3script');
+      const tidytreeScriptElement = document.getElementById('tidytreescript');
+      if (d3ScriptElement) document.body.removeChild(d3ScriptElement);
+      if (tidytreeScriptElement) document.body.removeChild(tidytreeScriptElement);
+    };
+  }, []);
+  //const NJTreeContainer = useRef(null);
+  //const MLTreeContainer = useRef(null);
+    
+  const muscleData = projectData?.project?.muscle_data;
+  const phylipNJJob = projectData?.project?.phylip_nj_job;
+  const phylipNJData = projectData?.project?.phylip_nj_data;
+  const phylipNJOutgroup = projectData?.project?.phylip_nj_outgroup;
+  const phylipMLJob = projectData?.project?.phylip_ml_job;
+  const phylipMLData = projectData?.project?.phylip_ml_data;
+  const phylipMLOutgroup = projectData?.project?.phylip_ml_outgroup;
+
+  /*useLayoutEffect(() => {
+        if (phylipNJData && NJTreeContainer.current) {
+            const NJTree = new phylotree(phylipNJData.replaceAll("):", ")"));
+
+            // Render the tree in the container
+            NJTree.render({
+                container: "#NJTreeContainer",
+                'internal-names': true,
+                'show-scale': true,
+                'left-right-spacing': 'fit-to-size',
+                'top-bottom-spacing': 'fit-to-size',
+            });
+            document.querySelector("#NJTreeContainer").innerText = "";
+            document.querySelector("#NJTreeContainer").append(NJTree.display.show());
+        }
+        if (phylipMLData && MLTreeContainer.current) {
+            const MLTree = new phylotree(phylipMLData.replaceAll("):", ")"));
+
+            // Render the tree in the container
+            MLTree.render({
+                container: "#MLTreeContainer",
+                'internal-names': true,
+                'show-scale': true,
+                'left-right-spacing': 'fit-to-size',
+                'top-bottom-spacing': 'fit-to-size',
+            });
+            document.querySelector("#MLTreeContainer").innerText = "";
+            document.querySelector("#MLTreeContainer").append(MLTree.display.show());
+        }
+  }, [phylipNJData, phylipMLData]);*/
+  const [sequenceNameNJ, setSequenceNameNJ] = React.useState(phylipNJOutgroup);   
+  const [sequenceNameML, setSequenceNameML] = React.useState(phylipMLOutgroup);
+  const phylipOptions = Object.keys(projectData?.project?.muscle_data?.sequences || {}).map((item) => ({ 
+    value: item, 
+    label: item 
+  }));
+  const handleChangeNJ = (selected) => {
+    
+      setSequenceNameNJ(selected.value)
+      // postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": value})
+  };
+  const handleChangeML = (selected) => {
+     
+      setSequenceNameML(selected.value)
+      // postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": value})
+  };
+ 
+  return(
+<Stack>
+  <InfoAlert>
+    MUSCLE alignment must be completed in order to run PHYLIP
+  </InfoAlert>
+ 
+
+       <Stack direction={'row'} gap={2} pt={1}>
+{/*!phylipNJJob &&
+<Button
+variant='contained'
+sx={{backgroundColor:blue}}
+disabled={!muscleData || phylipNJJob}
+onClick={() => postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id})}
+>
+{phylipNJJob && !phylipNJData && "RUNNING PHYLIP NJ..."}
+{!phylipNJJob && "PHYLIP NJ"}
+</Button>
+*/}
+{/*!phylipMLJob &&
+<Button
+variant='contained'
+sx={{backgroundColor:blue}}
+disabled={!muscleData || phylipMLJob}
+onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id})}
+>
+{phylipMLJob && !phylipMLData && "RUNNING PHYLIP ML..."}
+{!phylipMLJob && "PHYLIP ML"}
+</Button>
+*/}
+
+       </Stack>
+{muscleData && (
+<Stack direction={'column'} mt={1}>
+        <Stack width={'100%'}>
+        <div className="h5 py-2">PHYLIP NJ</div>
+        {/* <FormControl fullWidth> */} <Stack>       
+        <SelectLabel children={'Select NJ outgroup'}></SelectLabel>
+        <Stack direction={'row'} width={'100%'}>
+          {/* <InputLabel id='select-sequence-phylip-nj-label'>Select Outgroup</InputLabel> */}
+        {/* <Select
+           fullWidth
+           labelId='select-sequence-phylip-nj-label'
+           id='select-sequence-phylip-nj'
+           value={sequenceNameNJ}
+           onChange={handleChangeNJ}
+           label='Select Outgroup'
+        >
+            {Object.keys(projectData?.project?.muscle_data?.sequences)?.map((outgroup)=>(
+                <MenuItem key={outgroup} value={outgroup}>
+                    {outgroup}
+                </MenuItem>
+            ))}
+        </Select> */}
+
+        <Select
+           styles={{
+            container:(base)=>({
+              ...base,
+              fontFamily:'poppins',
+              width:'100%'
+            }),
+            control:(base)=>({
+              ...base,
+              height:'44px'
+            }),
+            placeholder:(base)=>({
+              ...base,
+            
+            })
+          }}
+          theme={(theme)=>({
+            ...theme, 
+            colors:{
+              ...theme.colors,
+              primary:blue
+            }
+            
+          })}
+          name="phylip nj"
+          options={phylipOptions}
+          onChange={handleChangeNJ}
+          >
+
+        </Select>
+       
+        <Button
+        variant='contained'
+        sx={{bgcolor:blue, mx:1, minWidth:'85px'}} 
+        size='small'
+        disabled={phylipNJJob && !phylipNJData}
+        onClick={()=> postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})
+      }>{phylipNJJob && !phylipNJData && "Loading..."}
+      {(!phylipNJJob || phylipNJData) &&
+          'Submit'}
+        </Button>
+        </Stack> 
+        </Stack>
+        {/* </FormControl> */}
+        
+	{scriptsLoaded && 
+  true && 
+  <Stack pt={2} >
+    <Box paddingLeft={1}>
+
+    </Box>
+  <Box>
+  <TidyTreeChart 
+  newick={phylipNJData} 
+  totalSequences={Object.keys(muscleData?.sequences)?.length} 
+  defaultType={'weighted'} 
+  sampleRoot={phylipNJOutgroup} /></Box>
+  </Stack>}
+	{scriptsLoaded &&  false && <div id="NJTreeContainer" ref={NJTreeContainer} />}
+        </Stack>
+        <Stack width='100%'>
+        <div className="h5 py-2">PHYLIP ML</div>
+        {/* <FormControl fullWidth> */}
+        <SelectLabel children={'Select ML outgroup'}></SelectLabel>
+          <Stack direction={'row'} width={'100%'}>
+          {/* <InputLabel id='select-sequence-phylip-ml-label'>Select Outgroup</InputLabel>
+        <Select
+           fullWidth
+           labelId='select-sequence-phylip-ml-label'
+           id='select-sequence-phylip-ml'
+           value={sequenceNameML}
+           onChange={handleChangeML}
+           label='Select Outgroup'
+        >
+            {Object.keys(projectData?.project?.muscle_data?.sequences)?.map((outgroup)=>(
+                <MenuItem key={outgroup} value={outgroup}>
+                    {outgroup}
+                </MenuItem>
+            ))}
+        </Select> */}
+         <Select
+           styles={{
+            container:(base)=>({
+              ...base,
+              fontFamily:'poppins',
+              width:'100%'
+            }),
+            control:(base)=>({
+              ...base,
+              height:'44px'
+            }),
+            placeholder:(base)=>({
+              ...base,
+            
+            })
+          }}
+          theme={(theme)=>({
+            ...theme, 
+            colors:{
+              ...theme.colors,
+              primary:blue
+            }
+            
+          })}
+          name="phylip nj"
+          options={phylipOptions}
+          onChange={handleChangeML}
+          >
+
+        </Select>
+        <Button
+        variant='contained'
+        sx={{bgcolor:blue, mx:1, minWidth:'85px'}} 
+        size='small'
+        disabled={phylipMLJob && !phylipMLData}
+        onClick={()=> postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})
+      }>
+          {phylipMLJob && !phylipMLData && "Loading..."}
+      {(!phylipMLJob || phylipMLData) &&
+          'Submit'}
+        </Button>
+        </Stack>
+        {/* </FormControl> */}
+        {scriptsLoaded && 
+        true && 
+        <TidyTreeChart 
+        newick={phylipMLData} 
+        totalSequences={Object.keys(muscleData?.sequences)?.length} 
+        sampleRoot={phylipMLOutgroup}
+        defaultType={'weighted'} />}
+	      {scriptsLoaded && false && <div id="MLTreeContainer" ref={MLTreeContainer} />}
+        </Stack>
+</Stack>
+)}
+       </Stack>
+        
+  )
+}

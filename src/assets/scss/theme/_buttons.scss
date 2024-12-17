@@ -31,7 +31,7 @@
     &:focus {
       box-shadow: none;
       color: var(--#{$prefix}btn-reveal-hover-color) !important;
-      background-color: var(--#{$prefix}btn-reveal-focus-bg);
+      background-color:#041639; //var(--#{$prefix}btn-reveal-focus-bg);
       border-color: var(--#{$prefix}btn-reveal-focus-border-color);
     }
   }
