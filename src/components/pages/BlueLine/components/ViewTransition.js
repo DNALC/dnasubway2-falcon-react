@@ -4,6 +4,7 @@ import { Card } from "react-bootstrap";
 import { blue } from "./Colors";
 import ABIViewer from "./ABIViewer.tsx";
 import { Notes, SsidChart, WarningAmber } from "@mui/icons-material";
+import { postData } from "./FetchData.tsx";
 const mainTheme=createTheme({
   palette:{
     primary:{
@@ -192,19 +193,20 @@ export default function ViewTransition({projectData}) {
           <div className="h5">View Sequences</div>
           <Typography style={{fontSize:'.95em'}} >View the sequences currently in your project</Typography>
                 
-        <Box mt={3}>
+        <Box mt={3} >
         <ThemeProvider theme={theme}>
           <ToggleButtonGroup
           value={toggle}
           exclusive
           onChange={handleToggleChange}
           size='small'
-          sx={{flexWrap:'wrap', }}
+          sx={{flexWrap:'wrap',  width:"100%"}}
           >
            {input.map((set, index)=>{
             return(
-              <ToggleButton style={{ textTransform:'none', fontFamily:'poppins', borderColor: set.source in sourceColor ? sourceColor[set.source] : 'auto'}} value={set.file_id} key={index}>
-                {set.display_name}
+              <ToggleButton style={{ textTransform:'none', fontFamily:'poppins', maxWidth:'100%', borderColor: set.source in sourceColor ? sourceColor[set.source] : 'auto'}} value={set.file_id} key={index}>
+                <Typography noWrap textOverflow={'ellipsis'} maxWidth={'100%'}>
+                {set.display_name}</Typography>
                 {set.low_quality && (
                   <Tooltip title="Low quality">
                     <WarningAmber style={{ color: "orange", marginLeft: "8px" }} />
@@ -265,6 +267,14 @@ export default function ViewTransition({projectData}) {
         setCurrentView('graph')
       }}>
       ABI View
+      </Button>
+      <Button
+      size="small"
+      sx={{ width:'100px', fontWeight:currentView==='graph'? 600:'', border:currentView==='graph'? `1px solid ${blue}`:'none', textWrap:'nowrap'}}
+      onClick={()=>{
+        postData("toggle_visibility", {"datafile_id": selectedData.file_id})
+      }}>
+      Toggle Visibilibity
       </Button>
       </Stack>
     )

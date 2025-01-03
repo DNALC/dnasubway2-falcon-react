@@ -2023,8 +2023,8 @@ progress {
 }
 
 .row {
-  --falcon-gutter-x: 2rem;
-  --falcon-gutter-y: 0;
+  /* --falcon-gutter-x: 2rem; */
+  /* --falcon-gutter-y: 0; */
   display: flex;
   flex-wrap: wrap;
   margin-top: calc(-1 * var(--falcon-gutter-y));
@@ -10472,8 +10472,8 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
 }
 
 .px-3 {
-  padding-right: 1rem !important;
-  padding-left: 1rem !important;
+  /* padding-right: 1rem !important; */
+  /* padding-left: 1rem !important; */
 }
 
 .px-4 {

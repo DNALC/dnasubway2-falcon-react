@@ -4,6 +4,7 @@ import Select from 'react-select';
 import { blue, darkBlue } from "./Colors";
 import { getData, postData } from "./FetchData.tsx";
 import SelectLabel from "./SelectLabel";
+import AlertSnackbar from "./AlertSnackbar";
 
 export default function SelectReactSelect({projectData, type}){
   const [refData, setRefData] = useState(null);
@@ -15,6 +16,20 @@ export default function SelectReactSelect({projectData, type}){
   const [selectedSamples, setSelectedSamples] = useState([]);
   const [selectedRefs, setSelectedRefs] = useState([]);
   const [selectedNano, setSelectedNano] = useState([]);
+  const [open, setOpen] = React.useState(false);
+  const [severity, setSeverity]=useState('')
+  const [children, setChildren]=useState('')
+  const [key, setKey]=useState(null)
+  const handleOpen=() => {
+    setOpen(true);
+  };
+  const handleClose = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+
+    setOpen(false);
+  };
   useEffect(() => {
     const fetchData = async (data) => {
       const refResult = await getData("reference_sets");
@@ -39,15 +54,21 @@ export default function SelectReactSelect({projectData, type}){
         resp = await postData("upload_reference_sets", {pid: projectData?.project?.id, reference_id: selectedRefs, sample_id: selectedSamples});
     }
     if (resp && !resp.error && resp.status !== "error") {
-        alert("Reference and/or sample data added.");
+        setKey(new Date().getTime())
+        setSeverity('success')
+        setChildren('Reference and/or sample data successfully added.')
+        handleOpen()
     }
+   
   }
-const nanoClick=async () => {
-  const resp = await postData("upload_nanopore_sample_set",  {pid: projectData?.project?.id, set_id: selectedNano});
-  if (resp && !resp.error && resp.status !== "error") {
-      alert("Reference and/or sample data added.");
-  }
-}
+// const nanoClick=async () => {
+//   const resp = await postData("upload_nanopore_sample_set",  {pid: projectData?.project?.id, set_id: selectedNano});
+//   if (resp && !resp.error && resp.status !== "error") {
+//     handleOpen()
+//     setSeverity('success')
+//     setChildren('Reference and/or sample data successfully added.');
+//   }
+// }
   const handleTypeChange = (selected) => {
     setSelectedType(selected.value);
   };
@@ -92,6 +113,7 @@ const nanoClick=async () => {
     value: "nano-" + item.id,
     label: item.name
   })) : [];
+
   console.log(refData, nanoData, selectedType);
   const groupedOptions=[
     {
@@ -115,6 +137,8 @@ const nanoClick=async () => {
 
   }
   ]
+  // const value=groupedOptions.find((opt)=> opt.value===selectedRefs||opt.vaule===selectedSamples)
+  // const nanoValue=nanoGroupedOptions.find((opt)=>opt.value===selectedNano || opt.value===selectedRefs)
   return(
       <div style={{paddingBottom: '20px'}}>
         <GlobalStyles styles={{fontFamily:'poppins'}}></GlobalStyles>
@@ -190,7 +214,9 @@ const nanoClick=async () => {
     isSearchable={false}
     name='referenceData' 
     onChange={handleSampleChange}
-    options={type==='nanopore'?nanoGroupedOptions: groupedOptions}>
+    options={type==='nanopore'?nanoGroupedOptions: groupedOptions}
+    // value={type==='nanopore'?nanoValue:value}
+    >
 
     </Select>
     </div>
@@ -240,7 +266,7 @@ const nanoClick=async () => {
     </Button>
     </Box>
     </Stack>
-    
+    <AlertSnackbar severity={severity} open={open} setOpen={setOpen} key={key}>{children}</AlertSnackbar>
     </div>
     )
 }

@@ -9,6 +9,7 @@ import FloatingButton from "./components/FloatingButton";
 import AppBarMui from "./AppBar";
 import { createTheme, ThemeProvider } from "@mui/material";
 import { blue } from "./components/Colors";
+import AlertSnackbar from "./components/AlertSnackbar";
 
 
 const theme = createTheme({
@@ -68,7 +69,8 @@ const Starter = () => {
       <AppBarMui/>
 <div style={{margin:'auto', marginTop:2}}>
   {/* <Drawer projectData={data} /> */}
-    <div className='px-3 pb-2 justify-content-center' style={{display:'flex', justifyContent:'center', }}> 
+
+    <div className='justify-content-center' style={{display:'flex', justifyContent:'center', }}> 
      
       
           <VerticalLinearStepper projectData={data} />

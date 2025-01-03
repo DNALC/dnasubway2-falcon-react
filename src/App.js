@@ -11,9 +11,10 @@ import 'react-datepicker/dist/react-datepicker.css';
 import 'react-toastify/dist/ReactToastify.css';
 import { MotionConfig } from 'framer-motion';
 import { GlobalStyles } from '@mui/material';
+import { LicenseInfo } from '@mui/x-data-grid-pro';
 
 ChartJS.register(...registerables);
-
+LicenseInfo.setLicenseKey('cc976e46806ae3c0b5f6630e37b93019Tz0xMDQ3MDEsRT0xNzY2MzM3MDU4MDAwLFM9cHJvLExNPXN1YnNjcmlwdGlvbixQVj1RMy0yMDI0LEtWPTI=');
 const App = () => {
   const HTMLClassList = document.getElementsByTagName('html')[0].classList;
   const {

@@ -1,5 +1,16 @@
 import paths, { rootPaths } from './paths';
+export const sequencesRoutes ={
+  label:'Sequences',
+  children:[
+    {
+      name:'Sequences',
+      active:true,
+      to: paths.createSequence
 
+
+    }
+  ]
+}
 export const dashboardRoutes = {
   label: 'Dashboard',
   labelDisable: true,

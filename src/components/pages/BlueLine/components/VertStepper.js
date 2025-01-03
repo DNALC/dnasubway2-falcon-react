@@ -18,8 +18,8 @@ import { Add, ArrowBack, ArrowBackIos, ArrowForward, ArrowForwardIos, KeyboardAr
 import { Link } from 'react-router-dom';
 import ProjectHeader from './ProjectHeader';
 import Drawer from './Drawer';
-import NanoSelect from '../NanoSelect';
-import NanoEdit from '../NanoEdit';
+import NanoSelect from '../Nanopore/NanoSelect';
+import NanoEdit from '../Nanopore/NanoEdit';
 import { blue } from './Colors';
 import FloatingButton from './FloatingButton';
 const theme = createTheme({
@@ -198,7 +198,7 @@ export default function VerticalLinearStepper({ projectData }) {
                                 <div className='my-1 bg-100' style={{height:'1px'}}>
 
                                 </div>
-                                <div className='h2 px-3 mb-0 text-white'>{step.label}</div>
+                                <div className='h2 mx-3 mb-0 text-white'>{step.label}</div>
                                 </div>
                         </StepButton>
                         

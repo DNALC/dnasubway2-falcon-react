@@ -35,7 +35,7 @@ function PageContent(){
     const matches=useMediaQuery(theme.breakpoints.down('sm'));
     return(
        
- <Box justifySelf={"center"} justifyContent={'center'} height={'100dvh'} sx={{bgcolor:'white', display:'flex' }}> 
+ <Box justifySelf={"center"} justifyContent={'center'} height={'100dvh'} overflow={'hidden'} sx={{bgcolor:'white', display:'flex' }}> 
      <ThemeProvider theme={theme}>
       
             {/* <Typography variant='h4' fontFamily={'poppins'}>Next Stop:</Typography> */}
@@ -65,7 +65,7 @@ function PageContent(){
         
         <IntroComponent/> 
         </Stack>
-       <Stack sx={{backgroundColor:blue, maxWidth:{lg:'800px'}, p:matches ? 2 :4, maxHeight:'100%', width:'100%', m:{sm:0, md:4}, borderRadius:{sm:0, md:4}, height:matches?'100%':'unset'}}>
+       <Stack sx={{backgroundColor:blue, maxWidth:{lg:'800px'}, p:matches ? 2 :4, maxHeight:'100%', m:{sm:0, md:4}, borderRadius:{sm:0, md:4}, height:matches?'100%':'unset'}}>
         <IntroPage matches={matches}></IntroPage>
         
        </Stack>

@@ -103,7 +103,7 @@ export default function BlastUI({projectData}) {
               }),
               control:(base)=>({
                 ...base,
-                height:'44px'
+                minHeight:'44px'
               }),
               placeholder:(base)=>({
                 ...base,
@@ -111,8 +111,10 @@ export default function BlastUI({projectData}) {
               }),
               valueContainer: (base) => ({
                 ...base,
-                overflow: "auto",
+                maxWidth:'50dvw',
+                overflow:'hidden',
                 height: "100%",
+          
               }),
             }}
             theme={(theme)=>({
@@ -127,18 +129,19 @@ export default function BlastUI({projectData}) {
                 isMulti={true}
            
                 name='blastSelect'
-              
+                isClearable={false}
                 onChange={handleChange}
                 options={blastOptions}
                 >
 
          </Select>
+         <Box alignContent={'end'}>
                 {(!currentSequence?.blast_job || selectedId === undefined) &&
                  <Button
             onClick={() => postData("blast_sequence", {"pid": projectData.project.id, "file_id": selected})}
             variant='contained'
             disabled={selected?.length === 0 || (selectedId === undefined && allSelectedRun) ?true:false}
-            sx={{bgcolor:blue, mx:1, minWidth:'85px'}} 
+            sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none', height:'44px'}} 
             size='small'
             
             >
@@ -148,7 +151,7 @@ export default function BlastUI({projectData}) {
                 </Button>}
                 {(currentSequence?.blast_job && !currentSequence?.blast_results) &&
                    <Button
-                   sx={{ mx:1, minWidth:'85px'}} 
+                   sx={{ mx:1, minWidth:'85px',height:'44px'}} 
                    variant='contained'
                    disabled
                      size='small'
@@ -158,7 +161,7 @@ export default function BlastUI({projectData}) {
                 }
                  {(currentSequence?.blast_job && currentSequence?.blast_results) &&
                    <Button
-                   sx={{ bgcolor:blue, mx:1, minWidth:'85px'}} 
+                   sx={{ bgcolor:blue, mx:1, minWidth:'85px',height:'44px'}} 
                    variant='contained'
                    onClick={() => handleClickOpen(currentSequence?.file_id)}
                      size='small'
@@ -166,6 +169,7 @@ export default function BlastUI({projectData}) {
                            View
                        </Button>
                 }
+                </Box>
                 </Stack>
                   
     

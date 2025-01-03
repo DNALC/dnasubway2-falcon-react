@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import "./muscle.css";
 import { Table } from 'react-bootstrap';
-import { Box, Button, IconButton, Grid, SvgIcon, Typography, Tooltip, Stack } from '@mui/material';
+import { Box, Button, IconButton, Grid, SvgIcon, Typography, Tooltip, Stack, Collapse } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';  // Import Add icon for +
 import RemoveIcon from '@mui/icons-material/Remove';  // Import Remove icon for -
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UndoIcon from '@mui/icons-material/Undo';
 import { blue } from './Colors';
-import { ZoomIn, ZoomOut } from '@mui/icons-material';
+import { TableChart, TableChartOutlined, Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
 
 function DNAIcon(props) {
   return (
@@ -158,6 +158,18 @@ export default function MuscleViewer({ projectData }) {
   const disabledStyles={ border: "1px solid grey", color:'grey', borderRadius: 1, }
   const enabledStyles={ border: `1px solid ${blue}`,color:blue, borderRadius: 1,  '&:hover': { backgroundColor: blue, color:'white' } }
   const activeStyles={backgroundColor:blue, color:'white', borderRadius:1, border: `1px solid ${blue}`, '&:hover': { backgroundColor: blue, color:'white' } }
+  const [collapsed, setCollapsed]=useState(false)
+  const handleCollapse=()=>{
+    setCollapsed((prev)=>!prev)
+  }
+  if (trimStart === -1 && trimEnd === -1) {
+  
+  let trimIcon=<ContentCutIcon />
+}
+  if (trimStart !== -1 || trimEnd !== -1){
+    let trimIcon=<UndoIcon />}
+
+  
   return (
     <Box display={'inline-block'} className="w-100">
       <Stack direction='row' gap={1}>
@@ -203,20 +215,6 @@ export default function MuscleViewer({ projectData }) {
         <DNASequenceIcon />
       </IconButton>
       </Tooltip>
-      <Tooltip title='Auto Trim'>
-
-    
-      <IconButton 
-        onClick={trimMuscle} 
-        color="primary" 
-         size='small'
-        aria-label="Trim Sequence"
-        sx={{...enabledStyles}}
-      >
-        {trimStart === -1 && trimEnd === -1 && <ContentCutIcon />}
-        {(trimStart !== -1 || trimEnd !== -1) && <UndoIcon />}
-      </IconButton> 
-       </Tooltip>
        </Stack>
       <Box className='muscle'>
           <div className="viewport">
@@ -275,11 +273,34 @@ export default function MuscleViewer({ projectData }) {
           </div>
    
     <Box>
+      <Stack direction='row' gap={1} pt={1} justifyContent={'space-between'}>
+
+  
 {similarity &&
-<Button onClick={() => document.querySelector("table#similarity").classList.toggle("d-none")}>View Sequence Similarity Table</Button>
-}
+<Box>
+<Button size='small' onClick={handleCollapse} endIcon={collapsed?<RemoveIcon/>:<AddIcon/>}>Seq. Similarity Table</Button>
+</Box>
+}   
+<Box>
+   <Button
+     onClick={trimMuscle}  
+     variant='contained'
+      size='small'
+     aria-label="Trim Sequence"
+     sx={{boxShadow:'none'}}
+     startIcon={<ContentCutIcon/>}
+    >
+      {trimStart === -1 && trimEnd === -1 ? 'Auto Trim' : 'Undo Trim'}
+     
+    </Button>
+  </Box>
+
+</Stack>
+<Collapse in={collapsed} timeout={600}>
+
+<Box pt={2}>
 {false &&
-    <Box id="similarity" className="d-none" sx={{ overflowX: 'auto', border: '1px solid #ccc', borderRadius: '4px' }}>
+    <Box id="similarity"  sx={{ overflowX: 'auto', border: '1px solid #ccc', borderRadius: '4px' }}>
       {/* Header Row */}
       <Grid container sx={{ textAlign: 'center', backgroundColor: 'grey.100' }}>
         <Grid item xs={1}>
@@ -329,7 +350,7 @@ export default function MuscleViewer({ projectData }) {
     </Box>
 }
 {similarity &&
-<Table id="similarity" responsive bordered hover size='sm' className='justify-content-center text-center d-none' style={{fontSize: '12px'}}>
+<Table id="similarity" responsive bordered hover size='sm' className='justify-content-center text-center' style={{fontSize: '12px'}}>
               <thead className='bg-100'style={{}}>
                   <tr>
                       <td>&nbsp;</td>
@@ -359,8 +380,8 @@ export default function MuscleViewer({ projectData }) {
               </tbody>
           </Table>
 }
-
-          
+</Box>
+          </Collapse>
           </Box>
       
         

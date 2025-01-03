@@ -34,16 +34,19 @@ export const rootPaths = {
   videosRoot: 'videos',
   utilitiesRoot: 'utilities',
   docRoot: 'documentation',
-  introRoot:'intro'
+  introRoot:'intro',
+  sequencesRoot:'sequences'
 };
 
 export default {
   changelog: '/changelog',
   widgets: '/widgets',
   landing: '/landing',
-  home:'/userDash',
-  signIn:'/signIn',
-  createAccount:'/createAccount',
+  home:'/user-dash',
+  signIn:'/sign-in',
+  createSequence:`/${rootPaths.sequencesRoot}/create`,
+  viewSequence:`/${rootPaths.sequencesRoot}/view`,
+  createAccount:'/create-account',
   userDash:`/${rootPaths.pagesRoot}/userDash`,
   intro:`/${rootPaths.pagesRoot}/intro`,
   starter: `/${rootPaths.pagesRoot}/starter`,

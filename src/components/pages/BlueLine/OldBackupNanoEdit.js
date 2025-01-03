@@ -1,10 +1,10 @@
 import { Box, FormControl, InputLabel, MenuItem, Select, Typography, Stack, Chip, Drawer, SvgIcon, ToggleButton, ToggleButtonGroup, createTheme, ThemeProvider, Slide, Collapse, ListItemIcon, Checkbox, ListItemText  } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { Card} from "react-bootstrap";
-import NanoFastp from "./components/NanoFastp";
-import NanoPorechop from "./components/NanoPorechop";
-import NanoMedaka from "./components/NanoMedaka";
-import NanoEditContainer from "./components/NanoEditContainer";
+import NanoFastp from "./Nanopore/NanoFastp";
+import NanoPorechop from "./Nanopore/NanoPorechop";
+import NanoMedaka from "./Nanopore/NanoMedaka";
+import NanoEditContainer from "./Nanopore/NanoEditContainer";
 import {ReactComponent as MedIcon} from './components/Icons/icon_Consensus-nano.svg';
 import {ReactComponent as PoreIcon} from './components/Icons/icon_Remove-adapters.svg';
 import { blue } from "./components/Colors";

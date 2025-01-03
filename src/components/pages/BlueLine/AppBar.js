@@ -166,7 +166,7 @@ const [loading, setLoading] = useState(true);
               {!data?.username && 
                 <Button
                 key='Sign In'
-                onClick={() => navigate('/signIn')}
+                onClick={() => navigate('/sign-in')}
                 sx={{ my: 2, mx:2, color: 'white', display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'1rem' }}
               >
                 Sign In

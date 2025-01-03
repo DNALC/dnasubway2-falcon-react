@@ -20,7 +20,7 @@ const PasteFiles = ({projectData}) => {
   return (
 
          
-<Stack direction={'column'}>
+<Stack direction={'column'} pt={2}>
             <TextareaAutosize
             minRows={5}
             maxRows={5}
@@ -34,7 +34,7 @@ const PasteFiles = ({projectData}) => {
             
                 </TextareaAutosize>        
 
-    <Box sx={{my: 2}}>
+    <Box sx={{mt: 2}}>
                    <Button
                     onClick={handleSubmit}
                     className="align-content-center " 

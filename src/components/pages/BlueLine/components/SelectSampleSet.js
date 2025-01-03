@@ -6,6 +6,8 @@ import { ArrowDownward, ArrowForward, ArrowForwardIos, BorderColor, Expand, Expa
 import Flex from "components/common/Flex.js";
 import SelectReactSelect from "./SelectReactSelect.js";
 import { blue } from "./Colors.js";
+import SelectLabel from "./SelectLabel.js";
+import InfoAlert from "./InfoAlert.js";
 
 const theme = createTheme({
     palette:{
@@ -62,7 +64,7 @@ const SelectSampleSet = ({ projectData, type }) => {
            <Card.Header className=' flex-fill pb-3'>
             <Flex direction='row' className='align-content-center flex-fill justify-content-between'>
             <Flex direction='column'>
-            <div className='h5'>Select {type !== "nanopore" ? "Sample Sets or " : ""}Reference Data</div>
+            <div className='h5'>Select Sample Sets or Reference Data</div>
             
             <Typography style={{fontSize:'.95em'}} >Select a project type to view sample sets and reference data </Typography>
                 
@@ -76,8 +78,9 @@ const SelectSampleSet = ({ projectData, type }) => {
               <SelectReactSelect projectData={projectData} type={type}></SelectReactSelect>
             
             {type==='nanopore' &&
-            <FormHelperText>Reference data will be available for MUSCLE alignment and BLAST in the Analyze step</FormHelperText> 
+            <InfoAlert>Reference data will only be available in the Analyze step</InfoAlert>
 }
+           
             
             </Card.Body>
             

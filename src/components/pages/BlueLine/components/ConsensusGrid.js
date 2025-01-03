@@ -2,7 +2,7 @@
 
 import React from "react";
 import Box from '@mui/material/Box';
-import { DataGrid, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef, useGridApiContext } from '@mui/x-data-grid';
+import { DataGridProPro, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef, useGridApiContext } from '@mui/x-data-grid-pro';
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import Flex from "components/common/Flex";
 import clsx from 'clsx';
@@ -125,18 +125,18 @@ export default function ConsensusGrid({ selectedSeq }) {
    
   <Box style={{ }} className='flex-fill'
   sx={{height:'auto', width:'100%',
-    '& .MuiDataGrid-root':{
+    '& .MuiDataGridPro-root':{
 paddingX:0,
 
     },
-    '& .MuiDataGrid-cell': {
+    '& .MuiDataGridPro-cell': {
       color: '#1a3e72',
       fontWeight: '600',
       p:0,
       m:0,
       
     },
-    '& .MuiDataGrid-columnHeader': {
+    '& .MuiDataGridPro-columnHeader': {
       color: '#1a3e72',
       fontWeight: '600',
       p:0,
@@ -148,8 +148,8 @@ paddingX:0,
       backgroundColor:'red'
     },
   }}>
-      <DataGrid  sx={{p:0, m:0,
-       '& .MuiDataGrid-root':{
+      <DataGridPro  sx={{p:0, m:0,
+       '& .MuiDataGridPro-root':{
       
 
         

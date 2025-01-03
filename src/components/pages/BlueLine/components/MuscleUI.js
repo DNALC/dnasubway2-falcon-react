@@ -97,7 +97,8 @@ export default function MuscleUI({projectData}){
         }),
         control:(base)=>({
           ...base,
-          height:'44px'
+          minHeight:'44px',
+          
         }),
         placeholder:(base)=>({
           ...base,
@@ -105,9 +106,15 @@ export default function MuscleUI({projectData}){
         }),
         valueContainer: (base) => ({
             ...base,
-            overflow: "auto",
+            maxWidth:'50dvw',
+            overflow:'hidden',
             height: "100%",
+      
         }),
+        multiValue:(base)=>({
+          ...base,
+      
+        })
       }}
       theme={(theme)=>({
         ...theme, 
@@ -117,21 +124,24 @@ export default function MuscleUI({projectData}){
         }
         
       })}
-      closeMenuOnSelect={false}
-      isMulti={true}
      
+      isMulti={true}
+     isClearable={false}
       name='muscleSelect'
       options={muscleOptions}
       onChange={handleChange}
+      closeMenuOnSelect={false}
+      closeMenuOnScroll={false}
       >
 
       </Select>
+      <Box alignContent={'end'}>
      {(!muscle_job || muscle_data) && <Button
      disabled={!minimumSeqs}
      variant='contained'
 
      onClick={() => postData("muscle_sequence", {"pid": projectData.project.id, "file_ids": selected})}
-     sx={{ mx:1, minWidth:'85px'}} >
+     sx={{ mx:1, minWidth:'85px', boxShadow:'none',height:'44px'}} >
       MUSCLE
      </Button>
      }
@@ -139,13 +149,13 @@ export default function MuscleUI({projectData}){
      <Button 
        disabled
        variant="contained"
-       sx={{mx:1, minWidth:'85px'}}
+       sx={{mx:1, minWidth:'85px',height:'44px'}}
        size="small"
      >
        Running...
      </Button>
      }
-    
+    </Box>
      </Stack> 
     <InfoAlert>
       At least 3 reads must be selected to create a MUSCLE alignment

@@ -3,8 +3,12 @@ box-sizing: inherit;
 .row-m {
   line-height: 20px;
   margin: 2px 0px;
-  font-size: min(12px, 2vw);
+  font-size: min(12px);
   white-space: nowrap;
+}
+#labels .row_m {
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
  .row_1 {
   height: 45px;
@@ -31,7 +35,7 @@ box-sizing: inherit;
 .row_1 div, .row-m div {
   display: inline-block;
   width: 1px;
-  font-size: min(12px, 2vw);
+  font-size: min(12px);
   margin: 0px 0px;
   padding:0px 0px;
   color: #F0F0F0;
@@ -136,13 +140,14 @@ div[class*="cons_"] {
 #labels {
   float: left;
   margin-right: 5px;
-  max-width: 225px;
+  max-width: 50%;
   overflow-x: auto;
   white-space: nowrap;
   margin-top: 3px;
   font-family: arial;
   font-size: 12px;
   font-weight: bold;
+  text-overflow: ellipsis;
 }
 div.viewport {
   top: 1px;

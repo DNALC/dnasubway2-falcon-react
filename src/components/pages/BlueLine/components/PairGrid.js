@@ -1,6 +1,6 @@
 import React from "react";
 import Box from '@mui/material/Box';
-import { DataGrid, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef } from '@mui/x-data-grid';
+import { DataGridPro, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef } from '@mui/x-data-grid-pro';
 import { CircularProgress, Stack } from "@mui/material";
 import { getIsRowSelected } from "material-react-table";
 
@@ -42,12 +42,12 @@ export default function PairGrid(){
     const saveSnapshot = React.useCallback(() => {
         if (apiRef?.current?.exportState && localStorage) {
           const currentState = apiRef.current.exportState();
-          localStorage.setItem('dataGridState', JSON.stringify(currentState));
+          localStorage.setItem('DataGridProState', JSON.stringify(currentState));
         }
       }, [apiRef]);
     
       React.useLayoutEffect(() => {
-        const stateFromLocalStorage = localStorage?.getItem('dataGridState');
+        const stateFromLocalStorage = localStorage?.getItem('DataGridProState');
         setInitialState(stateFromLocalStorage ? JSON.parse(stateFromLocalStorage) : {});
     
         // handle refresh and navigating away/refreshing
@@ -71,7 +71,7 @@ export default function PairGrid(){
     }
     return(
         <Box sx={{ height:'auto', width:'100%', overflowY:'scroll' }}>
-            <DataGrid 
+            <DataGridPro 
             sx={{}}
             getRowId={(row)=>row.internalId}
             keepNonExistentRowsSelected
@@ -92,7 +92,7 @@ export default function PairGrid(){
             >
                 
 
-            </DataGrid>
+            </DataGridPro>
              {display}
         </Box>
        

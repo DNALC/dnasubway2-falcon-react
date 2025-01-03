@@ -11,7 +11,6 @@ import { Chip, FormControl, Grid, Input,  InputLabel, MenuItem, Typography, Divi
 import { set } from "react-hook-form";
 import { ArrowDownward, ArrowUpward, Upcoming } from "@mui/icons-material";
 import { blue } from "./Colors.js";
-import TrimTableTest from "./TrimTableTest.js";
 import TrimComposite from "./TrimComposite.js";
 import SelectLabel from "./SelectLabel.js";
 import InfoAlert from "./InfoAlert.js";

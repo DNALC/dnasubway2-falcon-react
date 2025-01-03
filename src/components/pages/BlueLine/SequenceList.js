@@ -4,7 +4,7 @@ import Flex from "components/common/Flex";
 import React from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
 import ViewTransition from "./components/ViewTransition";
-import CollapsibleTable from "./components/CollapsibleTable";
+
 export default function SequenceList() {
 const sequences=['butterfly','bat', 'ant', 'bear', 'lion','monkey' ]
 const [checked, setChecked] = React.useState(false);

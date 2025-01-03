@@ -1,6 +1,6 @@
 import React from "react";
 import Box from '@mui/material/Box';
-import { DataGrid, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef } from '@mui/x-data-grid';
+import { DataGridPro, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef } from '@mui/x-data-grid-pro';
 
 const columns=[
 
@@ -36,7 +36,7 @@ export default function SavedSequences(){
     
     return(
 <Box sx={{ height:'auto', width: '100%' }}>
-    <DataGrid
+    <DataGridPro
     rows={rows}
     columns={columns}
     initialState={{
@@ -64,7 +64,7 @@ export default function SavedSequences(){
             {
               outline: 'none',
             },}}
-    ></DataGrid>
+    ></DataGridPro>
     {display}
 </Box>
     );

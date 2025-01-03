@@ -12,8 +12,8 @@ const CustomStepIcon = ({ icon, active }) => {
     p: 0.75,
     backgroundColor: '#0039A6', // Use active state for background color
     color: 'white',
-    width: '1.5em',
-    height: '1.5em',
+    width: '24px',
+    height: '24px',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -33,14 +33,14 @@ const theme = createTheme({
     components:{
         MuiStepContent:{
             styleOverrides:{ 
-                root:{borderLeft: '3px solid #0039A6', marginLeft:'15px'},
+                root:{borderLeft: '3px solid #0039A6', marginLeft:'17px'},
                 last:{borderLeft:'none'}
                
                 
             }},
         MuiStepConnector:{
             styleOverrides:{ 
-                root:{borderLeft: '3px solid #0039A6', marginLeft:'15px'},
+                root:{borderLeft: '3px solid #0039A6', marginLeft:'17px'},
                 horizontal:{marginLeft:0, marginTop:4},
                 lineVertical:{borderLeftWidth:0},
                 lineHorizontal:{borderColor:blue, borderWidth:3}
@@ -56,8 +56,8 @@ const theme = createTheme({
         MuiStepIcon:{
             styleOverrides:{
                 root:{
-                    width:'34px',
-                    height:'34px',
+                    width:'24px',
+                    height:'24px',
                     fill:'#0039A6'
                 }
             }

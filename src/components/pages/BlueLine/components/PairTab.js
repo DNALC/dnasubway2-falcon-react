@@ -1,17 +1,12 @@
 import React, { useContext, useState, useMemo, useRef } from "react";
 import {  AccordionCollapse, AccordionContext, Card, Col, Nav, Row, Tab, TabContainer, useAccordionButton } from "react-bootstrap";
-import ReactTextareaAutosize from "react-textarea-autosize";
-import SequencePicker from "./SequencePicker";
-import UnpairedChart from "./UnpairedChart";
-import PairedChart from "./PairedChart";
-import PairGrid from "./PairGrid";
+
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonBase, createTheme, Divider, Stack, ThemeProvider, Typography } from "@mui/material";
 import {ReactComponent as PIcon} from "./Icons/icon_Pair.svg";
 import { SvgIcon } from "@mui/material";
 import PairMRT from "./PairMRT";
 import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
-import Flex from "components/common/Flex";
-import PairsFinalMRT from "./PairsFinalMRT";
+
 import { postData } from "./FetchData.tsx";
 import { blue } from "./Colors";
 

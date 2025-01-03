@@ -105,7 +105,7 @@ const itemVariants = {
             size='large'
             variant='contained'
             sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-            onClick={() => navigate('/signIn')}
+            onClick={() => navigate('/sign-in')}
             >
             Sign In
            
@@ -115,7 +115,7 @@ const itemVariants = {
             size='large'
             variant='contained'
             sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-            onClick={() => navigate('/createAccount')}
+            onClick={() => navigate('/create-account')}
             >
            
             Create Account

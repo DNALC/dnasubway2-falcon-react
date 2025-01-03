@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  DataGrid,
+  DataGridPro,
   GridToolbar,
   GridToolbarColumnsButton,
   GridToolbarContainer,
@@ -13,7 +13,7 @@ import {
   useGridApiContext,
   useGridApiRef,
   useGridSelector,
-} from '@mui/x-data-grid';
+} from '@mui/x-data-grid-pro';
 import { getAzentaData, getAzentaFiles, postData, getData } from "./FetchData.tsx";
 import {
   Box,
@@ -230,12 +230,11 @@ export default function DNALCGrid({projectData}) {
     fontWeight:500
   }
   }}>
-    <DataGrid
-    rows={data}
-    columns={columns}
-    autoPageSize
+    <DataGridPro
+      rows={data}
+      columns={columns}
+      autoPageSize
       pagination
-      
       disableColumnMenu
       density="compact"
       disableDensitySelector
@@ -255,7 +254,7 @@ export default function DNALCGrid({projectData}) {
           position: !rowParams ? 'relative' : 'absolute',
           top: !rowParams ? 'auto' : '-9999px',
         }}
-    ></DataGrid>
+    ></DataGridPro>
     {rowParams && 
       <DetailPage projectData={projectData} rowParams={rowParams} setRowParams={setRowParams} />
     }

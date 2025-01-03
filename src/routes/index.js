@@ -194,9 +194,14 @@ import Reports from 'components/app/support-desk/reports/Reports';
 import InputMaskExample from 'components/doc-components/InputMaskExample';
 import RangeSlider from 'components/doc-components/RangeSlider';
 import ProjectIntro from 'components/pages/BlueLine/components/ProjectIntro';
-import UserDashboard from 'components/pages/BlueLine/components/UserDashboard';
-import CreateAccount from 'components/pages/BlueLine/CreateAccount';
-import SignIn from 'components/pages/BlueLine/SignIn';
+import UserDashboard from 'components/pages/user-dashboard/UserDashboard';
+
+import SignIn from 'components/pages/SignIn';
+import { CreateSequencesMain } from 'components/pages/sequences/CreateSequences/CreateSequencesMain';
+import { SequencesMain } from 'components/pages/sequences/SequencesMain';
+import { ViewSequencesMain } from 'components/pages/sequences/ViewSequencesMain';
+import CreateAccount from 'components/pages/create-account/CreateAccount';
+
 const routes = [
   {
     element: <App />,
@@ -206,12 +211,27 @@ const routes = [
         element: <Landing />
       },
       {
-        path:'createAccount',
+        path:'create-account',
         element:<CreateAccount/>
       },
       {
-        path:'signIn',
+        path:'sign-in',
         element:<SignIn/>
+      },
+      {
+        path: rootPaths.sequencesRoot,
+        element:<SequencesMain/>,
+        children:[
+         {
+          path: paths.createSequence,
+          element:<CreateSequencesMain/>
+        },
+        {
+          path: paths.viewSequence,
+          element:<ViewSequencesMain/>
+        }
+        ]
+        
       },
       {
         path: rootPaths.errorsRoot,

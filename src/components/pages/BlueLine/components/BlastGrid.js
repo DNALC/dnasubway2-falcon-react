@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect } from "react";
 import { MuscleData } from "./SampleMuscle.tsx";
-import { DataGrid } from "@mui/x-data-grid";
+
 import { Box, Button, Dialog, DialogTitle, Paper, selectClasses, Stack } from "@mui/material";
 import { Card } from "react-bootstrap";
 import Flex from "components/common/Flex.js";
