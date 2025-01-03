@@ -1,10 +1,10 @@
 import React, { useContext, useState } from "react";
 import { AccordionCollapse, AccordionContext, Button, Card, Col, ListGroup, Row, useAccordionButton } from "react-bootstrap";
 import ReactTextareaAutosize from "react-textarea-autosize";
-import SequencePicker from "./SequencePicker";
+
 import ConsensusPicker from "./ConsensusPicker";
 import Flex from "components/common/Flex";
-import ConsensusGrid from "./ConsensusGrid";
+
 import {ReactComponent as ConsIcon} from "./Icons/icon_Consensus.svg";
 import { Accordion, AccordionDetails, AccordionSummary, ThemeProvider, Typography, Box, createTheme, Stack, SvgIcon } from "@mui/material";
 import { ArrowForwardIos } from "@mui/icons-material";

@@ -7,10 +7,9 @@ import Select from 'react-select';
 import { blue } from "./Colors";
 import { useState } from 'react';
 import { Card, Form, Row, Col, Pagination, Button, ListGroup } from "react-bootstrap";
-import ConsensusChart from "./ConsensusChart";
-import ConsensusGrid from "./ConsensusGrid";
+
 import { Box, Container, FormControl, InputLabel, MenuItem } from "@mui/material";
-import ConsensusMRT from "./ConsensusMRT";
+
 import ConsensusComposite from "./ConsensusComposite";
 import SelectLabel from "./SelectLabel";
 import InfoAlert from "./InfoAlert";

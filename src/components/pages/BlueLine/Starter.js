@@ -5,7 +5,7 @@ import VerticalLinearStepper from './components/VertStepper';
 
 import Drawer from './components/Drawer';
 import { getData } from "./components/FetchData.tsx";
-import FloatingButton from "./components/FloatingButton";
+
 import AppBarMui from "./AppBar";
 import { createTheme, ThemeProvider } from "@mui/material";
 import { blue } from "./components/Colors";

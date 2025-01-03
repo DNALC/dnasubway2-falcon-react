@@ -18,10 +18,10 @@ import { Add, ArrowBack, ArrowBackIos, ArrowForward, ArrowForwardIos, KeyboardAr
 import { Link } from 'react-router-dom';
 import ProjectHeader from './ProjectHeader';
 import Drawer from './Drawer';
-import NanoSelect from '../Nanopore/NanoSelect';
-import NanoEdit from '../Nanopore/NanoEdit';
+import NanoSelect from '../nanopore/NanoSelect';
+import NanoEdit from '../nanopore/NanoEdit';
 import { blue } from './Colors';
-import FloatingButton from './FloatingButton';
+
 const theme = createTheme({
     components:{
     MuiStepContent:{

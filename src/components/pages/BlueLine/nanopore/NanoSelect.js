@@ -10,7 +10,6 @@ import Select from 'react-select';
 import { blue } from "../components/Colors";
 import SelectSampleSet from "../components/SelectSampleSet";
 import { Add, AddOutlined, FileDownloadDone, FileDownloadDoneOutlined, Remove } from "@mui/icons-material";
-import NanoSelectSets from "./NanoSelectSets";
 import NanoImport from "./NanoImport";
 
 

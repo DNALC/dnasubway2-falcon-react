@@ -1,6 +1,6 @@
 import React from "react";
 import { Card } from "react-bootstrap";
-import { postData, fixup } from "../components/FetchData.tsx";
+import { postData, fixup } from "../components/FetchData.js";
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
 
 export default function NanoEditContainer({selectedData}){

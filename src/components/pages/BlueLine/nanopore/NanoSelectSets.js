@@ -3,7 +3,7 @@ import Select from 'react-select';
 import { blue } from "../components/Colors";
 import { Card } from "react-bootstrap";
 import { Box, Button, createTheme, Stack, ThemeProvider } from "@mui/material";
-import { getData, postData } from "../components/FetchData.tsx";
+import { getData, postData } from "../components/FetchData";
 
 const theme = createTheme({
     palette:{

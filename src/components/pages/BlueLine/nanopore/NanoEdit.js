@@ -2,17 +2,19 @@ import { Box, FormControl, InputLabel, MenuItem, Select, Typography, Stack, Chip
 import DownloadIcon from '@mui/icons-material/Download';
 import React, { useEffect, useState } from "react";
 import { Card} from "react-bootstrap";
-import NanoFastp from "./NanoFastp";
-import NanoPorechop from "./NanoPorechop";
-import NanoMedaka from "./NanoMedaka";
-import NanoEditContainer from "./NanoEditContainer";
+
+
+
 import {ReactComponent as MedIcon} from '../components/Icons/icon_Consensus-nano.svg';
 import {ReactComponent as PoreIcon} from '../components/Icons/icon_Remove-adapters.svg';
 import { blue } from "../components/Colors";
-import { postData, fixup } from "../components/FetchData.tsx";
+
 import {ReactComponent as ConsIcon} from "../components/Icons/icon_Consensus.svg";
 import { FilterAlt, FilterAltOutlined, InfoOutlined, SaveAlt, Visibility, VisibilityOutlined } from "@mui/icons-material";
 import { number } from "yup";
+import NanoFastp from "./NanoFastp";
+import NanoPorechop from "./NanoPorechop";
+import NanoMedaka from "./NanoMedaka";
 
 const theme=createTheme({
     palette:{

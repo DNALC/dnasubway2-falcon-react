@@ -6,7 +6,7 @@ import ImportFiles from './components/ImportFiles';
 import SelectSampleSet from './components/SelectSampleSet';
 
 
-import NanoSelect from './Nanopore/NanoSelect';
+import NanoSelect from './nanopore/NanoSelect';
 import { Stack } from '@mui/material';
 import ViewTransition from './components/ViewTransition';
 

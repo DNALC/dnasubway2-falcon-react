@@ -1,10 +1,10 @@
 import { Box, FormControl, InputLabel, MenuItem, Select, Typography, Stack, Chip, Drawer, SvgIcon, ToggleButton, ToggleButtonGroup, createTheme, ThemeProvider, Slide, Collapse, ListItemIcon, Checkbox, ListItemText  } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { Card} from "react-bootstrap";
-import NanoFastp from "./Nanopore/NanoFastp";
-import NanoPorechop from "./Nanopore/NanoPorechop";
-import NanoMedaka from "./Nanopore/NanoMedaka";
-import NanoEditContainer from "./Nanopore/NanoEditContainer";
+import NanoFastp from "./nanopore/NanoFastp";
+import NanoPorechop from "./nanopore/NanoPorechop";
+import NanoMedaka from "./nanopore/NanoMedaka";
+import NanoEditContainer from "./nanopore/NanoEditContainer";
 import {ReactComponent as MedIcon} from './components/Icons/icon_Consensus-nano.svg';
 import {ReactComponent as PoreIcon} from './components/Icons/icon_Remove-adapters.svg';
 import { blue } from "./components/Colors";
@@ -175,7 +175,7 @@ export default function NanoEdit({ projectData }){
                          />
                        </ListItemIcon>
                        <ListItemText primary="Select All" />
-                     </MenuItem>}
+                     </MenuItem>
                 {projectData?.project?.nanopore_sequences?.map((set)=>(
                     <MenuItem key={set.nanopore_sequence_id
                         } value={set.nanopore_sequence_id}>
