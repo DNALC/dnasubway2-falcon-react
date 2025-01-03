@@ -8,9 +8,9 @@ import StepContent from '@mui/material/StepContent';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import Select from '../Select';
-import Edit from '../Edit';
-import SectionHeader from './SectionHeader';
-import Analyze from '../Analyze';
+import Edit from '../sanger/edit/Edit';
+
+import Analyze from '../sanger/analyze/Analyze';
 import { ButtonGroup, Row } from 'react-bootstrap';
 import ColorlibConnector from './StepConnector';
 import { Button, createTheme, FormControl, FormControlLabel, Radio, RadioGroup, StepButton, StepConnector, StepIcon, ThemeProvider } from '@mui/material';

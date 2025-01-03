@@ -15,7 +15,7 @@ import { fontFamily } from "@mui/system";
 //import { MRT_ToggleDensePaddingButton } from "material-react-table/dist";
 //import { motion } from "framer-motion";
 //import { Card } from "react-bootstrap";
-import { postData } from "../BlueLine/components/FetchData.tsx";
+import { postData } from "../FetchData";
 
 const colors = {
   Blue: blue,

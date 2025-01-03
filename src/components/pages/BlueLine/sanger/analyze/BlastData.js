@@ -6,27 +6,28 @@ import {
     MRT_TablePagination,
     MRT_ToolbarAlertBanner,
     useMaterialReactTable,
-    type MRT_ColumnDef,
-    type MRT_RowSelectionState,
+     MRT_ColumnDef,
+     MRT_RowSelectionState,
 } from 'material-react-table';
 import React from 'react';
-import { postData } from './FetchData.tsx';
+
 import { Box, Button, IconButton, Modal, Stack, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { blue } from './Colors.js';
+import { blue } from '../../components/Colors.js';
+import { postData } from '../../../FetchData.js';
 
 
-//example data type
-type BlastResults = {
+// //example data type
+// type BlastResults = {
 
-    accession: string;
-    bitscore: number;
-    details: string; 
-    evalue: string;
-    length: number;
-    mismatches: number;
-    sequence: string;
-};
+//     accession: string;
+//     bitscore: number;
+//     details: string; 
+//     evalue: string;
+//     length: number;
+//     mismatches: number;
+//     sequence: string;
+// };
 
 
 // const data: BlastResults[] = [
@@ -204,7 +205,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
     //should be memoized or stable
   const ref=useRef(null)
     const blastResults = projectData?.project?.sequences?.find((seq) => seq.file_id === currentId)?.blast_results || [];
-    const columns = useMemo<MRT_ColumnDef<BlastResults>[]>(
+    const columns = useMemo(
         () => [
            
              {

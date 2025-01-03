@@ -5,7 +5,7 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import React, { useEffect, useState } from "react";
 import { Card } from "react-bootstrap";
 import MyDropzone from "../components/Dropzone";
-import { getData, postData } from "../components/FetchData.tsx";
+import { getData, postData } from "../../FetchData";
 import Select from 'react-select';
 import { blue } from "../components/Colors";
 import SelectSampleSet from "../components/SelectSampleSet";

@@ -2,7 +2,7 @@ import { Box, Button, Container, Grid, Paper, RadioGroup, Stack, TextField, Them
 import Flex from "components/common/Flex";
 import React, { useEffect, useState } from "react";
 import IntroPage from "./IntroPage";
-import { getData, postData } from "./FetchData.tsx";
+import { getData, postData } from "../../FetchData";
 import IntroComponent from "./IntroComponent";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import { blue } from "./Colors";

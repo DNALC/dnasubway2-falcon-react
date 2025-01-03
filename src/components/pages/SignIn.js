@@ -3,7 +3,7 @@ import { Box, Button, createTheme, Stack, TextField, ThemeProvider, Typography }
 import Logo from "components/common/Logo";
 import { motion } from "framer-motion";
 import { darkBlue } from "./BlueLine/components/Colors";
-import { postData } from './BlueLine/components/FetchData.tsx';
+import { postData } from './FetchData';
 
 const theme=createTheme({
     components:{

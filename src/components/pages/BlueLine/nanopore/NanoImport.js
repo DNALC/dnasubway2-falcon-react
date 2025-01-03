@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Card } from "react-bootstrap";
 import { blue } from "../components/Colors";
 import SelectLabel from "../components/SelectLabel";
-import { postData } from '../components/FetchData.tsx'
+import { postData } from '../../FetchData'
 import { DriveFolderUpload } from "@mui/icons-material";
 
 const StyledFormControlLabel = styled((props) => <FormControlLabel {...props}  />)(

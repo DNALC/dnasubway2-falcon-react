@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useRef } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { postData } from "./FetchData.tsx";
+import { postData } from "../../FetchData";
 
 import {
     getIsRowSelected,
@@ -15,7 +15,7 @@ import {
 import { Box, Button, ButtonBase, Dialog, createTheme, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack, Table, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme, ThemeProvider, IconButton, FormHelperText } from '@mui/material';
 
 import Flex from 'components/common/Flex';
-import { TrimData } from './SampleTrim.tsx';
+import { TrimData } from './SampleTrim';
 import { boolean, number } from 'is_js';
 import { propTypes } from 'react-bootstrap/esm/Image.js';
 import { blue } from './Colors.js';

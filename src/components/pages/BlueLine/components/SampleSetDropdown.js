@@ -9,7 +9,7 @@ import { useEffect, useState, array, forEach } from 'react';
 import {  Col, Dropdown, DropdownButton, Form, FormCheck, Row, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import { set } from 'react-hook-form';
 import { Box, Button, Checkbox, Chip, FormControlLabel, FormGroup, p, List, ListItemButton, ListItemText } from '@mui/material';
-import { getData, postData } from "./FetchData.tsx";
+import { getData, postData } from "../../FetchData";
 
 import { blue } from './Colors.js';
 import SelectReactSelect from './SelectReactSelect.js';

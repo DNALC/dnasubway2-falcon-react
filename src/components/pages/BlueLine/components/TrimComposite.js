@@ -2,8 +2,8 @@ import React, { useCallback, useState, useEffect, useRef, createRef } from "reac
 import { Composite, CompositeItem, useCompositeStore, CompositeProvider } from "@ariakit/react"
 import { Button, Box, Stack } from "@mui/material";
 import { blue } from "./Colors.js";
-import ABIViewer from "./ABIViewer.tsx";
-import { postData } from "./FetchData.tsx";
+import ABIViewer from "./ABIViewer";
+import { postData } from "../../FetchData";
 
 export default function TrimComposite({projectData, selectedData}) {
   const composite = useCompositeStore({ focusLoop: true });

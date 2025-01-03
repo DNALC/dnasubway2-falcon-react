@@ -4,7 +4,7 @@ import { isEqual } from 'lodash';
 import VerticalLinearStepper from './components/VertStepper';
 
 import Drawer from './components/Drawer';
-import { getData } from "./components/FetchData.tsx";
+import { getData } from "../FetchData";
 
 import AppBarMui from "./AppBar";
 import { createTheme, ThemeProvider } from "@mui/material";

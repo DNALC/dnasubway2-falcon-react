@@ -2,14 +2,14 @@ import React, { createContext, useContext, useState, useMemo } from "react";
 import { AccordionCollapse, AccordionContext, Card, Col, Form, Row, useAccordionButton } from "react-bootstrap";
 import ReactTextareaAutosize from "react-textarea-autosize";
 import SequencePicker from "./SequencePicker";
-import { MuscleData } from "./SampleMuscle.tsx";
+import { MuscleData } from "./SampleMuscle";
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonBase, createTheme, Divider, Stack, ThemeProvider, Typography } from "@mui/material";
 import {ReactComponent as TIcon} from "./Icons/icons_Trim.svg";
 import { SvgIcon } from "@mui/material";
 import Flex from "components/common/Flex";
 import { ArrowDownward, ArrowForward, ArrowForwardIos, AutoAwesome, Check, ExpandMore } from "@mui/icons-material";
 import TrimComposite from "./TrimComposite";
-import { postData } from "./FetchData.tsx";
+import { postData } from "../../FetchData";
 import { blue } from "./Colors";
 const theme=createTheme({
     palette:{

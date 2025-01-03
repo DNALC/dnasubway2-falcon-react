@@ -2,7 +2,7 @@ import Flex from 'components/common/Flex'
 import React, { useCallback } from 'react'
 import { Row } from 'react-bootstrap'
 import { useDropzone } from 'react-dropzone'
-import { postData } from './FetchData.tsx'
+import { postData } from '../../FetchData'
 import cloudUpload from 'assets/img/icons/cloud-upload.svg'
 import { TextField, Box, FormHelperText, Button, Stack } from "@mui/material";
 import { CloudUpload, DriveFolderUpload, UploadFile } from '@mui/icons-material'

@@ -1,13 +1,13 @@
 import { MenuItem, Box, Button, Stack, Typography, FormControl, InputLabel, Alert, FormHelperText, Menu } from "@mui/material";
 import React, { useRef, useLayoutEffect, useEffect, useState } from "react";
 import { phylotree } from 'phylotree';
-import { blue } from "./Colors";
-import { postData } from "./FetchData.tsx";
-import "../../../../../node_modules/phylotree/dist/phylotree.css";
+import { blue } from "../../components/Colors";
+import { postData } from "components/pages/FetchData.js";
+import "../../../../../../node_modules/phylotree/dist/phylotree.css";
 import Select from 'react-select';
-import SelectLabel from "./SelectLabel";
+import SelectLabel from "../../components/SelectLabel";
 import { InfoOutlined, SaveAlt } from "@mui/icons-material";
-import InfoAlert from "./InfoAlert";
+import InfoAlert from "../../components/InfoAlert";
 
 const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
   if (!newick) {

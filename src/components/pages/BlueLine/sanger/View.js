@@ -7,7 +7,7 @@ import useAdvanceTable from 'hooks/useAdvanceTable';
 import AdvanceTableProvider from 'providers/AdvanceTableProvider';
 import React from 'react';
 import { Button, Card, Col, Form, Row } from 'react-bootstrap';
-import MyDropzone from './components/Dropzone';
+import MyDropzone from '../components/Dropzone';
 
 const columns = [
     {

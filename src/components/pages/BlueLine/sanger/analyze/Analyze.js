@@ -1,19 +1,14 @@
 import Section from "components/common/Section";
 import React, { useContext, useState } from "react";
 import { Accordion, Button, Row, Col, Card, useAccordionButton, AccordionContext, AccordionButton } from "react-bootstrap";
-import SectionHeader from "./components/SectionHeader";
-import { text } from "d3";
-import BlastUI from "./components/BlastUI";
-import MuscleViewer from './components/MuscleViewer.tsx'
-import MuscleUI from "./components/MuscleUI";
+import MuscleUI from "./MuscleUI";
 import { createTheme, Stack, SvgIcon, ThemeProvider, Typography } from "@mui/material";
-import {ReactComponent as PhyIcon} from './components/Icons/icon_Phylip.svg';
-import {ReactComponent as MusIcon} from './components/Icons/icon_Muscle.svg';
-import AnalyzeIcon from "./components/Icons/AnalyzeIcon";
-import Flex from "components/common/Flex";
-import { ArrowForwardIos } from "@mui/icons-material";
-import PhylipUI from "./components/PhylipUI";
-import { blue } from "./components/Colors";
+import {ReactComponent as PhyIcon} from '../../components/Icons/icon_Phylip.svg';
+import {ReactComponent as MusIcon} from '../../components/Icons/icon_Muscle.svg';
+import PhylipUI from "./PhylipUI";
+import BlastUI from "./BlastUI";
+import AnalyzeIcon from "../../components/Icons/AnalyzeIcon";
+import { blue } from "../../components/Colors";
 
 const theme = createTheme({
     palette:{

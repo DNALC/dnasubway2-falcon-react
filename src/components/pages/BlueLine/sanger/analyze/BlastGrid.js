@@ -1,10 +1,10 @@
 import React, { createContext, useState, useEffect } from "react";
-import { MuscleData } from "./SampleMuscle.tsx";
+import { MuscleData } from "../../components/SampleMuscle.js";
 
 import { Box, Button, Dialog, DialogTitle, Paper, selectClasses, Stack } from "@mui/material";
 import { Card } from "react-bootstrap";
 import Flex from "components/common/Flex.js";
-import Example from "./BlastData.tsx";
+import Example from "./BlastData";
 import { styled, createTheme, ThemeProvider } from '@mui/material/styles';
 import { deepPurple } from '@mui/material/colors';
 import Avatar from '@mui/material/Avatar';

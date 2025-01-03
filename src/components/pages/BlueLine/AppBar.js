@@ -15,7 +15,7 @@ import MenuItem from '@mui/material/MenuItem';
 import AdbIcon from '@mui/icons-material/Adb';
 import { Divider, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
 import { useNavigate } from 'react-router-dom';
-import { getData, postData } from "./components/FetchData.tsx";
+import { getData, postData } from "../FetchData";
 import { darkBlue } from "./components/Colors.js";
 const pages = ['Projects', 'About', 'Resources'];
 const pageLinks = {

@@ -3,7 +3,7 @@ import React, { Fragment, useEffect, useRef, useState } from "react";
 import AppBarMui from "../BlueLine/AppBar";
 import { CreateSequencesMain } from "./CreateSequences/CreateSequencesMain";
 import { Outlet } from "react-router-dom";
-import { getData } from "../BlueLine/components/FetchData.tsx";
+import { getData } from "../FetchData";
 import { darkBlue } from "../BlueLine/components/Colors";
 
 const theme = createTheme({

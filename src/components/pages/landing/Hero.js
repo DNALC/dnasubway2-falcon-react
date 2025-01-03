@@ -6,7 +6,7 @@ import dashboardDark from 'assets/img/generic/dashboard-alt-dark.png';
 import subwayMap from 'assets/img/SubwayMap.jpeg'
 import dashboard from 'assets/img/generic/dashboard-alt.jpg';
 import Section from 'components/common/Section';
-import { getData, postData } from "../BlueLine/components/FetchData.tsx";
+import { getData, postData } from "../FetchData";
 import { Col, Row } from 'react-bootstrap';
 import { Link, useNavigate, useRoutes } from 'react-router-dom';
 import { Typewriter } from 'react-simple-typewriter';

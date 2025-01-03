@@ -1,6 +1,6 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import React, { useState } from "react";
-import { postData, fixup } from "../components/FetchData.tsx";
+import { postData, fixup } from "../../FetchData";
 import { blue } from "../components/Colors.js";
 import { Close } from "@mui/icons-material";
 

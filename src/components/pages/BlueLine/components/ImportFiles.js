@@ -15,7 +15,7 @@ import { GridCloseIcon } from "@mui/x-data-grid";
 import DNALCGrid from "./DNALCGrid";
 import SavedSequences from "./SavedSequences";
 import { blue } from "./Colors";
-import { postData } from "./FetchData.tsx";
+import { postData } from "../../FetchData";
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 }));

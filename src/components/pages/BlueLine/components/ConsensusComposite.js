@@ -3,8 +3,8 @@ import {Composite, CompositeItem, useCompositeStore, CompositeProvider, Composit
 import { Box, Button, createTheme, CssBaseline, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ThemeProvider, Typography } from "@mui/material";
 import { Tab } from "react-bootstrap";
 import { blue } from "./Colors";
-import ABIViewer from "./ABIViewer.tsx";
-import { postData } from "./FetchData.tsx";
+import ABIViewer from "./ABIViewer";
+import { postData } from "../../FetchData";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 
 export default function ConsensusComposite({selectedSeq, projectData}){

@@ -6,7 +6,7 @@ import AddIcon from '@mui/icons-material/Add';  // Import Add icon for +
 import RemoveIcon from '@mui/icons-material/Remove';  // Import Remove icon for -
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UndoIcon from '@mui/icons-material/Undo';
-import { blue } from './Colors';
+import { blue } from "../../components/Colors";
 import { TableChart, TableChartOutlined, Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
 
 function DNAIcon(props) {

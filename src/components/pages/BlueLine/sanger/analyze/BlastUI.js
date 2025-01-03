@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 
-import { postData } from "./FetchData.tsx";
+
 import Select from 'react-select';
 
 import {Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, FormControl, InputLabel, MenuItem, Stack, useTheme, Typography, useMediaQuery, FormHelperText, Divider, createTheme, ThemeProvider } from "@mui/material";
-import { blue } from "./Colors";
+import { blue } from "../../components/Colors.js";
 import { Close, InfoOutlined } from "@mui/icons-material";
-import BlastData from "./BlastData.tsx";
-import SelectLabel from "./SelectLabel";
-import InfoAlert from "./InfoAlert";
+import BlastData from "./BlastData";
+import SelectLabel from "../../components/SelectLabel.js";
+import InfoAlert from "../../components/InfoAlert.js";
+import { postData } from "components/pages/FetchData.js";
 
 export default function BlastUI({projectData}) {
     const [selected, setSelected] = useState([]); 

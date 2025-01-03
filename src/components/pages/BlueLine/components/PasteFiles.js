@@ -3,7 +3,7 @@ import Flex from "components/common/Flex";
 import React, { useContext, useState }  from "react"
 import { Card, Row, Col, Form, useAccordionButton, AccordionContext, Accordion, AccordionCollapse } from "react-bootstrap"
 import { blue } from "./Colors";
-import { postData } from "./FetchData.tsx";
+import { postData } from "../../FetchData";
 
 
 const PasteFiles = ({projectData}) => {

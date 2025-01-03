@@ -15,7 +15,7 @@ import UserDashTabs from "./UserDashTabs";
 import AppBarMui from "../BlueLine/AppBar";
 import DataGridMain from "./GridUserProjects/DataGridMain";
 import { DataGridMainSeq } from "./GridUserSequences/DataGridMainSeq";
-import { getData } from "../BlueLine/components/FetchData.tsx";
+import { getData } from "../FetchData";
 
 
 

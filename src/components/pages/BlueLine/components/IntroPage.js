@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import {  ButtonGroup, Card, Col, Form, Nav, NavItem, Row, Tab, TabContainer, Tabs } from 'react-bootstrap';
 import img from 'assets/img/illustrations/authentication-corner.png';
 import { blue } from './Colors';
-import { getData, postData } from "./FetchData.tsx";
+import { getData, postData } from "../../FetchData";
 const theme = createTheme({
     components:{
 

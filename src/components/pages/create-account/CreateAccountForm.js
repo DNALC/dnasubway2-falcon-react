@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { ArrowForward, ArrowForwardIos, ArrowRight } from "@mui/icons-material";
 
-import { postData } from '../BlueLine/components/FetchData.tsx';
+import { postData } from '../FetchData';
 import Logo from "components/common/Logo";
 import country from "i18n-iso-countries";
 import enLocale from 'i18n-iso-countries/langs/en.json'

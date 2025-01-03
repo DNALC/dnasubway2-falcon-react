@@ -14,7 +14,7 @@ import {
   useGridApiRef,
   useGridSelector,
 } from '@mui/x-data-grid-pro';
-import { getAzentaData, getAzentaFiles, postData, getData } from "./FetchData.tsx";
+import { getAzentaData, getAzentaFiles, postData, getData } from "../../FetchData";
 import {
   Box,
   Button,

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { postData } from './FetchData.tsx';
+import { postData } from '../../FetchData';
 import { Box, createTheme, CssBaseline, ThemeProvider } from '@mui/material';
 
 export default function ABIViewer({ selectedData, show_trimmed = false, pos = undefined, reverse = false }) {

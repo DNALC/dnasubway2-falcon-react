@@ -2,14 +2,15 @@ import { CheckBox, Info, InfoOutlined,  } from "@mui/icons-material";
 import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput,  Stack, useMediaQuery, useTheme, Box, Typography, FormHelperText, Alert } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { FormCheck } from "react-bootstrap";
-import { postData } from "./FetchData.tsx";
+
 import { MdCheckBox } from "react-icons/md";
-import TrimButton from "./TrimButton";
-import { blue } from "./Colors";
-import MuscleViewer from "./MuscleViewer.tsx";
-import SelectLabel from "./SelectLabel.js";
+import TrimButton from "../../components/TrimButton.js";
+import { blue } from "../../components/Colors.js";
+import MuscleViewer from "./MuscleViewer.js";
+import SelectLabel from "../../components/SelectLabel.js";
 import Select from 'react-select';
-import InfoAlert from "./InfoAlert.js";
+import InfoAlert from "../../components/InfoAlert.js";
+import { postData } from "components/pages/FetchData.js";
 
 const styles= ({theme})=>({
 root:{

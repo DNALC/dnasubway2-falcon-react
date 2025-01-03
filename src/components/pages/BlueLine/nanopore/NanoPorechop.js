@@ -1,7 +1,7 @@
 import { Box, Button,  Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import React, { useState } from "react";
 import { blue } from "../components/Colors";
-import { fixup, postData } from "../components/FetchData.tsx";
+import { fixup, postData } from "../../FetchData";
 import { Close } from "@mui/icons-material";
 
 function waitForElm(selector) {

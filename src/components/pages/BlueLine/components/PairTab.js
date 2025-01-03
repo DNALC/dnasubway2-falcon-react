@@ -7,7 +7,7 @@ import { SvgIcon } from "@mui/material";
 import PairMRT from "./PairMRT";
 import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
 
-import { postData } from "./FetchData.tsx";
+import { postData } from "../../FetchData";
 import { blue } from "./Colors";
 
 const theme=createTheme({

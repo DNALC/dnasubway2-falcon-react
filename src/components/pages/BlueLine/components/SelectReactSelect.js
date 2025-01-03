@@ -2,7 +2,7 @@ import { Box, Button, FormHelperText, GlobalStyles, Stack } from "@mui/material"
 import React, { useRef, useState, useEffect } from "react";
 import Select from 'react-select';
 import { blue, darkBlue } from "./Colors";
-import { getData, postData } from "./FetchData.tsx";
+import { getData, postData } from "../../FetchData";
 import SelectLabel from "./SelectLabel";
 import AlertSnackbar from "./AlertSnackbar";
 

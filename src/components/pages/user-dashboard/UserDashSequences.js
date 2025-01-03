@@ -5,7 +5,7 @@
 // import { KeyboardArrowRight } from "@mui/icons-material";
 // import { motion } from "framer-motion";
 // import { Card } from "react-bootstrap";
-// import { getData } from "../BlueLine/components/FetchData.tsx";
+// import { getData } from "../BlueLine/components/FetchData";
 
 
 

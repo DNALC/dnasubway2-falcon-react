@@ -2,9 +2,11 @@ import { Box, Button, Collapse, createTheme, Stack, ThemeProvider, ToggleButton,
 import React, { createContext, useContext, useState } from "react";
 import { Card } from "react-bootstrap";
 import { blue } from "./Colors";
-import ABIViewer from "./ABIViewer.tsx";
+
 import { Notes, SsidChart, WarningAmber } from "@mui/icons-material";
-import { postData } from "./FetchData.tsx";
+import { postData } from "../../FetchData";
+import ABIViewer from "./ABIViewer";
+
 const mainTheme=createTheme({
   palette:{
     primary:{
