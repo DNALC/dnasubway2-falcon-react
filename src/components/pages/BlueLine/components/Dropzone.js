@@ -45,7 +45,10 @@ function MyDropzone({directory = false, projectData}) {
             console.log(fileContents);
         }
     }, []);
-    const { acceptedFiles, getRootProps, getInputProps } = directory ? useDropzone({onDrop, useFsAccessApi: false}) : useDropzone({onDrop});
+    const dropzoneOptions = directory
+        ? { onDrop, useFsAccessApi: false }
+        : { onDrop };
+    const { acceptedFiles, getRootProps, getInputProps } = useDropzone(dropzoneOptions);
 
     const files = acceptedFiles.map(file => (
         <li key={file.path}>

@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import { DataGridPro, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef } from '@mui/x-data-grid-pro';
+import { getData, postData } from "components/pages/FetchData";
 
 const columns=[
 
@@ -28,16 +30,36 @@ function CustomToolBar(){
         </GridToolbarContainer>
     )
 }
-export default function SavedSequences(){
-    const [display, setDisplay] = React.useState('');
+export default function SavedSequences({projectData}){
+  const [sequenceRepositoryFiles, setSequenceRepositoryFiles] = useState(null);
+  const [selectedDataFiles, setSelectedDataFiles] = useState([]);
+  useEffect(() => {
+    const fetchData = async () => {
+      const sequenceFiles = await getData("get_sequence_repository_datafiles", {"user_id": projectData?.project?.uid});
+      const dataFiles = sequenceFiles["sequence_repository_datafiles"];
+      setSequenceRepositoryFiles(dataFiles.map(item => ({
+        title: item.name,
+        date: new Date(item.created),
+        id: item.datafile_id
+      })));
+    }
+    fetchData(); 
+  }, []);
+    const [display, setDisplay] = useState('');
     const handleRowClick= (params) => {
         setDisplay(params.row.id)
-    }
+    };
+    const handleSelectionChange = (ids) => {
+      setSelectedDataFiles(ids);
+    };
+    const handleDuplicateSequences = () => {
+      postData("duplicate_datafiles", {"datafile_id": selectedDataFiles, "pid": projectData?.project?.id});
+    };
     
     return(
 <Box sx={{ height:'auto', width: '100%' }}>
     <DataGridPro
-    rows={rows}
+    rows={sequenceRepositoryFiles || rows}
     columns={columns}
     initialState={{
         filter: {
@@ -52,6 +74,7 @@ export default function SavedSequences(){
       density="compact"
       disableDensitySelector
       onRowClick={handleRowClick}
+      onRowSelectionModelChange={handleSelectionChange}
       slots={{ toolbar: CustomToolBar }}
       slotProps={{
         toolbar: {
@@ -66,6 +89,11 @@ export default function SavedSequences(){
             },}}
     ></DataGridPro>
     {display}
+    <Button onClick={handleDuplicateSequences}
+  sx={{mb:2}}
+  >
+Add to Project
+  </Button>
 </Box>
     );
 }

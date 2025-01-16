@@ -7,6 +7,7 @@ import RemoveIcon from '@mui/icons-material/Remove';  // Import Remove icon for 
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UndoIcon from '@mui/icons-material/Undo';
 import { blue } from "../../components/Colors";
+import { postData } from "components/pages/FetchData.js";
 import { TableChart, TableChartOutlined, Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
 
 function DNAIcon(props) {
@@ -56,19 +57,13 @@ function DNASequenceIcon(props) {
 export default function MuscleViewer({ projectData }) {
   const data = projectData?.project?.muscle_data ?? undefined;
   const job = projectData?.project?.muscle_job ?? undefined;
-  if (job && !data) {
-    return '';
-  }
-  else if (!data) {
-    return '';
-  }
 
   // State for bar width
   const [barWidth, setBarWidth] = useState(1);
   const [removeBg, setRemoveBg] = useState(false);
 
-  const [trimStart, setTrimStart] = useState(-1);
-  const [trimEnd, setTrimEnd] = useState(-1);
+  const [trimStart, setTrimStart] = useState(data.left_trim ? data.left_trim : -1);
+  const [trimEnd, setTrimEnd] = useState(data.right_trim ? data.right_trim : -1);
   // Function to handle the + button click
   const increaseBarWidth = () => {
     if (barWidth === 12) {
@@ -104,15 +99,13 @@ export default function MuscleViewer({ projectData }) {
     setRemoveBg(true);
   };
 
-  const sequenceData = data.sequences;
+  const sequenceData = data?.sequences;
   const trimMuscle = () => {
+    let firstIndex = -1;
+    let lastIndex = -1;
+    const keys = Object.keys(sequenceData);
+    const length = sequenceData[keys[0]].length;
     if (trimStart === -1 && trimEnd === -1) {
-      const keys = Object.keys(sequenceData);
-      const length = sequenceData[keys[0]].length;
-
-      let firstIndex = -1;
-      let lastIndex = -1;
-
       for (let i = 0; i < length; i++) {
         if (keys.every(key => sequenceData[key][i] !== "-")) {
             if (firstIndex === -1) firstIndex = i; // Set firstIndex
@@ -123,38 +116,43 @@ export default function MuscleViewer({ projectData }) {
         setTrimStart(firstIndex);
       }
       if (lastIndex > -1) {
-        setTrimEnd(lastIndex);
+        setTrimEnd(length - lastIndex - 1);
       }
     } else {
       setTrimStart(-1);
       setTrimEnd(-1);
+    }
+    if (firstIndex > 0 || lastIndex > 0) {
+      postData("trim_muscle_alignment", {left_trim: firstIndex, right_trim: length - lastIndex - 1, muscle_data_id: data.id});
+    } else {
+      postData("undo_muscle_trim", {muscle_data_id: data.id});
     }
   };
 
   function adjustSequenceReads(sequenceReads, trimStart, trimEnd) {
     return sequenceReads.map((read) => {
       const start = trimStart > -1 ? trimStart : 0;
-      const end = trimEnd > -1 ? trimEnd + 1 : read.length;
+      const end = trimEnd > -1 ? read.length - trimEnd : read.length;
       return read.slice(start, end);
     });
   }
 
   const sequenceNames = Object.keys(sequenceData);
   const sequenceReads = adjustSequenceReads(Object.values(sequenceData), trimStart, trimEnd);
-  const conservations = data.conservations.slice();
-  const variations = data.variations.slice();
-  const consensus = data.consensus.split("");
+  const conservations = data?.conservations.slice();
+  const variations = data?.variations.slice();
+  const consensus = data?.consensus.split("");
   if (trimStart > -1 || trimEnd > -1) {
     const start = trimStart > -1 ? trimStart : 0;
-    const end = trimEnd > -1 ? trimEnd + 1 : consensus.length;
-    consensus.splice(end);
-    consensus.splice(0, start);
-    conservations.splice(end);
-    conservations.splice(0, start);
-    variations.splice(end);
-    variations.splice(0, start);
+    const end = trimEnd > -1 ? consensus?.length - trimEnd : consensus?.length;
+    consensus?.splice(end);
+    consensus?.splice(0, start);
+    conservations?.splice(end);
+    conservations?.splice(0, start);
+    variations?.splice(end);
+    variations?.splice(0, start);
   }
-  const similarity = data.similarity;
+  const similarity = data?.similarity;
   const disabledStyles={ border: "1px solid grey", color:'grey', borderRadius: 1, }
   const enabledStyles={ border: `1px solid ${blue}`,color:blue, borderRadius: 1,  '&:hover': { backgroundColor: blue, color:'white' } }
   const activeStyles={backgroundColor:blue, color:'white', borderRadius:1, border: `1px solid ${blue}`, '&:hover': { backgroundColor: blue, color:'white' } }
@@ -169,6 +167,12 @@ export default function MuscleViewer({ projectData }) {
   if (trimStart !== -1 || trimEnd !== -1){
     let trimIcon=<UndoIcon />}
 
+  if (job && !data) {
+    return '';
+  }
+  else if (!data) {
+    return '';
+  }
   
   return (
     <Box display={'inline-block'} className="w-100">

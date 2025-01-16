@@ -8,9 +8,6 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
     return complements[a] || a;
   }
   const usedFid = selectedData ? selectedData.file_id : undefined;
-  if (!usedFid) {
-    return "";
-  }
   const start = selectedData ? selectedData.trim_start : 0;
   const end = selectedData ? selectedData.trim_end : 0;
   const offset = pos < 3 ? 3 - pos : 0;
@@ -384,13 +381,18 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
       setDat(dat);
       setLoading(false);
     }
-    fetchABIData();
+    if (usedFid) {
+      fetchABIData();
+    }
   }, []);
   useEffect(() => {
     if (dat && "seq_display_id" in dat) {
         prepareDraw();
     }
   }, [dat]);
+  if (!usedFid) {
+    return "";
+  }
   if (loading) {
     return <div>Loading...</div>;
   }

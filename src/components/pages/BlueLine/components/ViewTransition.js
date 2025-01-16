@@ -272,11 +272,11 @@ export default function ViewTransition({projectData}) {
       </Button>
       <Button
       size="small"
-      sx={{ width:'100px', fontWeight:currentView==='graph'? 600:'', border:currentView==='graph'? `1px solid ${blue}`:'none', textWrap:'nowrap'}}
+      sx={{ width:'100px', textWrap:'nowrap', whiteSpace: 'normal'}}
       onClick={()=>{
-        postData("toggle_visibility", {"datafile_id": selectedData.file_id})
+        postData("toggle_sequence_repository", {"datafile_id": selectedData.file_id})
       }}>
-      Toggle Visibilibity
+      {selectedData.in_sequence_repository ? 'Remove from Sequence Repository' : 'Add to Sequence Repository'}
       </Button>
       </Stack>
     )

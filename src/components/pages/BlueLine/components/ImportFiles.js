@@ -491,7 +491,7 @@ sx={{
 <CloseOutlined></CloseOutlined>
 </IconButton>
 <DialogContent >
-<SavedSequences></SavedSequences>
+<SavedSequences projectData={projectData}></SavedSequences>
 </DialogContent>
 <DialogActions >
   <Button onClick={handleClose2}

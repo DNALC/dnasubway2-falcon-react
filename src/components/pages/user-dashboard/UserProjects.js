@@ -77,7 +77,7 @@ function ProjectsTable({projects}) {
   };
 
   const handleDeleteClick = async (row) => {
-    if (confirm("Are you sure you want to delete this project?")) {
+    if (window.confirm("Are you sure you want to delete this project?")) {
       const response = await postData("remove_project", { pid: row.original.id });
       if (response.success === "Project deleted successfully") {
         const updatedData = projectData.filter((project) => project.id !== row.original.id);

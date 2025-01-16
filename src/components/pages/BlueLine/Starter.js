@@ -45,23 +45,23 @@ const Starter = () => {
     setLoading(false);
     fetchDataTimeoutId.current = setTimeout(fetchData, 2000);
   };
-  if (pid) {
-      useEffect(() => {
+  useEffect(() => {
+      if (pid) {
         // Fetch data initially
         fetchData();
 
         // Cleanup timeout on component unmount
         return () => clearTimeout(fetchDataTimeoutId.current);
-      }, []);
-      if (loading) {
-        return <div>Loading...</div>;
       }
-      if (data && data.error) {
-        return <div>Error: {data.error}</div>;
-      }
-      if (data && "status" in data && data.status === "error") {
-        return <div>Error: {"message" in data ? data.message : "unknown error"}</div>;
-      }
+  }, []);
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+  if (data && data.error) {
+    return <div>Error: {data.error}</div>;
+  }
+  if (data && "status" in data && data.status === "error") {
+    return <div>Error: {"message" in data ? data.message : "unknown error"}</div>;
   }
   return (
     <div>

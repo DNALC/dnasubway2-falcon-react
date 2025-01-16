@@ -7,7 +7,6 @@ import {
     MRT_ToolbarAlertBanner,
     useMaterialReactTable,
      MRT_ColumnDef,
-     MRT_RowSelectionState,
 } from 'material-react-table';
 import React from 'react';
 
@@ -264,7 +263,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
         ],
         [],
     );
-    const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({});
+    const [rowSelection, setRowSelection] = useState({});
     
     const table = useMaterialReactTable({
         columns,

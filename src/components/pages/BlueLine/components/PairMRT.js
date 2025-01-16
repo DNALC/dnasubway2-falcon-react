@@ -215,7 +215,7 @@ Cancel
 </Dialog>
         );
     }
-    const pairData=projectData?.project?.sequences?.map((seq) => {seq}) 
+    const pairData=projectData?.project?.sequences?.map((seq) => seq)
     const [directions, setDirections] = useState({}) 
     useEffect(() => {
       // Create a new directions object based on the current `data`

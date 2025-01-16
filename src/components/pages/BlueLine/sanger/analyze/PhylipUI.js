@@ -10,9 +10,6 @@ import { InfoOutlined, SaveAlt } from "@mui/icons-material";
 import InfoAlert from "../../components/InfoAlert";
 
 const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
-  if (!newick) {
-    return "";
-  }
   const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
 
   // Update vw when window is resized
@@ -47,8 +44,8 @@ const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
     if (window.TidyTree && treeContainerRef.current) {
       try {
         if (newick) {
-          d3.select(treeContainerRef.current).selectAll('*').remove();
-          tidyTreeInstance = new TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8 });
+          window.d3.select(treeContainerRef.current).selectAll('*').remove();
+          tidyTreeInstance = new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8 });
           if (sampleRoot) {
               const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
               /*console.log("NodeGUIDs");
@@ -66,7 +63,7 @@ const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
     // Cleanup function to remove TidyTree on unmount
     return () => {
       if (treeContainerRef.current) {
-        d3.select(treeContainerRef.current).selectAll('*').interrupt();
+        window.d3.select(treeContainerRef.current).selectAll('*').interrupt();
         treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
         tidyTreeInstance = null; // Clean up any instance
       }
@@ -181,6 +178,9 @@ const handleOpenMenu=(event)=>{
 const handleCloseMenu=()=>{
   setAnchorEl(null);
 };
+if (!newick) {
+  return "";
+}
 return (
     <div> 
       <Stack direction={'column'} justifyContent={'space-between'}>
@@ -451,7 +451,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
   defaultType={'weighted'} 
   sampleRoot={phylipNJOutgroup} /></Box>
   </Stack>}
-	{scriptsLoaded &&  false && <div id="NJTreeContainer" ref={NJTreeContainer} />}
+	{scriptsLoaded &&  false && <div id="NJTreeContainer" />}
         </Stack>
         <Stack width='100%'>
         <div className="h5 py-2">PHYLIP ML</div>
@@ -523,7 +523,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
         totalSequences={Object.keys(muscleData?.sequences)?.length} 
         sampleRoot={phylipMLOutgroup}
         defaultType={'weighted'} />}
-	      {scriptsLoaded && false && <div id="MLTreeContainer" ref={MLTreeContainer} />}
+	      {scriptsLoaded && false && <div id="MLTreeContainer" />}
         </Stack>
 </Stack>
 )}

@@ -8,39 +8,36 @@ import { postData } from "../../FetchData";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 
 export default function ConsensusComposite({selectedSeq, projectData}){
-    if (!selectedSeq) {
-        return "";
-    }
     const [leftTrim, setLeftTrim] = useState(0);
     const [rightTrim, setRightTrim] = useState(0);
     const [forwardPosition, setForwardPosition] = useState(null);
     const [reversePosition, setReversePosition] = useState(null);
   const forwardArray = useMemo(() => {
-    let arr = selectedSeq.forward_align.split('');
-    if (selectedSeq.trim_start > 0) {
+    let arr = selectedSeq?.forward_align.split('');
+    if (selectedSeq?.trim_start > 0) {
         arr.splice(0, selectedSeq.trim_start);
     }
-    if (selectedSeq.trim_end > 0) {
+    if (selectedSeq?.trim_end > 0) {
         arr.splice(selectedSeq.trim_end - selectedSeq.trim_start);
     }
     return arr;
-  }, [selectedSeq.forward_align, selectedSeq.trim_start, selectedSeq.trim_end]);
+  }, [selectedSeq?.forward_align, selectedSeq?.trim_start, selectedSeq?.trim_end]);
 
   const reverseArray = useMemo(() => {
-    let arr = selectedSeq.reverse_align.split('');
-    if (selectedSeq.trim_start > 0) {
+    let arr = selectedSeq?.reverse_align.split('');
+    if (selectedSeq?.trim_start > 0) {
         arr.splice(0, selectedSeq.trim_start);
     }
-    if (selectedSeq.trim_end > 0) {
+    if (selectedSeq?.trim_end > 0) {
         arr.splice(selectedSeq.trim_end - selectedSeq.trim_start);
     }
     return arr;
-  }, [selectedSeq.reverse_align, selectedSeq.trim_start, selectedSeq.trim_end]);
+  }, [selectedSeq?.reverse_align, selectedSeq?.trim_start, selectedSeq?.trim_end]);
 
-  const consensusArray = useMemo(() => selectedSeq.sequence.split(''), [selectedSeq.sequence]);
-  const forwardSeq = useMemo(() => projectData?.project?.sequences?.find(sequence => sequence.file_id === selectedSeq.forward_file_id), [projectData, selectedSeq.forward_file_id]);
+  const consensusArray = useMemo(() => selectedSeq?.sequence.split(''), [selectedSeq?.sequence]);
+  const forwardSeq = useMemo(() => projectData?.project?.sequences?.find(sequence => sequence.file_id === selectedSeq?.forward_file_id), [projectData, selectedSeq?.forward_file_id]);
 
-  const reverseSeq = useMemo(() => projectData?.project?.sequences?.find(sequence => sequence.file_id === selectedSeq.reverse_file_id), [projectData, selectedSeq.reverse_file_id]);
+  const reverseSeq = useMemo(() => projectData?.project?.sequences?.find(sequence => sequence.file_id === selectedSeq?.reverse_file_id), [projectData, selectedSeq?.reverse_file_id]);
 
   const composite= useCompositeStore({focusLoop:true})
   const state=useStoreState(composite)
@@ -292,6 +289,9 @@ export default function ConsensusComposite({selectedSeq, projectData}){
     ))
   ), [consensusArray]);
 
+  if (!selectedSeq) {
+    return "";
+  }
   return(
         <ThemeProvider theme={buttonTheme}>
         <Box my={2}>   <CompositeProvider>
