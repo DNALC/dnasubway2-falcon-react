@@ -103,7 +103,7 @@ export async function getData(url, jsonData) {
   }
 }
 let cachedCsrfToken = null;
-async function getCSRF(): string {
+async function getCSRF() {
   if (cachedCsrfToken) {
     return cachedCsrfToken;
   }
