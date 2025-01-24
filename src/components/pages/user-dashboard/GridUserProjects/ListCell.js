@@ -29,15 +29,15 @@ function CardTitle(props){
 
       
        <Link 
-        href={`starter${params.row.id ? "?pid=" + params.row.id : ""}`} // Use href for navigation
-        style={{
-          textDecoration: "underline",
-          color: "inherit",
-          width: "fit-content",
-          display: "block",
-          fontWeight:'500',
-          fontFamily:'poppins',
-        }}
+         href={`../pages/starter${params.row.id ? "?pid=" + params.row.id : ""}`}
+         style={{
+           textDecoration: "underline",
+           color: "inherit",
+           width: "100%",
+           display: "block",
+           fontWeight:'500',
+           fontFamily:'poppins',
+         }}
         {...other}>
       
 
@@ -103,7 +103,7 @@ export default function ListCell(props){
          direction={'row'}
          gap={1.5}
          alignItems="center"
-         sx={{ height: '100%' , width:'100%'}}
+        
          >
           <ProjectIcon type={params.row.type} seqType={params.row.seqType}></ProjectIcon>
        

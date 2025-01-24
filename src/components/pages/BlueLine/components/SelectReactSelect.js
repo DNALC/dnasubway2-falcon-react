@@ -114,7 +114,7 @@ export default function SelectReactSelect({projectData, type}){
     label: item.name
   })) : [];
 
-  console.log(refData, nanoData, selectedType);
+  // console.log(refData, nanoData, selectedType);
   const groupedOptions=[
     {
         label:'Sample Sets',

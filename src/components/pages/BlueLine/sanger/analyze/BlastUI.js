@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 
 import Select from 'react-select';
@@ -10,8 +10,10 @@ import BlastData from "./BlastData";
 import SelectLabel from "../../components/SelectLabel.js";
 import InfoAlert from "../../components/InfoAlert.js";
 import { postData } from "components/pages/FetchData.js";
+import { ProjectDataContext } from "../../Starter.js";
 
-export default function BlastUI({projectData}) {
+export default function BlastUI() {
+    const {projectData}=useContext(ProjectDataContext)
     const [selected, setSelected] = useState([]); 
     const theme=useTheme();
    
@@ -48,8 +50,23 @@ export default function BlastUI({projectData}) {
     
 
       };
+      const [opts, setOpts]= useState([])
       const filteredSequences = projectData?.project?.sequences?.filter((seq) => !seq.consensus_id && seq.sequence);
-      const blastOptions=filteredSequences ? filteredSequences.map((item)=>({ value: item.file_id, label: item.display_name })) : {};
+  
+     
+   
+      const blastOptions=filteredSequences ? filteredSequences.map((item)=>({ value: item.file_id, label: item.display_name, source: item.source })) : {};
+      const refOptions=blastOptions?.filter((item)=>item.source==='reference');
+      const sampleOptions=blastOptions?.filter((item)=>item.source==='sample');
+      const importOptions=blastOptions?.filter((item)=>item.source==='import');
+      const nanoporeOptions=blastOptions?.filter((item)=>item.source==='nanopore');
+      const consensusOptions=blastOptions?.filter((item)=>item.source==='consensus');
+      const uploadOptions=blastOptions?.filter((item)=>item.source==='upload');
+      const boldOptions=blastOptions?.filter((item)=>item.source==='bold');
+      const genbankOptions=blastOptions?.filter((item)=>item.source==='genbank');
+      const groupedOptions=[{label: 'Imported', options:importOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Bold', options:boldOptions} ]
+     
+   
       const selectedId = selected?.length === 1 ? selected[0] : undefined;
       const allSelectedRun = selected && selected?.length > 0
         ? selected.every(id => {
@@ -131,7 +148,7 @@ export default function BlastUI({projectData}) {
                 name='blastSelect'
                 isClearable={false}
                 onChange={handleChange}
-                options={blastOptions}
+                options={groupedOptions}
                 >
 
          </Select>

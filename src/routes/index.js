@@ -77,7 +77,7 @@ import DarkMode from 'components/documentation/DarkMode';
 import Plugins from 'components/documentation/Plugins';
 import Styling from 'components/documentation/Styling';
 import DesignFile from 'components/documentation/DesignFile';
-import Starter from 'components/pages/BlueLine/Starter';
+import {Starter} from 'components/pages/BlueLine/Starter';
 import AnimatedIcons from 'components/doc-components/AnimatedIcons';
 import DatePicker from 'components/doc-components/DatePicker';
 import FontAwesome from 'components/doc-components/FontAwesome';
@@ -201,6 +201,9 @@ import { CreateSequencesMain } from 'components/pages/sequences/CreateSequences/
 import { SequencesMain } from 'components/pages/sequences/SequencesMain';
 import { ViewSequencesMain } from 'components/pages/sequences/ViewSequencesMain';
 import CreateAccount from 'components/pages/create-account/CreateAccount';
+import { ProjectsMain } from 'components/pages/user-dashboard/projects-page/ProjectsMain';
+import { dashboardRoutes } from './siteMaps';
+import { UserDashDefault } from 'components/pages/user-dashboard/UserDashDefault';
 
 const routes = [
   {
@@ -217,6 +220,20 @@ const routes = [
       {
         path:'sign-in',
         element:<SignIn/>
+      },
+      {
+        path:rootPaths.dashboardRoot,
+        element:<UserDashboard/>,
+        children:[
+          {
+            index:true,
+            element:<UserDashDefault/>
+          },
+          {
+            path: paths.projects,
+            element:<ProjectsMain/>,
+          }
+        ]
       },
       {
         path: rootPaths.sequencesRoot,
@@ -364,39 +381,39 @@ const routes = [
             index: true,
             element: <Dashboard />
           },
-          {
-            path: rootPaths.dashboardRoot,
-            children: [
-              {
-                path: paths.analytics,
-                element: <Analytics />
-              },
-              {
-                path: paths.crm,
-                element: <Crm />
-              },
-              {
-                path: paths.saas,
-                element: <Saas />
-              },
-              {
-                path: paths.ecommerce,
-                element: <Ecommerce />
-              },
-              {
-                path: paths.lms,
-                element: <Lms />
-              },
-              {
-                path: paths.projectManagement,
-                element: <ProjectManagement />
-              },
-              {
-                path: paths.supportDesk,
-                element: <SupportDesk />
-              }
-            ]
-          },
+          // {
+          //   path: rootPaths.dashboardRoot,
+          //   children: [
+          //     {
+          //       path: paths.analytics,
+          //       element: <Analytics />
+          //     },
+          //     {
+          //       path: paths.crm,
+          //       element: <Crm />
+          //     },
+          //     {
+          //       path: paths.saas,
+          //       element: <Saas />
+          //     },
+          //     {
+          //       path: paths.ecommerce,
+          //       element: <Ecommerce />
+          //     },
+          //     {
+          //       path: paths.lms,
+          //       element: <Lms />
+          //     },
+          //     {
+          //       path: paths.projectManagement,
+          //       element: <ProjectManagement />
+          //     },
+          //     {
+          //       path: paths.supportDesk,
+          //       element: <SupportDesk />
+          //     }
+          //   ]
+          // },
           {
             path: rootPaths.appsRoot,
             children: [

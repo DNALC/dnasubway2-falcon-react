@@ -1,7 +1,7 @@
 import { Box, Button,  Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import React, { useState } from "react";
-import { blue } from "../components/Colors";
-import { fixup, postData } from "../../FetchData";
+import { blue } from "../../components/Colors";
+import { fixup, postData } from "../../../FetchData";
 import { Close } from "@mui/icons-material";
 
 function waitForElm(selector) {
@@ -27,6 +27,7 @@ function waitForElm(selector) {
 
 export default function NanoPorechop({projectData, selected}){
     const selectedId = selected && selected.length === 1 ? selected[0] : undefined;
+
     const allSelectedRun = selected && selected.length > 0
       ? selected.every(id => {
         const selection = projectData?.project?.nanopore_sequences.find(itm => itm.nanopore_sequence_id === id);

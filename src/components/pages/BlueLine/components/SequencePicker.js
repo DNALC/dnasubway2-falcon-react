@@ -64,7 +64,11 @@ const scrollRef=useRef();
     
 }
 const filteredSequences=projectData?.project?.sequences?.filter((seq) => seq.read_type === "F" || seq.read_type === "R");
-const trimOptions=filteredSequences.map((item) => ({ value: item.file_id, label: item.display_name}));
+const trimOptions=filteredSequences.map((item) => ({ value: item.file_id, label: item.display_name, source: item.source}));
+const refOptions=trimOptions?.filter((item)=>item.source==='reference');
+const sampleOptions=trimOptions?.filter((item)=>item.source==='sample');
+const importOptions=trimOptions?.filter((item)=>item.source==='import');
+const groupedOptions=[{label: 'Imported', options:importOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions} ]
 
 
 function TrimPicker({projectData}){
@@ -95,7 +99,7 @@ function TrimPicker({projectData}){
                 }
                 
               })}
-              options={trimOptions}
+              options={groupedOptions}
             
               name='trim'
               onChange={handleChange}

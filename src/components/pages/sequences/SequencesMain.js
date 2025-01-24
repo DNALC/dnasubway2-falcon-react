@@ -36,7 +36,7 @@ export function SequencesMain(){
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchData = async () => {
-      const data = await getData("get_public_datafiles", {"user_id": 3});
+      const data = await getData("get_sequence_repository_datafiles", {"user_id": 3});
       setPublicData(data);
       setLoading(false); 
     };

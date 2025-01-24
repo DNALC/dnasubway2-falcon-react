@@ -11,15 +11,7 @@ import { DetailsDrawer } from "./DetailsDrawer";
 import { blue } from "../../BlueLine/components/Colors";
 import { ActionDrawer } from "./ActionDrawer";
 
-export default function DataGridMain({props, projects}){
 
-    const theme = useTheme();
-    const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
-    const isListView=isBelowMd;
-
-    const apiRef= useGridApiRef();
-    const  [loading, setLoading] = useState(false);
-  
 const mainTheme=createTheme({
   palette:{
     primary:{
@@ -89,12 +81,23 @@ const mainTheme=createTheme({
     }
   }
 
-})
+});
+export default function DataGridMain({props, projects}){
+
+    const theme = useTheme();
+    const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
+    const isListView=isBelowMd;
+
+    const apiRef= useGridApiRef();
+    const  [loading, setLoading] = useState(true);
+  
+
 
     const [projectData, setProjectData] = useState([]);
     const [rowModesModel, setRowModesModel]=useState({})
     useEffect(() => {
         if (projects?.projects) {
+    
           const mappedProjects = projects.projects.map((item) => ({
             type:
               item.project_type === "PHY"
@@ -114,6 +117,7 @@ const mainTheme=createTheme({
               'Private'
           }));
           setProjectData(mappedProjects);
+          setLoading(false);
         }
       }, [projects])
     
@@ -176,9 +180,10 @@ const mainTheme=createTheme({
                 renderCell:(params)=>{
                     return(
                         
-                        
+                     
                           <Link 
-                            href={`starter${params.row.id ? "?pid=" + params.row.id : ""}`} // Use href for navigation
+                          
+                            href={`../pages/starter${params.row.id ? "?pid=" + params.row.id : ""}`}
                             style={{
                               textDecoration: "underline",
                               color: "inherit",
@@ -188,7 +193,7 @@ const mainTheme=createTheme({
                               fontFamily:'poppins',
                             }}>
                                 {params.value}
-                                </Link>
+                            </Link>
                             
                      
                     );
@@ -331,7 +336,7 @@ return(
     <Fragment>
       <ThemeProvider theme={mainTheme}>
         <CssBaseline/>
-        <div style={{maxWidth:'100%', height:'600', display:'flex', flexDirection:'column'}}>
+        <div style={{width:'100%', height:'400px'}}>
 
             <DataGridPro
             apiRef={apiRef}
@@ -347,6 +352,7 @@ return(
             slots={{toolbar:Toolbar}}
             rowSelection={false}
             editMode="row"
+            autoPageSize
             slotProps={{
               
               toolbar:{
@@ -364,11 +370,7 @@ return(
                 sorting:{
                   sortModel:[{field:'date', sort:'desc'}]
                 },
-                pagination:{
-                  paginationModel:{
-                    pageSize: 10,
-                  }
-                }
+                
             }}
             sx={{
     
@@ -399,7 +401,7 @@ return(
             
             </DataGridPro>
             <DetailsDrawer
-               mainTheme
+               
         
                open={overlayState.overlay === 'details'}
                params={overlayState.params}

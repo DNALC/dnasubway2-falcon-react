@@ -1,7 +1,8 @@
 import { Alert, Button, Snackbar } from "@mui/material";
 import React from "react";
 
-export default function AlertSnackbar({severity, children, open, setOpen, keyValue}){
+export default function AlertSnackbar(props){
+  const {severity, children, open, setOpen, keyValue}=props
 //severity options are success, warning, error, info
     // const [open, setOpen] = React.useState(false);
 

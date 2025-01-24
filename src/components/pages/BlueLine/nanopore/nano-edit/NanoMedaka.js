@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Box, Button,ButtonGroup,Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton,Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
-import { fixup, postData } from "../../FetchData";
-import { blue } from "../components/Colors.js";
+import { fixup, postData } from "../../../FetchData";
+import { blue } from "../../components/Colors.js";
 import { Close } from "@mui/icons-material";
 import igv from "igv/dist/igv.esm.min.js";
 

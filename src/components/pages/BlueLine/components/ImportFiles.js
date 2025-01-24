@@ -16,6 +16,7 @@ import DNALCGrid from "./DNALCGrid";
 import SavedSequences from "./SavedSequences";
 import { blue } from "./Colors";
 import { postData } from "../../FetchData";
+import { ProjectDataContext } from "../Starter";
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 }));
@@ -34,6 +35,7 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 }); 
 const ImportFiles = ({projectData}) => {
+  const {pid}=useContext(ProjectDataContext)
 const [expand, setExpand]=React.useState(false);
   const expandClick=()=>{
     setExpand(!expand)
@@ -173,7 +175,7 @@ function GenBankDisplay(){
 
   // Handle the button click
   const handleSubmit = () => {
-    postData("upload_genbank_data", {"pid": projectData?.project?.id, "accessions": accessionNumber});
+    postData("upload_genbank_data", {"pid": pid, "accessions": accessionNumber});
   };
   return(
     <Stack direction='row' pt={2} gap={1}>
@@ -216,7 +218,7 @@ function BoldDisplay(){
 
   // Handle the button click
   const handleSubmit = () => {
-    postData("upload_bold_data", {"pid": projectData?.project?.id, "processids": processId});
+    postData("upload_bold_data", {"pid": pid, "processids": processId});
   };
  
   return(
@@ -259,7 +261,7 @@ function ExpandDisplay(){
 if (currentExpand === 'paste'){
   return(
 
-    <PasteFiles projectData={projectData}></PasteFiles>
+    <PasteFiles></PasteFiles>
   )
 }else if (currentExpand==='genbank'){
   return(
@@ -381,7 +383,7 @@ const fileReader= new FileReader();
             content: base64Content,
           };
         }
-        postData("upload_sanger_files", { files: fileContents, pid: projectData?.project?.id });
+        postData("upload_sanger_files", { files: fileContents, pid: pid });
       }}
       multiple
       />
@@ -414,7 +416,7 @@ const fileReader= new FileReader();
             <Box >
               <Collapse in={!!clickDisplay}>
 { clickDisplay==='paste' ? 
-<PasteFiles projectData={projectData}></PasteFiles> :
+<PasteFiles></PasteFiles> :
 clickDisplay==='genbank' ?
 <GenBankDisplay></GenBankDisplay> :
 clickDisplay==='boldsystems' ?
@@ -460,7 +462,7 @@ sx={{
 <CloseOutlined></CloseOutlined>
 </IconButton>
 <DialogContent sx={{py:0, height:'100%', overflowY:'auto', maxHeight:'900px'}}>
-<DNALCGrid projectData={projectData}></DNALCGrid>
+<DNALCGrid></DNALCGrid>
 </DialogContent>
 <DialogActions sx={{pb:4}}>
   <Button onClick={handleClose} variant="outlined" sx={{fontFamily:'poppins', textTransform:'none', color:blue, mx:4}}>

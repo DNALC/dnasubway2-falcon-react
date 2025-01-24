@@ -1,6 +1,5 @@
 export const rootPaths = {
   root: '/',
-  dashboardRoot: 'dashboard',
   appsRoot: 'app',
   emailRoot: 'email',
   eventsRoot: 'events',
@@ -35,7 +34,8 @@ export const rootPaths = {
   utilitiesRoot: 'utilities',
   docRoot: 'documentation',
   introRoot:'intro',
-  sequencesRoot:'sequences'
+  sequencesRoot:'sequences',
+  dashboardRoot:'dashboard'
 };
 
 export default {
@@ -44,6 +44,8 @@ export default {
   landing: '/landing',
   home:'/user-dash',
   signIn:'/sign-in',
+  default:`/${rootPaths.dashboardRoot}/default`,
+  projects:`/${rootPaths.dashboardRoot}/projects`,
   createSequence:`/${rootPaths.sequencesRoot}/create`,
   viewSequence:`/${rootPaths.sequencesRoot}/view`,
   createAccount:'/create-account',
@@ -74,13 +76,13 @@ export default {
   splitConfirmMail: `/${rootPaths.authRoot}/${rootPaths.authSplitRoot}/confirm-mail`,
   splitLockScreen: `/${rootPaths.authRoot}/${rootPaths.authSplitRoot}/lock-screen`,
   authWizard: `/${rootPaths.authRoot}/wizard`,
-  analytics: `/${rootPaths.dashboardRoot}/analytics`,
-  crm: `/${rootPaths.dashboardRoot}/crm`,
-  saas: `/${rootPaths.dashboardRoot}/saas`,
-  ecommerce: `/${rootPaths.dashboardRoot}/e-commerce`,
-  lms: `/${rootPaths.dashboardRoot}/lms`,
-  projectManagement: `/${rootPaths.dashboardRoot}/project-management`,
-  supportDesk: `/${rootPaths.dashboardRoot}/support-desk`,
+  // analytics: `/${rootPaths.dashboardRoot}/analytics`,
+  // crm: `/${rootPaths.dashboardRoot}/crm`,
+  // saas: `/${rootPaths.dashboardRoot}/saas`,
+  // ecommerce: `/${rootPaths.dashboardRoot}/e-commerce`,
+  // lms: `/${rootPaths.dashboardRoot}/lms`,
+  // projectManagement: `/${rootPaths.dashboardRoot}/project-management`,
+  // supportDesk: `/${rootPaths.dashboardRoot}/support-desk`,
   calendar: `/${rootPaths.appsRoot}/calendar`,
   chat: `/${rootPaths.appsRoot}/chat`,
   kanban: `/${rootPaths.appsRoot}/kanban`,

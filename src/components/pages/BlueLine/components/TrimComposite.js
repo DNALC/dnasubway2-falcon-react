@@ -92,7 +92,7 @@ export default function TrimComposite({projectData, selectedData}) {
                   key={id}
                   id={id}
                   className={base}
-                  style={{ color: baseColors[base], textDecoration: lowQuality ? "underline" : "auto" }}
+                  style={{ color: baseColors[base], textDecoration: lowQuality ? "underline" : "auto", }}
                   onClick={handleTrim}
                   render={<span style={{ fontFamily:'monospace', textWrap:'nowrap'}} ref={baseRefs.current[id]}>&nbsp;{base}</span>}
                 >

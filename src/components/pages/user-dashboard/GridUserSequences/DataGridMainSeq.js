@@ -1,78 +1,88 @@
-import { createTheme, Link, useMediaQuery, useTheme } from "@mui/material";
+import { createTheme, Link, ThemeProvider, useMediaQuery, useTheme } from "@mui/material";
 import { DataGridPro, gridClasses, GridRowEditStopReasons, GridRowModes, useGridApiRef } from "@mui/x-data-grid-pro";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { darkBlue } from "../../BlueLine/components/Colors";
+import { ListCellSeq } from "./ListCellSeq";
+import { SeqIcon } from "./SeqIcon";
+
+const mainTheme=createTheme({
+  palette:{
+    primary:{
+      main:darkBlue
+    }
+  },
+  typography:{
+    fontFamily:'poppins',
+    textTranform:'none',
+    button:{
+      textTransform:'none',
+      fontFamily:'poppins'
+    }
+
+  },
+  
+  components:{
+  
+    MuiButton:{
+      styleOverrides:{
+        root:{
+          boxShadow:'none'
 
 
+        },
+        contained:{
+          "&:disabled":{
+            color:'darkgrey'
+          }
+          
+        },
+        outlined:{
+          color:darkBlue,
+           borderColor:darkBlue,
+          '&:disabled':{
+            borderColor:'grey',
+            color:'grey'
+          }
+        },
+        disabled:{
+          
+          
+        }
+      }
+    }
+  }
+
+})
 export function DataGridMainSeq({props, data}){
     const theme = useTheme();
     const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
     const isListView=isBelowMd;
 
     const apiRef= useGridApiRef();
-    const  [loading, setLoading] = useState(false);
+    const  [loading, setLoading] = useState(true);
     
-    const mainTheme=createTheme({
-        palette:{
-          primary:{
-            main:darkBlue
-          }
-        },
-        typography:{
-          fontFamily:'poppins',
-          textTranform:'none',
-          button:{
-            textTransform:'none',
-            fontFamily:'poppins'
-          }
-      
-        },
-        
-        components:{
-        
-          MuiButton:{
-            styleOverrides:{
-              root:{
-                boxShadow:'none'
-      
-      
-              },
-              contained:{
-                "&:disabled":{
-                  color:'darkgrey'
-                }
-                
-              },
-              outlined:{
-                color:darkBlue,
-                 borderColor:darkBlue,
-                '&:disabled':{
-                  borderColor:'grey',
-                  color:'grey'
-                }
-              },
-              disabled:{
-                
-                
-              }
-            }
-          }
-        }
-      
-      })
-       //need field for, date, folder or file, public/private
+   
+   
+       //need field for date, folder or file, public/private
       const [seqData, setSeqData] = useState([]);
+      const [selectEnabled, setSelectEnabled]=useState(false)
       const [rowModesModel, setRowModesModel]=useState({})
       useEffect(()=>{
-        if (data?.public_datafiles){
-            const mappedData=data.public_datafiles.map((item)=>({
+        if (data?.sequence_repository_datafiles){
+            const mappedData=data.sequence_repository_datafiles.map((item)=>({
                 id:item.datafile_id,
                 title: item.name, 
                 owner: item.username,
-                associated_abi:item.associated_abi
+                associated_abi:item.associated_abi,
+                fileType:'File',
+                public: item.is_public ? 'Public' : 'Private',
+                date:new Date(item.created).toLocaleString('en-us', {year: 'numeric', month: 'numeric', day: 'numeric'}),
+                description:'description',
+                
 
             }));
             setSeqData(mappedData)
+            setLoading(false)
         }
       }, [data])
       const [overlayState, setOverlayState] =useState({
@@ -119,12 +129,20 @@ export function DataGridMainSeq({props, data}){
             [apiRef],
           );
     const columns=useMemo(
-        ()=>[
+        ()=>[{
+              field:'fileType',
+              headerName:'',
+              renderCell:(params)=>{
+                return(
+                  <SeqIcon fileType={params.value}/>
+                )
+              }
+        },
             {
                 field:'title',
                 headerName:'Title',
                 display:'flex',
-                flex:1,
+         
                 editable:true,
                 hideable:false,
                 renderCell:(params)=>{
@@ -144,18 +162,41 @@ export function DataGridMainSeq({props, data}){
                         </Link>
                     )
                 }
+            },
+            {
+              field:'date',
+              headerName:'Date'
             }
         ]
     )
-    
+    const listColDef=useMemo(
+      ()=>({
+        field:'listCell',
+        renderCell:(params)=>(
+          <ListCellSeq
+          {...params}
+          
+          ></ListCellSeq>
+        )
+      })
+    )
     const getRowHeight = React.useCallback(
         () => (isListView ? 'auto' : undefined),
         [isListView],);
 return(
+  <Fragment>
+    <ThemeProvider theme={mainTheme}>
+      <div style={{width:'100%', height:'400px'}}>
+
+    
     <DataGridPro
     rows={seqData}
     columns={columns}
     loading={loading}
+    unstable_listView={isListView}
+    unstable_listColumn={listColDef}
+    pagination
+    rowSelection={false}
     sx={{
     
               
@@ -176,5 +217,8 @@ return(
     >
 
     </DataGridPro>
+    </div>
+    </ThemeProvider>
+  </Fragment>
 )
 }

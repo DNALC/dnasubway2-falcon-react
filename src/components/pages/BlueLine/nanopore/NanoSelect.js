@@ -11,6 +11,7 @@ import { blue } from "../components/Colors";
 import SelectSampleSet from "../components/SelectSampleSet";
 import { Add, AddOutlined, FileDownloadDone, FileDownloadDoneOutlined, Remove } from "@mui/icons-material";
 import NanoImport from "./NanoImport";
+import { NanoEditDataGrid } from "./nano-edit/NanoEditDataGrid";
 
 
 
@@ -234,7 +235,7 @@ function Expanding(){
            size='small'
            sx={{flexWrap:'wrap'}}
            >
-        {currentFiles.slice(0,viewEnd)?.map((name, index)=><ToggleButton style={{ textTransform:'none', fontFamily:'poppins'}} value={name.file_id} key={index}>{name}</ToggleButton>)}
+        {currentFiles.slice(0,viewEnd)?.map((name, index)=><ToggleButton style={{ textTransform:'none', fontFamily:'poppins'}} value={name.file_id?name.file_id:''} key={index}>{name}</ToggleButton>)}
        </ToggleButtonGroup> </Box>
         <Box>
     <Button
@@ -285,10 +286,10 @@ function Expanding(){
             
             <Expanding/>
             }
-            
+          
 </Card.Body>
 </Card>
-
+{/* <NanoEditDataGrid projectData={projectData}/>  */}
         </Stack></ThemeProvider>
     )
 }

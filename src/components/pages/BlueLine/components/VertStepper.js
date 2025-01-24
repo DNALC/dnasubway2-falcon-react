@@ -19,10 +19,25 @@ import { Link } from 'react-router-dom';
 import ProjectHeader from './ProjectHeader';
 import Drawer from './Drawer';
 import NanoSelect from '../nanopore/NanoSelect';
-import NanoEdit from '../nanopore/NanoEdit';
+import {NanoEdit } from '../nanopore/nano-edit/NanoEdit';
 import { blue } from './Colors';
+import { ProjectDataContext, ProjectDataContextProvider } from '../Starter';
 
 const theme = createTheme({
+    palette:{
+        primary:{
+          main:blue
+        }
+      },
+      typography:{
+        fontFamily:'poppins',
+        textTranform:'none',
+        button:{
+          textTransform:'none',
+          fontFamily:'poppins'
+        }
+    
+      },
     components:{
     MuiStepContent:{
 styleOverrides:{ 
@@ -43,7 +58,13 @@ styleOverrides:{
             },
     MuiStepLabel:{
         styleOverrides:{
-            vertical:{paddingTop:0, paddingBottom:0, flex:'flex-fill', width:'100%', boxSizing:'content-box'}
+            vertical:{
+                paddingTop:0, 
+                paddingBottom:0, 
+                flex:'flex-fill', 
+                width:'100%', 
+                boxSizing:'content-box'},
+                
            
         }
     },
@@ -53,14 +74,23 @@ styleOverrides:{
                 width:'24px',
                 height:'24px',
                 fill:'#0039A6',
+                boxSizing:'content-box'
                 
             }
         }
     },
     MuiStepButton:{
         styleOverrides:{
-            icon:{
+            root:{
+                
               
+            }
+        }
+    },
+    MuiSvgIcon:{
+        styleOverrides:{
+            root:{
+                boxSizing:'content-box'
             }
         }
     }
@@ -116,7 +146,9 @@ const sangerSteps=[
 //             </RadioGroup>
 //         </FormControl>)
 //     }
-export default function VerticalLinearStepper({ projectData }) {
+export default function VerticalLinearStepper() {
+    const {projectData} =React.useContext(ProjectDataContext)
+   
     const type = projectData?.project?.sequencing_type || "Type";
     if (type==='nanopore'){
         const description = nanoSteps
@@ -193,33 +225,44 @@ export default function VerticalLinearStepper({ projectData }) {
                     <Step key={step.label}>
 
                        
-                        <StepButton  onClick={handleStep(index)} className='py-0 my-0 mb-0 flex-fill' icon={step.icon}>
-                            <div className='py-1 bg-1100 text-200 flex-fill' style={{width:'100%', borderRadius:4}}>
+                        <StepButton  onClick={handleStep(index)} 
+                        sx={{'&::before':{
+                            boxSizing:'content-box'
+                            }, 
+                            '&::after':{
+                                boxSizing:'content-box'
+                                },
+                            '&.Mui-focusVisible':{
+                                outline:`2px solid ${blue}`
+                            }
+                                
+                                }} className='py-0 my-0 mb-0 flex-fill' icon={step.icon}>
+                            <div className='py-1 bg-1100 text-200 flex-fill' style={{width:'100%', borderRadius:2}}>
                                 <div className='my-1 bg-100' style={{height:'1px'}}>
 
                                 </div>
-                                <div className='h2 mx-3 mb-0 text-white'>{step.label}</div>
+                                <div className='h3 mx-3 my-1 text-white'>{step.label}</div>
                                 </div>
                         </StepButton>
                         
-                        <StepContent className=''style={{paddingRight:0}} TransitionProps={{  }}>
+                        <StepContent className=''style={{paddingRight:0}} TransitionProps={{ unmountOnExit:false }}>
                             <div>{step.description}</div>
                             <Row className='mx-0 px-0 my-0 justify-content-end text-end'>
 
                                 <ButtonGroup className='mx-0 px-0 justify-content-end' style={{ gap: 4 }}>
                                     <Button
-                                        size='medium'
+                                        size='small'
                                         variant='outlined'
                                         disabled={index === 0}
                                         onClick={handleBack}
                                         className="py-2 mt-1 px-4  "
-                                        style={{ borderRadius: 6, color:blue, flexWrap:'nowrap', borderColor:blue, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+                                        style={{ borderRadius: 6,  flexWrap:'nowrap', boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
                                         startIcon={<KeyboardArrowLeft/>}
                                     >
                                         Back
                                     </Button>
                                     <Button
-                                        size='medium'
+                                        size='small'
                                         variant="contained"
                                         onClick={handleNext}
                                         className="py-2 mt-1 px-4 mx-3"

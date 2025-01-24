@@ -36,7 +36,16 @@ export function ProjectIcon(props){
         invisible={seqType==='sanger'}
         color='info'
         >
-        <Avatar aria-label={iconProps.label} sx={{bgcolor:iconProps.color, fontFamily:'poppins', fontWeight:'600', width:'30px', height:'30px'}}>{iconProps.letter}</Avatar>
+        <Avatar
+         aria-label={iconProps.label} 
+         sx={{
+         bgcolor:iconProps.color, 
+         fontFamily:'poppins', 
+         fontWeight:'600', 
+         width:'30px', 
+         height:'30px'}}>
+            {iconProps.letter}
+            </Avatar>
         </Badge>
         </Fragment>
     )

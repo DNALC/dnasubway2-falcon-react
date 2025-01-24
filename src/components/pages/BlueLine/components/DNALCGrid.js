@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import {
   DataGridPro,
   GridToolbar,
@@ -29,6 +29,7 @@ import {
 } from "@mui/material";
 import { ArrowBackIos, WarningAmber } from "@mui/icons-material";
 import { blue } from "./Colors.js";
+import { ProjectDataContext } from "../Starter";
 
 const columns=[
     {field:'number', headerName:'Tracking #', minWidth:'130', cellClassName:'link-format'},
@@ -49,11 +50,12 @@ function CustomToolBar(){
         </GridToolbarContainer>
     )
 }
-function DetailPage({ projectData, rowParams, setRowParams }) {
+function DetailPage({  rowParams, setRowParams }) {
   const [checked, setChecked] = React.useState();
   const [files, setFiles] = React.useState(null);
   const [selectedFiles, setSelectedFiles] = React.useState([]);
   const [fileQuality, setFileQuality] = React.useState({});
+  const {pid}=useContext(ProjectDataContext)
   React.useEffect(() => {
     const fetchData = async () => {
       const result = await getAzentaFiles(rowParams?.id);
@@ -107,7 +109,7 @@ function DetailPage({ projectData, rowParams, setRowParams }) {
   };
   const addToProject = () => {
     if (selectedFiles.length > 0) {
-      postData("dnalc_import", {"o": rowParams.id.toString(), "f": selectedFiles, "pid": projectData?.project?.id});
+      postData("dnalc_import", {"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid});
     }
   }
   return(
@@ -201,7 +203,7 @@ function CustomPagination(props) {
   return <GridPagination ActionsComponent={Pagination} {...props} />;
 }
 
-export default function DNALCGrid({projectData}) {
+export default function DNALCGrid() {
     const [rowParams, setRowParams] = React.useState(null);
     const handleRowClick= (params) => {
         setRowParams(params.row)
@@ -256,7 +258,7 @@ export default function DNALCGrid({projectData}) {
         }}
     ></DataGridPro>
     {rowParams && 
-      <DetailPage projectData={projectData} rowParams={rowParams} setRowParams={setRowParams} />
+      <DetailPage rowParams={rowParams} setRowParams={setRowParams} />
     }
 </Box>
     );

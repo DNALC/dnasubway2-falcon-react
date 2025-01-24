@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import React, { useState } from "react";
-import { postData, fixup } from "../../FetchData";
-import { blue } from "../components/Colors.js";
+import { postData, fixup } from "../../../FetchData";
+import { blue } from "../../components/Colors.js";
 import { Close } from "@mui/icons-material";
 
 function waitForElm(selector) {
@@ -36,7 +36,7 @@ export default function NanoFastp({projectData, selected}){
             const summary = ev.target.contentDocument.querySelector("div#summary");
             const tables = summary.querySelectorAll("table");
             tables.forEach((table) => table.style.maxWidth = "100%");
-        });
+        }, {passive:true});
     });
   };
   const handleClose = () => {

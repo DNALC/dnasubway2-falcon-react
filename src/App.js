@@ -11,9 +11,15 @@ import 'react-datepicker/dist/react-datepicker.css';
 import 'react-toastify/dist/ReactToastify.css';
 import { MotionConfig } from 'framer-motion';
 import { GlobalStyles } from '@mui/material';
-import { LicenseInfo } from '@mui/x-data-grid-pro';
+import { LicenseInfo } from '@mui/x-license';
+import Clarity from '@microsoft/clarity';
 
+
+const clarityID='pqb5dy597e'
+Clarity.init(clarityID);
+Clarity.identify("custom-id", "custom-session-id", "custom-page-id", "friendly-name");
 ChartJS.register(...registerables);
+
 LicenseInfo.setLicenseKey('cc976e46806ae3c0b5f6630e37b93019Tz0xMDQ3MDEsRT0xNzY2MzM3MDU4MDAwLFM9cHJvLExNPXN1YnNjcmlwdGlvbixQVj1RMy0yMDI0LEtWPTI=');
 const App = () => {
   const HTMLClassList = document.getElementsByTagName('html')[0].classList;

@@ -11,10 +11,32 @@ import { Col, Row } from 'react-bootstrap';
 import { Link, useNavigate, useRoutes } from 'react-router-dom';
 import { Typewriter } from 'react-simple-typewriter';
 import Background from 'components/common/Background';
-import { Box, Button, Divider, Popover, Stack, Typography } from '@mui/material';
+import { Box, Button, createTheme, Divider, Popover, Stack, ThemeProvider, Typography } from '@mui/material';
 import { blue, darkBlue, grey } from '../BlueLine/components/Colors.js';
 import { AddCircleOutline, Login, Logout } from '@mui/icons-material';
 import { motion } from "framer-motion";
+const theme=createTheme({
+  palette:{
+          primary:{
+            main:darkBlue
+          }
+        },
+        typography:{
+          fontFamily:'poppins',
+          textTranform:'none',
+  
+          button:{
+            textTransform:'none',
+            fontFamily:'poppins'
+          }
+      
+        },
+        components:{
+      
+
+      }
+  
+})
 
 const Hero = () => {
  const navigate = useNavigate(); 
@@ -56,6 +78,7 @@ const itemVariants = {
     //   overlay
 
     // >
+    <ThemeProvider theme={theme}>
 <Stack direction={'column'}   margin='auto' backgroundColor={darkBlue}>
  <Box sx={{display:'flex',  backgroundImage:`linear-gradient(to left, #0B172790, #0B1727),url(${subwayMap})`, backgroundSize:'100dvw', backgroundRepeat:'no-repeat'}}>
       <Stack sx={{ }} direction={'column'} p={{sm:8, xs:5}} maxWidth={'750px'}  justifyContent={'start'}>
@@ -189,7 +212,9 @@ const itemVariants = {
           
 
     </Stack>
+    </ThemeProvider>
     // </Section>
+    
 
   );
 };

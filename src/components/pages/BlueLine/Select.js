@@ -1,4 +1,4 @@
-import React, { createContext } from 'react';
+import React, { createContext, useContext } from 'react';
 import { Accordion, AccordionBody, AccordionHeader, AccordionItem, Button, Card, Col, Form, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
@@ -9,10 +9,12 @@ import SelectSampleSet from './components/SelectSampleSet';
 import NanoSelect from './nanopore/NanoSelect';
 import { Stack } from '@mui/material';
 import ViewTransition from './components/ViewTransition';
+import { ProjectDataContext } from './Starter';
+import { ViewSeqsDataGrid } from './sanger/select/ViewSeqsDataGrid';
 
 
-const Select = ({projectData}) => {
-  
+const Select = () => {
+  const {projectData}=useContext(ProjectDataContext)
   const type = projectData?.project?.sequencing_type || "Type";
   function Return(){
 
@@ -30,7 +32,8 @@ const Select = ({projectData}) => {
               
                 <ImportFiles projectData={projectData}></ImportFiles>
                 <SelectSampleSet projectData={projectData} type={type}></SelectSampleSet>
-                <ViewTransition projectData={projectData}></ViewTransition>
+                    <ViewSeqsDataGrid></ViewSeqsDataGrid>
+                    <ViewTransition projectData={projectData}></ViewTransition>
             
 
         </Stack>

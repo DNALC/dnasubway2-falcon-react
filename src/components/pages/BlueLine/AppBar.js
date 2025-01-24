@@ -20,7 +20,7 @@ import { darkBlue } from "./components/Colors.js";
 const pages = ['Projects', 'About', 'Resources'];
 const pageLinks = {
     'Home': '/landing',
-    'User Dashboard': '/pages/userDash',
+    'User Dashboard': '/dashboard',
     'Create Project': '/pages/intro',
 };
 
@@ -29,7 +29,7 @@ const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
 const settingsLinks = {
     'Profile': '',
     'Account': '',
-    'Dashboard': '/pages/userDash',
+    'Dashboard': '/dashboard',
     'Logout': '/backend/logout',
 };
 export default function AppBarMui(){
@@ -163,7 +163,7 @@ const [loading, setLoading] = useState(true);
                   {page}
                 </Button>
               ))}   
-              {!data?.username && 
+              {/* {!data?.username && 
                 <Button
                 key='Sign In'
                 onClick={() => navigate('/sign-in')}
@@ -206,7 +206,8 @@ const [loading, setLoading] = useState(true);
                   </MenuItem>
                 ))}
               </Menu>
-            </Box>}</Box>
+            </Box>} */}
+            </Box>
           </Toolbar>
         </Container>
       </AppBar>

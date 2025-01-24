@@ -1,4 +1,4 @@
-import {  Stack, Typography } from "@mui/material";
+import {  Button, createTheme, Link, Stack, ThemeProvider, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import UserProjects from "./UserProjects";
 import { Box } from "@mui/system";
@@ -16,6 +16,8 @@ import AppBarMui from "../BlueLine/AppBar";
 import DataGridMain from "./GridUserProjects/DataGridMain";
 import { DataGridMainSeq } from "./GridUserSequences/DataGridMainSeq";
 import { getData } from "../FetchData";
+import { UserDashDefault } from "./UserDashDefault";
+import { Outlet } from "react-router-dom";
 
 
 
@@ -25,6 +27,55 @@ export default function UserDashboard(){
   const [loading, setLoading] = useState(true);
   const [profile, setProfile]=useState(null);
   const [user, setUser]=useState('');
+  
+  const mainTheme=createTheme({
+    palette:{
+      primary:{
+        main:darkBlue
+      }
+    },
+    typography:{
+      fontFamily:'poppins',
+      textTranform:'none',
+      button:{
+        textTransform:'none',
+        fontFamily:'poppins'
+      }
+  
+    },
+    
+    components:{
+    
+      MuiButton:{
+        styleOverrides:{
+          root:{
+            boxShadow:'none'
+  
+  
+          },
+          contained:{
+            "&:disabled":{
+              color:'darkgrey'
+            }
+            
+          },
+          outlined:{
+            color:darkBlue,
+             borderColor:darkBlue,
+            '&:disabled':{
+              borderColor:'grey',
+              color:'grey'
+            }
+          },
+          disabled:{
+            
+            
+          }
+        }
+      }
+    }
+  
+  })
   useEffect(() => {
     const fetchData = async (data) => {
       const projects = await getData("user_projects");
@@ -34,37 +85,29 @@ export default function UserDashboard(){
     fetchData();
   },[]);
   useEffect(() => {
-    const fetchData = async (data) => {
+    const fetchData = async () => {
       const profile = await getData("profile");
       setProfile(profile);
-      setLoading(false); 
-      
-    };
-    fetchData();
-  },[]);
-  useEffect(() => {
-    const fetchData = async () => {
-      const data = await getData("get_public_datafiles", {"user_id": 3});
+      console.log(profile);
+      const data = await getData("get_sequence_repository_datafiles", {"user_id": 3});
       setPublicData(data);
       setLoading(false); 
     };
     fetchData();
   },[]);
 
-
     return(
       <div>
+       
         <AppBarMui/>
-      <Box display='flex' flexDirection={'column'} height={'100%'} width='100%' >
-        {/* <UserDashTopBar></UserDashTopBar> */}
-         <UserDashTabs projects={projects}></UserDashTabs>
-         <Box sx={{m:2,p:1, borderRadius:2,  backgroundColor:'white', display:'flex', flexDirection:'column'}}>
-         <DataGridMain projects={projects}></DataGridMain>
-        
-       </Box> 
-       <Box sx={{m:2,p:1, borderRadius:2,  backgroundColor:'white', display:'flex', flexDirection:'column'}}>
-        <DataGridMainSeq data={publicData}></DataGridMainSeq>
-       </Box>
+      
+       
+       <Outlet context={[projects, setProjects, publicData, setPublicData, loading, setLoading, profile, setProfile]}  />
+       {/* outlet leads to UserDashDefault.js and projects-page/ProjectsMain.js */}
+
+        {/* <UserDashDefault projects={projects} publicData={publicData} profile={profile} mainTheme={mainTheme}/>
+       */}
+         
        
         
 {/* 
@@ -81,7 +124,7 @@ export default function UserDashboard(){
 </Stack>
   </Stack> */}
             
-        </Box> 
+        
         </div>
    
     )

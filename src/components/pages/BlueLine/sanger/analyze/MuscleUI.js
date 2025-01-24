@@ -49,14 +49,17 @@ export default function MuscleUI({projectData}){
      
    };
    const filteredSequences = projectData?.project?.sequences?.filter((seq) => !seq.consensus_id && seq.sequence);
-   const muscleOptions=filteredSequences ? filteredSequences.map((item)=>({ value: item.file_id, label: item.display_name })) : {};
+   const blastHitOptions=filteredSequences ? filteredSequences.filter((item)=>item.source==='hit').map((item)=>({value: item.file_id, label: item.display_name})):{}
+   const muscleOptions=filteredSequences ? filteredSequences.filter((item)=>item.source!=='hit').map((item)=>({ value: item.file_id, label: item.display_name })) : {};
+   const groupedOptions=[{label:'Blast Hits', options:blastHitOptions}, {label: 'Project Sequences', options:muscleOptions}]
+ 
    useEffect(()=>{
     if (selected.length>=3){
       setMinimumSeqs(true)
     }else{
       setMinimumSeqs(false)
     }
-    console.log(minimumSeqs)
+  
    }, [selected, setMinimumSeqs])
  return (
   <Stack direction={'column'}>
@@ -129,7 +132,7 @@ export default function MuscleUI({projectData}){
       isMulti={true}
      isClearable={false}
       name='muscleSelect'
-      options={muscleOptions}
+      options={groupedOptions}
       onChange={handleChange}
       closeMenuOnSelect={false}
       closeMenuOnScroll={false}
