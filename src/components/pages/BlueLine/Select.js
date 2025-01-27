@@ -33,7 +33,7 @@ const Select = () => {
                 <ImportFiles projectData={projectData}></ImportFiles>
                 <SelectSampleSet projectData={projectData} type={type}></SelectSampleSet>
                     <ViewSeqsDataGrid></ViewSeqsDataGrid>
-                    <ViewTransition projectData={projectData}></ViewTransition>
+                    {/* <ViewTransition projectData={projectData}></ViewTransition> */}
             
 
         </Stack>
