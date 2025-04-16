@@ -141,7 +141,7 @@ export default function ViewTransition({projectData}) {
           <Box display='flex' flexWrap={'wrap'} overflow={'auto'} maxHeight={'25vh'} >
            
              { selectedData ? newArray.map((element, id)=>
-             <Typography px={0.25} fontFamily={'monospace'}  key={id} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'dimgrey'}>
+             <Typography px={0.25} fontFamily={'"Courier", monospace'}  key={id} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'dimgrey'}>
               {element}
               </Typography>
              ):[]}
@@ -192,7 +192,7 @@ export default function ViewTransition({projectData}) {
        {projectData?.project?.sequences.length !== 0 &&
        <Card className=' justify-content-start align-content-end text-start' style={{boxShadow:'none'}}>
         <Card.Header className=' pb-3'>
-          <div className="h5">View Sequences</div>
+          <div className="h5">Current Files</div>
           <Typography style={{fontSize:'.95em'}} >View the sequences currently in your project</Typography>
                 
         <Box mt={3} >

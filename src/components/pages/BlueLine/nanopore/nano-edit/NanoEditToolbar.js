@@ -6,8 +6,9 @@ import { postData } from "components/pages/FetchData";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import AlertSnackbar from "../../components/AlertSnackbar";
 import { NanoToolbarFilter } from "./NanoToolbarFilter";
-import { darkBlue } from "../../components/Colors";
+import { blue, darkBlue } from "../../components/Colors";
 import { MedakaIcon, PorechopIcon } from "./NanoEdit";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
 
 
 function Medaka(props){
@@ -67,52 +68,58 @@ function Fastp(props){
 
 }
 
-function ButtonTooltip(props){
-    const {selected, clickHandler, icon, children}=props
- const [open, setOpen]=useState(false);
-const [loading, setLoading]=useState(false)
+// export function ButtonTooltip(props){
+//     const {selected, clickHandler, icon, children}=props
+//  const [open, setOpen]=useState(false);
+// const [loading, setLoading]=useState(false)
 
- useEffect(()=>{
-    if (selected){
-        setOpen(false)
-    }
-    const timeout=setTimeout(()=>{
-        setLoading(false);
+//  useEffect(()=>{
+//     if (selected){
+//         setOpen(false)
+//     }
+//     const timeout=setTimeout(()=>{
+//         setLoading(false);
     
-    }, 2000); 
+//     }, 2000); 
   
-    return () => clearTimeout(timeout)
-//add loading to button after MUI update
+//     return () => clearTimeout(timeout)
+// //add loading to button after MUI update
    
- }, [loading, setLoading])
- const handleClose=()=>{
-    setOpen(false);
- }
- const handleOpen=()=>{
-    setOpen(true);
- }
-const handleClick=()=>{
-    clickHandler();
-    setLoading(true);
+//  }, [loading, setLoading])
+//  const handleClose=()=>{
+//     setOpen(false);
+//  }
+//  const handleOpen=()=>{
+//     setOpen(true);
+//  }
+// const handleClick=()=>{
+//     clickHandler();
+//     setLoading(true);
    
 
-}
+// }
 
- return(
-    <Tooltip title='Select Sequences to run' arrow open={open} onClose={handleClose} onOpen={handleOpen} >
-       <Button
+//  return(
+//     <Tooltip 
+//     title='Select Sequences to run' 
+//     arrow 
+//     disableHoverListener 
+//     disableFocusListener 
+//     disableTouchListener 
+//     open={open} onClose={handleClose} onOpen={handleOpen} >
+//        <Button
        
-       onClick={selected?handleClick:handleOpen} 
-       variant="contained"
-       size="small"
-       startIcon={icon}
-       >
-            {children}
-       </Button>
-    </Tooltip>
- )
+//        onClick={selected?handleClick:handleOpen} 
+//        variant="contained"
+//        size="small"
+//        startIcon={icon}
+//        >
+//             {children}
+//        </Button>
+//     </Tooltip>
+//  )
     
-}
+// }
 export function NanoEditToolbar(props){
     const { projectData}=props
 
@@ -120,9 +127,10 @@ export function NanoEditToolbar(props){
     const selectedRows = useGridSelector(apiRef, selectedGridRowsSelector);
     const selectionCount = selectedRows.size;
     const showSelectionOptions = selectionCount > 0;
-     const selected= Array.from(selectedRows.keys())
+    const selected= Array.from(selectedRows.keys())
     const selectedId = selected && selected.length === 1 ? selected[0] : undefined;
-   
+    const allIds=apiRef.current.getAllRowIds();
+    const [allRows, setAllRows]=useState(true);
 
 //     const [disabled, setDisabled]=useState({fastp: true, porechop:  true, medaka: true})
 
@@ -136,21 +144,25 @@ export function NanoEditToolbar(props){
 
 // })
 
+const allFastp=projectData?.project?.nanopore_sequences?.every((item)=>item.fastp_result)
+const allPorechop=projectData?.project?.nanopore_sequences?.every((item)=>item.porechop_result)
+const allMedaka=projectData?.project?.nanopore_sequences?.every((item)=>item.medaka_result)
+
 
 const handleFastp=()=>{
   
-         postData("run_fastp", {"pid": projectData.project.id, "nanopore_sequence_id":selectedId ? selectedId : selected })
+         postData("run_fastp", {"pid": projectData.project.id, "nanopore_sequence_id":allIds })
       
     
 }
 const handlePorechop =()=>{   
     
-    postData("run_porechop", {"pid": projectData.project.id, "nanopore_sequence_id":selectedId ? selectedId : selected })   
+    postData("run_porechop", {"pid": projectData.project.id, "nanopore_sequence_id":allIds })   
 
 } 
 
 const handleMedaka=()=>{
-    postData("run_medaka", {"pid": projectData.project.id, "nanopore_sequence_id":selectedId ? selectedId : selected })
+    postData("run_medaka", {"pid": projectData.project.id, "nanopore_sequence_id":allIds })
     
 }
 
@@ -174,39 +186,16 @@ return(
         position: 'relative',
         borderBottom: '1px solid',
         borderColor: 'divider',
-      
+        justifyContent:'end',
         px: 1,
         
         gap: 0,
     }}
     >
-        <Fragment>
-            <Stack direction={{ md:'row',lg:'row', xl:'row'}} columnGap={1} sx={{width:'100%',justifyContent:'space-between', pb:.5}}>
+        
+            <Stack columnGap={1} sx={{justifyContent:'end', py:1}}>
+                {/* <Typography variant="body2">Run tools for ALL reads:</Typography> */}
 
-            <GridToolbarQuickFilter
-                    variant="outlined"
-                    fontFamily='poppins'
-                    size='small'
-
-                    // sx={{
-                    //     width: '100%',
-                    //     maxWidth: 300,
-                    //     pb: .25,
-                    //     [`& .${iconButtonClasses.root}`]: {
-                    //       mr: -0.5,
-                    //     },
-                    //     [`& .${outlinedInputClasses.root}`]: {
-                    //       px: 1,
-                    //     },
-                    //     [`& .${outlinedInputClasses.notchedOutline}`]: {
-                    //       display: 'none',
-                    //     },
-                    //     [`& .${outlinedInputClasses.root}.Mui-focused .${outlinedInputClasses.notchedOutline}`]:
-                    //       {
-                    //         display: 'block',
-                    //       },
-                    //   }}
-                    />
             {/* <AlertSnackbar severity={severity} open={open} setOpen={setOpen} key={key}></AlertSnackbar> */}
             <Stack direction={'row'} gap={1}  alignItems={'center'} justifyContent={'end'}>
                 {/* <Typography variant="body2">Run:</Typography> */}
@@ -217,12 +206,24 @@ return(
                 
                 <Box>
                     <ButtonTooltip
+                    onClick={handleFastp}
+                    buttonProps={{
+                        // startIcon:<FilterAlt/>,
+                        size:'small',
+                        sx:{
+                            backgroundColor:allFastp?'grey':blue
+                        }
+                    }}
+                    >
+                        Fastp All
+                    </ButtonTooltip>
+                    {/* <ButtonTooltip
                     selected={showSelectionOptions}
                     clickHandler={handleFastp}
                     icon={<FilterAlt/>}
                     >
                         Fastp
-                    </ButtonTooltip>
+                    </ButtonTooltip> */}
               
                 {/* <Button 
                 onTouchStart={handlePopper}
@@ -239,11 +240,21 @@ return(
                 
                 <Box>
                     <ButtonTooltip
-                    selected={showSelectionOptions}
-                    clickHandler={handlePorechop}
-                    icon={<PorechopIcon/>}
+                    enableConditions
+                    conditionTest={allFastp}
+                    onClick={handlePorechop}
+                    buttonProps={{
+                        // startIcon:<PorechopIcon/>,
+                        size:'small',
+                        sx:{
+                            backgroundColor:(allFastp && !allPorechop)?blue:'grey'
+                        }
+                    }}
+                    tooltipProps={{
+                        title:'Complete Fastp before running Porechop'
+                    }}
                     >
-                        Porechop
+                        Porechop All
                     </ButtonTooltip>
                 {/* <Button 
               
@@ -258,11 +269,23 @@ return(
                 </Box>
                 <Box> 
                     <ButtonTooltip
-                    selected={showSelectionOptions}
-                    clickHandler={handleMedaka}
-                    icon={<MedakaIcon/>}
+                    enableConditions
+                    conditionTest={allPorechop}
+                    
+                    onClick={handleMedaka}
+                    buttonProps={{
+                        // startIcon:<MedakaIcon/>,
+                        size:'small',
+                        sx:{
+                            backgroundColor:(allPorechop & !allMedaka)?blue:'grey'
+                        }
+                    }}
+                    
+                    tooltipProps={{
+                        title:'Complete Porechop before running Medaka'
+                    }}
                     >
-                        Medaka
+                        Medaka All
                     </ButtonTooltip>
                
                 {/* <Button 
@@ -283,7 +306,7 @@ return(
       
                       </Stack>
                     {/* <NanoToolbarFilter/> */}
-        </Fragment>
+        
 
     </GridToolbarContainer>
 )

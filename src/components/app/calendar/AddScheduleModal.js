@@ -4,7 +4,6 @@ import { Button, Form, Modal } from 'react-bootstrap';
 import { v4 as uuid } from 'uuid';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
-import DatePicker from 'react-datepicker';
 import { useAppContext } from 'providers/AppProvider';
 
 const AddScheduleModal = ({
@@ -77,31 +76,11 @@ const AddScheduleModal = ({
           </Form.Group>
           <Form.Group className="mb-3" controlId="startDate">
             <Form.Label className="fs-9">Start Date</Form.Label>
-            <DatePicker
-              selected={scheduleStartDate}
-              onChange={date => {
-                setScheduleStartDate(date);
-                setFormData({ ...formData, start: date });
-              }}
-              className="form-control"
-              placeholderText="MM-DD-YYYY H:M"
-              dateFormat="MM-dd-yyyy h:mm aa"
-              showTimeSelect
-            />
+           
           </Form.Group>
           <Form.Group className="mb-3" controlId="endDate">
             <Form.Label className="fs-9">End Date</Form.Label>
-            <DatePicker
-              selected={scheduleEndDate}
-              onChange={date => {
-                setScheduleEndDate(date);
-                setFormData({ ...formData, end: date });
-              }}
-              className="form-control"
-              placeholderText="MM-DD-YYYY H:M"
-              dateFormat="MM-dd-yyyy h:mm aa"
-              showTimeSelect
-            />
+           
           </Form.Group>
           <Form.Group controlId="allDay">
             <Form.Check

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Col, Form, Row } from 'react-bootstrap';
 import { useFormContext } from 'react-hook-form';
-import DatePicker from 'react-datepicker';
+
 import TinymceEditor from 'components/common/TinymceEditor';
 import CustomDateInput from 'components/common/CustomDateInput';
 
@@ -97,20 +97,7 @@ const ProductDetails = () => {
           <Col md="12">
             <Form.Group controlId="releaseDate">
               <Form.Label>Release Date:</Form.Label>
-              <DatePicker
-                selected={formData.releaseDate}
-                onChange={newDate => {
-                  handleChange('releaseDate', newDate);
-                  setValue('releaseDate', newDate);
-                }}
-                customInput={
-                  <CustomDateInput
-                    formControlProps={{
-                      ...register('releaseDate')
-                    }}
-                  />
-                }
-              />
+            
             </Form.Group>
           </Col>
           <Col md="12">

@@ -1,4 +1,5 @@
-import { Box, Skeleton, Stack, Typography } from "@mui/material";
+//import { Box } from "@mui/material";
+import { Skeleton, Stack, Typography } from "@mui/material";
 import React from "react";
 import { blue, green, purple } from "../BlueLine/components/Colors";
 import { Card } from "react-bootstrap";

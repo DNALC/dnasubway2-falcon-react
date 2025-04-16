@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { Fragment, useContext, useEffect, useState } from "react";
 import {
   DataGridPro,
   GridToolbar,
@@ -13,6 +13,7 @@ import {
   useGridApiContext,
   useGridApiRef,
   useGridSelector,
+  selectedGridRowsSelector,
 } from '@mui/x-data-grid-pro';
 import { getAzentaData, getAzentaFiles, postData, getData } from "../../FetchData";
 import {
@@ -20,6 +21,8 @@ import {
   Button,
   Checkbox,
   CircularProgress,
+  DialogActions,
+  DialogContent,
   FormControlLabel,
   GlobalStyles,
   Pagination as MuiPagination,
@@ -50,38 +53,23 @@ function CustomToolBar(){
         </GridToolbarContainer>
     )
 }
-function DetailPage({  rowParams, setRowParams }) {
+function DetailPage(props) {
+  const {
+     rowParams,
+     setRowParams, 
+     selectedFiles, 
+     setSelectedFiles, 
+     handleClearSelection,
+     files, 
+     setFiles,
+     fileQuality, 
+     setFileQuality 
+    }=props
   const [checked, setChecked] = React.useState();
-  const [files, setFiles] = React.useState(null);
-  const [selectedFiles, setSelectedFiles] = React.useState([]);
-  const [fileQuality, setFileQuality] = React.useState({});
-  const {pid}=useContext(ProjectDataContext)
-  React.useEffect(() => {
-    const fetchData = async () => {
-      const result = await getAzentaFiles(rowParams?.id);
-      setFiles(result);
-    };
-    fetchData();
-  }, [rowParams]);
-  React.useEffect(() => {
-    const fetchQualityData = async () => {
-      if (files) {
-        try {
-          const result = await getData("azenta_file_quality", {
-            o: rowParams.id.toString(),
-            f: Object.keys(files),
-          });
-          if (result.success && result.quality_map) {
-            setFileQuality(result.quality_map);
-          }
-        } catch (error) {
-          console.error("Error fetching quality data:", error);
-        }
-      }
-    };
 
-    fetchQualityData();
-  }, [files, rowParams]);
+  
+  const {pid}=useContext(ProjectDataContext)
+
   if (!rowParams || !files) {
     return (
       <Box sx={{ display: 'flex' }}>
@@ -107,16 +95,16 @@ function DetailPage({  rowParams, setRowParams }) {
       setSelectedFiles(fileKeys);
     }
   };
-  const addToProject = () => {
-    if (selectedFiles.length > 0) {
-      postData("dnalc_import", {"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid});
-    }
+
+  const backClick =()=>{
+    setRowParams(null);
+    handleClearSelection();
   }
   return(
-    <Stack direction={'column'} sx={{fontFamily:'poppins'}}> 
+    <Stack direction={'column'} sx={{fontFamily:'poppins', height:'100%'}}> 
    
-    <Box sx={{pb:2}}>
-    <Button style={{fontFamily:'poppins', textTransform:'none', color:blue}} startIcon={<ArrowBackIos></ArrowBackIos>} onClick={() => setRowParams(null)}>Back</Button>
+    <Box sx={{}}>
+    <Button style={{fontFamily:'poppins', textTransform:'none', color:blue}} startIcon={<ArrowBackIos></ArrowBackIos>} onClick={backClick}>Back</Button>
     </Box>
       <Stack direction='row'>
      
@@ -146,33 +134,37 @@ function DetailPage({  rowParams, setRowParams }) {
       </Typography>
       </Stack>
       <Stack py={1} gap={1}>
-      <Box display={'flex'}>
-      <Button variant="contained" size='small' disabled={!selectedFiles} sx={{background:blue, fontFamily:'poppins', textTransform:'none'}} onClick={addToProject}>
-        Add to Project
-      </Button>
-      </Box>
+     
       <Box>
       <Button onClick={handleSelectAll} sx={{fontFamily:'poppins', textTransform:'none', color:blue}}>
         {selectedFiles.length === fileKeys.length ? "Deselect All" : "Select All"}
       </Button>
       </Box>
       </Stack>
-      <Box style={{display:'flex', flexDirection:'row', flexWrap:'wrap'}}>
+      <Box sx={{display:'flex', flexFlow:'row wrap', overflowY:'auto'}}>
+      
         {Object.entries(files).map(([id, fileName]) => (
-          <div key={id} style={{minWidth:'200px'}} >
+          <div key={id} style={{width:'260px', paddingRight:1}} >
             <FormControlLabel
-            sx={{fontFamily:'poppins'}}
+            sx={{fontFamily:'poppins',width:'100%', marginBottom:'0.5', alignItems:'flex-start', backgroundColor:selectedFiles.includes(id)?'lightgray':''}}
               label={
                 <span style={{ display: "flex", alignItems: "center" }}>
-                  {fileName}
+                  <Typography sx={{lineBreak:'anywhere'}}>
+                     {fileName}
+                  </Typography>
+                 
+                  <Box sx={{minWidth:32, minHeight:24}}>
+                    
                   {id in fileQuality && fileQuality[id] && (
                     <Tooltip title="Low quality">
-                      <WarningAmber style={{ color: "orange", marginLeft: "8px" }} />
+                      <WarningAmber style={{ color: "orange", marginLeft: "2px" }} />
                     </Tooltip>
                   )}
+                  </Box>
+
                 </span>
               }
-              control={<Checkbox  name={id} checked={selectedFiles.includes(id)} onChange={handleCheckboxChange}></Checkbox>}
+              control={<Checkbox  name={id} checked={selectedFiles.includes(id)} onChange={handleCheckboxChange} sx={{paddingY:0}}></Checkbox>}
             />
           </div>
 	))}
@@ -181,32 +173,75 @@ function DetailPage({  rowParams, setRowParams }) {
     </Stack>
   )
 }
-function Pagination({ page, onPageChange, className }) {
-  const apiRef = useGridApiContext();
-  const pageCount = useGridSelector(apiRef, gridPageCountSelector);
 
-  return (
-    <MuiPagination
-      color="primary"
-      defaultPage={1}
-      siblingCount={1}
-      className={className}
-      count={pageCount}
-      page={page + 1}
-      onChange={(event, newPage) => {
-        onPageChange(event, newPage - 1);
-      }}
-    />
-  );
-}
-function CustomPagination(props) {
-  return <GridPagination ActionsComponent={Pagination} {...props} />;
-}
 
-export default function DNALCGrid() {
+export default function DNALCGrid(props) {
+    const {handleClose}=props
     const [rowParams, setRowParams] = React.useState(null);
+    const [selectedFiles, setSelectedFiles] = React.useState([]);
+    const [files, setFiles] = React.useState(null);
+    const [fileQuality, setFileQuality] = React.useState({});
+    const [anySelected, setAnySelected]= useState(false);
+    const apiRef =useGridApiRef();
+    useEffect(()=>{
+        if (selectedFiles.length>0){
+          setAnySelected(true)
+        }else{
+          setAnySelected(false)
+        }
+    }, [selectedFiles])
+  
+    React.useEffect(() => {
+      
+      const fetchData = async () => {
+        const result = await getAzentaFiles(rowParams?.id);
+        setFiles(result);
+      };
+      fetchData();
+    }, [rowParams]);
+    React.useEffect(() => {
+      const fetchQualityData = async () => {
+        if (files) {
+          try {
+            const result = await getData("azenta_file_quality", {
+              o: rowParams?.id.toString(),
+              f: Object.keys(files),
+            });
+            if (result.success && result.quality_map) {
+              setFileQuality(result.quality_map);
+            }
+          } catch (error) {
+            console.error("Error fetching quality data:", error);
+          }
+        }
+      };
+  
+      fetchQualityData();
+    }, [files, rowParams]);
+    const handleClearSelection = () => {
+      apiRef.current.setRowSelectionModel([]);
+      setSelectedFiles([]);
+    };
+    
+    const {pid}=useContext(ProjectDataContext)
     const handleRowClick= (params) => {
         setRowParams(params.row)
+    }
+    const addToProject = () => {
+      
+      if (anySelected) {
+        postData("dnalc_import", {"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid});
+      }else{
+        postData("dnalc_import", {"o": rowParams.id.toString(), "f": Object.keys(files), "pid": pid});
+      }
+    }
+    const addHighQuality=()=>{
+     const filteredObj=Object.fromEntries(
+      Object.entries(fileQuality).filter(([key, value])=>value==false)
+     );
+     postData("dnalc_import", {"o": rowParams.id.toString(), "f": Object.keys(filteredObj), "pid": pid});
+     
+    
     }
     const [data, setData] = React.useState(null);
     React.useEffect(() => {
@@ -217,16 +252,18 @@ export default function DNALCGrid() {
     }, []);
     if (!data) {
       return (
-        <Box sx={{ display: 'flex' }}>
+        <Box sx={{ display: 'flex', minHeight:'200px' }}>
           <CircularProgress sx={{ margin: '0 auto' }} />
         </Box>
       );
     }
     
     return(
+      <Fragment>
+<DialogContent sx={{py:0, height:'100%', overflowY:'hidden', maxHeight:'900px', minHeight:'200px'}}>
 <Box sx={{ 
   height:'70dvh',
-
+  
   '& .link-format':{
     textDecoration:'underline',
     fontWeight:500
@@ -235,6 +272,7 @@ export default function DNALCGrid() {
     <DataGridPro
       rows={data}
       columns={columns}
+      apiRef={apiRef}
       autoPageSize
       pagination
       disableColumnMenu
@@ -249,6 +287,7 @@ export default function DNALCGrid() {
           showQuickFilter: true,
         },}}
         sx={{
+          height:'70dvh',
           border:'none',
           boxshadow:'none',
           fontFamily:'poppins',
@@ -258,8 +297,58 @@ export default function DNALCGrid() {
         }}
     ></DataGridPro>
     {rowParams && 
-      <DetailPage rowParams={rowParams} setRowParams={setRowParams} />
+      <DetailPage 
+      rowParams={rowParams} 
+      setRowParams={setRowParams} 
+      selectedFiles={selectedFiles} 
+      setSelectedFiles={setSelectedFiles} 
+      handleClearSelection={handleClearSelection}
+      setFiles={setFiles}
+      files={files}
+      fileQuality={fileQuality}
+      setFileQuality={setFileQuality}
+      />
     }
 </Box>
+</DialogContent>
+<DialogActions sx={{pb:4}}>
+  {rowParams &&
+  <Stack sx={{pr:2}} gap={1} direction={'row'}>
+    <Button
+    size="small"
+    onClick={addHighQuality}
+    >
+      Add All High Quality 
+    </Button>
+    <Button 
+    variant="contained" 
+    size='small' 
+    sx={{background:blue, fontFamily:'poppins', textTransform:'none'}} 
+    onClick={addToProject}>
+      {anySelected ?
+        "Add to Project":
+        "Add All to Project"
+      }
+      
+    </Button>
+
+  </Stack>
+  }
+  <Button 
+  onClick={handleClose} 
+  size="small" 
+  variant="outlined" 
+  sx={{
+    fontFamily:'poppins', 
+    textTransform:'none', 
+    color:blue, mx:4
+  }}>
+    Close
+  </Button>
+
+ 
+    
+</DialogActions>
+</Fragment>
     );
 }

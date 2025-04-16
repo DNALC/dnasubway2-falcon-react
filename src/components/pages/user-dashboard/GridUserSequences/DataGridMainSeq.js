@@ -4,6 +4,7 @@ import React, { Fragment, useCallback, useEffect, useMemo, useState } from "reac
 import { darkBlue } from "../../BlueLine/components/Colors";
 import { ListCellSeq } from "./ListCellSeq";
 import { SeqIcon } from "./SeqIcon";
+import { useLoaderData } from "react-router-dom";
 
 const mainTheme=createTheme({
   palette:{
@@ -67,6 +68,8 @@ export function DataGridMainSeq({props, data}){
       const [seqData, setSeqData] = useState([]);
       const [selectEnabled, setSelectEnabled]=useState(false)
       const [rowModesModel, setRowModesModel]=useState({})
+      const loaderData=useLoaderData();
+      // console.log(loaderData);
       useEffect(()=>{
         if (data?.sequence_repository_datafiles){
             const mappedData=data.sequence_repository_datafiles.map((item)=>({
@@ -195,8 +198,8 @@ return(
     loading={loading}
     unstable_listView={isListView}
     unstable_listColumn={listColDef}
-    pagination
     rowSelection={false}
+    hideFooterRowCount={true}
     sx={{
     
               

@@ -8,32 +8,53 @@ import { blue } from "./Colors";
 import { useState } from 'react';
 import { Card, Form, Row, Col, Pagination, Button, ListGroup } from "react-bootstrap";
 
-import { Box, Container, FormControl, InputLabel, MenuItem } from "@mui/material";
+import { Box, Container, FormControl, InputLabel, MenuItem, Stack, Typography } from "@mui/material";
 
 import ConsensusComposite from "./ConsensusComposite";
 import SelectLabel from "./SelectLabel";
 import InfoAlert from "./InfoAlert";
+import { ConsensusTour } from "./ConsensusTour";
+import { useAppSelector } from "app/hooks.ts";
+import { selectSequenceById, sequences } from "features/api/apiSlice.ts";
 function ConsensusSelector({ projectData }){
-    const [value, setValue]=useState('')
+    const [value, setValue]=useState('');
+    const [unsavedTrim, setUnsavedTrim]=useState(false);
+    const seqs=sequences();
+  
     const handleChange=(selected)=>{
         setValue(selected.value)
     }
+    
+    const noOptionsMessage=()=>{
+      return(
+        <Typography color='textPrimary' variant="body2">
+          *Create pairs to view consensus*
+        </Typography>
+      )
+    }
     function SelectOutput(){
-        if (value!==''){
-            const selectedSeq = projectData?.project?.sequences?.find((seq) => seq.file_id === value);
-     
-            
+        if (value!==''){          
+            const selectedSeq = seqs?.find((seq) => seq.file_id === value);
+            const selected=useAppSelector((state)=>selectSequenceById(state, value))
+
+      
             return(
             <Box>
+              <Stack direction={'row'} justifyContent={'space-between'}>
               
-              <InfoAlert>To trim the consensus, click on the base in the consensus row of the display that you would like to trim up to</InfoAlert>
-             <ConsensusComposite projectData={projectData} selectedSeq={selectedSeq}></ConsensusComposite>
+                <InfoAlert>To trim the consensus, click on the base in the consensus row of the display that you would like to trim up to</InfoAlert>
+              <Box alignContent={'center'}>
+                 <ConsensusTour/>
+              </Box>
+             
+              </Stack>
+             <ConsensusComposite projectData={projectData} selectedSeq={selectedSeq} setUnsavedTrim={setUnsavedTrim}></ConsensusComposite>
             </Box>
         )
         }
     }
-    const consensusSequences = projectData?.project?.sequences?.filter((seq) => seq.read_type === "C");
-    const consensusOptions=consensusSequences.map((item)=>({ value: item.file_id, label: item.display_name }))
+    const consensusSequences = seqs?.filter((seq) => seq.read_type === "C");
+    const consensusOptions=consensusSequences?.map((item)=>({ value: item.file_id, label: item.display_name }))
     return(
        <Box width={'100%'} justifyContent={'start'}>
             {/* <FormControl fullWidth>
@@ -75,6 +96,12 @@ function ConsensusSelector({ projectData }){
           name='consensus'
           options={consensusOptions}
           onChange={handleChange}
+          noOptionsMessage={noOptionsMessage}
+          menuShouldScrollIntoView={true}
+          
+        
+          
+
     >
 
     </Select>

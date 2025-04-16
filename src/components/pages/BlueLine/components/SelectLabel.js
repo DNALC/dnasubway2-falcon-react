@@ -1,4 +1,4 @@
-import { FormHelperText, styled } from "@mui/material";
+import { Box, FormHelperText, styled, Typography } from "@mui/material";
 import React from "react";
 const StyledSelectLabel=styled(FormHelperText)(({theme})=>({
     fontFamily:'poppins',
@@ -6,8 +6,15 @@ const StyledSelectLabel=styled(FormHelperText)(({theme})=>({
     fontWeight:'500',
     fontSize:'.9em'
 }))
-export default function SelectLabel({children}){
+function Required(required){
     return(
-        <StyledSelectLabel>{children}</StyledSelectLabel>
+        <Box>
+            <Typography><sup>*required</sup></Typography>
+        </Box>
+    )
+}
+export default function SelectLabel({children, required}){
+    return(
+        <StyledSelectLabel >{children}</StyledSelectLabel>
     )
 }

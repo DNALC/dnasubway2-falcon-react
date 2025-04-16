@@ -8,7 +8,7 @@ import logoNvidia from 'assets/img/logos/nvidia.png';
 import logoHP from 'assets/img/logos/hp.png';
 import logoSpotify from 'assets/img/logos/spotify.png';
 
-export default [
+const companies= [
   {
     image: logoApple,
     title: 'Apple',
@@ -51,3 +51,5 @@ export default [
     description: '2345 associates'
   }
 ];
+
+export default companies;

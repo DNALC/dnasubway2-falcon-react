@@ -1,11 +1,14 @@
-import { Box, ButtonBase, Collapse, Divider, Grow, Stack, Typography } from "@mui/material";
-import React, { useRef, useState } from "react";
-import { blue, darkBlue, green, grey, purple } from "../BlueLine/components/Colors";
-import { motion } from "framer-motion";
-import { Add, AddCircleOutline, KeyboardArrowRight, Remove } from "@mui/icons-material";
-import { useRoutes } from "react-router-dom";
-import ProjectIntro from "../BlueLine/components/ProjectIntro";
-import zIndex from "@mui/material/styles/zIndex";
+//import { Collapse, Grow } from "@mui/material";
+import { Box, ButtonBase, Divider, Stack, Typography } from "@mui/material";
+//import { useState } from "react";
+import React, { useRef } from "react";
+//import { darkBlue, grey } from "../BlueLine/components/Colors";
+import { blue, green, purple } from "../BlueLine/components/Colors";
+//import { motion } from "framer-motion";
+//import { Add, AddCircleOutline, KeyboardArrowRight, Remove } from "@mui/icons-material";
+//import { useRoutes } from "react-router-dom";
+//import ProjectIntro from "../BlueLine/components/ProjectIntro";
+//import zIndex from "@mui/material/styles/zIndex";
 import { Card } from "react-bootstrap";
 import { useNavigate } from 'react-router-dom';
 
@@ -14,11 +17,11 @@ const handleRef =()=>{
 
 }
     const navigate = useNavigate();
-    const [open, setOpen] = React.useState(false);
-const ref=useRef(null)
-    const handleClick = () => {
+    //const [open, setOpen] = useState(false);
+//const ref=useRef(null)
+    /*const handleClick = () => {
       setOpen(!open);
-    };
+    };*/
     return(
         <Card style={{flexDirection:'column',overflow:'hidden', display:'flex',alignContent:"stretch", boxShadow:'none'}}>
         <Card.Header>
@@ -26,7 +29,7 @@ const ref=useRef(null)
         </Card.Header>
         <Card.Body className="pt-0 pb-3 px-3">
             <Stack direction={{sm:'row', xs:'column'}} justifyContent={'left'} display={'flex'} textAlign={'left'}>
-               <ButtonBase sx={{justifyContent:'left'}} focusRipple onClick={() => navigate('/pages/intro')} onFocusVisible={handleRef}>
+               <ButtonBase sx={{justifyContent:'left'}} focusRipple onClick={() => navigate('/create/blue')} onFocusVisible={handleRef}>
                 <Box p={1}  width={'100%'} flexDirection={'column'} justifyContent={'left'} display={'flex'} borderRadius={2} border={`solid 2px ${blue}`}>
                 <Typography noWrap variant="h6" fontFamily={'poppins'} color={blue} textAlign={'left'}>Blue Line:</Typography>
                 <Typography display={'flex'} variant="p" color="black" textAlign={'left'} justifyContent={'left'}>Determine Sequence Relationships</Typography>

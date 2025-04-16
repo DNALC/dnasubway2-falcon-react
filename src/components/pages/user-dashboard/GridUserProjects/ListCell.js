@@ -1,6 +1,8 @@
-import { Person, Public } from "@mui/icons-material";
-import { Box, ButtonBase, IconButton, Link, Stack, Typography } from "@mui/material";
-import { gridColumnVisibilityModelSelector, gridDensitySelector, GridMoreVertIcon, useGridApiContext, useGridSelector } from "@mui/x-data-grid-pro";
+//import { Person, Public } from "@mui/icons-material";
+//import { ButtonBase } from "@mui/material";
+import { Box, IconButton, Link, Stack, Typography } from "@mui/material";
+//import { gridColumnVisibilityModelSelector, gridDensitySelector, useGridApiContext, useGridSelector } from "@mui/x-data-grid-pro";
+import { GridMoreVertIcon } from "@mui/x-data-grid-pro";
 import React from "react";
 import { ProjectIcon } from "./ProjectIcon";
 import { formatDate } from "./DateFormatter";
@@ -74,26 +76,26 @@ function CardDetail(props) {
     );
   }
  
-  function CardIcon(props){
+  /*function CardIcon(props){
     const { children, ...other } = props;
     return(
       <Box>
         <ProjectIcon {...other}>{children}</ProjectIcon>
       </Box>
     )
-  }
+  }*/
 
 export default function ListCell(props){
     const { onOpenActions, ...params } = props;
-    const apiRef = useGridApiContext();
-    const density = useGridSelector(apiRef, gridDensitySelector);
-    const columnVisibilityModel = useGridSelector(
+    //const apiRef = useGridApiContext();
+    //const density = useGridSelector(apiRef, gridDensitySelector);
+    /*const columnVisibilityModel = useGridSelector(
         apiRef,
         gridColumnVisibilityModelSelector,
-      );
-    const showDate=columnVisibilityModel.created_date !== false;
-    const showDescription=columnVisibilityModel.description !== false;
-    const showType= columnVisibilityModel.type !== false;
+      );*/
+    //const showDate=columnVisibilityModel.created_date !== false;
+    //const showDescription=columnVisibilityModel.description !== false;
+    //const showType= columnVisibilityModel.type !== false;
 
 
 

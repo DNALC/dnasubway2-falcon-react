@@ -1,12 +1,13 @@
-import { Box, Stack, FormControl, InputLabel, OutlinedInput, FormHelperText, TextField, createTheme, ThemeProvider, InputBase, Input, Button, Typography, MenuItem } from "@mui/material";
+import { Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem } from "@mui/material";
+//import { FormControl, InputLabel, OutlinedInput, FormHelperText, InputBase, Input } from "@mui/material";
 import React, {useRef, useState} from "react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
-import { ArrowForward, ArrowForwardIos, ArrowRight } from "@mui/icons-material";
+//import { ArrowForward, ArrowForwardIos, ArrowRight } from "@mui/icons-material";
 
 import { postData } from '../FetchData';
-import Logo from "components/common/Logo";
+//import Logo from "components/common/Logo";
 import country from "i18n-iso-countries";
 import enLocale from 'i18n-iso-countries/langs/en.json'
 import { darkBlue } from "../BlueLine/components/Colors.js";
@@ -100,7 +101,7 @@ const atLeastMinimumLength = (password) => new RegExp(/(?=.{8,})/).test(password
 const atLeastOneUppercaseLetter = (password) => new RegExp(/(?=.*?[A-Z])/).test(password);
 const atLeastOneLowercaseLetter = (password) => new RegExp(/(?=.*?[a-z])/).test(password);
 const atLeastOneNumber = (password) => new RegExp(/(?=.*?[0-9])/).test(password);
-const atLeastOneSpecialChar = (password) => new RegExp(/(?=.*?[!@#$%^&*\(\)\/\\\[\]\-,.?;:\{\}\|<>_+=~`'])/).test(password); 
+const atLeastOneSpecialChar = (password) => new RegExp(/(?=.*?[!@#$%^&*()/\\[\]\-,.?;:{}|<>_+=~`'])/).test(password); 
 const hearAboutUs = {
   'fr': 'Friend', 
   'sd': 'Student',
@@ -163,7 +164,6 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     return (
         <TextField
         fullWidth
-        required
         label={label}
         slotProps={{
           htmlInput: {
@@ -254,26 +254,26 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
               <Typography variant='p'>
   Just one more thing! Tell us about yourself to complete your account.
 </Typography>
-            <TextField required id='hear-about' name='source' label='How did you hear about us?' select defaultValue="">
+            <TextField id='hear-about' name='source' label='How did you hear about us?' select defaultValue="">
               {Object.keys(hearAboutUs).map((item, i)=>
               <MenuItem key={i} value={item}>{hearAboutUs[item]}</MenuItem>
               )}
             </TextField>  
-            <TextField required id='select-status' name='occupation' label='Status/Occupation' select defaultValue=""> 
+            <TextField  id='select-status' name='occupation' label='Status/Occupation' select defaultValue=""> 
             {Object.keys(statuses).map((item, i)=>
               <MenuItem key={i} value={item}>{statuses[item]}</MenuItem>
               )}
 
             </TextField>
-            <TextField required id="select-country" name='country' label="Country" select defaultValue="">
+            <TextField id="select-country" name='country' label="Country" select defaultValue="">
               {Object.keys(countryOptions).map((item, i)=>
               <MenuItem key={i} value={item}>{countryOptions[item]}</MenuItem>
               )}
             </TextField>
-            <TextField required id='zip-code' name='zip' label='Zip Code' slotProps={{htmlInput: { maxLength: '12' }}}>
+            <TextField  id='zip-code' name='zip' label='Zip Code' slotProps={{htmlInput: { maxLength: '12' }}}>
 
             </TextField>
-            <TextField required id="select-gender" name='gender' label="Gender" select defaultValue="">
+            <TextField id="select-gender" name='gender' label="Gender" select defaultValue="">
             <MenuItem value="m">Male</MenuItem>
             <MenuItem value="f">Female</MenuItem>
             <MenuItem value="n">Non-Binary/Other</MenuItem>
@@ -285,7 +285,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             name="ethnicity" 
             value={multiple} 
             onChange={handleMultiple}
-	    required
+	    
             select 
             slotProps={{select:{multiple:true}}}
             >
@@ -315,7 +315,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
   }
   function Form1({setCurrent, current}){
      const formValid = useRef({ email: false , firstName:false, lastName:false, username:false, password:false, verifyPassword:false});
-    const [passwordValue, setPasswordValue]=useState('')
+    //const [passwordValue, setPasswordValue]=useState('')
     const handleSubmit = e => {
         e.preventDefault();
         const password = document.querySelector("#password");
@@ -387,7 +387,6 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
         <ValidatedTextField
         id='username'
         label='Username'
-        pattern="^[\\w.@+\\-]+$"
         maxLength="150"
         validator={usernameValidator}
         onChange={isValid=>(formValid.current.username=isValid)}
@@ -403,7 +402,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
         />
       
         <TextField
-        required
+    
         id='verify-password'
         name='verify'
         type='password'
@@ -429,7 +428,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
 }
 export default function CreateAccountForm(){
 const [current, setCurrent]=useState('form1')
-const [isVisible, setVisible]=useState([true, false]);
+//const [isVisible, setVisible]=useState([true, false]);
    
     return(
         <ThemeProvider theme={theme}> 

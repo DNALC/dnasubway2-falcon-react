@@ -1,15 +1,21 @@
-import { MenuItem, Box, Button, Stack, Typography, FormControl, InputLabel, Alert, FormHelperText, Menu } from "@mui/material";
-import React, { useRef, useLayoutEffect, useEffect, useState } from "react";
-import { phylotree } from 'phylotree';
+import { Box, Button, Menu, MenuItem, Stack } from "@mui/material";
+//import { Alert, FormControl, FormHelperText, InputLabel, Typography } from "@mui/material";
+import React, { useRef, useEffect, useState } from "react";
+//import { useLayoutEffect } from "react";
+//import { phylotree } from 'phylotree';
 import { blue } from "../../components/Colors";
 import { postData } from "components/pages/FetchData.js";
 import "../../../../../../node_modules/phylotree/dist/phylotree.css";
 import Select from 'react-select';
 import SelectLabel from "../../components/SelectLabel";
-import { InfoOutlined, SaveAlt } from "@mui/icons-material";
+import { OpenInNew, SaveAlt } from "@mui/icons-material";
+//import { InfoOutlined } from "@mui/icons-material";
 import InfoAlert from "../../components/InfoAlert";
+import { usePhylipMLMutation, usePhylipNJMutation } from "features/api/blueSlice.ts";
+import { Link as RouterLink } from "react-router-dom";
 
-const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
+const TidyTreeChart = (props) => {
+  const { newick, totalSequences, defaultType, sampleRoot, phylipId}=props;
   const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
 
   // Update vw when window is resized
@@ -26,28 +32,29 @@ const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
     };
   }, []);
   const treeContainerRef = useRef(null);
-  let tidyTreeInstance = null;
 
-  const getRootNode = (node, rootName) => {
+  /*const getRootNode = (node, rootName) => {
     let nodeData = node.__data__ ? node.__data__.data : node;
        
     if (nodeData.children.length === 0) {
       /*if (nodeData.id === rootName) {
         console.log(nodeData);
       }*/
-      return nodeData.id === rootName;
+      /*return nodeData.id === rootName;
     } else {
       return nodeData.children.every(getRootNode);
     }
-  }
+  }*/
   useEffect(() => {
+    let tidyTreeInstance = null;
     if (window.TidyTree && treeContainerRef.current) {
       try {
         if (newick) {
           window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          tidyTreeInstance = new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8 });
+          new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8 });
+          tidyTreeInstance = treeContainerRef.current;
           if (sampleRoot) {
-              const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
+              //const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
               /*console.log("NodeGUIDs");
               console.log(sampleRoot);
               console.log(nodeList);*/
@@ -62,13 +69,13 @@ const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
     }
     // Cleanup function to remove TidyTree on unmount
     return () => {
-      if (treeContainerRef.current) {
-        window.d3.select(treeContainerRef.current).selectAll('*').interrupt();
-        treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
-        tidyTreeInstance = null; // Clean up any instance
+      if (tidyTreeInstance) {
+        window.d3.select(tidyTreeInstance).selectAll('*').interrupt();
+        //treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
+        tidyTreeInstance.textContent = ''; // Clean up any instance
       }
     };
-  }, [newick, vw]);
+  }, [newick, vw, defaultType, sampleRoot]);
 
   const downloadSVG = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
@@ -123,7 +130,7 @@ const TidyTreeChart = ({ newick, totalSequences, defaultType, sampleRoot}) => {
       canvas.width = width * scale; // Scale up for better resolution
       canvas.height = height * scale;
       const context = canvas.getContext("2d");
-
+      
       // Scale the context to ensure high resolution
       context.scale(scale, scale);
 
@@ -182,12 +189,15 @@ if (!newick) {
   return "";
 }
 return (
-    <div> 
+    <div>  
       <Stack direction={'column'} justifyContent={'space-between'}>
         <SelectLabel>Current outgroup: {sampleRoot}</SelectLabel>
+        <Stack direction={'row'} gap={2} sx={{justifyContent:'end'}}>
+        
         <div>
         <Button
         id='download-button'
+        variant='outlined'
         size='small'
         aria-controls={open ? 'download-menu':undefined}
         aria-haspopup="true"
@@ -211,6 +221,19 @@ return (
           <MenuItem onClick={downloadNewick}>Newick</MenuItem>
         </Menu>
         </div>
+        <Button
+        size="small"
+        variant='outlined'
+        startIcon={<OpenInNew/>}
+        component={RouterLink}
+        to={`https://dnalc.github.io/TidyTree/app/?file=${encodeURIComponent(`${document.location.origin}/backend/phylip/${phylipId}`)}`}
+        target="_blank"
+        rel='noopener noreferrer'
+        >
+            Open TidyTree
+          </Button>
+          
+        </Stack>
       </Stack>
           
       <div
@@ -337,7 +360,8 @@ export default function PhylipUI({projectData}) {
       setSequenceNameML(selected.value)
       // postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": value})
   };
- 
+ const [phylipNJ, {...NJother}]=usePhylipNJMutation();
+ const [phylipML, {...MLother}]=usePhylipMLMutation();
   return(
 <Stack>
   <InfoAlert>
@@ -426,7 +450,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
        
         <Button
         variant='contained'
-        sx={{bgcolor:blue, mx:1, minWidth:'85px'}} 
+        sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none'}} 
         size='small'
         disabled={phylipNJJob && !phylipNJData}
         onClick={()=> postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})
@@ -449,7 +473,9 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
   newick={phylipNJData} 
   totalSequences={Object.keys(muscleData?.sequences)?.length} 
   defaultType={'weighted'} 
-  sampleRoot={phylipNJOutgroup} /></Box>
+  sampleRoot={phylipNJOutgroup} 
+  phylipId={`nj/${projectData?.project?.phylip_nj_data_id}/`}
+  /></Box>
   </Stack>}
 	{scriptsLoaded &&  false && <div id="NJTreeContainer" />}
         </Stack>
@@ -505,7 +531,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
         </Select>
         <Button
         variant='contained'
-        sx={{bgcolor:blue, mx:1, minWidth:'85px'}} 
+        sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none'}} 
         size='small'
         disabled={phylipMLJob && !phylipMLData}
         onClick={()=> postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})
@@ -522,7 +548,9 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
         newick={phylipMLData} 
         totalSequences={Object.keys(muscleData?.sequences)?.length} 
         sampleRoot={phylipMLOutgroup}
-        defaultType={'weighted'} />}
+        defaultType={'weighted'} 
+        phylipId={`ml/${projectData?.project?.phylip_ml_data_id}/`}
+        />}
 	      {scriptsLoaded && false && <div id="MLTreeContainer" />}
         </Stack>
 </Stack>

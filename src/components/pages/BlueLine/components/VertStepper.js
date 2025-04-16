@@ -22,6 +22,7 @@ import NanoSelect from '../nanopore/NanoSelect';
 import {NanoEdit } from '../nanopore/nano-edit/NanoEdit';
 import { blue } from './Colors';
 import { ProjectDataContext, ProjectDataContextProvider } from '../Starter';
+import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
 
 const theme = createTheme({
     palette:{
@@ -41,7 +42,7 @@ const theme = createTheme({
     components:{
     MuiStepContent:{
 styleOverrides:{ 
-    root:{borderLeft: '3px solid #0039A6', marginLeft:'17px'},
+    root:{borderLeft: `3px solid ${blue}`, marginLeft:'17px'},
     last:{borderLeft:'none'}
     
    
@@ -50,7 +51,7 @@ styleOverrides:{
     },
     MuiStepConnector:{
         styleOverrides:{ 
-            root:{borderLeft: '3px solid #0039A6', marginLeft:'17px'},
+            root:{borderLeft: `3px solid ${blue}`, marginLeft:'17px'},
             lineVertical:{borderLeftWidth:0}
            
             
@@ -73,7 +74,7 @@ styleOverrides:{
             root:{
                 width:'24px',
                 height:'24px',
-                fill:'#0039A6',
+                fill:blue,
                 boxSizing:'content-box'
                 
             }
@@ -148,7 +149,9 @@ const sangerSteps=[
 //     }
 export default function VerticalLinearStepper() {
     const {projectData} =React.useContext(ProjectDataContext)
-   
+     useGetRefsQuery();
+     useGetSamplesQuery();
+     useGetNanoSamplesQuery();
     const type = projectData?.project?.sequencing_type || "Type";
     if (type==='nanopore'){
         const description = nanoSteps
@@ -218,7 +221,7 @@ export default function VerticalLinearStepper() {
     return (
         <Row style={{maxWidth:'1300px', width: '95dvw', textAlign:'center',}}>
           
-            <ProjectHeader projectData={projectData} />
+            {/* <ProjectHeader projectData={projectData} /> */}
             <ThemeProvider theme={theme}>
             <Stepper nonLinear activeStep={activeStep} orientation="vertical" className='px-0 my-1'>
                 {steps.map((step, index) => (
@@ -281,9 +284,12 @@ export default function VerticalLinearStepper() {
             </Stepper></ThemeProvider>
             {activeStep === steps.length && (
                 <Paper elevation={0} sx={{ p: 3 }}>
-                    <Typography>All steps completed - you&apos;re finished</Typography>
-                    <Button onClick={handleReset} sx={{ mt: 1, mr: 1 }}>
-                        Return to Start
+                    <Typography>You have completed your project!</Typography>
+                    <Button component={Link} to='/dashboard' sx={{ mt: 1, mr: 1 }}>
+                        Return to Dashboard
+                    </Button>
+                    <Button component={Link} to='/create/blue' sx={{ mt: 1, mr: 1 }}>
+                        Start a new project
                     </Button>
 
                 </Paper>

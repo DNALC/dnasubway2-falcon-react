@@ -6,7 +6,8 @@ import { Add } from "@mui/icons-material";
 import PropTypes from 'prop-types';
 import UserProjects from "./UserProjects";
 
-import { Link, useNavigate, useRoutes } from 'react-router-dom';
+//import { Link, useRoutes } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { DataGridMainSeq } from "./GridUserSequences/DataGridMainSeq";
 
 
@@ -81,7 +82,7 @@ function ProjectsTabPanel({projects, navigate}){
                 </Typography>
                 <Button variant="contained"
                 startIcon={<Add></Add>}
-                onClick={() => navigate('/pages/intro')}
+                onClick={() => navigate('/create/blue')}
                 > 
                     New Project
                 </Button>
@@ -148,7 +149,7 @@ function SequencesTabPanel(){
 }
 export default function UserDashTabs({projects}){
   const navigate = useNavigate(); 
-    const defaultSelectedId='projects-tab';
+    //const defaultSelectedId='projects-tab';
     const [value, setValue] = useState(0);
 
     const handleChange = (event, newValue) => {

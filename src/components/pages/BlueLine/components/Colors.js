@@ -3,7 +3,12 @@ export const purple='#B933AD';
 export const green='#00933C';
 export const grey='#474555';
 export const white='#EFEFEF';
-export const darkBlue='#0B1727';
-export const lightGrey='#ABA9BB'
-export const mutedGreen='#008C5E'
-export const brown='#914800'
+export const darkBlue='#212E3F';
+export const lightGrey='#ABA9BB';
+export const mutedGreen='#008C5E';
+export const brown='#914800';
+export const offWhite='#F9FAFB';
+export const medGrey='#E3E5E8';
+export const backgroundGrey='#eaedf1';
+export const textSecondary='#465862';
+// old dark blue'#0B1727'

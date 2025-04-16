@@ -6,6 +6,14 @@ div.container {
   align-content: center;
 }
 
+div {
+  font-family: "poppins";
+}
+
+.shepherd-button {
+  color: white;
+}
+
 /* prettier-ignore */
 
 /*# sourceMappingURL=user.css.map*/

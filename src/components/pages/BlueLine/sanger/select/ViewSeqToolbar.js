@@ -1,26 +1,29 @@
-import { Box, Button, Stack, styled, ToggleButton, toggleButtonClasses } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
+import { ToggleButton, styled, toggleButtonClasses } from "@mui/material";
 import { GridToolbarContainer, useGridApiContext } from "@mui/x-data-grid-pro";
-import React, { Fragment, useState } from "react";
-import { blue, white } from "../../components/Colors";
+import React, { useState } from "react";
+//import { useState } from "react";
+//import { white } from "../../components/Colors";
+import { blue } from "../../components/Colors";
 
-const StyledToggle=styled(ToggleButton)(({theme})=>({
+/*const StyledToggle=styled(ToggleButton)(({theme})=>({
     [`& .${toggleButtonClasses.selected}`]:{
         backgroundColor:blue,
         opacity:'100%'
     }
-}));
+}));*/
 export function ViewSeqToolbar(props){
     const {checkboxSelection, setCheckboxSelection}=props
     const apiRef=useGridApiContext();
     const selected=apiRef.current.getSelectedRows()
    
-    const messages=['Enable', 'Disable']
+    /*const messages=['Enable', 'Disable']
     const newMap=new Map(
         [...selected].filter(([key, val])=>val )
     )
    const handleClick=()=>{
 
-   }
+   }*/
     // console.log(newMap)
   
     return(

@@ -18,8 +18,11 @@ import Flex from 'components/common/Flex';
 import { TrimData } from './SampleTrim';
 import { boolean, number } from 'is_js';
 import { propTypes } from 'react-bootstrap/esm/Image.js';
-import { blue } from './Colors.js';
+import { blue, darkBlue } from './Colors.js';
 import { Delete } from '@mui/icons-material';
+import SelectLabel from './SelectLabel';
+import { Icon } from 'components/pages/Icons';
+import { usePairSequenceMutation, useUndoPairMutation } from 'features/api/blueSlice.ts';
 const DialogContext= createContext(null)
 export const SelectedContext= createContext(null)
 const data =TrimData();
@@ -34,7 +37,62 @@ const newTheme=createTheme({
                     padding:0
                 }
             }
-        }
+        },
+       
+                MuiButton:{
+                    defaultProps:{
+                        variant:'contained'
+                    },
+                    styleOverrides:{
+                      contained:{
+                        backgroundColor:blue,
+                      },
+                      outlined:{
+                        borderColor:blue,
+                        color:blue
+                      },
+                        root:{
+                            boxShadow:'none',
+                            fontFamily:'poppins',
+                            textTransform:'none',
+                         
+                            
+                        }
+                    }},
+                
+        MuiTextField:{
+          defaultProps:{
+              fullWidth:true, 
+              variant:'outlined',
+             
+              slotProps:{
+                select:{
+                  MenuProps:{
+                    sx:{
+                      maxHeight:'50vh'
+                    }
+                  }
+                },
+                  inputLabel:{
+                      variant:'filled',
+                      shrink:false,
+                      sx:{
+                          fontFamily:'poppins',
+                         
+                         
+                         
+                         
+                      }
+                  },
+              
+              }
+          },
+          styleOverrides:{
+              root:{
+                  
+              }
+          }
+      }
     }
 })
 
@@ -69,7 +127,7 @@ Label Your Pair (optional):
 <TextField id="pairLabel"
             name="pairLabel"
             type='text'
-            size='small' label='Pair Label'sx={{mx:1}}>
+            size='small' sx={{mx:1}}>
 
 </TextField>
 </Flex>
@@ -119,6 +177,8 @@ const confirmedPairs = {
 export default function PairMRT({projectData, titleRefs}) {
     const theme = useTheme();
     const largeScreen = useMediaQuery(theme.breakpoints.up('md'))
+    const [pairSequence, {...pairOther}]=usePairSequenceMutation();
+    const [undoPair, {...undoPairOther}]=useUndoPairMutation();
     const data = useMemo(() => {
         return projectData?.project?.sequences?.filter(
             (seq) => (seq.read_type === "F" || seq.read_type === "R") /*&& !seq.paired_id*/
@@ -152,29 +212,41 @@ export default function PairMRT({projectData, titleRefs}) {
 
         return(
               
-<Dialog open={open} onClose={handleClose}  maxWidth='sm'
- PaperProps={{
-    component: 'form',
-    onSubmit: (event) => { 
-      event.preventDefault();
-      const formData = new FormData(event.currentTarget);
-      const formJson = Object.fromEntries(formData.entries());
-     const allPairs={};
-      handleClose();
-      const newPairs= Object.assign( allPairs, formJson, pair );
-    
-      const file1_read_type = directions[selectedRows[0]?.original.file_id] || 'F';
-      const file2_read_type = directions[selectedRows[1]?.original.file_id] || 'R';
-      postData("consense_sequence", {"pid": projectData?.project?.id, "file1_id": allPairs.sequence1.file_id, "file2_id": allPairs.sequence2.file_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type, "pairLabel": allPairs.pairLabel});
-      
+<Dialog open={open} onClose={handleClose}  maxWidth='md'
+ 
+  slotProps={{
+    paper:{
+        sx:{
+            fontFamily:'poppins',
+        minWidth:'300px',
+        overflow:'hidden'
+        },
+        component: 'form',
+        onSubmit: (event) => { 
+          event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          const formJson = Object.fromEntries(formData.entries());
+        const allPairs={};
+          handleClose();
+          const newPairs= Object.assign( allPairs, formJson, pair );
+        
+          const file1_read_type = directions[selectedRows[0]?.original.file_id] || 'F';
+          const file2_read_type = directions[selectedRows[1]?.original.file_id] || 'R';
+          // postData("consense_sequence", {"pid": projectData?.project?.id, "file1_id": allPairs.sequence1.file_id, "file2_id": allPairs.sequence2.file_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type, "pairLabel": allPairs.pairLabel});
+          pairSequence(
+            {"pid": projectData?.project?.id, "file1_id": allPairs.sequence1.file_id, "file2_id": allPairs.sequence2.file_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type, "pairLabel": allPairs.pairLabel}
+          )
      
-    }, 
-}}
+    },
+    }
+  }}
+     
+
       >
-    <DialogTitle sx={{mx:2, pb:0, fontFamily:'poppins'}}>
+    <DialogTitle sx={{ pb:0, fontFamily:'poppins'}}>
         Pair?
     </DialogTitle>
-    <DialogContent sx={{justifyContent:'start', mx:2}}>
+    <DialogContent sx={{justifyContent:'start'}}>
   <Stack direction={'column'} alignItems={'start'} py={2}>
     <Typography variant='p' fontWeight={'bold'}>
       Selected Sequences:
@@ -189,24 +261,29 @@ export default function PairMRT({projectData, titleRefs}) {
 
 <Box>
 
+  <SelectLabel
+  id='label-pair'
+  >
+  Label Your Pair (optional):
 
-  <FormHelperText>
-      Label Your Pair (optional):
-  </FormHelperText>
-<TextField id="pairLabel"
+  </SelectLabel>
+<TextField 
+fullWidth
+id="pairLabel"
+aria-labelledby='label-pair'
             name="pairLabel"
             type='text'
-            size='small' label='Pair Label'sx={{fontFamily:'poppins'}}>
+            size='small' sx={{fontFamily:'poppins'}}>
 
 </TextField>
 
 </Box>
-   <DialogActions sx={{ px:0, justifyContent:'space-between'}}>
+   <DialogActions sx={{ px:0, justifyContent:'end', gap:1}}>
 
-<Button onClick={handleClose} style={{color:blue, fontFamily:'poppins', textTransform:'none'}}>
+<Button size='small' variant='outlined' onClick={handleClose} sx={{color:blue, fontFamily:'poppins', textTransform:'none'}}>
 Cancel
 </Button>
-{file1_sequence && file2_sequence && <Button variant='contained' type='submit' style={{backgroundColor:blue, fontFamily:'poppins', textTransform:'none'}}>
+{file1_sequence && file2_sequence && <Button size='small' variant='contained' type='submit' sx={{backgroundColor:blue, fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}>
     Save Pair
 </Button>}
   </DialogActions>
@@ -247,7 +324,7 @@ Cancel
       // Define the complement map for each nucleotide
       const complementMap = { A: 'T', T: 'A', C: 'G', G: 'C' };
       // Get the reverse complement by reversing the string and mapping each character to its complement
-      return seq.split('').reverse().map(nucleotide => complementMap[nucleotide] || nucleotide).join('');
+      return seq?.split('')?.reverse()?.map(nucleotide => complementMap[nucleotide] || nucleotide).join('');
     };
    
     const columns = useMemo(
@@ -268,9 +345,15 @@ Cancel
                     }
 
                     return (
-                      <Typography pr={1} overflow={'auto'} noWrap textOverflow={'unset'} fontFamily={'poppins'} textTransform={'capitalize'} ref={titleRefs.current[fileId]}>
+                      <Stack direction='row' width='100%'>
+                      <Typography pr={1} overflow={'hidden'} noWrap textOverflow={'ellipsis'} fontFamily={'poppins'} textTransform={'capitalize'} ref={titleRefs.current[fileId]}>
                         {renderedCellValue}
                       </Typography>
+                    {row.original.low_quality &&
+                    
+                     <Icon aria-label='Low Quality' icon='warning' color={'warning'}></Icon>
+                    }
+                      </Stack>
                     );
 		}
             },
@@ -279,9 +362,14 @@ Cancel
                 accessorKey:'sequence',
                 header:'Sequence',
                 Cell: ({renderedCellValue, row})=>(
-                    <Typography px={1} overflow={'hidden'} noWrap textOverflow={'unset'} fontFamily={'monospace'}>
-                    {(directions[row.original.file_id] === "R")? getReverseComplement(renderedCellValue) : renderedCellValue}
+              
+                    <Typography px={1} overflow={'hidden'} noWrap textOverflow={'unset'} fontFamily={'"Courier", monospace'}>
+                    {(directions[row.original.file_id] === "R"&& renderedCellValue)? getReverseComplement(renderedCellValue) : renderedCellValue}
                     </Typography>
+                
+                    
+                  
+                  
                  )
 
             },
@@ -466,22 +554,38 @@ renderTopToolbar:({table})=>{
     <MRT_ToggleGlobalFilterButton table={table}></MRT_ToggleGlobalFilterButton>
    }
    
-    <MRT_ToggleFullScreenButton table={table}></MRT_ToggleFullScreenButton>
+    {/* <MRT_ToggleFullScreenButton table={table}></MRT_ToggleFullScreenButton> */}
     
     </Stack></Stack>
     )
     },
    renderBottomToolbar:({table})=>{
     return(
-    <Box>
-
-        <MRT_TablePagination table={table}></MRT_TablePagination>
-    </Box>
+    <Stack direction='column' justifyContent={'right'}> 
+        <Box justifyContent={'right'}>
+      
+        </Box>
+                <Box
+                sx={{
+                display:'flex',
+                justifyContent: 'right',
+                alignItems: 'center',
+                }}>
+                  <Stack direction='column'>
+                   <MRT_TablePagination table={table}></MRT_TablePagination>
+                 
+                    
+                    </Stack>
+                  
+                </Box>
+            </Stack>
     )
    },
 
    muiPaginationProps:{
-    showRowsPerPage:false
+    showRowsPerPage:false,
+    
+    
   },
    
         displayColumnDefOptions:
@@ -530,7 +634,13 @@ renderTopToolbar:({table})=>{
             <ToggleButton value='R' aria-label='reverse read' sx={{px:1, py:0,fontWeight:500,fontFamily:'poppins', ...rSelectedStyles}}>R</ToggleButton>
             </ToggleButtonGroup>}
             {row.original.paired_id &&
-            <IconButton onClick={() => postData("undo_consensus", {"pid": projectData?.project?.id, "consensus_id": row.original.consensus_id})}><Delete></Delete></IconButton>
+            <IconButton 
+            loading={undoPairOther.isLoading}
+            onClick={()=>
+              undoPair({"pid": projectData?.project?.id, "consensus_id": row.original.consensus_id})
+              // () => postData("undo_consensus", {"pid": projectData?.project?.id, "consensus_id": row.original.consensus_id})
+            }
+              ><Delete></Delete></IconButton>
             }
             </Box>);
     },

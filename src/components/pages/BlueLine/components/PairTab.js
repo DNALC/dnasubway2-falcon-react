@@ -9,6 +9,9 @@ import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
 
 import { postData } from "../../FetchData";
 import { blue } from "./Colors";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { usePairSequenceMutation } from "features/api/blueSlice.ts";
+import { selectProjectId } from "features/api/apiSlice.ts";
 
 const theme=createTheme({
   palette:{
@@ -53,6 +56,9 @@ const PairTab = ({projectData}) => {
   const titleRefs = useRef({});
   const checkboxesRefs = useRef({});
   const anchorRefs = useRef({});
+  const [completed, setCompleted]=useState(false);
+  const [pairSequence, {...pairOther}]=usePairSequenceMutation();
+  const pid=selectProjectId();
   const data = useMemo(() => {
     return projectData?.project?.sequences?.filter(
       (seq) => ((seq.read_type === "F" || seq.read_type === "R") && !seq.consensus_id)
@@ -85,20 +91,21 @@ const PairTab = ({projectData}) => {
 
       // Check mismatch condition and validate the pattern
       if (i > lshortest / 2 && mismatch !== '' && /^[RF]/i.test(mismatch)) {
-        console.log("MATCH");
-        console.log(currentText);
-        console.log(nextText);
+        // console.log("MATCH");
+        // console.log(currentText);
+        // console.log(nextText);
         const file1_read_type = mismatch.charAt(0) === 'R' || mismatch.charAt(0) === 'r' ? "R" : "F";
         const file2_read_type = mismatch.charAt(1) === 'R' || mismatch.charAt(1) === 'r' ? "R" : "F";
         const file1_id = data[k].file_id;
         const file2_id = data[k + 1].file_id;
         if (data[k].sequence && data[k + 1].sequence) {
-            postData("consense_sequence", {"pid": projectData?.project?.id, "file1_id": file1_id, "file2_id": file2_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type});
-        }
+            // postData("consense_sequence", {"pid": projectData?.project?.id, "file1_id": file1_id, "file2_id": file2_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type});
+            pairSequence({"pid": projectData?.project?.id, "file1_id": file1_id, "file2_id": file2_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type})
+          }
         k++;
       }
     }
-
+  
     return pairCount;
   };
     
@@ -128,14 +135,15 @@ const PairTab = ({projectData}) => {
     //     </Card.Header>
     // );} 
     
+    
 const nonePaired=data.length === allData.length 
 const allPaired=data.length <= 0
     return (
        <ThemeProvider theme={theme}>
             <Accordion
             disableGutters
-    elevation={0}
-    sx={{padding:2,  borderBottom: `1px solid lightgray`}}
+            elevation={0}
+            sx={{padding:1,  borderBottom: `1px solid lightgray`}}
     >
         <AccordionSummary
         
@@ -151,13 +159,27 @@ const allPaired=data.length <= 0
          {/* <ArrowForwardIos style={{transform: transform}}/> */}
      </Stack>
         </AccordionSummary>
-        <AccordionDetails sx={{px:'0'}}>
-          <Box px={2}>
+        <AccordionDetails>
+          <Box>
           <Box className=' mx-0 align-content-start' textAlign={'start'}>
           <Typography textAlign={'start'} fontWeight={600}>Auto Pair</Typography>
             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the 'auto pair' button to automatically pair all unpaired sequences</Typography>
             <Box mb={2} mt={1}>
-            <Button 
+              <ButtonTooltip
+              enableConditions
+              conditionTest={!allPaired}
+              onClick={autoPair}
+              buttonProps={{
+                  startIcon:allPaired?<Check/>:<AutoAwesome/>,
+                  loadingIndicator:'Pairing...'
+
+              }}
+
+              >
+              {allPaired ? 'All Pairs Complete': nonePaired? 'Auto Pair All':'Auto Pair Unpaired'}
+
+              </ButtonTooltip>
+            {/* <Button 
               startIcon={allPaired?<Check/>:<AutoAwesome/>}
               disabled={allPaired}
               type='button'
@@ -166,7 +188,7 @@ const allPaired=data.length <= 0
               onClick={autoPair}
                 >
                   {allPaired ? 'All Pairing Completed': nonePaired? 'Auto Pair All':'Auto Pair Unpaired'}
-            </Button>
+            </Button> */}
             </Box>
           </Box>
 	    {/* {data.length > 0 && 

@@ -150,7 +150,7 @@ const NavbarTopElements = ({
      title='FAQ'
      route={{
       name: 'intro',
-      to: `/pages/intro`,
+      to: `/create/blue`,
       active: false
      }}
      />

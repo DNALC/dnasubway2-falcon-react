@@ -1,7 +1,9 @@
-import { Box, createTheme, ThemeProvider, Typography } from "@mui/material";
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import { Box, createTheme, ThemeProvider } from "@mui/material";
+//import { Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
+//import { Fragment, useRef } from "react";
 import AppBarMui from "../BlueLine/AppBar";
-import { CreateSequencesMain } from "./CreateSequences/CreateSequencesMain";
+//import { CreateSequencesMain } from "./CreateSequences/CreateSequencesMain";
 import { Outlet } from "react-router-dom";
 import { getData } from "../FetchData";
 import { darkBlue } from "../BlueLine/components/Colors";

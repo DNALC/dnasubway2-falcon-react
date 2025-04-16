@@ -1,7 +1,8 @@
 import React, { Fragment } from "react";
 import { DrawerHeader, ProjectDrawer } from "./ProjectDrawer";
 import { List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
-import { Delete, Info, Preview } from "@mui/icons-material";
+//import { Preview } from "@mui/icons-material";
+import { Delete, Info } from "@mui/icons-material";
 
 function DrawerContent(props){
     const { params, onPreview} = props;

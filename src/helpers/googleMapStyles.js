@@ -1,4 +1,4 @@
-export default {
+const mapStyles = {
   Default: [
     {
       featureType: 'water',
@@ -667,3 +667,4 @@ export default {
     }
   ]
 };
+export default mapStyles;

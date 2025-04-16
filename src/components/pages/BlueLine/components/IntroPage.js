@@ -1,11 +1,12 @@
 import { ArrowForwardIos, Circle } from '@mui/icons-material';
-import { Box, Button, ButtonBase, createTheme, Divider, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Stack, TextField, Typography} from '@mui/material';
+import { Box, Button, ButtonBase, createTheme, Divider, FormControl, FormControlLabel, FormLabel, Input, Radio, RadioGroup, Stack, TextField, Typography} from '@mui/material';
 import Flex from 'components/common/Flex';
 import React, { useEffect, useState } from 'react';
 import {  ButtonGroup, Card, Col, Form, Nav, NavItem, Row, Tab, TabContainer, Tabs } from 'react-bootstrap';
 import img from 'assets/img/illustrations/authentication-corner.png';
-import { blue } from './Colors';
+import { blue, darkBlue, medGrey, offWhite } from './Colors';
 import { getData, postData } from "../../FetchData";
+import SelectLabel from './SelectLabel';
 const theme = createTheme({
     components:{
 
@@ -50,17 +51,17 @@ function TypeRadio(){
         }}
         >
         <FormControlLabel label={<Typography fontFamily={'poppins'}>Sanger Sequencing</Typography>} value='sanger' control={<Radio sx={{
-          color: 'white',
+          
           paddingY:0,
           
           '&.Mui-checked': {
-            color: 'white',
+            
           },}}/>}  ></FormControlLabel>
         <FormControlLabel label={<Typography fontFamily={'poppins'}>Nanopore Sequencing</Typography>} value='nanopore' control={<Radio sx={{
-          color: 'white',
+      
    
           '&.Mui-checked': {
-            color: 'white',
+     
           },}}/>}></FormControlLabel>    
         </RadioGroup>
     </FormControl>)
@@ -71,16 +72,50 @@ const IntroPage = ({matches}) => {
   
 return(
   <div style={{margin:'auto', height:{sm:'100%', md:''}}}>
-<Stack direction='column' bgcolor={blue}  color='white' gap={2}  textAlign={{md:'left', sm:'center', xs:'center'}}> 
+<Stack direction='column' bgcolor={medGrey}  color={darkBlue} gap={2}  textAlign={{md:'left', sm:'center', xs:'center'}}> 
 
   
    
     
-  
-    <Typography  fontFamily='poppins'  variant={matches?'h6':'h4'} sx={{color:'white', py:1}}>
-       Title your project & select a sequencing type to get started</Typography>
-        <TextField id="title" required label="Project Title" variant="filled" sx={{backgroundColor:'white', borderRadius:1, fontFamily:'poppins'}}></TextField>
-        <TextField id="description" multiline rows={2}label="Project Description" variant="filled"  sx={{backgroundColor:'white', borderRadius:1,fontFamily:'poppins' }}></TextField>
+{/*   
+    <Typography  fontFamily='poppins'  variant={'h6'} sx={{ py:1}}>
+       Start a new project</Typography> */}
+       <Stack gap={.5}>
+        <SelectLabel>Project Title</SelectLabel>
+       
+       <Input
+       id="title"
+       sx={{
+       py:1,
+        px:1,
+        background:offWhite,
+        
+
+       }}
+       autoFocus
+       size='small'
+       ></Input>
+      
+       </Stack>
+       <Stack gap={.5}>
+        <SelectLabel>Description (optional)</SelectLabel>
+       
+       <Input
+       multiline
+       rows={2}
+       id="description"
+       sx={{
+       py:1,
+        px:1,
+        background:offWhite,
+        
+
+       }}
+       
+       size='small'
+       ></Input>
+       </Stack>
+        {/* <TextField id="title" required label="Project Title" variant="filled" sx={{backgroundColor:'white', borderRadius:1, fontFamily:'poppins'}}></TextField> */}
         <TypeRadio></TypeRadio>
        
     
@@ -91,7 +126,7 @@ return(
  fullWidth
  size='medium' 
  variant='contained'
- sx={{mb:2, backgroundColor:'white',boxShadow:'none', color:blue, textTransform:'none',  fontFamily:'poppins'}} 
+ sx={{mb:2, backgroundColor:darkBlue,boxShadow:'none', color:offWhite, textTransform:'none',  fontFamily:'poppins'}} 
  onClick={createProject}>Start Project</Button>
         </Box>   
         </div>

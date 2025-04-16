@@ -1,6 +1,6 @@
 import { v4 as uuid } from 'uuid';
 
-export default [
+const events = [
   {
     id: uuid(),
     calendar: { month: 'Mar', day: '26' },
@@ -51,3 +51,4 @@ export default [
     place: 'Porter Square, North Cambridge'
   }
 ];
+export default events;

@@ -139,7 +139,7 @@ const usePagination = (items, itemsPerPage = 5, currentPage = 1) => {
         currentPage
       }
     });
-  }, [items]);
+  }, [items, currentPage, itemsPerPage]);
 
   return {
     paginationState,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
     MaterialReactTable,
     MRT_ExpandButton,
@@ -9,49 +9,35 @@ import {
      MRT_ColumnDef,
 } from 'material-react-table';
 import React from 'react';
-
-import { Box, Button, IconButton, Modal, Stack, useMediaQuery, useTheme } from '@mui/material';
+//import {Worker as JestWorker} from 'jest-worker';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ImageList, ImageListItem, Link, Modal, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { blue } from '../../components/Colors.js';
 import { postData } from '../../../FetchData.js';
+import { DrawerHeader } from 'components/pages/user-dashboard/GridUserProjects/ProjectDrawer.js';
+import { Close } from '@mui/icons-material';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { useAppSelector } from 'app/hooks.ts';
+import { useSelector } from 'react-redux';
+import { api, selectAllProjects, useGetProjectQuery } from 'features/api/apiSlice.ts';
 
+function limitIntroText(text) {
+  const maxLength = 128;
+  if (text.length > maxLength) {
+    const cutoffIndex = text.lastIndexOf(' ', maxLength);
+    return cutoffIndex > 0 ? text.substring(0, cutoffIndex) : text.substring(0, maxLength);
+  }
+  return text;
+}
 
-// //example data type
-// type BlastResults = {
-
-//     accession: string;
-//     bitscore: number;
-//     details: string; 
-//     evalue: string;
-//     length: number;
-//     mismatches: number;
-//     sequence: string;
-// };
-
-
-// const data: BlastResults[] = [
-//     {
-//          accession: 'MN702128.1',
-//          details: 'Vitis aestivalis voucher 12535 GAI-like protein 1 (GAI1) gene, partial cds MN702132.1 Vitis aestivalis voucher 12558 GAI-like protein 1 (GAI1) gene,partial cds MN702139.1 Vitis aestivalis voucher 12575 GAI-like protein 1 (GAI1) gene,partial cds',
-//          length: 933,
-//          bitscore: 493,
-//          evalue: '5e-136',
-//          mismatches: 238
-//     },
-//     {
-//         accession: 'MN702129.1',
-//         details: ' Vitis aestivalis voucher 12537 GAI-like protein 1 (GAI1) gene, partial cds',
-//         length: 933,
-//         bitscore: 490,
-//         evalue: '6e-135',
-//         mismatches: 239
-//     },
-
-
-// ];
 
 const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
-
+  const { data, isError, isLoading } =useGetProjectQuery();
+  
+ const added=projectData?.project?.sequences?.map((item)=>{
+  item.source==='hit'
+ })
+  
   const [open, setOpen] = useState(false); // Track modal state
   const [modalContent, setModalContent] = useState({});
   const [searchData, setSearchData] = useState(null); // For Google search images
@@ -60,9 +46,11 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
     
     const wikiSearchTerm = parseTerm(blastDescription);
     if (wikiSearchTerm) {
+      
       fetchWikipediaIntro(wikiSearchTerm);
       getEOLData(wikiSearchTerm);
-      fetchGoogleImages(wikiSearchTerm);  // Fetch Google search images
+      fetchGoogleImages(wikiSearchTerm); 
+      //  // Fetch Google search images
     }
     setModalContent((prevContent) => ({
       ...prevContent,
@@ -122,14 +110,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
       });
   }
 
-  function limitIntroText(text) {
-    const maxLength = 128;
-    if (text.length > maxLength) {
-      const cutoffIndex = text.lastIndexOf(' ', maxLength);
-      return cutoffIndex > 0 ? text.substring(0, cutoffIndex) : text.substring(0, maxLength);
-    }
-    return text;
-  }
+
 
   function displayEOLLinks(taxon, eolData) {
     const eolLinks = eolData.slice(0, 3).map((item, index) => ({
@@ -179,7 +160,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
     // Use a Set to prevent duplicates based on `displayLink`
     const displayLinkSet = new Set();
 
-    searchData.items.forEach(item => {
+    searchData.items.forEach((item) => {
       if (numCount > 4) return;  // Limit to 5 images
       if (!item.image || !item.image.thumbnailLink || displayLinkSet.has(item.displayLink)) {
         return;
@@ -189,7 +170,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
 
       imgElements.push(
         <img
-          key={"img_" + item.displayLink}
+          key={"img_" + item.displayLink }
           src={item.image.thumbnailLink}
           alt="search-thumbnail"
           style={{ padding: "2px" }}
@@ -264,7 +245,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
         [],
     );
     const [rowSelection, setRowSelection] = useState({});
-    
+  
     const table = useMaterialReactTable({
         columns,
         data: blastResults.length > 0 ? blastResults : [],
@@ -297,6 +278,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
 
     muiPaginationProps:{
        showRowsPerPage:false},
+       
       renderBottomToolbar:({table})=>(
     <Stack direction='column' justifyContent={'right'}> 
     <Box justifyContent={'right'}>
@@ -321,14 +303,20 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
         layoutMode:'grid'
     });
 
-        useEffect(()=>{
-           const selectedIndex=Object.keys(rowSelection);
-
-        }, [rowSelection])
+       
     return (
-    <Stack maxHeight={'100%'}>
+    <Fragment>
+      <DialogContent sx={{py:0}}>
+
+
+     
       <MaterialReactTable table={table} />
-      <Stack direction={'row'} justifyContent={'right'} display={'flex'} maxHeight={'100%'} gap={2}>
+      </DialogContent>
+       
+      <DialogActions>
+      <Stack direction={'row'} justifyContent={'right'} display={'flex'} maxHeight={'100%'} gap={2} sx={{p:2}}>
+     
+  
            <Box>
                 <Button
                 sx={{
@@ -354,11 +342,14 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
                         }
                         alert(message);
                     }
+                    setRowSelection({})
                 }}
                 >
                     Add to project
-                </Button></Box>
-                <Box>
+                </Button>
+              </Box>
+              <Box>
+                
                 <Button
                 sx={{
                
@@ -372,76 +363,110 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
                     Close
                 </Button>
              </Box>
-             
+            
+          
             </Stack>
+               </DialogActions>
       {/* Modal */}
-      <Modal open={open} onClose={handleClose}>
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            width: '80%',
-            maxWidth: '400px',
-            backgroundColor: 'white',
-            borderRadius: 1,
-            boxShadow: 24,
-            p: 4,
-          }}
-        >
+      <Dialog 
+      open={open} 
+      onClose={handleClose}
+      maxWidth='md'
+      slotProps={{
+        paper:{
+            sx:{
+                fontFamily:'poppins',
+            height:'100%',
+            overflow:'hidden'
+            }
+        }}}
+      >
+        <DrawerHeader>
+                <Stack direction={'row'} sx={{ justifyContent:'space-between', width:'100%'}}>
+                    <Typography variant="h6" >BLAST Results</Typography>
+                    <IconButton aria-label='close' onClick={handleClose}><Close/></IconButton>
+                </Stack>
+
+            </DrawerHeader>
+        
+        <DialogContent>
+        <Stack gap={1}>
           {/* Display BLAST description at the top */}
-          {modalContent.blastDescription && (
+          
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 2 }}>
-              <span style={{ fontWeight: 'bold'}}>{modalContent.blastDescription}</span>
-              <IconButton
-                onClick={handleClose}
-                aria-label="close"
-                size="small"
-                sx={{ marginLeft: 1 }}
-              >
-                <CloseIcon fontSize="small" />
-              </IconButton>
+              <span style={{ fontWeight: 'bold'}}>{modalContent.blastDescription || 'No Content'}</span>
             </div>
-          )}
+     
           {/* Google Images */}
-          {searchData && (
-            <div id="img_container">
-              {renderImages()}
-            </div>
-          )}
+          {searchData ? (
+           
+              <ImageList
+              sx={{width:'100%', }}
+              variant='masonry'
+              cols={2}
+           
+              >
+                  {renderImages().map((item, index)=>
+                <ImageListItem key={index} sx={{maxInlineSize:'250px'}}>
+                   {item}
+                </ImageListItem>
+               )}
+
+              </ImageList>
+            
+            
+           
+          ):
+          <Box
+          sx={{
+            minHeight:'100px',
+            backgroundColor:'rgba(0,0,0, .05)',
+            borderRadius:1,
+            p:2
+          }}
+          >
+            <Typography>
+              Collecting Images...
+            </Typography>
+          </Box>
+          }
+         
           <div id="wiki_header">
             <strong>Wikipedia:&nbsp;</strong>
             {modalContent.wiki ? (
               <>
-                <span>{modalContent.wiki?.introText} ...&nbsp;</span>
-                <a href={modalContent.wiki?.articleUrl} target="_blank" rel="noopener noreferrer">more</a>
+                <span>{modalContent.wiki?.introText}... &nbsp;</span>
+                <Link sx={{textWrap:'nowrap'}} aria-label='To learn more, open the Wikipedia article in a new window.' href={modalContent.wiki?.articleUrl} target="_blank" rel="noopener noreferrer">Learn More</Link>
               </>
             ) : (
               <span>No entries</span>
             )}
           </div>
           <div id="eol_header">
-            <strong>EOL:&nbsp;</strong>
+            <strong>Encyclopedia of Life (EOL):&nbsp;</strong>
             {modalContent.eolLinks ? (
-              <>
-                {modalContent.eolLinks?.map((link) => (
-                  <span key={"link_" + link.title}>
-                    <a href={link.link} target="_blank" rel="noopener noreferrer">{link.title}</a>
+              <Stack direction={'row'} sx={{flexWrap:'wrap'}} gap={1}>
+                {modalContent.eolLinks?.map((link, index) => (
+                  <span key={"link_" + link.title + index}>
+                    <Link href={link.link} target="_blank" rel="noopener noreferrer">{link.title}</Link>
                     <span>&nbsp;</span>
                     {link.isLast && (
-                      <a href={`https://eol.org/search?ie=UTF-8&search_type=text&q=${encodeURIComponent(modalContent.taxon)}`} target="_blank" rel="noopener noreferrer">more</a>
+                      <Link href={`https://eol.org/search?ie=UTF-8&search_type=text&q=${encodeURIComponent(modalContent.taxon)}`} target="_blank" rel="noopener noreferrer">More Results</Link>
                     )}
                   </span>
                 ))}
-              </>
+              </Stack>
             ) : (
               <span>No entries</span>
             )}
           </div>
-        </Box>
-      </Modal>
-    </Stack>
+        
+        
+        </Stack>
+      </DialogContent>
+
+</Dialog>
+    </Fragment>
     );
 };
 

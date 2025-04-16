@@ -1,4 +1,4 @@
-import { Box, FormControl, InputLabel, MenuItem, Select, Typography, Stack, Chip, Drawer, SvgIcon, ToggleButton, ToggleButtonGroup, createTheme, ThemeProvider, Slide, Collapse, ListItemIcon, Checkbox, ListItemText, Button, Divider, Icon, FormHelperText, ButtonBase, Link, buttonBaseClasses  } from "@mui/material";
+import { Box, FormControl, InputLabel, MenuItem, Select, Typography, Stack, Chip, Drawer, SvgIcon, ToggleButton, ToggleButtonGroup, createTheme, ThemeProvider, Slide, Collapse, ListItemIcon, Checkbox, ListItemText, Button, Divider, Icon, FormHelperText, ButtonBase, Link, buttonBaseClasses, CssBaseline  } from "@mui/material";
 import DownloadIcon from '@mui/icons-material/Download';
 import React, { useEffect, useState } from "react";
 import { Card} from "react-bootstrap";
@@ -105,7 +105,44 @@ const theme=createTheme({
 
                 }
             }
-        }
+        },
+        MuiCssBaseline:{
+          styleOverrides:
+            `
+           div::-webkit-scrollbar{
+              padding-top: 4px;
+              
+                width: 6px;
+                
+              },
+              
+           div::-webkit-scrollbar-thumb{
+                border-radius: 4px;
+                background-color: rgba(0,0,0,.5);
+                -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5);
+              
+            }
+            }`
+          
+        },
+        MuiTableContainer:{
+          styleOverrides:{
+            root:{
+              
+              '&::-webkit-scrollbar':{
+               webkitAppearance:'none',
+                width: '12px',
+                height:'8px'
+              },
+              '&::-webkit-scrollbar-thumb':{
+                borderRadius: '4px',
+                backgroundColor: 'rgba(0,0,0,.5)',
+                WebkitBoxShadow: '0 0 1px rgba(255,255,255,.5)'
+              }
+            }
+
+          }
+        },
 
     }
 })
@@ -148,7 +185,7 @@ const processInfo=[
   url:'https://github.com/rrwick/Porechop'
 },{
   title:'Build Consensus',
-  description:'Medaka is a software tool builds consensus sequences from Nanopore data. These consensuses are then visualized using the Integrative Genomics Viewer (IGV).',
+  description:'Medaka is a software tool that builds consensus sequences from Nanopore data. These consensuses are then visualized using the Integrative Genomics Viewer (IGV).',
   tool:'Medaka',
   icon:<MedakaIcon/>,
   number:'3',
@@ -206,7 +243,7 @@ return(
         <Stack gap={1} p={2}>
           <Typography variant="body2">{description}</Typography>
        
-        <Link target="_blank" variant="body2" href={url}>Click here for {tool} documentation</Link>
+        <Link target="_blank" variant="body2" href={url}>{tool} documentation</Link>
         
         </Stack>
         
@@ -306,7 +343,7 @@ export function NanoEdit({ projectData }){
         <Box display='flex' flexWrap={'wrap'} overflow={'auto'} maxHeight={'25dvh'} >
          
            { selectedData ? newArray.map((element)=>
-           <Typography px={0.25} fontFamily={'monospace'} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'grey'}>
+           <Typography px={0.25} fontFamily={'"Courier", monospace'} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'grey'}>
             {element}
             </Typography>
            ):[]}
@@ -315,6 +352,7 @@ export function NanoEdit({ projectData }){
     )}
    }
       return( <ThemeProvider theme={theme}>
+        <CssBaseline/>
         <Stack gap={2}  py={2} >
          
             <Stack gap={2}>
@@ -333,7 +371,7 @@ export function NanoEdit({ projectData }){
               <Typography variant='body2' p={1} >
                 Nanopore editing consists of 3 processes that reformat nanopore data so that it can be used for analysis. 
                 These processes are listed below in the order that they must be executed and with the software tools that they utilize. 
-                Click on a process to learn more.
+               <span style={{fontWeight:500}}> Click on a process to learn more.</span>
                 </Typography>
               </Stack>
               </Stack>
@@ -354,7 +392,7 @@ export function NanoEdit({ projectData }){
             <Card className=' justify-content-start align-content-end text-start' style={{boxShadow:'none'}}>
             <Stack sx={{p:2, pb:0}}>
                 <Typography variant='h6'>Edit Samples</Typography>
-              <Typography variant='subtitle1'>Run nanopore editing tools by selecting a group of sequences to edit or by selecting tools individually</Typography>
+              <Typography variant='subtitle1'>Edit nanopore reads by running Fastp, Porechop, and Medaka.</Typography>
             </Stack>
           
             <Stack sx={{px:{sm:0, md:2}}}>

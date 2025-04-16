@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import is from 'is_js';
 import { Outlet } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
@@ -10,10 +10,20 @@ import { useAppContext } from 'providers/AppProvider';
 import 'react-datepicker/dist/react-datepicker.css';
 import 'react-toastify/dist/ReactToastify.css';
 import { MotionConfig } from 'framer-motion';
-import { GlobalStyles } from '@mui/material';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query'
+import { useShepherd, ShepherdJourneyProvider } from 'react-shepherd';
+import { createTheme, GlobalStyles, ThemeProvider } from '@mui/material';
 import { LicenseInfo } from '@mui/x-license';
 import Clarity from '@microsoft/clarity';
-
+import { darkBlue } from 'components/pages/BlueLine/components/Colors';
+import { Steps } from 'intro.js-react';
+import "intro.js/introjs.css";
+import 'shepherd.js/dist/css/shepherd.css';
+import SuccessSnackbar from 'components/pages/SuccessSnackbar';
 
 const clarityID='pqb5dy597e'
 Clarity.init(clarityID);
@@ -21,6 +31,8 @@ Clarity.identify("custom-id", "custom-session-id", "custom-page-id", "friendly-n
 ChartJS.register(...registerables);
 
 LicenseInfo.setLicenseKey('cc976e46806ae3c0b5f6630e37b93019Tz0xMDQ3MDEsRT0xNzY2MzM3MDU4MDAwLFM9cHJvLExNPXN1YnNjcmlwdGlvbixQVj1RMy0yMDI0LEtWPTI=');
+
+const queryClient=new QueryClient();
 const App = () => {
   const HTMLClassList = document.getElementsByTagName('html')[0].classList;
   const {
@@ -49,16 +61,78 @@ const App = () => {
     return () => HTMLClassList.remove('double-top-nav-layout');
   }, [navbarPosition]);
   const inputGlobalStyles=<GlobalStyles styles={{button:{boxShadow:'none', textTransform:'none'}, p:{fontFamily:'poppins'}}}></GlobalStyles>;
+  
+  const mainTheme=createTheme({
+      palette:{
+        primary:{
+          main:darkBlue
+        }
+      },
+      typography:{
+        fontFamily:'poppins',
+        textTranform:'none',
+        button:{
+          textTransform:'none',
+          fontFamily:'poppins'
+        }
+    
+      },
+      
+      components:{
+        
+        MuiButton:{
+          styleOverrides:{
+            root:{
+              boxShadow:'none'
+    
+    
+            },
+            contained:{
+              "&:disabled":{
+                color:'darkgrey'
+              }
+              
+            },
+            outlined:{
+              color:darkBlue,
+               borderColor:darkBlue,
+              '&:disabled':{
+                borderColor:'grey',
+                color:'grey'
+              }
+            },
+            disabled:{
+              
+              
+            }
+          }
+        }
+      }
+    
+    })
+   
+ 
+    
   return (
-    <><MotionConfig reducedMotion='user'>
+    <>
+    <QueryClientProvider client={queryClient}>
+    <SuccessSnackbar/>
+      <ShepherdJourneyProvider>
+      <ThemeProvider theme={mainTheme}>
+     
+
       <Outlet />
-     {inputGlobalStyles}
+     {/* {inputGlobalStyles} */}
       <SettingsPanel />
       <ToastContainer
         closeButton={CloseButton}
         icon={false}
         position="bottom-left"
-      /></MotionConfig>
+      />
+      </ThemeProvider>
+      </ShepherdJourneyProvider>
+     
+      </QueryClientProvider>
     </>
   );
 };

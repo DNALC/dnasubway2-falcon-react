@@ -17,7 +17,7 @@ box-sizing: inherit;
   white-space: nowrap; /* problem line */
 }
 #alignment .row-m {
-  font-family: Courier,monospace;
+  font-family: Courier,monospace !important;
   white-space: nowrap; /* problem line */
   padding-left:0px;
   
@@ -136,6 +136,10 @@ div[class*="cons_"] {
   color: rgb(94, 110, 130) !important;
   /*color: #F0F0F0;*/
   background-color: #F0F0F0;
+}
+.labels .row-m{
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #labels {
   float: left;

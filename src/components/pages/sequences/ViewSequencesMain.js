@@ -1,5 +1,7 @@
-import { Box, Button, Input, Stack, Typography } from "@mui/material";
-import React, { Fragment } from "react";
+import { Box, Button, Stack, Typography } from "@mui/material";
+//import { Input } from "@mui/material";
+//import { Fragment } from "react";
+import React from "react";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import { Edit } from "@mui/icons-material";
 
@@ -26,14 +28,14 @@ return(
 )
 
 }
-function InputSelectField(props){
+/*function InputSelectField(props){
     const {label} = props;
 
 }
 
 function InputDateField(props){
 
-}
+}*/
 
 export function ViewSequencesMain({data}){
     

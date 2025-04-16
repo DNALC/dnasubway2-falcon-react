@@ -1,5 +1,6 @@
 import { AddCircle } from "@mui/icons-material";
-import { Avatar, Button, Stack, Tab, Tabs } from "@mui/material";
+//import { Avatar } from "@mui/material";
+import { Button, Stack, Tab, Tabs } from "@mui/material";
 import React from "react";
 function LeftTabs(){
     return(
@@ -10,11 +11,11 @@ function LeftTabs(){
         </Tabs>
     )
 }
-function RightProfile(){
+/*function RightProfile(){
     return(
         <Avatar></Avatar>
     )
-}
+}*/
 export default function UserDashTopBar(){
     return(
         

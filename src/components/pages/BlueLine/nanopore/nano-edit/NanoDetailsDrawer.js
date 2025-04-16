@@ -1,4 +1,4 @@
-import { Box, Dialog, Drawer, IconButton, Stack, SwipeableDrawer, Typography, useMediaQuery } from "@mui/material";
+import { Box, Button, Dialog, DialogActions, Drawer, IconButton, Stack, SwipeableDrawer, Typography, useMediaQuery } from "@mui/material";
 import { fixup } from "components/pages/FetchData";
 import React, { useEffect, useState }  from "react";
 import igv from "igv/dist/igv.esm.min.js";
@@ -183,7 +183,9 @@ return(
 
        }
    
-    
+    <DialogActions>
+      <Button onClick={onClose} variant='outlined' sx={{m:2}}>Close</Button>
+    </DialogActions>
    </NanoDataGridOverlay>
    )
   

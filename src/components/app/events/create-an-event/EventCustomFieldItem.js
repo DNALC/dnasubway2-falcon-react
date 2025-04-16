@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Form, Button } from 'react-bootstrap';
-import DatePicker from 'react-datepicker';
+
 import CustomDateInput from 'components/common/CustomDateInput';
 import classNames from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -199,26 +199,7 @@ const EventCustomFieldItem = ({
           >
             <CustomButton handleRemove={handleRemove} id={id} />
             <Form.Label>{name}</Form.Label>
-            <DatePicker
-              selected={time}
-              showTimeSelect
-              showTimeSelectOnly
-              timeIntervals={15}
-              timeCaption="Time"
-              dateFormat="h:mm"
-              onChange={newDate => {
-                setTime(newDate);
-                setValue(`customField${index}`, newDate);
-              }}
-              customInput={
-                <CustomDateInput
-                  formControlProps={{
-                    placeholder: 'H:i',
-                    ...register(`customField${index}`)
-                  }}
-                />
-              }
-            />
+            
           </Form.Group>
         );
       case 'date':
@@ -231,21 +212,8 @@ const EventCustomFieldItem = ({
           >
             <CustomButton handleRemove={handleRemove} id={id} />
             <Form.Label>{name}</Form.Label>
-            <DatePicker
-              selected={date}
-              onChange={newDate => {
-                setDate(newDate);
-                setValue(`customField${index}`, newDate);
-              }}
-              customInput={
-                <CustomDateInput
-                  formControlProps={{
-                    placeholder: 'd/m/y',
-                    ...register(`customField${index}`)
-                  }}
-                />
-              }
-            />
+           
+            
           </Form.Group>
         );
 

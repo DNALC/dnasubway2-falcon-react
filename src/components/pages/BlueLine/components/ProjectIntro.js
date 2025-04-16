@@ -5,8 +5,9 @@ import IntroPage from "./IntroPage";
 import { getData, postData } from "../../FetchData";
 import IntroComponent from "./IntroComponent";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
-import { blue } from "./Colors";
+import { blue, medGrey, offWhite } from "./Colors";
 import { useNavigate } from "react-router-dom";
+import AppBarMui from "../AppBar";
 
 async function createProject() {
     const title = document.getElementById("title")?.value;
@@ -35,37 +36,42 @@ function PageContent(){
     const matches=useMediaQuery(theme.breakpoints.down('sm'));
     return(
        
- <Box justifySelf={"center"} justifyContent={'center'} height={'100dvh'} overflow={'hidden'} sx={{bgcolor:'white', display:'flex' }}> 
+ <Box sx={{bgcolor:offWhite, display:'inline-flex', flexDirection:'column', minHeight:'100dvh', width:'100%' }}> 
      <ThemeProvider theme={theme}>
-      
+      <AppBarMui/>
             {/* <Typography variant='h4' fontFamily={'poppins'}>Next Stop:</Typography> */}
-            
-       <Stack direction={{sm:'column', md:'row'}} height={'100%'} width={'100%'} maxWidth={'1600px'}> 
+             <Box>
             <Button
           startIcon={<ArrowBackIos/>}
-          size={matches?'small':'large'}
+          size={'small'}
           sx={{
             m:{xs:2, sm:4},
             color:blue,
             textTransform:'none',
             fontFamily:'poppins',
-            position:'absolute',
+            position:matches?'absolute':'relative',
             fontWeight:'500'
 
           }}
-        onClick={()=>navigate(-1)} >
+        onClick={()=>navigate('/dashboard')} >
           Back 
         </Button>
-        <Stack direction={'column'} p={matches ? 2 :4} margin={{sm:'2',md:'auto'}}> 
+          </Box>
+          <Stack sx={{height:'100%', width:'100%', alignItems:'center'}}>
+            
+       <Stack direction={{sm:'column', md:'row'}} maxWidth={'1300px'}>
+       
+          
+        <Stack direction={'column'} p={matches ? 2 :4} margin={{sm:'2',md:'auto'}} sx={{width:{sm:'100%',md:'60%'}}}> 
      
         <Stack direction={'column'} gap={.5} mb={3} textAlign={{md:'left', sm:'center', xs:'center'}}>
-            <Typography variant={matches?'h5':'h3'}sx={{ fontWeight:'bold', fontFamily:'poppins', color:blue}}>Blue Line:</Typography>
-            <Typography variant={matches?'h6':'h4'}sx={{ fontFamily:'poppins', color:blue}}>Determine Sequence Relationships</Typography>
+            <Typography variant={matches?'h6':'h5'}sx={{ fontWeight:'bold', fontFamily:'poppins', color:blue}}>Blue Line:</Typography>
+            <Typography variant={matches?'subtitle1':'h5'}sx={{ fontFamily:'poppins', color:blue}}>Determine Sequence Relationships</Typography>
             </Stack>
         
         <IntroComponent/> 
         </Stack>
-       <Stack sx={{backgroundColor:blue, maxWidth:{lg:'800px'}, p:matches ? 2 :4, maxHeight:'100%', m:{sm:0, md:4}, borderRadius:{sm:0, md:4}, height:matches?'100%':'unset'}}>
+       <Stack sx={{backgroundColor:medGrey, maxWidth:{lg:'800px'}, p:matches ? 2 :4, maxHeight:'100%', m:{sm:0, md:'auto'}, borderRadius:{sm:0, md:4}, height:matches?'100%':'unset'}}>
         <IntroPage matches={matches}></IntroPage>
         
        </Stack>
@@ -73,13 +79,13 @@ function PageContent(){
         
         </Stack>
      
-           
+        </Stack> 
    </ThemeProvider>
     
     </Box>
     );
 }
-export default function(){
+export default function ProjectIntro(){
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -95,7 +101,7 @@ export default function(){
   }
   if (data && data.error) {
     if (data.error === "User not authenticated") {
-        document.location.href = "/landing";
+        document.location.href = "/";
     }
     return <div>Error: {data.error}</div>;
   }
@@ -103,7 +109,7 @@ export default function(){
     return <div>Error: {"message" in data ? data.message : "unknown error"}</div>;
   }
   return(
-     <div className='justify-content-center' style={{display:'flex', flexDirection:'column'}}>
+     <div style={{display:'inline-flex', flexDirection:'column', minHeight:'100dvh', width:'100%'}}>
 	  {false && <p>{data.username}</p>}
      <PageContent></PageContent>
      </div>

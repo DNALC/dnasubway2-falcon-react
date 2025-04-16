@@ -20,7 +20,7 @@ export default function AlertSnackbar(props){
   return(
     <div>
         {/* <Button onClick={handleClick}>Alert Example</Button> */}
-        <Snackbar open={open}  onClose={handleClose} autoHideDuration={7000} anchorOrigin={{vertical:'top', horizontal:'left'}} sx={{top:{xs:'70px', sm:'90px'}}}>
+        <Snackbar open={open}  onClose={handleClose} autoHideDuration={7000} anchorOrigin={{vertical:'top', horizontal:'center'}} sx={{top:{xs:'70px', sm:'90px'}}}>
             <Alert 
             key={keyValue}
             variant="filled"

@@ -1,18 +1,22 @@
-
-import { Cancel, Delete, Edit, Info, Person, Preview, Public, PublicOff } from "@mui/icons-material";
-import { createTheme, CssBaseline, Link, Stack, ThemeProvider, Typography, useMediaQuery, useTheme } from "@mui/material";
+//import { Person, Preview, Public, PublicOff } from "@mui/icons-material";
+import { Cancel, Delete, Edit, Info } from "@mui/icons-material";
+//import { createTheme, CssBaseline, Stack, ThemeProvider, Typography } from "@mui/material";
+import { Link, useMediaQuery, useTheme } from "@mui/material";
 import { DataGridPro, GridActionsCellItem, gridClasses, GridRowEditStopReasons, GridRowModes, GridSaveAltIcon, useGridApiRef } from "@mui/x-data-grid-pro";
-import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+//import { Fragment, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ListCell from "./ListCell";
 import { Toolbar } from "./Toolbar";
 import { ProjectIcon } from "./ProjectIcon";
 import { formatDate } from "./DateFormatter";
 import { DetailsDrawer } from "./DetailsDrawer";
-import { blue } from "../../BlueLine/components/Colors";
+//import { blue, lightGrey } from "../../BlueLine/components/Colors";
+import { medGrey } from "../../BlueLine/components/Colors";
 import { ActionDrawer } from "./ActionDrawer";
+import { useLoaderData } from "react-router-dom";
 
 
-const mainTheme=createTheme({
+/*const mainTheme=createTheme({
   palette:{
     primary:{
       main:blue
@@ -81,24 +85,58 @@ const mainTheme=createTheme({
     }
   }
 
-});
-export default function DataGridMain({props, projects}){
+});*/
+
+function getRows(loader){
+
+
+const rows=loader?.projects?.map((item) => ({
+    type:
+      item.project_type === "PHY"
+        ? "Blue"
+        : item.project_type === "NGS"
+        ? "Green"
+        : item.project_type === "UB"
+        ? "Purple"
+        : "Other",
+    title: item.title,
+    date: item.created_date,
+    id: item.id,
+    description: item.description,
+    seqType: item.sequencing_type,
+    public: item.public === true ?
+      'Public':
+      'Private'
+  }));
+  return rows;
+}
+const useGridRows=()=>{ 
+  const loaderData= useLoaderData();
+  //const [rows, setRows]=useState(getRows(loaderData));
+  const rows = getRows(loaderData);
+
+return rows;
+}
+
+
+export default function DataGridMain({pagination, listView, projects}){
+    //const loaderData=useLoaderData();
 
     const theme = useTheme();
     const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
-    const isListView=isBelowMd;
+    const isListView=isBelowMd || listView;
 
     const apiRef= useGridApiRef();
-    const  [loading, setLoading] = useState(true);
-  
+    const  [loading, setLoading] = useState(false);
+    const rows=useGridRows();
 
 
-    const [projectData, setProjectData] = useState([]);
+    //const [projectData, setProjectData] = useState([]);
     const [rowModesModel, setRowModesModel]=useState({})
     useEffect(() => {
         if (projects?.projects) {
     
-          const mappedProjects = projects.projects.map((item) => ({
+          /*const mappedProjects = projects.projects.map((item) => ({
             type:
               item.project_type === "PHY"
                 ? "Blue"
@@ -112,11 +150,11 @@ export default function DataGridMain({props, projects}){
             id: item.id,
             description: item.description,
             seqType: item.sequencing_type,
-            public: item.public == true ?
+            public: item.public === true ?
               'Public':
               'Private'
-          }));
-          setProjectData(mappedProjects);
+          }));*/
+          //setProjectData(mappedProjects);
           setLoading(false);
         }
       }, [projects])
@@ -142,18 +180,18 @@ export default function DataGridMain({props, projects}){
           event.defaultMuiPrevented = false;
         }
       };
-      const handleEditClick = (id) => () => {
+      const handleEditClick = useCallback((id) => () => {
         setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.Edit } });
-      };
-      const handleSaveClick = (id) => () => {
+      }, [rowModesModel]);
+      const handleSaveClick = useCallback((id) => () => {
         setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.View } });
-      };
-      const handleCancelClick = (id) => () => {
+      }, [rowModesModel]);
+      const handleCancelClick = useCallback((id) => () => {
     setRowModesModel({
       ...rowModesModel,
       [id]: { mode: GridRowModes.View, ignoreModifications: true },
     });
-     }
+     }, [rowModesModel]);
 
   const handleRowModesModelChange = (newRowModesModel) => {
     setRowModesModel(newRowModesModel);
@@ -173,8 +211,8 @@ export default function DataGridMain({props, projects}){
             {
                 field:'title',
                 headerName:'Title',
-               display:'flex',
-               flex:1,
+               flex:.5,
+                minWidth:128,
                 editable:true,
                 hideable:false,
                 renderCell:(params)=>{
@@ -186,11 +224,13 @@ export default function DataGridMain({props, projects}){
                             href={`../pages/starter${params.row.id ? "?pid=" + params.row.id : ""}`}
                             style={{
                               textDecoration: "underline",
+                              textWrap:'pretty',
                               color: "inherit",
                               width: "100%",
                               display: "block",
                               fontWeight:'500',
                               fontFamily:'poppins',
+                              
                             }}>
                                 {params.value}
                             </Link>
@@ -203,7 +243,8 @@ export default function DataGridMain({props, projects}){
                 field:'description',
                 headerName:'Description',
                 editable:true,
-                flex:2
+                flex:1
+               
               
 
             },
@@ -219,6 +260,7 @@ export default function DataGridMain({props, projects}){
                 field:'date',
                 headerName:'Date',
                 type:'date',
+                width:130,
                 valueFormatter: formatDate,
 
             },
@@ -235,7 +277,7 @@ export default function DataGridMain({props, projects}){
             field: 'actions',
             resizable: false,
             hideable:false,
-           
+            width:130,
             getActions: (params) => {
               const isInEditMode = rowModesModel[params.id]?.mode === GridRowModes.Edit;
             
@@ -283,7 +325,7 @@ export default function DataGridMain({props, projects}){
              },
           },
         ],
-        [handleDelete, apiRef]
+        [handleDelete, rowModesModel, handleCancelClick, handleEditClick, handleSaveClick]
     );
     const listColDef=useMemo(
         ()=>({
@@ -329,18 +371,17 @@ export default function DataGridMain({props, projects}){
       };
 
       const getRowHeight = React.useCallback(
-        () => (isListView ? 'auto' : undefined),
+        () => (isListView ? 'auto' : 'auto'),
         [isListView],
       );
 return(
-    <Fragment>
-      <ThemeProvider theme={mainTheme}>
-        <CssBaseline/>
-        <div style={{width:'100%', height:'400px'}}>
-
+    
+       
+        <div style={{display:'flex', flexDirection:'column', width:'100%', minHeight:'200px' }}>
+          
             <DataGridPro
             apiRef={apiRef}
-            rows={projectData}
+            rows={rows}
             columns={columns}
             loading={loading}
             rowModesModel={rowModesModel}
@@ -348,11 +389,20 @@ return(
             onRowEditStop={handleRowEditStop}
             unstable_listView={isListView}
             unstable_listColumn={listColDef}
-            pagination
             slots={{toolbar:Toolbar}}
             rowSelection={false}
             editMode="row"
             autoPageSize
+            hideFooter
+            
+            columnHeaderHeight={45}
+            autosizeOptions={{
+            columns:['title'],
+            includeHeaders:true,
+            includeOutliers:true,
+            expand:true
+
+           }}
             slotProps={{
               
               toolbar:{
@@ -373,17 +423,19 @@ return(
                 
             }}
             sx={{
-    
               
+              overflow:'hidden',
               fontFamily:'poppins',
                 border: 0,
                 borderRadius: 0,
-                [`& .${gridClasses.cell}`]: { display: 'flex', alignItems: 'center' },
+                [`& .${gridClasses.cell}`]: { display: 'flex', alignItems: 'center', fontSize:'14px', borderBottomColor:medGrey },
+                [`& .${gridClasses.columnHeaderTitle}`]:{color:'grey', fontWeight:'500', fontSize:'14px'},
                 [`&.${gridClasses['root--densityCompact']} .${gridClasses.cell}`]: {
                   py: 1,
                 },
                 [`&.${gridClasses['root--densityStandard']} .${gridClasses.cell}`]: {
                   py: 1.5,
+                 
                 },
                 [`&.${gridClasses['root--densityComfortable']} .${gridClasses.cell}`]: {
                   py: 2,
@@ -420,9 +472,8 @@ return(
             }
             onClose={handleCloseOverlay}
             ></ActionDrawer>
-        </div>
-      </ThemeProvider>
-    </Fragment>
+          </div> 
+ 
 )    
 
 }

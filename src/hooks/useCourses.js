@@ -6,7 +6,7 @@ const useCourses = course => {
   const [sortBy, setSortBy] = useState('price');
 
   const {
-    coursesDispatch: coursesDispatch,
+    coursesDispatch,
     isInCart,
     isInFavouriteItems
   } = useCourseContext();

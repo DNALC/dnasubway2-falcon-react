@@ -1,16 +1,210 @@
-import { Box, Button, FormHelperText, GlobalStyles, Stack } from "@mui/material";
-import React, { useRef, useState, useEffect } from "react";
+import { Box, Button, FormHelperText, GlobalStyles, Stack, Typography } from "@mui/material";
+import React, { useRef, useState, useEffect, forwardRef, useContext, useMemo } from "react";
 import Select from 'react-select';
-import { blue, darkBlue } from "./Colors";
+import { blue, darkBlue, lightGrey, medGrey } from "./Colors";
 import { getData, postData } from "../../FetchData";
 import SelectLabel from "./SelectLabel";
 import AlertSnackbar from "./AlertSnackbar";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { PlaylistAdd } from "@mui/icons-material";
+import { api, useUploadReferenceSetMutation, useGetProjectQuery, selectSequencingType, selectProjectId } from "features/api/apiSlice.ts";
+import { apiBlueLine, useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery, useUploadNanoSampleSetMutation } from "features/api/blueSlice.ts";
+import { useSelector } from "react-redux";
+import { ProjectDataContext } from "../Starter";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 
-export default function SelectReactSelect({projectData, type}){
-  const [refData, setRefData] = useState(null);
-  const [sampleData, setSampleData] = useState(null);
-  const [typeOptions, setTypeOptions] = useState(null);
-  const [nanoData, setNanoData] =useState(null);
+
+const TypeSelect=forwardRef((props, ref)=>{
+  const {handleTypeChange, typeOptions, ...other}=props;
+  return(
+  <div>
+  <SelectLabel children='Select Project Type'></SelectLabel>
+  
+  <Select
+  ref={ref}
+ styles={{
+  container:(base)=>({
+    ...base,
+    fontFamily:'poppins',
+    color:darkBlue
+
+  }),
+  control:(base)=>({
+    ...base,
+    height:'44px'
+  }),
+  placeholder:(base)=>({
+    ...base,
+  
+  }),
+  option:(base)=>({
+    ...base,
+   
+   
+  })
+}}
+theme={(theme)=>({
+  ...theme, 
+  colors:{
+    ...theme.colors,
+    primary:darkBlue
+  }
+  
+})}
+    isMulti={false}
+    style={{fontFamily:'poppins'}}
+    isSearchable={false}
+    name='projectType'
+    onChange={handleTypeChange}
+    options={typeOptions}
+  >
+
+</Select>  
+
+</div>  
+)
+});
+const noOptionsMessage=()=>{
+  return(
+    <Typography color='textPrimary' variant="body2">
+      *Select a project type above to view sample sets and reference data*
+    </Typography>
+  )
+}
+const SampleSelect=forwardRef((props, ref)=>{
+  const {handleSelectClick, handleSampleChange,groupedOptions, ...other}=props
+  const currentOptions=groupedOptions;
+  
+  return(
+    <div>
+      <SelectLabel children={'Select Sample Sets & Reference Data'}></SelectLabel> 
+    
+    <Select
+    ref={ref}
+    styles={{
+      container:(base)=>({
+        ...base,
+        fontFamily:'poppins',
+        color:darkBlue
+      }),
+      control:(base)=>({
+        ...base,
+        minHeight:'44px'
+      }),
+      placeholder:(base)=>({
+        ...base,
+      
+      }),
+      groupHeading:(base)=>({
+        ...base,
+        color:darkBlue,
+        background:medGrey,
+        fontSize:'14px',
+        marginTop:0,
+        paddingTop:'6px',
+        paddingBottom:'6px'
+      })
+    }}
+    theme={(theme)=>({
+      ...theme, 
+      colors:{
+        ...theme.colors,
+        primary:darkBlue
+      }
+      
+    })}
+    blurInputOnSelect={false}
+    isMulti={true}
+    closeMenuOnSelect={false}
+    isSearchable={false}
+    name='referenceData' 
+    noOptionsMessage={noOptionsMessage}
+    onChange={handleSampleChange}
+    
+    hideSelectedOptions={false}
+    
+    options={currentOptions}
+    // value={type==='nanopore'?nanoValue:value}
+    >
+
+    </Select>
+    </div>
+  )
+});
+const SampleNanoSelect=forwardRef((props, ref)=>{
+  const {handleSelectClick, handleSampleChange, nanoGroupedOptions, ...other}=props
+  const currentOptions=nanoGroupedOptions;
+
+  return(
+    <div>
+      <SelectLabel children={'Select Sample Sets & Reference Data'}></SelectLabel> 
+    
+    <Select
+    ref={ref}
+    styles={{
+      container:(base)=>({
+        ...base,
+        fontFamily:'poppins',
+        color:darkBlue
+      }),
+      control:(base)=>({
+        ...base,
+        minHeight:'44px'
+      }),
+      placeholder:(base)=>({
+        ...base,
+      
+      }),
+      groupHeading:(base)=>({
+        ...base,
+        color:darkBlue,
+        background:medGrey,
+        fontSize:'14px',
+        marginTop:0,
+        paddingTop:'6px',
+        paddingBottom:'6px'
+      })
+    }}
+    theme={(theme)=>({
+      ...theme, 
+      colors:{
+        ...theme.colors,
+        primary:darkBlue
+      }
+      
+    })}
+    blurInputOnSelect={false}
+    isMulti={true}
+    closeMenuOnSelect={false}
+    isSearchable={false}
+    name='referenceData' 
+    noOptionsMessage={noOptionsMessage}
+    onChange={handleSampleChange}
+    
+    hideSelectedOptions={false}
+    
+    options={currentOptions}
+    // value={type==='nanopore'?nanoValue:value}
+    >
+
+    </Select>
+    </div>
+  )
+});
+
+export default function SelectReactSelect(){
+
+  const focusRef=useRef(null);
+  const sampleRef=useRef(null);
+
+ 
+  // const [refData, setRefData] = useState(null);
+  const seqType=selectSequencingType();
+  const pid=selectProjectId();
+
+ 
+ 
   const [loading, setLoading] = useState(true);
   const [selectedType, setSelectedType] = useState("");
   const [selectedSamples, setSelectedSamples] = useState([]);
@@ -30,37 +224,69 @@ export default function SelectReactSelect({projectData, type}){
 
     setOpen(false);
   };
-  useEffect(() => {
-    const fetchData = async (data) => {
-      const refResult = await getData("reference_sets");
-      setRefData(refResult);
-      const sampleResult = await getData("sample_sets");
-      setSampleData(sampleResult);
-      const allTypes = [...new Set([...Object.keys(sampleResult), ...Object.keys(refResult)])];
-      const typeOptionsArray = allTypes.map(item => ({ value: item, label: item }));
-      setTypeOptions(typeOptionsArray);
-      const nanoSampleResult= await getData("nanopore_sample_sets");
-      setNanoData(nanoSampleResult)
-      setLoading(false); 
-    };
-    fetchData();
-  },[]);
+  
+  // const searchParams = new URLSearchParams(document.location.search);
+  // const pid = searchParams.get("pid");
+
+const refData=apiBlueLine.endpoints.getRefs.useQueryState()?.data||[]
+const sampleData=apiBlueLine.endpoints.getSamples.useQueryState()?.data||[]
+const nanoData=apiBlueLine.endpoints.getNanoSamples.useQueryState()?.data||[]
+
+const allTypes = [...new Set([...Object.keys(sampleData||{}), ...Object.keys(refData||{})])];
+
+const typeOptions = allTypes.map(item => ({ value: item, label: item }));
+    const dispatch=useAppDispatch()
+
+
+    const [uploadReferenceSet, {isLoading, error, isSuccess, isError}]=useUploadReferenceSetMutation();
+    const [uploadNanoSampleSet, {isLoadingNano}]=useUploadNanoSampleSetMutation();
   const onClick=async () => {
+  
     let resp;
+  
     if (selectedNano.length > 0) {
-        resp = await postData("upload_nanopore_sample_set",  {pid: projectData?.project?.id, set_id: selectedNano});
-    }
+        // resp = await postData("upload_nanopore_sample_set",  {pid: pid, set_id: selectedNano});
+        try{
+         resp= await uploadNanoSampleSet({pid: pid, set_id: selectedNano}).unwrap();
+         resp?.results?.data?.sequences_added ?
+          dispatch(showSnackbar(`Reference and/or sample data successfully added.`, 'success'))
+          :
+          dispatch(showSnackbar(`These files already exist in your project`, 'error'))
+
+         
+        
+        }catch(err){
+          dispatch(showSnackbar(`Failed:${err}`, 'error'))
+          console.error('Failed', err)
+        }
+      }
     if (selectedRefs.length > 0 || selectedSamples.length > 0) {
-        resp = await postData("upload_reference_sets", {pid: projectData?.project?.id, reference_id: selectedRefs, sample_id: selectedSamples});
-    }
-    if (resp && !resp.error && resp.status !== "error") {
-        setKey(new Date().getTime())
-        setSeverity('success')
-        setChildren('Reference and/or sample data successfully added.')
-        handleOpen()
-    }
+        // resp = await postData("upload_reference_sets", {pid: pid, reference_id: selectedRefs, sample_id: selectedSamples});
+      try{
+        await uploadReferenceSet({pid: pid, reference_id: selectedRefs, sample_id: selectedSamples}).unwrap()
+        dispatch(showSnackbar(`Reference and/or sample data successfully added.`, 'success'))
+      }catch(err){
+        dispatch(showSnackbar(`Failed:${err}`, 'error'))
+        console.error('Failed', err)
+      }
+      
+      }
+    // if (resp && !resp.error && resp.status !== "error") {
+    //     setKey(new Date().getTime())
+    //     setSeverity('success')
+    //     setChildren('Reference and/or sample data successfully added.')
+    //     handleOpen()
+    // }
+    
+  } 
+
+  const handleClick=()=>{
    
+    onClick();
+    // dispatch(showSnackbar("Success!", 'success'))
+  
   }
+  
 // const nanoClick=async () => {
 //   const resp = await postData("upload_nanopore_sample_set",  {pid: projectData?.project?.id, set_id: selectedNano});
 //   if (resp && !resp.error && resp.status !== "error") {
@@ -98,9 +324,14 @@ export default function SelectReactSelect({projectData, type}){
     setSelectedSamples(samples);
     setSelectedRefs(refs);
   };
-  if (loading) {
-    return;
+ 
+  const handleSelectClick=()=>{
+    
+       sampleRef.current.blur();
+       focusRef.current.focus();
+     
   }
+
   const sampleOptions = selectedType && selectedType in sampleData ? sampleData[selectedType].map(item => ({
     value: "sample-" + item.id,
     label: item.name
@@ -114,7 +345,7 @@ export default function SelectReactSelect({projectData, type}){
     label: item.name
   })) : [];
 
-  // console.log(refData, nanoData, selectedType);
+
   const groupedOptions=[
     {
         label:'Sample Sets',
@@ -137,125 +368,68 @@ export default function SelectReactSelect({projectData, type}){
 
   }
   ]
+ const options={
+  sanger:[
+       {
+        label:'Sample Sets',
+        options:sampleOptions,
+    },
+    {
+        label:'Reference Data',
+        options:refOptions,
+
+    }
+  ],
+  nanopore:[
+    {
+      label:'Nanopore Sample Sets',
+        options:nanoOptions,
+    },
+    {
+      label:'Reference Data',
+      options:refOptions,
+
+  }
+  ]
+ }
+ 
+
   // const value=groupedOptions.find((opt)=> opt.value===selectedRefs||opt.vaule===selectedSamples)
   // const nanoValue=nanoGroupedOptions.find((opt)=>opt.value===selectedNano || opt.value===selectedRefs)
+
+
   return(
       <div style={{paddingBottom: '20px'}}>
-        <GlobalStyles styles={{fontFamily:'poppins'}}></GlobalStyles>
         <Stack gap={2} direction={{xs:'column', sm:'row'}}>
           <Stack gap={2} style={{width:'100%'}}>
-            <div>
-              <SelectLabel children='Select Project Type'></SelectLabel>
-              
-              <Select
-             styles={{
-              container:(base)=>({
-                ...base,
-                fontFamily:'poppins'
-              }),
-              control:(base)=>({
-                ...base,
-                height:'44px'
-              }),
-              placeholder:(base)=>({
-                ...base,
-              
-              })
-            }}
-            theme={(theme)=>({
-              ...theme, 
-              colors:{
-                ...theme.colors,
-                primary:blue
-              }
-              
-            })}
-                isMulti={false}
-                style={{fontFamily:'poppins'}}
-                isSearchable={false}
-                name='projectType'
-                onChange={handleTypeChange}
-                options={typeOptions}
-              >
-
-    </Select>  
-
-    </div>  
-    <div>
-      <SelectLabel children={'Select Sample Sets & Reference Data'}></SelectLabel> 
-    <Select
-  
-    styles={{
-      container:(base)=>({
-        ...base,
-        fontFamily:'poppins'
-      }),
-      control:(base)=>({
-        ...base,
-        minHeight:'44px'
-      }),
-      placeholder:(base)=>({
-        ...base,
-      
-      })
-    }}
-    theme={(theme)=>({
-      ...theme, 
-      colors:{
-        ...theme.colors,
-        primary:blue
-      }
-      
-    })}
-    blurInputOnSelect={false}
-    isDisabled={!selectedType}
-    isMulti={true}
-    closeMenuOnSelect={false}
-    isSearchable={false}
-    name='referenceData' 
-    onChange={handleSampleChange}
-    options={type==='nanopore'?nanoGroupedOptions: groupedOptions}
-    // value={type==='nanopore'?nanoValue:value}
-    >
-
-    </Select>
-    </div>
-    {false && <div>
-      <SelectLabel>Select Example Sets</SelectLabel>
-    <Select
-      styles={{
-        container:(base)=>({
-          ...base,
-          fontFamily:'poppins'
-        }),
-        control:(base)=>({
-          ...base,
-          minHeight:'44px'
-        }),
-        placeholder:(base)=>({
-          ...base,
+          <TypeSelect ref={focusRef} handleTypeChange={handleTypeChange} typeOptions={typeOptions}></TypeSelect>
+          {seqType==='sanger'?
+          <SampleSelect ref={sampleRef} handleSampleChange={handleSampleChange} handleSelectClick={handleSelectClick} groupedOptions={groupedOptions}></SampleSelect>
+          
+        :
+        <SampleNanoSelect ref={sampleRef}  handleSampleChange={handleSampleChange} handleSelectClick={handleSelectClick} nanoGroupedOptions={nanoGroupedOptions}></SampleNanoSelect>
         
-        })
-      }}
-      theme={(theme)=>({
-        ...theme, 
-        colors:{
-          ...theme.colors,
-          primary:blue
         }
-        
-      })}
-      isMulti={true}
-      closeMenuOnSelect={false}
-      name='example-sets'
-      options={nanoOptions}
-    >
-
-    </Select>
-    </div>}
+    
     </Stack>
     <Box alignItems={'end'} display={'flex'} justifyContent={'end'}>
-    <Button
+    <ButtonTooltip
+    enableConditions
+    conditionTest={selectedRefs.length>0 || selectedSamples.length>0 || selectedNano.length>0}
+    onClick={handleClick}
+    tooltipProps={{title:'Select sample set or reference data to add to project'}}
+    buttonProps={{
+    
+      sx:{
+        height:'44px',
+        textWrap:'nowrap'
+
+      }
+    }}
+    >
+      Add to Project
+    </ButtonTooltip>
+    {/* <Button
     disabled={selectedRefs.length==0 && selectedSamples.length==0 && selectedNano.length==0}
       size='small'
       variant='contained'
@@ -263,7 +437,7 @@ export default function SelectReactSelect({projectData, type}){
       onClick={onClick}
     >
         Add to Project
-    </Button>
+    </Button> */}
     </Box>
     </Stack>
     <AlertSnackbar severity={severity} open={open} setOpen={setOpen} key={key}>{children}</AlertSnackbar>

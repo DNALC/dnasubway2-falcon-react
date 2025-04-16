@@ -1,33 +1,35 @@
-import { AccountCircle, FeaturedPlayList, FolderRounded, GridViewRounded, Menu, SettingsRounded } from "@mui/icons-material";
-import { AppBar, Avatar, CssBaseline, Divider, Drawer, Grid, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Stack, Toolbar, Typography } from "@mui/material";
+//import { AccountCircle, Menu } from "@mui/icons-material";
+import { FeaturedPlayList, FolderRounded, GridViewRounded, SettingsRounded } from "@mui/icons-material";
+//import { AppBar, Avatar, Divider, Grid, IconButton, Stack } from "@mui/material";
+import { CssBaseline, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from "@mui/material";
 import { Box } from "@mui/system";
 import React from "react";
-import UserProjects from "./UserProjects";
+//import UserProjects from "./UserProjects";
 
-import Grid2 from "@mui/material/Grid2";
+//import Grid2 from "@mui/material/Grid2";
 import { motion } from "framer-motion";
-import UserDashCreate from "./UserDashCreate";
-import UserDashInProgress from "./UserDashInProgress";
+//import UserDashCreate from "./UserDashCreate";
+//import UserDashInProgress from "./UserDashInProgress";
 const drawerWidth=240;
 export default function UserDrawer(props){
-const {window}= props;
+//const {window}= props;
 const [mobileOpen, setMobileOpen]= React.useState(false);
-const [isClosing, setIsClosing] = React.useState(false);
+//const [isClosing, setIsClosing] = React.useState(false);
 
 const handleDrawerClose = () => {
-    setIsClosing(true);
+    //setIsClosing(true);
     setMobileOpen(false);
   };
 
   const handleDrawerTransitionEnd = () => {
-    setIsClosing(false);
+    //setIsClosing(false);
   };
 
-  const handleDrawerToggle = () => {
+  /*const handleDrawerToggle = () => {
     if (!isClosing) {
       setMobileOpen(!mobileOpen);
     }
-  };
+  };*/
   const icons=[<GridViewRounded/>, <FolderRounded/>,<FeaturedPlayList/>, <SettingsRounded/>]
   const drawer = (
     <div   sx={{}}>

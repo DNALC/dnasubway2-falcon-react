@@ -138,7 +138,7 @@ export default function NanoSelectSets({projectData}){
                    }
                }
            }} variant="contained" >
-               Add to project 
+               Add to Project 
            </Button> 
            </Box>
            </Stack>

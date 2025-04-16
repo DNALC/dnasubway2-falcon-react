@@ -35,13 +35,13 @@ const {pid}=useContext(ProjectDataContext)
             
                 </TextareaAutosize>        
 
-    <Box sx={{mt: 2}}>
+    <Box sx={{mt: 2, display:'flex', justifyContent:'end'}}>
                    <Button
                     onClick={handleSubmit}
                     className="align-content-center " 
                     component="label"
                     role={undefined}
-                    variant="outlined"
+                    
                     sx={{WebkitTextFillColor:blue, borderColor:blue
                         
                     }}

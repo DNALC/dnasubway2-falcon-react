@@ -35,17 +35,22 @@ export const rootPaths = {
   docRoot: 'documentation',
   introRoot:'intro',
   sequencesRoot:'sequences',
-  dashboardRoot:'dashboard'
+  dashboardRoot:'dashboard',
+  landingRoot:'landing',
+  createRoot:'create',
+  
 };
 
-export default {
+const allPaths = {
   changelog: '/changelog',
   widgets: '/widgets',
-  landing: '/landing',
   home:'/user-dash',
   signIn:'/sign-in',
+  forgotPassword:'/forgot-password',
+  createBlue:`/${rootPaths.createRoot}/blue`,
   default:`/${rootPaths.dashboardRoot}/default`,
   projects:`/${rootPaths.dashboardRoot}/projects`,
+  sequences:`/${rootPaths.dashboardRoot}/sequences`,
   createSequence:`/${rootPaths.sequencesRoot}/create`,
   viewSequence:`/${rootPaths.sequencesRoot}/view`,
   createAccount:'/create-account',
@@ -122,6 +127,7 @@ export default {
     `/${rootPaths.eLearningRoot}/course${
       courseLayout ? `/${courseLayout}` : ''
     }`,
+ 
   studentOverview: `/${rootPaths.eLearningRoot}/student-overview`,
   trainerProfile: `/${rootPaths.eLearningRoot}/trainer-profile`,
   ticketsCard: `/${rootPaths.supportDeskRoot}/card-view`,
@@ -245,3 +251,5 @@ export default {
   faq: `/${rootPaths.docRoot}/faq`,
   designFile: `/${rootPaths.docRoot}/design-file`
 };
+
+export default allPaths;

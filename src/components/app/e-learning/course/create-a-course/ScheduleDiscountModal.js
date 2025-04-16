@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { timezones } from 'data/events/timezones';
 import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import DatePicker from 'react-datepicker';
+
 import { useForm } from 'react-hook-form';
 import CustomDateInput from 'components/common/CustomDateInput';
 import { useAppContext } from 'providers/AppProvider';
@@ -92,96 +92,29 @@ const ScheduleDiscountModal = ({
             <Col md="6">
               <Form.Group controlId="startDate">
                 <Form.Label>Start Date</Form.Label>
-                <DatePicker
-                  selected={formData.startDate}
-                  onChange={newDate => {
-                    handleChange('startDate', newDate);
-                    setValue('startDate', newDate);
-                  }}
-                  customInput={
-                    <CustomDateInput
-                      formControlProps={{
-                        placeholder: 'd/m/y',
-                        ...register('startDate')
-                      }}
-                    />
-                  }
-                />
+             
               </Form.Group>
             </Col>
             <Col md="6">
               <Form.Group controlId="startTime">
                 <Form.Label>Start Time</Form.Label>
-                <DatePicker
-                  selected={formData.startTime}
-                  showTimeSelect
-                  showTimeSelectOnly
-                  timeIntervals={15}
-                  timeCaption="Time"
-                  dateFormat="h:mm"
-                  onChange={newDate => {
-                    handleChange('startTime', newDate);
-                    setValue('startTime', newDate);
-                  }}
-                  customInput={
-                    <CustomDateInput
-                      formControlProps={{
-                        placeholder: 'H:i',
-                        name: 'startTime',
-                        ...register('startTime')
-                      }}
-                    />
-                  }
-                />
+             
+                 
+               
               </Form.Group>
             </Col>
             <Col md="6">
               <Form.Group controlId="endDate">
                 <Form.Label>End Date</Form.Label>
 
-                <DatePicker
-                  selected={formData.endDate}
-                  onChange={newDate => {
-                    handleChange('endDate', newDate);
-                    setValue('endDate', newDate);
-                  }}
-                  customInput={
-                    <CustomDateInput
-                      formControlProps={{
-                        placeholder: 'd/m/y',
-                        name: 'endDate',
-                        ...register('endDate')
-                      }}
-                    />
-                  }
-                />
+              
               </Form.Group>
             </Col>
             <Col md="6">
               <Form.Group controlId="endTime">
                 <Form.Label>End Time</Form.Label>
 
-                <DatePicker
-                  selected={formData.endTime}
-                  showTimeSelect
-                  showTimeSelectOnly
-                  timeIntervals={15}
-                  timeCaption="Time"
-                  dateFormat="h:mm"
-                  onChange={newDate => {
-                    handleChange('endTime', newDate);
-                    setValue('endTime', newDate);
-                  }}
-                  customInput={
-                    <CustomDateInput
-                      formControlProps={{
-                        placeholder: 'H:i',
-                        name: 'endTime',
-                        ...register('endTime')
-                      }}
-                    />
-                  }
-                />
+
               </Form.Group>
             </Col>
           </Row>

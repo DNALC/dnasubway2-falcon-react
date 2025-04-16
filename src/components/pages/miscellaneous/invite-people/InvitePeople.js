@@ -19,7 +19,7 @@ const InvitePeople = () => {
         <Card.Body className="text-center py-5">
           <Row className="justify-content-center">
             <Col xs={7} md={5}>
-              <img className="img-fluid" src={invite} alt="image" width="58%" />
+              <img className="img-fluid" src={invite} alt="" width="58%" />
             </Col>
           </Row>
           <h3 className="mt-3 fw-normal fs-7 mt-md-4 fs-md-6">

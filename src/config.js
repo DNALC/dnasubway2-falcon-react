@@ -14,4 +14,5 @@ export const settings = {
   navbarStyle: 'vibrant'
 };
 
-export default { version, navbarBreakPoint, topNavbarBreakpoint, settings };
+const configuration = { version, navbarBreakPoint, topNavbarBreakpoint, settings };
+export default configuration;

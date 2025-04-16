@@ -2,7 +2,7 @@ import logoG from 'assets/img/logos/g.png';
 import logoApple from 'assets/img/logos/apple.png';
 import logoNike from 'assets/img/logos/nike.png';
 
-export default [
+const experience = [
   {
     id: 1,
     logo: logoG,
@@ -40,3 +40,4 @@ export default [
     url: '#!'
   }
 ];
+export default experience;

@@ -2,7 +2,7 @@ import { Circle, ModeEdit, Add, Troubleshoot } from "@mui/icons-material";
 import { Avatar, Box, Container, createTheme, Paper, Stack, Step, StepContent, StepIcon, StepLabel, Stepper, ThemeProvider, Typography, useMediaQuery } from "@mui/material";
 import React from "react";
 import { Row } from "react-bootstrap";
-import { blue } from "./Colors";
+import { blue, darkBlue } from "./Colors";
 
 const CustomStepIcon = ({ icon, active }) => {
 
@@ -10,7 +10,7 @@ const CustomStepIcon = ({ icon, active }) => {
   const commonStyles = {
     borderRadius: 50,
     p: 0.75,
-    backgroundColor: '#0039A6', // Use active state for background color
+    backgroundColor: blue, // Use active state for background color
     color: 'white',
     width: '24px',
     height: '24px',
@@ -30,18 +30,33 @@ const CustomStepIcon = ({ icon, active }) => {
 };
 
 const theme = createTheme({
+     palette:{
+          primary:{
+            main:darkBlue
+          }
+        },
+        typography:{
+          fontFamily:'poppins',
+          textTranform:'none',
+          button:{
+            textTransform:'none',
+            fontFamily:'poppins'
+          }
+      
+        },
+        
     components:{
         MuiStepContent:{
             styleOverrides:{ 
-                root:{borderLeft: '3px solid #0039A6', marginLeft:'17px'},
+                root:{borderLeft: '3px solid #0039A6', marginLeft:'12px'},
                 last:{borderLeft:'none'}
                
                 
             }},
         MuiStepConnector:{
             styleOverrides:{ 
-                root:{borderLeft: '3px solid #0039A6', marginLeft:'17px'},
-                horizontal:{marginLeft:0, marginTop:4},
+                root:{borderLeft: '3px solid #0039A6', marginLeft:'12px'},
+                horizontal:{marginLeft:0, marginTop:0},
                 lineVertical:{borderLeftWidth:0},
                 lineHorizontal:{borderColor:blue, borderWidth:3}
                 
@@ -49,7 +64,9 @@ const theme = createTheme({
                 },
         MuiStepLabel:{
             styleOverrides:{
-                vertical:{paddingTop:0, paddingBottom:0, flex:'flex-fill'}
+               
+                vertical:{paddingTop:0, paddingBottom:0, flex:'flex-fill'},
+               
                
             }
         },
@@ -58,7 +75,7 @@ const theme = createTheme({
                 root:{
                     width:'24px',
                     height:'24px',
-                    fill:'#0039A6'
+                    fill: blue
                 }
             }
         },
@@ -68,21 +85,26 @@ export default function IntroComponent(){
     const matches=useMediaQuery(theme.breakpoints.down('md'));
     return(
         <ThemeProvider theme={theme}>
-    <Box sx={{ WebkitTextFillColor:'#0039A6', alignContent:'center', bgcolor:'white', borderRadius:4}}>
+    <Box sx={{ WebkitTextFillColor:blue, alignContent:'center', borderRadius:4}}>
 
       
         <Stack sx={{pr:!matches? 3:''}} >
             <Stepper orientation={matches?"horizontal":"vertical"} alternativeLabel={matches}>
                 <Step active={!matches} icon={<Circle />}>
                   
-                    <StepLabel StepIconComponent={(props) => <CustomStepIcon icon={1} {...props} />}><h5 className='text-white'>Select</h5></StepLabel>
+                    <StepLabel sx={{marginTop:0}} StepIconComponent={(props) => <CustomStepIcon icon={1} {...props} />}>
+                <Typography variant={matches?"subtitle1":"h6"}>Select</Typography>
+
+                    </StepLabel>
        {!matches &&
         <StepContent>
            <p>Add DNA sequences to your project from several source options </p></StepContent>}
                 </Step>
                 <Step active={!matches}>
                     <StepLabel StepIconComponent={(props) => <CustomStepIcon icon={2} {...props} />}>
-                <h5 className='text-white'>Edit</h5></StepLabel>
+                
+                <Typography variant={matches?"subtitle1":"h6"}>Edit</Typography>
+                </StepLabel>
                 {!matches &&
      <StepContent>
         <p>View sequences and sequence traces, trim sequences, pair forward and reverse reads, and generate consensus sequences
@@ -90,7 +112,8 @@ export default function IntroComponent(){
                 </Step>
                 <Step active={!matches}>
                     <StepLabel StepIconComponent={(props) => <CustomStepIcon icon={3} {...props} />}>
-                <h5 className='text-white'>Analyze</h5></StepLabel>
+                <Typography variant={matches?"subtitle1":"h6"}>Analyze</Typography>
+                </StepLabel>
                 {!matches &&
        <StepContent>
         <p>Analyze sequences with bioinformatics tools including MUSCLE, BLASTN, and PHYLIP

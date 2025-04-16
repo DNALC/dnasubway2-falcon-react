@@ -42,8 +42,9 @@ export function ProjectIcon(props){
          bgcolor:iconProps.color, 
          fontFamily:'poppins', 
          fontWeight:'600', 
-         width:'30px', 
-         height:'30px'}}>
+         width:'25px', 
+         height:'25px',
+         fontSize:'1rem'}}>
             {iconProps.letter}
             </Avatar>
         </Badge>

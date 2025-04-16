@@ -11,7 +11,7 @@ function convertToObject(data) {
     result[id] = fileName;
     return result;
   }, {});
-}
+} 
 
 export async function getAzentaFiles(orderId) {
   const resp = await fetch(`https://dnalc.cshl.edu/genewiz/files-new?o=${orderId}`);
@@ -20,7 +20,7 @@ export async function getAzentaFiles(orderId) {
 }
 
 export function fixup(path) {
-  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu:8003" : document.location.origin;
+  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu.cshl.edu:8002" : document.location.origin;
 
   // Ensure the path starts with "/backend/" if it's not a full URL
   if (!path.startsWith("http://") && !path.startsWith("https://")) {
@@ -76,6 +76,7 @@ export async function postData(url, jsonData) {
     return { status: "error" };
   }
 }
+
 export async function getData(url, jsonData) {
   const fixedURL = fixup(url);
   const queryString = new URLSearchParams(jsonData).toString();
@@ -102,12 +103,13 @@ export async function getData(url, jsonData) {
     return { status: "error" };
   }
 }
+
 let cachedCsrfToken = null;
-async function getCSRF() {
+export async function getCSRF() {
   if (cachedCsrfToken) {
     return cachedCsrfToken;
   }
-  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu:8003" : document.location.origin;
+  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu.cshl.edu:8002" : document.location.origin;
   const csrfResponse = await fetch(origin + "/backend/csrf_token", {
     credentials: "include",
   });

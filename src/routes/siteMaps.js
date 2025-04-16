@@ -1340,10 +1340,12 @@ export const documentationRoutes = {
   ]
 };
 
-export default [
+const allRoutes = [
   dashboardRoutes,
   appRoutes,
   pagesRoutes,
   modulesRoutes,
   documentationRoutes
 ];
+
+export default allRoutes;

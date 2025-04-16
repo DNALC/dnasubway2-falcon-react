@@ -15,7 +15,7 @@ const useVisibilityObserver = (element, rootMargin) => {
     setObserver(observer);
 
     element.current && observer.observe(element.current);
-  }, []);
+  }, [element, rootMargin]);
 
   return { isVisible, observer };
 };

@@ -1,17 +1,19 @@
 //import { Add, ArrowForward, ArrowForwardIos, Cancel, Delete, Edit, KeyboardArrowRight, Save } from "@mui/icons-material";
 import { Cancel, Delete, Edit, Save } from "@mui/icons-material";
 //import { Box, Button, ButtonBase, Chip, Fab, Grid, IconButton, Link, Paper, SpeedDial, SpeedDialAction, SpeedDialIcon, Stack, TextField, Typography } from "@mui/material";
-import { Box, ButtonBase, Chip, IconButton, Stack, TextField, Typography } from "@mui/material";
+import { Box, ButtonBase, IconButton, TextField, Typography } from "@mui/material";
+//import { Chip, Stack } from "@mui/material";
 //import Grid2 from "@mui/material/Grid2";
 //import { useGridKeyboardNavigation } from "@mui/x-data-grid/internals";
 //import { date } from "is_js";
 //import { MaterialReactTable, MRT_TablePagination, useMaterialReactTable } from "material-react-table";
 import { MaterialReactTable, MRT_TablePagination } from "material-react-table";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 //import { useKeyboardSensor } from "react-beautiful-dnd";
-import { blue, green, grey, purple } from "../BlueLine/components/Colors";
+import { blue, green, purple } from "../BlueLine/components/Colors";
+//import { grey } from "../BlueLine/components/Colors";
 //import { fontFamily, maxWidth } from "@mui/system";
-import { fontFamily } from "@mui/system";
+//import { fontFamily } from "@mui/system";
 //import { MRT_ToggleDensePaddingButton } from "material-react-table/dist";
 //import { motion } from "framer-motion";
 //import { Card } from "react-bootstrap";
@@ -57,7 +59,7 @@ function ProjectsTable({projects}) {
     setEditedData({ title: row.original.title, description: row.original.description });
   };
 
-  const handleSaveClick = async (row) => {
+  const handleSaveClick = useCallback(async (row) => {
     const response = await postData("update_project", { pid: row.original.id, title: editedData.title, description: editedData.description });
     if (response.success === "Project updated successfully") {
       const updatedProjects = projectData.map((item) =>
@@ -70,13 +72,13 @@ function ProjectsTable({projects}) {
       console.error("Failed to delete the project:", response);
     }
     setEditingRow(null);
-  };
+  }, [editedData, projectData]);
 
   const handleCancelClick = () => {
     setEditingRow(null);
   };
 
-  const handleDeleteClick = async (row) => {
+  const handleDeleteClick = useCallback(async (row) => {
     if (window.confirm("Are you sure you want to delete this project?")) {
       const response = await postData("remove_project", { pid: row.original.id });
       if (response.success === "Project deleted successfully") {
@@ -86,7 +88,7 @@ function ProjectsTable({projects}) {
         console.error("Failed to delete the project:", response);
       }
     }
-  };
+  }, [projectData]);
 
   const columns = useMemo(
     () => [
@@ -188,10 +190,10 @@ function ProjectsTable({projects}) {
         enableColumnFilter: false,
       },
     ],
-    [editingRow, editedData, projectData],
+    [editingRow, editedData, handleDeleteClick, handleSaveClick],
   );
 
-  const [chipColor, setChipColor] = useState({
+  /*const [chipColor, setChipColor] = useState({
     variant: "outlined",
     color: null,
     backgroundColor: null,
@@ -201,7 +203,7 @@ function ProjectsTable({projects}) {
     setChipColor({
       variant:'filled',
     })
-  }
+  }*/
 
   return (
     <MaterialReactTable
@@ -316,7 +318,7 @@ function ProjectsTable({projects}) {
     />  
   );
 }
-function StartButtons({color, title, description}){
+/*function StartButtons({color, title, description}){
   //console.log({color})
   return(
     <ButtonBase
@@ -352,7 +354,7 @@ function StartButtons({color, title, description}){
       </Stack>
     </ButtonBase>
   ); 
-}
+}*/
 
 export default function UserProjects({projects}) {
   /*const [open, setOpen] = useState(false);

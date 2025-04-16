@@ -269,7 +269,7 @@ console.log()
                 alert("Reference and/or sample data added.");
             }
         }
-	}>Add to project</Button>
+	}>Add to Project</Button>
   </Box>
 </SelectContext.Provider> 
 

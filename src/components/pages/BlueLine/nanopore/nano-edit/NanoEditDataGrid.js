@@ -1,7 +1,7 @@
 import { DataGridPro,  gridClasses, GridActionsCellItem, selectedGridRowsSelector, useGridApiRef, useGridSelector } from "@mui/x-data-grid-pro";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NanoEditListCell } from "./NanoEditListCell";
-import { Box, Button, IconButton, Tooltip, useMediaQuery, useTheme } from "@mui/material";
+import { Box, Button, IconButton, styled, Tooltip, useMediaQuery, useTheme } from "@mui/material";
 import { NanoEditToolbar } from "./NanoEditToolbar";
 import { postData } from "components/pages/FetchData";
 import { Loop, NotStarted, NotStartedOutlined, OpenInNew, PlayCircleOutline, TaskAlt } from "@mui/icons-material";
@@ -10,16 +10,30 @@ import { NanoDetailsDrawer } from "./NanoDetailsDrawer";
 
 
 
+const StyledGrid=styled(DataGridPro)(({theme})=>({
+   [`& .${gridClasses.row}.even`]:{
+    backgroundColor:'rgba(0,0,0,0.04)',
+    '&:hover':{
+        backgroundColor:'rgba(0,0,0,0.04)'
+    }
+    },
+    [`& .${gridClasses.row}`]:{
+        '&:hover':{
+        backgroundColor:'rgba(0,0,0,0.00)'
+    }
+    }
+    
+  }))
 export function NanoEditDataGrid({projectData}){
     const theme= useTheme();
     const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
     const isListView=isBelowMd;
 
     const apiRef=useGridApiRef();
-    const [loading, setLoading]=useState(false)
-    const [data, setData]= useState([])
-    const [rowSelectionModel, setRowSelectionModel] =useState([])
-    const [viewer, setViewer]=useState('')
+    const [loading, setLoading]=useState(false);
+    const [data, setData]= useState([]);
+    const [rowSelectionModel, setRowSelectionModel] =useState([]);
+    const [viewer, setViewer]=useState('');
     useEffect(()=>{
         if (projectData?.project?.nanopore_sequences){
             const mappedSeqs=projectData?.project?.nanopore_sequences.map((item)=>({
@@ -121,7 +135,21 @@ const handleMedaka=(id)=>()=>{
                         <GridActionsCellItem
                         label='Run Fastp'
                         color="info"
-                        icon={<Tooltip title='Run Fastp'><NotStartedOutlined/></Tooltip>}
+                        icon={<Tooltip 
+                            title='Run Fastp'
+                            slotProps={{
+                                popper: {
+                                  modifiers: [
+                                    {
+                                      name: 'offset',
+                                      options: {
+                                        offset: [0, -14],
+                                      },
+                                    },
+                                  ],
+                                },
+                              }}
+                            ><NotStartedOutlined/></Tooltip>}
                         onClick={handleFastp(params.id)}
                         />                            
                 ]
@@ -351,8 +379,8 @@ const handleMedaka=(id)=>()=>{
     return(
         
         <Box sx={{height:'500px', backgroundColor:'white', borderRadius:2, paddingY:2}}>
-            
-        <DataGridPro
+            <StyledGrid
+     
         apiRef={apiRef}
         
           rows={data}
@@ -362,13 +390,15 @@ const handleMedaka=(id)=>()=>{
         //  unstable_listColumn={listColDef}
         disableColumnMenu
         disableColumnSorting
-        isRowSelectable={(params)=>!params.row.medakaResult}
-          rowHeight={44}
-          checkboxSelection
-          onRowSelectionModelChange={(newRowSelectionModel)=>{
-            setRowSelectionModel(newRowSelectionModel)
-          }}
-          rowSelectionModel={rowSelectionModel}
+        disableRowSelectionOnClick
+        hideFooter
+        // isRowSelectable={(params)=>!params.row.medakaResult}
+        //   rowHeight={44}
+        //   checkboxSelection
+        //   onRowSelectionModelChange={(newRowSelectionModel)=>{
+        //     setRowSelectionModel(newRowSelectionModel)
+        //   }}
+        //   rowSelectionModel={rowSelectionModel}
          autoPageSize
          slots={{toolbar: NanoEditToolbar}}
          slotProps={{
@@ -378,7 +408,9 @@ const handleMedaka=(id)=>()=>{
         
             
          }}
-         
+         getRowClassName={(params)=>
+            params.indexRelativeToCurrentPage % 2 === 0 ? 'even':'odd'
+         }
          sx={{
             
             fontFamily:'poppins',

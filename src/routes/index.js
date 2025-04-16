@@ -3,11 +3,11 @@ import App from 'App';
 import paths, { rootPaths } from './paths';
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 
-import AuthSimpleLayout from '../layouts/AuthSimpleLayout';
+//import AuthSimpleLayout from '../layouts/AuthSimpleLayout';
 import MainLayout from '../layouts/MainLayout';
 import ErrorLayout from '../layouts/ErrorLayout';
-import WizardAuth from 'components/authentication/wizard/WizardAuth';
-import Landing from 'components/pages/landing/Landing';
+//import WizardAuth from 'components/authentication/wizard/WizardAuth';
+
 import Accordion from 'components/doc-components/Accordion';
 import Alerts from 'components/doc-components/Alerts';
 import Badges from 'components/doc-components/Badges';
@@ -82,20 +82,20 @@ import AnimatedIcons from 'components/doc-components/AnimatedIcons';
 import DatePicker from 'components/doc-components/DatePicker';
 import FontAwesome from 'components/doc-components/FontAwesome';
 import Changelog from 'components/documentation/change-log/ChangeLog';
-import Analytics from 'components/dashboards/analytics';
-import Crm from 'components/dashboards/crm';
-import Saas from 'components/dashboards/saas';
+//import Analytics from 'components/dashboards/analytics';
+//import Crm from 'components/dashboards/crm';
+//import Saas from 'components/dashboards/saas';
 import Profile from 'components/pages/user/profile/Profile';
 import Associations from 'components/pages/asscociations/Associations';
-import Followers from 'components/app/social/followers/Followers';
-import Notifications from 'components/app/social/notifications/Notifications';
-import ActivityLog from 'components/app/social/activity-log/ActivityLog';
+//import Followers from 'components/app/social/followers/Followers';
+//import Notifications from 'components/app/social/notifications/Notifications';
+//import ActivityLog from 'components/app/social/activity-log/ActivityLog';
 import Settings from 'components/pages/user/settings/Settings';
-import Feed from 'components/app/social/feed/Feed';
+//import Feed from 'components/app/social/feed/Feed';
 import Placeholder from 'components/doc-components/Placeholder';
 import Lightbox from 'components/doc-components/Lightbox';
 import AdvanceTableExamples from 'components/doc-components/AdvanceTableExamples';
-import Calendar from 'components/app/calendar/Calendar';
+//import Calendar from 'components/app/calendar/Calendar';
 import FaqAlt from 'components/pages/faq/faq-alt/FaqAlt';
 import FaqBasic from 'components/pages/faq/faq-basic/FaqBasic';
 import FaqAccordion from 'components/pages/faq/faq-accordion/FaqAccordion';
@@ -103,33 +103,33 @@ import PrivacyPolicy from 'components/pages/miscellaneous/privacy-policy/Privacy
 import InvitePeople from 'components/pages/miscellaneous/invite-people/InvitePeople';
 import PricingDefault from 'components/pages/pricing/pricing-default/PricingDefault';
 import PricingAlt from 'components/pages/pricing/pricing-alt/PricingAlt';
-import Invoice from 'components/app/e-commerce/Invoice';
-import Billing from 'components/app/e-commerce/billing/Billing';
-import Checkout from 'components/app/e-commerce/checkout/Checkout';
-import ShoppingCart from 'components/app/e-commerce/cart/ShoppingCart';
-import CustomersDetails from 'components/app/e-commerce/customers-details/CustomersDetails';
-import OrderDetails from 'components/app/e-commerce/orders/order-details/OrderDetails';
-import Products from 'components/app/e-commerce/product/Products';
-import ProductDetails from 'components/app/e-commerce/product/product-details/ProductDetails';
-import AddProduct from 'components/app/e-commerce/product/add-product/AddProduct';
-import Orders from 'components/app/e-commerce/orders/order-list/Orders';
-import Customers from 'components/app/e-commerce/customers/Customers';
+//import Invoice from 'components/app/e-commerce/Invoice';
+//import Billing from 'components/app/e-commerce/billing/Billing';
+//import Checkout from 'components/app/e-commerce/checkout/Checkout';
+//import ShoppingCart from 'components/app/e-commerce/cart/ShoppingCart';
+//import CustomersDetails from 'components/app/e-commerce/customers-details/CustomersDetails';
+//import OrderDetails from 'components/app/e-commerce/orders/order-details/OrderDetails';
+//import Products from 'components/app/e-commerce/product/Products';
+//import ProductDetails from 'components/app/e-commerce/product/product-details/ProductDetails';
+//import AddProduct from 'components/app/e-commerce/product/add-product/AddProduct';
+//import Orders from 'components/app/e-commerce/orders/order-list/Orders';
+//import Customers from 'components/app/e-commerce/customers/Customers';
 import Courses from 'components/app/e-learning/course/Courses';
 import CourseDetails from 'components/app/e-learning/course/course-details';
 import CreateCourse from 'components/app/e-learning/course/create-a-course';
 import TrainerProfile from 'components/app/e-learning/trainer-profile';
 import StudentOverview from 'components/app/e-learning/student-overview';
-import CreateEvent from 'components/app/events/create-an-event/CreateEvent';
-import EventList from 'components/app/events/event-list/EventList';
-import EventDetail from 'components/app/events/event-detail/EventDetail';
-import EmailDetail from 'components/app/email/email-detail/EmailDetail';
-import Compose from 'components/app/email/compose/Compose';
-import Inbox from 'components/app/email/inbox/Inbox';
+//import CreateEvent from 'components/app/events/create-an-event/CreateEvent';
+//import EventList from 'components/app/events/event-list/EventList';
+//import EventDetail from 'components/app/events/event-detail/EventDetail';
+//import EmailDetail from 'components/app/email/email-detail/EmailDetail';
+//import Compose from 'components/app/email/compose/Compose';
+//import Inbox from 'components/app/email/inbox/Inbox';
 import Rating from 'components/doc-components/Rating';
 import AdvanceSelect from 'components/doc-components/AdvanceSelect';
 import Editor from 'components/doc-components/Editor';
-import Chat from 'components/app/chat/Chat';
-import Kanban from 'components/app/kanban/Kanban';
+//import Chat from 'components/app/chat/Chat';
+//import Kanban from 'components/app/kanban/Kanban';
 import DraggableExample from 'components/doc-components/DraggableExample';
 import LineCharts from 'components/doc-components/charts-example/echarts/line-charts';
 import BarCharts from 'components/doc-components/charts-example/echarts/bar-charts';
@@ -153,44 +153,44 @@ import EmojiMartExample from 'components/doc-components/EmojiMart';
 import TreeviewExample from 'components/doc-components/TreeviewExample';
 import Timeline from 'components/doc-components/Timeline';
 import Widgets from 'widgets/Widgets';
-import Ecommerce from 'components/dashboards/e-commerce';
-import Lms from 'components/dashboards/lms';
-import ProjectManagement from 'components/dashboards/project-management';
+//import Ecommerce from 'components/dashboards/e-commerce';
+//import Lms from 'components/dashboards/lms';
+//import ProjectManagement from 'components/dashboards/project-management';
 
 import Error404 from 'components/errors/Error404';
 import Error500 from 'components/errors/Error500';
 
-import SimpleLogin from 'components/authentication/simple/Login';
-import SimpleLogout from 'components/authentication/simple/Logout';
-import SimpleRegistration from 'components/authentication/simple/Registration';
-import SimpleForgetPassword from 'components/authentication/simple/ForgetPassword';
-import SimplePasswordReset from 'components/authentication/simple/PasswordReset';
-import SimpleConfirmMail from 'components/authentication/simple/ConfirmMail';
-import SimpleLockScreen from 'components/authentication/simple/LockScreen';
-import CardLogin from 'components/authentication/card/Login';
-import CardLogout from 'components/authentication/card/Logout';
-import CardRegistration from 'components/authentication/card/Registration';
-import CardForgetPassword from 'components/authentication/card/ForgetPassword';
-import CardConfirmMail from 'components/authentication/card/ConfirmMail';
-import CardPasswordReset from 'components/authentication/card/PasswordReset';
-import CardLockScreen from 'components/authentication/card/LockScreen';
-import SplitLogin from 'components/authentication/split/Login';
-import SplitLogout from 'components/authentication/split/Logout';
-import SplitRegistration from 'components/authentication/split/Registration';
-import SplitForgetPassword from 'components/authentication/split/ForgetPassword';
-import SplitPasswordReset from 'components/authentication/split/PasswordReset';
-import SplitConfirmMail from 'components/authentication/split/ConfirmMail';
-import SplitLockScreen from 'components/authentication/split/LockScreen';
+//import SimpleLogin from 'components/authentication/simple/Login';
+//import SimpleLogout from 'components/authentication/simple/Logout';
+//import SimpleRegistration from 'components/authentication/simple/Registration';
+//import SimpleForgetPassword from 'components/authentication/simple/ForgetPassword';
+//import SimplePasswordReset from 'components/authentication/simple/PasswordReset';
+//import SimpleConfirmMail from 'components/authentication/simple/ConfirmMail';
+//import SimpleLockScreen from 'components/authentication/simple/LockScreen';
+//import CardLogin from 'components/authentication/card/Login';
+//import CardLogout from 'components/authentication/card/Logout';
+//import CardRegistration from 'components/authentication/card/Registration';
+//import CardForgetPassword from 'components/authentication/card/ForgetPassword';
+//import CardConfirmMail from 'components/authentication/card/ConfirmMail';
+//import CardPasswordReset from 'components/authentication/card/PasswordReset';
+//import CardLockScreen from 'components/authentication/card/LockScreen';
+//import SplitLogin from 'components/authentication/split/Login';
+//import SplitLogout from 'components/authentication/split/Logout';
+//import SplitRegistration from 'components/authentication/split/Registration';
+//import SplitForgetPassword from 'components/authentication/split/ForgetPassword';
+//import SplitPasswordReset from 'components/authentication/split/PasswordReset';
+//import SplitConfirmMail from 'components/authentication/split/ConfirmMail';
+//import SplitLockScreen from 'components/authentication/split/LockScreen';
 import Dashboard from 'components/dashboards/default';
 import Faq from 'components/documentation/Faq';
-import SupportDesk from 'components/dashboards/support-desk';
-import TableView from 'components/app/support-desk/tickets-layout/TableView';
-import CardView from 'components/app/support-desk/tickets-layout/CardView';
-import Contacts from 'components/app/support-desk/contacts/Contacts';
-import ContactDetails from 'components/app/support-desk/contact-details/ContactDetails';
-import TicketsPreview from 'components/app/support-desk/tickets-preview/TicketsPreview';
-import QuickLinks from 'components/app/support-desk/quick-links/QuickLinks';
-import Reports from 'components/app/support-desk/reports/Reports';
+//import SupportDesk from 'components/dashboards/support-desk';
+//import TableView from 'components/app/support-desk/tickets-layout/TableView';
+//import CardView from 'components/app/support-desk/tickets-layout/CardView';
+//import Contacts from 'components/app/support-desk/contacts/Contacts';
+//import ContactDetails from 'components/app/support-desk/contact-details/ContactDetails';
+//import TicketsPreview from 'components/app/support-desk/tickets-preview/TicketsPreview';
+//import QuickLinks from 'components/app/support-desk/quick-links/QuickLinks';
+//import Reports from 'components/app/support-desk/reports/Reports';
 import InputMaskExample from 'components/doc-components/InputMaskExample';
 import RangeSlider from 'components/doc-components/RangeSlider';
 import ProjectIntro from 'components/pages/BlueLine/components/ProjectIntro';
@@ -202,18 +202,40 @@ import { SequencesMain } from 'components/pages/sequences/SequencesMain';
 import { ViewSequencesMain } from 'components/pages/sequences/ViewSequencesMain';
 import CreateAccount from 'components/pages/create-account/CreateAccount';
 import { ProjectsMain } from 'components/pages/user-dashboard/projects-page/ProjectsMain';
-import { dashboardRoutes } from './siteMaps';
+//import { dashboardRoutes } from './siteMaps';
 import { UserDashDefault } from 'components/pages/user-dashboard/UserDashDefault';
+import {Landing} from 'components/pages/landing/Landing';
+//import { Hero } from 'components/pages/landing/Hero';
+//import { LandingNew } from 'components/pages/landing-new/LandingNew';
+//import { Section1 } from 'components/pages/landing-new/Section1';
+import { CreateMain } from 'components/pages/create-project/CreateMain';
+//import { CreateProjectContainer } from 'components/pages/create-project/CreateProjectContainer';
+//import { path } from 'd3';
+import { CreateBlue } from 'components/pages/create-project/CreateBlue';
+import { dataLoader, overviewLoader, postAction } from 'components/pages/dataLoader';
+//import { userProfileLoader, userProjectsLoader, userSeqsLoader } from 'components/pages/dataLoader';
 
 const routes = [
   {
     element: <App />,
     children: [
+      
       {
-        path: 'landing',
-        element: <Landing />
+        path:rootPaths.landingRoot,
+        element: <Landing/>,
+      
       },
+     
+     
       {
+        path: '/',
+        element: <MainLayout />,
+        children: [
+          {
+            index: true,
+            element: <Landing />
+          },
+          {
         path:'create-account',
         element:<CreateAccount/>
       },
@@ -222,16 +244,32 @@ const routes = [
         element:<SignIn/>
       },
       {
+        path:rootPaths.createRoot,
+        element:<CreateMain/>,
+       
+        children:[
+          {
+            path: paths.createBlue,
+            element:<ProjectIntro/>
+           
+          }
+        ]
+      },
+      {
         path:rootPaths.dashboardRoot,
         element:<UserDashboard/>,
+        
         children:[
           {
             index:true,
-            element:<UserDashDefault/>
+            element:<UserDashDefault/>,
+            loader:overviewLoader
           },
           {
             path: paths.projects,
             element:<ProjectsMain/>,
+          
+            
           }
         ]
       },
@@ -264,281 +302,9 @@ const routes = [
           }
         ]
       },
-      {
-        path: rootPaths.authRoot,
-        children: [
-          {
-            path: rootPaths.authSimpleRoot,
-            element: <AuthSimpleLayout />,
-            children: [
-              {
-                path: paths.simpleLogin,
-                element: <SimpleLogin />
-              },
-              {
-                path: paths.simpleRegister,
-                element: <SimpleRegistration />
-              },
-              {
-                path: paths.simpleLogout,
-                element: <SimpleLogout />
-              },
-              {
-                path: paths.simpleForgotPassword,
-                element: <SimpleForgetPassword />
-              },
-              {
-                path: paths.simpleResetPassword,
-                element: <SimplePasswordReset />
-              },
-              {
-                path: paths.simpleConfirmMail,
-                element: <SimpleConfirmMail />
-              },
-              {
-                path: paths.simpleLockScreen,
-                element: <SimpleLockScreen />
-              }
-            ]
-          },
-          {
-            path: rootPaths.authCardRoot,
-            children: [
-              {
-                path: paths.cardLogin,
-                element: <CardLogin />
-              },
-              {
-                path: paths.cardRegister,
-                element: <CardRegistration />
-              },
-              {
-                path: paths.cardLogout,
-                element: <CardLogout />
-              },
-              {
-                path: paths.cardForgotPassword,
-                element: <CardForgetPassword />
-              },
-              {
-                path: paths.cardResetPassword,
-                element: <CardPasswordReset />
-              },
-              {
-                path: paths.cardConfirmMail,
-                element: <CardConfirmMail />
-              },
-              {
-                path: paths.cardLockScreen,
-                element: <CardLockScreen />
-              }
-            ]
-          },
-          {
-            path: rootPaths.authSplitRoot,
-            children: [
-              {
-                path: paths.splitLogin,
-                element: <SplitLogin />
-              },
-              {
-                path: paths.splitRegister,
-                element: <SplitRegistration />
-              },
-              {
-                path: paths.splitLogout,
-                element: <SplitLogout />
-              },
-              {
-                path: paths.splitForgotPassword,
-                element: <SplitForgetPassword />
-              },
-              {
-                path: paths.splitResetPassword,
-                element: <SplitPasswordReset />
-              },
-              {
-                path: paths.splitConfirmMail,
-                element: <SplitConfirmMail />
-              },
-              {
-                path: paths.splitLockScreen,
-                element: <SplitLockScreen />
-              }
-            ]
-          },
-          {
-            path: paths.authWizard,
-            element: <WizardAuth />
-          }
-        ]
-      },
-      {
-        path: '/',
-        element: <MainLayout />,
-        children: [
-          {
-            index: true,
-            element: <Dashboard />
-          },
-          // {
-          //   path: rootPaths.dashboardRoot,
-          //   children: [
-          //     {
-          //       path: paths.analytics,
-          //       element: <Analytics />
-          //     },
-          //     {
-          //       path: paths.crm,
-          //       element: <Crm />
-          //     },
-          //     {
-          //       path: paths.saas,
-          //       element: <Saas />
-          //     },
-          //     {
-          //       path: paths.ecommerce,
-          //       element: <Ecommerce />
-          //     },
-          //     {
-          //       path: paths.lms,
-          //       element: <Lms />
-          //     },
-          //     {
-          //       path: paths.projectManagement,
-          //       element: <ProjectManagement />
-          //     },
-          //     {
-          //       path: paths.supportDesk,
-          //       element: <SupportDesk />
-          //     }
-          //   ]
-          // },
-          {
-            path: rootPaths.appsRoot,
-            children: [
-              {
-                path: paths.calendar,
-                element: <Calendar />
-              },
-              {
-                path: paths.chat,
-                element: <Chat />
-              },
-              {
-                path: paths.kanban,
-                element: <Kanban />
-              }
-            ]
-          },
-          {
-            path: rootPaths.emailRoot,
-            children: [
-              {
-                path: paths.emailInbox,
-                element: <Inbox />
-              },
-              {
-                path: paths.emailDetail,
-                element: <EmailDetail />
-              },
-              {
-                path: paths.emailCompose,
-                element: <Compose />
-              }
-            ]
-          },
-          {
-            path: rootPaths.eventsRoot,
-            children: [
-              {
-                path: paths.createEvent,
-                element: <CreateEvent />
-              },
-              {
-                path: paths.eventDetail,
-                element: <EventDetail />
-              },
-              {
-                path: paths.eventList,
-                element: <EventList />
-              }
-            ]
-          },
-          {
-            path: rootPaths.socialRoot,
-            children: [
-              {
-                path: paths.feed,
-                element: <Feed />
-              },
-              {
-                path: paths.activityLog,
-                element: <ActivityLog />
-              },
-              {
-                path: paths.notifications,
-                element: <Notifications />
-              },
-              {
-                path: paths.followers,
-                element: <Followers />
-              }
-            ]
-          },
-          {
-            path: rootPaths.eCommerceRoot,
-            children: [
-              {
-                path: paths.orderDetails,
-                element: <OrderDetails />
-              },
-              {
-                path: paths.orderList,
-                element: <Orders />
-              },
-              {
-                path: paths.customers,
-                element: <Customers />
-              },
-              {
-                path: paths.customerDetails,
-                element: <CustomersDetails />
-              },
-              {
-                path: paths.shoppingCart,
-                element: <ShoppingCart />
-              },
-              {
-                path: paths.checkout,
-                element: <Checkout />
-              },
-              {
-                path: paths.billing,
-                element: <Billing />
-              },
-              {
-                path: paths.invoice,
-                element: <Invoice />
-              },
-              {
-                path: paths.addProduct,
-                element: <AddProduct />
-              },
-              {
-                path: paths.products(':productLayout'),
-                element: <Products />
-              },
-              {
-                path: paths.productDetails(':productId'),
-                element: <ProductDetails />
-              },
-              {
-                path: paths.productDetails(),
-                element: <ProductDetails />
-              }
-            ]
-          },
+         
+         
+          
           {
             path: rootPaths.eLearningRoot,
             children: [
@@ -568,44 +334,14 @@ const routes = [
               }
             ]
           },
-          {
-            path: rootPaths.supportDeskRoot,
-            children: [
-              {
-                path: paths.ticketsTable,
-                element: <TableView />
-              },
-              {
-                path: paths.ticketsCard,
-                element: <CardView />
-              },
-              {
-                path: paths.contacts,
-                element: <Contacts />
-              },
-              {
-                path: paths.contactDetails,
-                element: <ContactDetails />
-              },
-              {
-                path: paths.ticketsPreview,
-                element: <TicketsPreview />
-              },
-              {
-                path: paths.quickLinks,
-                element: <QuickLinks />
-              },
-              {
-                path: paths.reports,
-                element: <Reports />
-              }
-            ]
-          },
+         
           {
             path: rootPaths.pagesRoot,
             children: [
               {
                 path: paths.starter,
+                loader:dataLoader,
+                action:postAction,
                 element: <Starter />
               }
             ]
@@ -931,10 +667,7 @@ const routes = [
                 path: paths.countup,
                 element: <CountUp />
               },
-              {
-                path: paths.draggable,
-                element: <DraggableExample />
-              },
+            
               {
                 path: paths.dropdowns,
                 element: <Dropdowns />

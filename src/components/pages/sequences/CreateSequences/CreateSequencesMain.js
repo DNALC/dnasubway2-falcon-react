@@ -1,6 +1,8 @@
-import { Box, Button, Input, Stack, Typography } from "@mui/material";
-import React, { Fragment } from "react";
-import AppBarMui from "../../BlueLine/AppBar";
+import { Box, Button,Stack, Typography } from "@mui/material";
+//import { Input } from "@mui/material";
+import React from "react";
+//import { Fragment } from "react";
+//import AppBarMui from "../../BlueLine/AppBar";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 
 // Sample ID (implicit)
@@ -26,14 +28,14 @@ return(
 )
 
 }
-function InputSelectField(props){
+/*function InputSelectField(props){
     const {label} = props;
 
 }
 
 function InputDateField(props){
 
-}
+}*/
 
 export function CreateSequencesMain({data}){
     

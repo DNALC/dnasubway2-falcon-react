@@ -2,7 +2,8 @@ import { GridArrowDownwardIcon, GridArrowUpwardIcon, gridColumnDefinitionsSelect
 import React, { Fragment, useState } from "react";
 import { ToolbarButton } from "./ToolbarButton";
 import { Badge, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
-import { SwapVert } from "@mui/icons-material";
+//import { SwapVert } from "@mui/icons-material";
+import { Sort } from "@mui/icons-material";
 import { DrawerHeader, ProjectDrawer } from "./ProjectDrawer";
 
 export function ToolbarSortItem(props){
@@ -23,7 +24,7 @@ export function ToolbarSortItem(props){
     <Fragment>
         <ToolbarButton label='Sort' onClick={() => setOpen(true)}>
         <Badge badgeContent={sortCount} color="warning" variant="dot">
-          <SwapVert fontSize="small" />
+          <Sort fontSize="small"/>
         </Badge>
       </ToolbarButton>
       <ProjectDrawer

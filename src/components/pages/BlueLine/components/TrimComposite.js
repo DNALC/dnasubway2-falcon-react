@@ -1,11 +1,15 @@
 import React, { useCallback, useState, useEffect, useRef, createRef } from "react";
 import { Composite, CompositeItem, useCompositeStore, CompositeProvider } from "@ariakit/react"
-import { Button, Box, Stack } from "@mui/material";
-import { blue } from "./Colors.js";
+import { Button, Box, Stack, useTheme, Typography, Tooltip, IconButton, ThemeProvider, CssBaseline, createTheme } from "@mui/material";
+import { blue, darkBlue } from "./Colors.js";
 import ABIViewer from "./ABIViewer";
 import { postData } from "../../FetchData";
+import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
+import { size } from "@floating-ui/react";
+import { Icon } from "components/pages/Icons.js";
 
-export default function TrimComposite({projectData, selectedData}) {
+export default function TrimComposite(props){
+  const {projectData, selectedData}=props
   const composite = useCompositeStore({ focusLoop: true });
   const [leftTrim, setLeftTrim] = useState(0);
   const [rightTrim, setRightTrim] = useState(0);
@@ -13,7 +17,6 @@ export default function TrimComposite({projectData, selectedData}) {
   const sequenceArray = selectedData ? Array.from(selectedData?.sequence) : [];
 
   const baseRefs = useRef(sequenceArray.map(() => createRef()));
-
   const baseColors = {
     A: 'green',
     T: 'red',
@@ -28,7 +31,7 @@ export default function TrimComposite({projectData, selectedData}) {
 
     baseRefs.current.forEach(ref => {
       if (ref.current) {
-        ref.current.style.textDecoration = ref.current.style.textDecoration.replace("line-through", "");
+        ref.current.style.textDecorationLine = ref.current.style.textDecorationLine.replace("line-through", "");
       }
     });
   }, []);
@@ -45,10 +48,10 @@ export default function TrimComposite({projectData, selectedData}) {
       baseRefs.current.forEach((ref, index) => {
         if (ref.current) {
           if (index <= id) {
-            console.log(ref.current.style.textDecoration);
-            ref.current.style.textDecoration = (ref.current.style.textDecoration + ' line-through').replace("none", "");
+           
+            ref.current.style.textDecorationLine = (ref.current.style.textDecorationLine + 'line-through').replace("none", "");
           } else if (index <= midpoint) {
-            ref.current.style.textDecoration = ref.current.style.textDecoration.replace("line-through", "");
+            ref.current.style.textDecorationLine = ref.current.style.textDecorationLine.replace("line-through", "");
           }
         }
       });
@@ -59,9 +62,9 @@ export default function TrimComposite({projectData, selectedData}) {
       baseRefs.current.forEach((ref, index) => {
         if (ref.current) {
           if (index >= id) {
-            ref.current.style.textDecoration = (ref.current.style.textDecoration + ' line-through').replace("none", "");
+            ref.current.style.textDecorationLine = (ref.current.style.textDecorationLine + 'line-through').replace("none", "");
           } else if (index > midpoint) {
-            ref.current.style.textDecoration = ref.current.style.textDecoration.replace("line-through", "");
+            ref.current.style.textDecorationLine = ref.current.style.textDecorationLine.replace("line-through", "");
           }
         }
       });
@@ -79,77 +82,246 @@ export default function TrimComposite({projectData, selectedData}) {
 
     return selectedData.trim_start;
   };
+  const [noSuggestion, setNoSuggestion]=useState(false);
+  const handleTooltipOpen=()=>{
+    setNoSuggestion(true)
+  }
+  const handleTooltipClose=()=>{
+    setNoSuggestion(false)
+  } 
+  
+    useEffect(() => {
+          const timeout = setTimeout(() => {
+            setNoSuggestion(false)
+          }, 5000);
+          return () => clearTimeout(timeout);
+        });
 
+const handleRevertOriginal=()=>{
+   resetTrims();
+   postData("undo_trim", {"pid": projectData?.project?.id, "file_id": selectedData?.file_id})
+
+}
+  const theme=createTheme({
+       
+    components:{
+       
+        MuiCssBaseline:{
+          styleOverrides:
+            `
+           div::-webkit-scrollbar{
+              padding-top: 4px;
+              
+                width: 6px;
+                height:8px;
+              },
+              
+           div::-webkit-scrollbar-thumb{
+                border-radius: 4px;
+                background-color: rgba(0,0,0,.5);
+                -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5);
+              
+            }
+            }`
+          
+        },
+        
+          }
+        
+    
+})
   return (
-    <>
-      <Box overflow={'hidden'} textAlign={'left'} pt={1} flexWrap={'wrap'}>
+    <span  >
+      <ThemeProvider theme={theme}>
+      <Box overflow={'hidden'} textAlign={'left'} pt={1} flexWrap={'wrap'} className="trim-helper">
         <CompositeProvider focusWrap >
-          <Composite store={composite} autoFocus role='toolbar' id='trim' aria-label='Trimming' style={{maxHeight:'30vh', overflow:'auto', flexWrap:'wrap', overflowWrap:'break-word', display: 'flex'}}>
+          <CssBaseline>
+
+       
+          <Composite store={composite} autoFocus role='toolbar' id='trim' aria-label='Trimming' style={{cursor:'pointer',maxHeight:'30vh', overflow:'auto', flexWrap:'wrap', overflowWrap:'break-word', display: 'flex'}}>
             {sequenceArray.map((base, id) => {
               const lowQuality = selectedData?.quality_scores ? selectedData.quality_scores[id + selectedData.trim_start] < 20 : false;
               return (
                 <CompositeItem
                   key={id}
                   id={id}
-                  className={base}
-                  style={{ color: baseColors[base], textDecoration: lowQuality ? "underline" : "auto", }}
+                  className={id<=3?`${base} trim-tour-item-${id} trim-tour-selector`:base}
+                  style={{ color:baseColors[base],fontWeight:lowQuality?700:500, textTransform:lowQuality?'lowercase':'capitalize', textDecorationColor:darkBlue}}
                   onClick={handleTrim}
-                  render={<span style={{ fontFamily:'monospace', textWrap:'nowrap'}} ref={baseRefs.current[id]}>&nbsp;{base}</span>}
+                  render={<span style={{ fontFamily:'"Courier", monospace', fontSize:'18px', textWrap:'nowrap'}} ref={baseRefs.current[id]}>&nbsp;{base}</span>}
                 >
                 
                 
                 </CompositeItem>
               );
 	    })}
-          </Composite>
+          </Composite>   
+          </CssBaseline>
         </CompositeProvider>
       </Box>
-      {selectedData && selectedData.trace_file_path && (leftTrim > 0 || rightTrim > 0) && lastUpdated && (
-        <Box minHeight={200} pt={1}>
-        <ABIViewer key={`${lastUpdated}-${leftTrim}-${rightTrim}`} selectedData={selectedData} pos={getPosition()} />
-     </Box> )}
-      {selectedData &&
-      <Stack direction={'row'} gap={1} justifyContent={{sm:'right', xs:'space-between'}} py={2}>
-        <Button disabled={!leftTrim && !rightTrim} variant="text" onClick={resetTrims}   style={{fontFamily:'poppins', textTransform:'none', color:blue}}>Clear</Button>
-	{!selectedData?.trim_start && !selectedData?.trim_end && (
-          <Button
-          style={{fontFamily:'poppins', textTransform:'none', color:blue, borderColor:blue, boxShadow:'none'}}
-            variant="outlined"
-            onClick={async () => {
-              const trimSuggestion = await postData("suggest_trim", {
-                pid: projectData?.project?.id,
-                file_id: selectedData?.file_id
-              });
-              if (trimSuggestion?.status === "success") {
-                  if (trimSuggestion.left > 0) {
-                    baseRefs.current[trimSuggestion.left - 1].current.click();
-                  }
-                  if (trimSuggestion.right) {
-                      baseRefs.current[sequenceArray.length - trimSuggestion.right].current.click();
-                  }
-              }
-            }}
-          >
-            Suggest
-          </Button>
-        )}
+      </ThemeProvider>
+     <Stack direction={{xs:'column-reverse', sm:'row',md:'row', lg:'row', xl:'row'}} sx={{flex:'auto',flexWrap:'wrap',justifyContent:'space-between'}}>
 
-	{(selectedData?.trim_start > 0 || selectedData?.trim_end > 0) && (
-          <Button
+    <Box className='trim-tour-abi'>
+      {selectedData && selectedData.trace_file_path &&  (
+         <Box minHeight={240} py={1} sx={{border:'1px solid black', borderRadius:1, my:2, width:'fit-content', minWidth:'118px' }}>
+        <Typography>ABI Viewer</Typography>
+        {(leftTrim > 0 || rightTrim > 0) && lastUpdated && (
+        <ABIViewer key={`${lastUpdated}-${leftTrim}-${rightTrim}`} selectedData={selectedData} pos={getPosition()} />
+
+        )}
+     </Box> )}
+     </Box>
+      {selectedData &&
+      <Stack gap={1} py={1} sx={{flexGrow:1}}>
+         <Stack direction={'row'} sx={{justifyContent:'flex-end'}}>
+              <IconButton
+              className='trim-tour-arrows'
+              aria-label='jump to sequence start'
+                onClick={()=>composite.move(composite.first())} 
+                size='small'
+                sx={{ color:darkBlue}}
+              >
+                <Icon icon='jumpToLeft'></Icon>
+              </IconButton>
+              <IconButton
+              className='trim-tour-arrows2'
+              aria-label="jump to sequence end"
+               onClick={()=>composite.move(composite.last())} 
+              size='small'
+              sx={{ color:darkBlue}}
+
+              >
+                <Icon icon='jumpToRight'></Icon>
+              </IconButton>
+              </Stack>
+      <Stack direction={'row'} gap={1} justifyContent={'end'} pb={2} sx={{height:'fit-content', flexWrap:'wrap-reverse', width:'100%'}}>
+	
+  <ButtonTooltip
+    enableConditions
+    loading={false}
+    conditionTest={!selectedData?.trim_start && !selectedData?.trim_end}
+    onClick={async () => {
+          const trimSuggestion = await postData("suggest_trim", {
+            pid: projectData?.project?.id,
+            file_id: selectedData?.file_id
+          });
+          if (trimSuggestion?.status === "success") {
+              if (trimSuggestion.left > 0) {
+                baseRefs.current[trimSuggestion.left - 1].current.click();
+              }
+              if (trimSuggestion.right) {
+                  baseRefs.current[sequenceArray.length - trimSuggestion.right].current.click();
+              }
+              if (trimSuggestion.left<=0 && trimSuggestion.right<=0){
+                setNoSuggestion(true);
+              
+              }
+          }
+        }}
+    tooltipProps={{
+      title:'The sequence must be reverted to original to view suggested trim.'
+    }}
+    buttonProps={{
+      className:"trim-tour-suggest",
+      sx:{fontFamily:'poppins', textTransform:'none', color:blue, borderColor:blue, boxShadow:'none', flex:'0 1 130px'},
+      variant:'text',
+      loadingIndicator:'Loading...',
+      size:'small'
+
+       
+    }}
+    >
+      View Suggested
+    </ButtonTooltip>
+    
+
+     <ButtonTooltip
+     enableConditions
+     loading={false}
+     conditionTest={((selectedData?.trim_start > 0) && (selectedData?.trim_end > 0))}
+     onClick={handleRevertOriginal}
+     tooltipProps={{
+       title:'This is the original sequence.'
+     }}
+     buttonProps={{
+       className:"trim-tour-undo",
+       size:'small',
+       sx:{fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'0 1 130px'},
+       variant:'text',
+       loadingIndicator:'Loading...'
+        
+     }}
+     >
+       Revert to Original
+     </ButtonTooltip>
+         
+       
+         {/* <Button
+          className="trim-tour-undo"
             size="small"
             disabled={leftTrim || rightTrim}
-            sx={{ backgroundColor: blue , fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
-            variant="contained"
+            sx={{flex:'0 1 130px' , fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
+            variant="text"
             onClick={() => postData("undo_trim", {"pid": projectData?.project?.id, "file_id": selectedData?.file_id})}
           >
-            Undo Trim
-          </Button>
-        )}
+            Revert to Original
+          </Button> */}
+          <ButtonTooltip
+     enableConditions
+     loading={false}
+     conditionTest={(leftTrim>0 || rightTrim>0)}
+     onClick={resetTrims}
+     tooltipProps={{
+       title:'All trim selections are cleared.'
+     }}
+     buttonProps={{
+       className:"trim-tour-clear",
+       size:'small',
+       sx:{fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'0 1 130px'},
+       variant:'outlined',
+       loadingIndicator:'Loading...'
+       
+     }}
+     >
+       Clear Selection
+     </ButtonTooltip>
+     <ButtonTooltip
+     enableConditions
+     loading={false}
+     conditionTest={(leftTrim>0 || rightTrim>0)}
+     onClick={() => postData("trim_sequence", {
+      pid: projectData?.project?.id,
+      file_id: selectedData?.file_id,
+      left_trim: leftTrim,
+      right_trim: rightTrim
+    })}
+     tooltipProps={{
+       title:'Select bases to trim.'
+     }}
+     buttonProps={{
+       className:"trim-tour-save",
+       size:'small',
+       sx:{fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'0 1 130px'},
+       loadingIndicator:'Loading...'
+       
+     }}
+     >
+       Save Trim
+     </ButtonTooltip>
+        {/* <Button className="trim-tour-clear" 
+        disabled={!leftTrim && !rightTrim} 
+        variant="outlined" 
+        onClick={resetTrims}   
+        style={{fontFamily:'poppins', textTransform:'none', flex:'0 1 130px',}}>
+          Clear Selection
+          </Button> */}
 
-        <Button
+        {/* <Button
           size="small"
+          className="trim-tour-save"
           disabled={!leftTrim && !rightTrim}
-          sx={{ backgroundColor: blue,  fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
+          sx={{flex:'0 1 130px', backgroundColor: blue,  fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
           variant="contained"
           onClick={() => postData("trim_sequence", {
             pid: projectData?.project?.id,
@@ -158,9 +330,10 @@ export default function TrimComposite({projectData, selectedData}) {
             right_trim: rightTrim
           })}
         >
-          Save
-        </Button>
-      </Stack>}
-    </>
+          Save Trim
+        </Button> */}
+      </Stack></Stack>
+      } </Stack>
+    </span>
   )
 }

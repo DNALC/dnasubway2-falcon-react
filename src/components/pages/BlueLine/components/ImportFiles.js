@@ -9,7 +9,7 @@ import Divider from "components/common/Divider";
 import { createTheme, styled, ThemeProvider, useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { Add, CloseOutlined, ContentPaste, ManageSearch, PostAdd, Remove, TravelExplore } from "@mui/icons-material";
+import { Add, Bookmark, CloseOutlined, ContentPaste, ManageSearch, PostAdd, Remove, TravelExplore } from "@mui/icons-material";
 import PasteFiles from "./PasteFiles";
 import { GridCloseIcon } from "@mui/x-data-grid";
 import DNALCGrid from "./DNALCGrid";
@@ -17,6 +17,7 @@ import SavedSequences from "./SavedSequences";
 import { blue } from "./Colors";
 import { postData } from "../../FetchData";
 import { ProjectDataContext } from "../Starter";
+import ImportFilesDialog from "./ImportFilesDialog";
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 }));
@@ -87,6 +88,8 @@ const theme = createTheme({
   }
   
 })
+
+
 function CustomToggle({ children, eventKey, callback,  }) {
 
   const { activeEventKey } = useContext(AccordionContext);
@@ -104,7 +107,7 @@ function CustomToggle({ children, eventKey, callback,  }) {
      
       endIcon={expand?<Remove/>:<Add />}
       onClick={expandClick}>
-{expand?'Less Import Options':'More Import Options'}
+{expand?'Fewer Options':'More Options'}
       </Button>
        
   );
@@ -116,7 +119,7 @@ function PasteToggle({   }) {
 
   return (
    <Button
-   style={{borderRadius:6, fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
+   style={{borderRadius:6, fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'auto'}}
       className="align-content-center bg-primary text-base " 
      
       role={undefined}
@@ -124,7 +127,7 @@ function PasteToggle({   }) {
     
       startIcon={<ContentPaste />} 
       onClick={()=>setClickDisplay('paste')}
-    >Paste Sequences
+    >Paste Sequence
    </Button>
        
   );
@@ -135,7 +138,7 @@ function GenBankToggle() {
   return (
     <Button 
     className="align-content-center bg-primary text-base " 
-    style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+    style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
     role={undefined}
     variant="contained"
 
@@ -245,6 +248,7 @@ function BoldDisplay(){
         variant="outlined"
         sx={{WebkitTextFillColor:blue, borderColor:blue}}
         onClick={handleSubmit}
+        
       >
       Submit
      </Button>
@@ -309,8 +313,11 @@ if (currentExpand === 'paste'){
           const handleClickOpen2 = () => {
             setOpen2(true);
           };
-          const handleClose2 = () => {
-            setOpen2(false);
+          const handleClose2 = (event, reason) => {
+            if ( reason!=='backdropClick'){
+              setOpen2(false);
+            }
+            
           };
         const [current, setCurrent]=React.useState(false)
         const handleCurrent = (props) =>{
@@ -348,7 +355,7 @@ const fileReader= new FileReader();
           
 
                 <ButtonGroup className='flex-wrap' style={{ gap: 8 }}>   
-                    <Button style={{borderRadius:6, boxShadow:'none',  fontFamily:'poppins', textTransform:'none'}}
+                    <Button style={{borderRadius:6, boxShadow:'none',  fontFamily:'poppins', textTransform:'none', flex:'auto'}}
             className="bg-primary text-base" 
   
       role={undefined}
@@ -360,7 +367,7 @@ const fileReader= new FileReader();
     DNALC Trace Files
     </Button>
                    <Button
-                   style={{borderRadius:6,boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+                   style={{borderRadius:6,boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
             className="bg-primary text-base" 
       component="label"
       role={undefined}
@@ -389,16 +396,16 @@ const fileReader= new FileReader();
       />
     </Button>
     <Button
-                  style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
+            style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
             className="bg-primary text-base" 
    
       role={undefined}
       variant="contained"
      
-      startIcon={<PostAdd />}
+      startIcon={<Bookmark />}
       onClick={handleClickOpen2}
     >
-      Saved Sequences 
+      Sequence Collection
       
     </Button>
     {expand &&
@@ -442,7 +449,7 @@ clickDisplay==='boldsystems' ?
              className='flex-fill'
              scroll='paper'>
 <DialogTitle sx={{ fontFamily:'poppins' }} id="customized-dialog-title" >
-<Stack pt={4}>
+<Stack>
   <div className='h5'>DNALC Trace Files</div>
 <Typography style={{fontSize:'.8em'}} >Click on a project to view trace files</Typography>
    
@@ -461,25 +468,24 @@ sx={{
 }}>
 <CloseOutlined></CloseOutlined>
 </IconButton>
-<DialogContent sx={{py:0, height:'100%', overflowY:'auto', maxHeight:'900px'}}>
-<DNALCGrid></DNALCGrid>
-</DialogContent>
-<DialogActions sx={{pb:4}}>
-  <Button onClick={handleClose} variant="outlined" sx={{fontFamily:'poppins', textTransform:'none', color:blue, mx:4}}>
-Close
-  </Button>
-</DialogActions>
-</BootstrapDialog>
+<DNALCGrid handleClose={handleClose}></DNALCGrid>
 
-             <BootstrapDialog onClose={handleClose2}
+</BootstrapDialog>
+<ImportFilesDialog
+open={open2}
+onClose={handleClose2}
+fullScreen={fullScreen}
+></ImportFilesDialog>
+             {/* <BootstrapDialog onClose={handleClose2}
              maxWidth='xl'
              fullWidth
+             fullScreen={fullScreen}
              aria-labelledby="customized-dialog-title"
              open={open2}
              className='flex-fill'
              scroll='paper'>
 <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title" >
-Saved Sequences
+Sequence Collection
 </DialogTitle>
 <IconButton
 aria-label='close'
@@ -492,7 +498,7 @@ sx={{
 }}>
 <CloseOutlined></CloseOutlined>
 </IconButton>
-<DialogContent >
+<DialogContent>
 <SavedSequences projectData={projectData}></SavedSequences>
 </DialogContent>
 <DialogActions >
@@ -502,8 +508,9 @@ sx={{
 Close
   </Button>
 </DialogActions>
-             </BootstrapDialog>
+             </BootstrapDialog> */}
         </Card>  </Fragment></ThemeProvider>
     );
 };
+
 export default ImportFiles

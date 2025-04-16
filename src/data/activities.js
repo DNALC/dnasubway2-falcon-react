@@ -1,4 +1,4 @@
-export default [
+const activities = [
   {
     id: 1,
     avatar: {
@@ -90,3 +90,4 @@ export default [
     time: 'October 28, 12:00 PM'
   }
 ];
+export default activities;

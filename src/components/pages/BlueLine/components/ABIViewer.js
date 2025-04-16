@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { postData } from '../../FetchData';
-import { Box, createTheme, CssBaseline, ThemeProvider } from '@mui/material';
+import { Box, createTheme, CssBaseline, ThemeProvider, Typography } from '@mui/material';
 
 export default function ABIViewer({ selectedData, show_trimmed = false, pos = undefined, reverse = false }) {
   function complement(a) {
@@ -283,7 +283,9 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
       baseText.setAttribute("x", padding + bl * xZoom);
       baseText.setAttribute("y", baseCallYPos);
       baseText.setAttribute("fill", base === "A" ? "green" : base === "T" ? "red" : base === "C" ? "blue" : "black");
-      baseText.setAttribute("font-size", fontSize);
+      baseText.setAttribute("font-size", '16px');
+      baseText.setAttribute("font-family", '"Courier", monospace');
+
       baseText.textContent = base;
       //baseText.ariaLabel = "Nucleotide base at position " + (i + 1);
       svg.appendChild(baseText);
@@ -394,7 +396,7 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
     return "";
   }
   if (loading) {
-    return <div>Loading...</div>;
+    return <div style={{minHeight:'240px', minWidth:'100px'}}><Typography variant='caption'>Loading..</Typography></div>;
   }
 
   if (!dat || !("seq_display_id" in dat)) {
@@ -407,7 +409,7 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
       <span
         className="mt-3 mb-4 ms-2 overflow-auto"
       >
-        <svg className="border border-dark" id={"svg" + usedFid} height="200"></svg>
+        <svg className="" id={"svg" + usedFid} height="200"></svg>
       </span>
       )}
       {pos === undefined && (

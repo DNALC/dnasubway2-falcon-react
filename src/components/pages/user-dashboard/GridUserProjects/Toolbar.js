@@ -15,7 +15,8 @@ import { ToolbarFilterItem } from "./ToolbarFilterItem";
 import { ToolbarSortItem } from "./ToolbarSortItem";
 
 export function Toolbar(props){
-    const { listView = false, container, handleUpload, handleDelete } = props;
+    //const { listView = false, container, handleUpload, handleDelete } = props;
+    const { listView = false, handleDelete } = props;
     const apiRef = useGridApiContext();
     const selectedRows = useGridSelector(apiRef, selectedGridRowsSelector);
     const selectionCount = selectedRows.size;
@@ -38,12 +39,12 @@ export function Toolbar(props){
         <GridToolbarContainer
             sx={{
                 fontFamily:'poppins',
-                position: 'relative',
                 borderBottom: '1px solid',
                 borderColor: 'divider',
                 minHeight: 45,
                 px: 0.5,
                 py: 0.25,
+                pb:1,
                 gap: 0,
             }}
         >{showSelectionOptions ? (
@@ -74,6 +75,8 @@ export function Toolbar(props){
                         },
                         [`& .${outlinedInputClasses.root}`]: {
                           px: 1,
+                          fontSize:'14px',
+                          gap:'6px'
                         },
                         [`& .${outlinedInputClasses.notchedOutline}`]: {
                           display: 'none',
@@ -85,9 +88,11 @@ export function Toolbar(props){
                       }}
                     />
                     <Box sx={{display:'flex', flex:1, justifyContent:'end'}} >
+                      <ToolbarSortItem {...itemProps}/>
+                       <ToolbarFilterItem {...itemProps}/>
                       <ToolbarColumnsItem {...itemProps}/>
-                    <ToolbarFilterItem {...itemProps}/>
-                    <ToolbarSortItem {...itemProps}/>
+                   
+                    
                     </Box>
                     
                 </Box>

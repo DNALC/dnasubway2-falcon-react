@@ -1,6 +1,6 @@
 import React, { Fragment } from "react";
 import {
-    GridColumnIcon,
+    //GridColumnIcon,
     useGridApiContext,
     useGridSelector,
     gridColumnDefinitionsSelector,
@@ -9,7 +9,8 @@ import {
 import { ToolbarButton } from "./ToolbarButton";
 import { DrawerHeader, ProjectDrawer } from "./ProjectDrawer";
 import { List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
-import { CheckBox, CheckBoxOutlineBlank } from "@mui/icons-material";
+import { CheckBox, CheckBoxOutlineBlank, ViewWeek } from "@mui/icons-material";
+//import { ViewWeekOutlined } from "@mui/icons-material";
 
 
   export function ToolbarColumnsItem(props){
@@ -31,7 +32,7 @@ import { CheckBox, CheckBoxOutlineBlank } from "@mui/icons-material";
     return(
         <Fragment>
             <ToolbarButton label='Column Visibility' onClick={() => setOpen(true)}>
-                <GridColumnIcon fontSize='small'/>
+                <ViewWeek fontSize='small'/>
             </ToolbarButton>
             <ProjectDrawer
                 anchor={listView ? 'bottom' : 'right'}

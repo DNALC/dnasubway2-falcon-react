@@ -1,13 +1,15 @@
 import React, { createContext, useState, useEffect } from "react";
 import { MuscleData } from "../../components/SampleMuscle.js";
 
-import { Box, Button, Dialog, DialogTitle, Paper, selectClasses, Stack } from "@mui/material";
+import { Box, Button, Dialog, DialogContent, DialogTitle, Paper, selectClasses, Stack, Typography } from "@mui/material";
 import { Card } from "react-bootstrap";
 import Flex from "components/common/Flex.js";
 import Example from "./BlastData";
 import { styled, createTheme, ThemeProvider } from '@mui/material/styles';
 import { deepPurple } from '@mui/material/colors';
 import Avatar from '@mui/material/Avatar';
+import { useGridApiContext } from "@mui/x-data-grid-pro";
+import BlastData from "./BlastData";
 
 const customTheme = createTheme({
   palette: {
@@ -40,6 +42,19 @@ const sequenceNames = Object.keys(seqData);
 const sequenceReads = Object.values(seqData);
 const ButtonContext= createContext()
 
+function CustomCell(props){
+  const {...params}=props;
+  const apiRef=useGridApiContext();
+return(
+<Stack>
+  <Stack>
+    <Typography>Bit Score</Typography>
+    <Typography>{props.bitScore}</Typography>
+  </Stack>
+</Stack>
+)
+
+}
 
 export default function BlastGrid(){
   const [open, setOpen]= React.useState(false);
@@ -89,13 +104,14 @@ size='small'
     {clickCount}
     </Flex>)}
  <Dialog fullWidth maxWidth='xl' onClose={handleClose} open={open}>
-  <Paper>
+  
   <DialogTitle>
     {sequenceNames[selected]}
     </DialogTitle>
-    <Example></Example>
-    
-    </Paper>
+    <DialogContent>
+    <BlastData/>
+    </DialogContent>
+   
   </Dialog> </ThemeProvider>
 </React.Fragment>
   );

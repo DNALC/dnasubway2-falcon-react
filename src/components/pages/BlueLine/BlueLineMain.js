@@ -1,14 +1,19 @@
-import React, { Fragment, useContext } from "react";
+import React, { Fragment, useContext, useState } from "react";
 import { ProjectDataContext, ProjectDataContextProvider } from "./Starter";
 import AppBarMui from "./AppBar";
 import VerticalLinearStepper from "./components/VertStepper";
-import { CircularProgress, Stack, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Divider, IconButton, Stack, Typography } from "@mui/material";
+import { backgroundGrey, blue, darkBlue, offWhite } from "./components/Colors";
+import { ProjectIcon } from "../user-dashboard/GridUserProjects/ProjectIcon";
+import { Info, InfoOutlined } from "@mui/icons-material";
+import { ProjectInfoDrawer } from "./ProjectInfoDrawer";
+import { Icon } from "../Icons";
 
 
 export function LoadingBox(){
   return(
     
-     <Stack sx={{backgroundColor:'white',margin:'auto', borderRadius:2, height:'80px', width:'60%', minWidth:'300px', justifyContent:'center'}}>
+     <Stack sx={{backgroundColor:'white',margin:'auto', borderRadius:2, height:'80px', width:'60%', minWidth:'300px', justifyContent:'center', my:2}}>
         <Stack direction={'row'} gap={2} sx={{justifyContent:'center', alignItems:'center'}}>
           <CircularProgress size={20}></CircularProgress>
           <Typography variant={'subtitle1'} fontFamily={'poppins'}>Loading data</Typography>
@@ -20,13 +25,15 @@ export function LoadingBox(){
  
 }
 export function BlueLineMain(){
-    const {projectData, loading}=useContext(ProjectDataContext)
+    const {projectData, loading}=useContext(ProjectDataContext);
+    const [open, setOpen]=useState(false);
+    
     return(
       
-           <Fragment>
+        <Stack sx={{  height:'100%', minHeight:'90dvh'}}>
         
         {loading ?
-        <div style={{alignContent:'center', width:'100%', height:'100dvh'}}>
+        <div style={{alignContent:'center', width:'100%', height:'100%', margin:'auto', }}>
           <LoadingBox></LoadingBox>
               </div>
              : 
@@ -36,16 +43,45 @@ export function BlueLineMain(){
               projectData && "status" in projectData && projectData.status === "error" ?
          <div>Error: {"message" in projectData ? projectData.message : "unknown error"}</div>
                 :
-                <div style={{margin:'auto', marginTop:2}}>
-                <div className='justify-content-center' style={{display:'flex', justifyContent:'center', }}> 
+                <div>
+                  
+                  <Stack sx={{backgroundColor:offWhite, p:2, mb:2, alignItems:'center',}}>
+                    <Stack sx={{ maxWidth:'1300px', width:'100%'}}>
+                      <Stack direction='row' sx={{justifyContent:'center'}}>
+                        <Stack gap={1} direction={'row'}>
+                          {/* <Box width={'36px'} height={'36px'}> 
+                        <ProjectIcon type={'Blue'} seqType={projectData?.project?.sequencing_type}></ProjectIcon>
+                            
+                          </Box> */}
+                          <Button
+                          onClick={()=>setOpen(true)}
+                          >
+
+                         
+                        <Typography variant="h5" fontWeight={500} lineHeight={1.5}>{projectData?.project?.title}</Typography>
+                            </Button> 
+                        
+                        </Stack>
+                      <Box>
+                        {/* <ProjectIcon type={'Blue'} seqType={projectData?.project?.sequencing_type}></ProjectIcon> */}
+                      </Box>
+                      </Stack>
+                    </Stack>
+                    
+                  </Stack>
+                   <div style={{margin:'auto', paddingBottom:'16px'}}>
+                  
+                <div className='justify-content-center' style={{display:'flex', justifyContent:'center' }}> 
                 <VerticalLinearStepper/>
             </div > 
             </div>
+                </div>
+               
         }
-    
+      <ProjectInfoDrawer open={open} setOpen={setOpen}></ProjectInfoDrawer>
 
       
-        </Fragment> 
+        </Stack> 
        
         
     )

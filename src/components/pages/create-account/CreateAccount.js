@@ -1,11 +1,15 @@
-import { Box, Stack, FormControl, InputLabel, OutlinedInput, FormHelperText, TextField, createTheme, ThemeProvider, InputBase, Input, Button, Container } from "@mui/material";
-import React, {useRef, useState} from "react";
+import { Box, Stack } from "@mui/material";
+//import { FormControl, InputLabel, OutlinedInput, FormHelperText, TextField, createTheme, ThemeProvider, InputBase, Input, Button, Container } from "@mui/material";
+import React from "react";
+//import {useRef, useState} from "react";
 
 import { motion } from "framer-motion";
 import Logo from "components/common/Logo";
-import { ArrowForward, ArrowForwardIos, ArrowRight } from "@mui/icons-material";
+//import { ArrowForward, ArrowForwardIos, ArrowRight } from "@mui/icons-material";
 import CreateAccountForm from "./CreateAccountForm";
 import { darkBlue } from "../BlueLine/components/Colors";
+import { Link } from "react-router-dom";
+import paths from 'routes/paths';
 
 
 
@@ -32,7 +36,7 @@ export default function CreateAccount(){
                 </motion.h6>
              </Box>
              <Box display='flex' flexGrow={1} alignItems={'end'}>
-                <p>Already have an account? Sign in </p>
+                <p>Already have an account? <Link style={{color:'white', textDecoration:'underline'}} to={paths.signIn}>Sign in</Link>  </p>
              </Box>
             </Stack>
             <Box py={2} px={4} display='flex' m={{sm:2, md:4}} borderRadius={4} flexDirection={'column'} bgcolor='white' width={'100%'} maxHeight={'100dvh'}  justifyContent={{xs:'', sm:'center'}}>

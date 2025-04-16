@@ -2,7 +2,7 @@ import logoStanford from 'assets/img/logos/stanford.png';
 import logoStaten from 'assets/img/logos/staten.png';
 import logoTjHeighSchool from 'assets/img/logos/tj-heigh-school.png';
 
-export default [
+const educations = [
   {
     id: 1,
     logo: logoStanford,
@@ -31,3 +31,4 @@ export default [
     verified: true
   }
 ];
+export default educations;

@@ -1,4 +1,5 @@
-import { Box, Divider, Drawer, Paper, Stack, SwipeableDrawer, useMediaQuery } from "@mui/material";
+//import { Drawer } from "@mui/material";
+import { Box, Divider, Paper, Stack, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import React from "react";
 
 function SwipeIndicator(){
@@ -32,7 +33,7 @@ export function DrawerHeader(props){
         position: 'sticky',
         top: 0,
         zIndex: 2,
-      
+        fontFamily:'poppins',
         boxShadow: 'none', 
         }}
         elevation={16}

@@ -11,10 +11,14 @@ import { Stack } from '@mui/material';
 import ViewTransition from './components/ViewTransition';
 import { ProjectDataContext } from './Starter';
 import { ViewSeqsDataGrid } from './sanger/select/ViewSeqsDataGrid';
+import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
 
 
 const Select = () => {
   const {projectData}=useContext(ProjectDataContext)
+  useGetRefsQuery();
+  useGetSamplesQuery();
+  useGetNanoSamplesQuery();
   const type = projectData?.project?.sequencing_type || "Type";
   function Return(){
 

@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import "./muscle.css";
 import { Table } from 'react-bootstrap';
 import { Box, Button, IconButton, Grid, SvgIcon, Typography, Tooltip, Stack, Collapse } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';  // Import Add icon for +
-import RemoveIcon from '@mui/icons-material/Remove';  // Import Remove icon for -
+//import AddIcon from '@mui/icons-material/Add';  // Import Add icon for +
+//import RemoveIcon from '@mui/icons-material/Remove';  // Import Remove icon for -
 import ContentCutIcon from '@mui/icons-material/ContentCut';
-import UndoIcon from '@mui/icons-material/Undo';
+//import UndoIcon from '@mui/icons-material/Undo';
 import { blue } from "../../components/Colors";
 import { postData } from "components/pages/FetchData.js";
-import { TableChart, TableChartOutlined, Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
+//import { TableChart, TableChartOutlined, Undo } from '@mui/icons-material';
+import { ZoomIn, ZoomOut } from '@mui/icons-material';
+import { Icon } from 'components/pages/Icons';
 
 function DNAIcon(props) {
   return (
@@ -162,10 +164,11 @@ export default function MuscleViewer({ projectData }) {
   }
   if (trimStart === -1 && trimEnd === -1) {
   
-  let trimIcon=<ContentCutIcon />
+  //let trimIcon=<ContentCutIcon />
 }
   if (trimStart !== -1 || trimEnd !== -1){
-    let trimIcon=<UndoIcon />}
+    //let trimIcon=<UndoIcon />
+  }
 
   if (job && !data) {
     return '';
@@ -176,13 +179,13 @@ export default function MuscleViewer({ projectData }) {
   
   return (
     <Box display={'inline-block'} className="w-100">
-      <Stack direction='row' gap={1}>
+      <Stack direction='row' gap={1} sx={{justifyContent:'end'}}>
         <Tooltip title='Min. Zoom'>
       <IconButton 
         onClick={minimizeBarWidth} 
         
         color="primary" 
-        aria-label="Min. Zoom"
+        aria-label="Minimum Zoom"
         sx={barWidth === 1?{...activeStyles}:{...enabledStyles}}
         size='small'
       >
@@ -193,7 +196,7 @@ export default function MuscleViewer({ projectData }) {
         disabled={barWidth === 1}
         color="primary" 
         aria-label="decrease zoom"
-         size='small'
+        size='small'
         sx={barWidth === 1?{...disabledStyles}:{...enabledStyles}}
       >
         <ZoomOut/>
@@ -222,16 +225,16 @@ export default function MuscleViewer({ projectData }) {
        </Stack>
       <Box className='muscle'>
           <div className="viewport">
-              <div id="labels" className='text-start'>
-                  <div className="labels row-m">&nbsp;</div>
+              <div id="labels" className='text-start' sx={{}}>
+                  <div className="labels row-m" >&nbsp;</div>
                   <div className="labels row-m">Sequence Conservation</div>
                   <div className="labels row-m">Sequence Variation</div>
                   <div className="labels row-m">Consensus</div>
                   {sequenceNames.map((sequence, i) => (
-                  <div key={i} className="labels row-m">{i + 1}. {sequence}</div>
+                  <div key={i} className="labels row-m" style={{overflow:'hidden', textOverflow:'ellipsis'}}>{i + 1}. {sequence}</div>
                   ))}
               </div>
-              <Box id="alignment" sx={{maxWidth:'75vw'}} overflow={'auto'}>
+              <Box id="alignment" sx={{}} overflow={'auto'}>
               
                   <div className="row_1">
                       <div className="row-m">
@@ -282,7 +285,7 @@ export default function MuscleViewer({ projectData }) {
   
 {similarity &&
 <Box>
-<Button size='small' onClick={handleCollapse} endIcon={collapsed?<RemoveIcon/>:<AddIcon/>}>Seq. Similarity Table</Button>
+<Button size='small' onClick={handleCollapse} endIcon={collapsed?<Icon icon='less'/>:<Icon icon='more'/>}>Seq. Similarity Table</Button>
 </Box>
 }   
 <Box>

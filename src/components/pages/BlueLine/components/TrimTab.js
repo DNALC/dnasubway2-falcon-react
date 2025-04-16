@@ -7,10 +7,14 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonBase,
 import {ReactComponent as TIcon} from "./Icons/icons_Trim.svg";
 import { SvgIcon } from "@mui/material";
 import Flex from "components/common/Flex";
-import { ArrowDownward, ArrowForward, ArrowForwardIos, AutoAwesome, Check, ExpandMore } from "@mui/icons-material";
+import { ArrowDownward, ArrowForward, ArrowForwardIos, AutoAwesome, Check, Close, ExpandMore } from "@mui/icons-material";
 import TrimComposite from "./TrimComposite";
 import { postData } from "../../FetchData";
 import { blue } from "./Colors";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { ProjectDataContext } from "../Starter";
+
+
 const theme=createTheme({
     palette:{
             primary:{
@@ -60,8 +64,8 @@ function TrimIcon(props){
     </SvgIcon>
     );
     }
-
-const TrimTab = ({projectData}) => {
+const TrimTab = () => {
+    const {projectData}=useContext(ProjectDataContext);
    
   const [transform, setTransform] = useState('rotate(0deg)');
 // function CustomToggle({ children, eventKey, callback }) {
@@ -91,16 +95,13 @@ const TrimTab = ({projectData}) => {
 //         </ButtonBase>
 //     );}
 
-    const data = MuscleData();
-  const sequenceData = data.sequences;
   
-  const sequenceNames = Object.keys(sequenceData);
-  const sequenceReads = Object.values(sequenceData);
   const projectSequences = useMemo(() => {
       return projectData?.project?.sequences?.filter(
           (seq) => (seq.read_type === "F" || seq.read_type === "R") /*&& !seq.paired_id*/
       );
   }, [projectData?.project?.sequences]);
+  const hasSeqs=projectSequences.length>0;
   const allTrimmed = projectSequences.every(
       (seq) => (seq.trim_start !== 0 || seq.trim_end !== 0)
   );
@@ -108,14 +109,21 @@ const TrimTab = ({projectData}) => {
   const noneTrimmed = projectSequences.every(
       (seq) => (seq.trim_start === 0 && seq.trim_end === 0)
   );
-  
+ 
+  const handleClick=()=>{
+   postData("project_trim_sequences", {pid: projectData?.project?.id})
+
+  }
+
+    const message=(!hasSeqs) ? 'No sequences': noneTrimmed ? 'Auto Trim All' : allTrimmed?'All Trims Complete':'Auto Trim Untrimmed'
+
     return (
        
 <ThemeProvider theme={theme}>
     <Accordion
     elevation={0}
     disableGutters={true}
-    sx={{padding:2,
+    sx={{padding:1,
         borderTopRightRadius:'8px',
         borderTopLeftRadius:'8px',
         borderBottom:`1px solid lightgray`
@@ -141,7 +149,23 @@ const TrimTab = ({projectData}) => {
             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the "auto trim" button to automatically trim all untrimmed sequences</Typography>
     
               <Box mb={2} mt={1}>
-                     <Button 
+                <ButtonTooltip
+                enableConditions
+                conditionTest={(!allTrimmed)}
+                loadingTime={5000}
+                buttonProps={{
+                    startIcon:!hasSeqs?<Close/>: allTrimmed?<Check/>:<AutoAwesome/>,
+                    loadingIndicator:'Trimming...'
+
+                }}
+                tooltipProps={{
+                    title:'All trimming is already completed'
+                }}
+                onClick={handleClick}
+                >
+                    {message}
+                </ButtonTooltip>
+                     {/* <Button 
                   startIcon={allTrimmed?<Check/>:<AutoAwesome/>}
                         type='button'
                       
@@ -151,12 +175,12 @@ const TrimTab = ({projectData}) => {
                         onClick={() => postData("project_trim_sequences", {pid: projectData?.project?.id})}
                     >
                         {noneTrimmed ? 'Auto Trim All' : allTrimmed?'All Trimming Completed':'Auto Trim Untrimmed'}
-                    </Button>
+                    </Button> */}
                 </Box>
                 <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
             <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Trim</Typography>
-             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>Begin manually trimming by selecting a sequence from the dropdown</Typography>
+             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>To begin manually trimming, select a sequence below.</Typography>
       
                 <SequencePicker projectData={projectData}></SequencePicker>
                 

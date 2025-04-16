@@ -1,58 +1,94 @@
-import { CheckBox, Info, InfoOutlined,  } from "@mui/icons-material";
-import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput,  Stack, useMediaQuery, useTheme, Box, Typography, FormHelperText, Alert } from "@mui/material";
+//import { CheckBox, Info, InfoOutlined,  } from "@mui/icons-material";
+//import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput, useMediaQuery, useTheme, Typography, FormHelperText, Alert } from "@mui/material";
+import { Stack, Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { FormCheck } from "react-bootstrap";
+//import { FormCheck } from "react-bootstrap";
 
-import { MdCheckBox } from "react-icons/md";
-import TrimButton from "../../components/TrimButton.js";
-import { blue } from "../../components/Colors.js";
+//import { MdCheckBox } from "react-icons/md";
+//import TrimButton from "../../components/TrimButton.js";
+//import { blue } from "../../components/Colors.js";
+import { darkBlue, medGrey } from "../../components/Colors.js";
 import MuscleViewer from "./MuscleViewer.js";
 import SelectLabel from "../../components/SelectLabel.js";
 import Select from 'react-select';
 import InfoAlert from "../../components/InfoAlert.js";
 import { postData } from "components/pages/FetchData.js";
+import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 
-const styles= ({theme})=>({
+/*const styles= ({theme})=>({
 root:{
   [theme.breakpoints.down('sm')]:{
     maxWidth:'300px'
   }
-}
+}*/
 
-})
+//})
+//id of sequence is the same as the source origin of the matching blast hit
+// 19147
+
 export default function MuscleUI({projectData}){
-  const MenuProps = {
+  /*const MenuProps = {
     PaperProps: {
       style: {
         maxHeight: 250,
         
       },
     },
-  };
+  };*/
   const muscle_data = projectData?.project?.muscle_data ?? undefined;
   const muscle_job = projectData?.project?.muscle_job ?? undefined;
-  const theme=useTheme();
-  const [open, setOpen] = useState(false);
-  const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
-  const handleClickOpen = () => {
+  //const theme=useTheme();
+  //const [open, setOpen] = useState(false);
+  //const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
+  /*const handleClickOpen = () => {
     setOpen(true);
   };
   const handleClose = () => {
     setOpen(false);
-  };
+  };*/
    
-  const [minimumSeqs, setMinimumSeqs]=useState(false)
-
+  const [minimumSeqs, setMinimumSeqs]=useState(false);
+   const [loading, setLoading]=useState(false);
    const [selected, setSelected]=React.useState([]);
    const handleChange = (muscleSelect) => {
     setSelected(muscleSelect.map(item=>item.value));
      
    };
+   const handleClick=()=>{
+    postData("muscle_sequence", {"pid": projectData.project.id, "file_ids": selected})
+    setLoading(true);
+    
+   }
    const filteredSequences = projectData?.project?.sequences?.filter((seq) => !seq.consensus_id && seq.sequence);
-   const blastHitOptions=filteredSequences ? filteredSequences.filter((item)=>item.source==='hit').map((item)=>({value: item.file_id, label: item.display_name})):{}
-   const muscleOptions=filteredSequences ? filteredSequences.filter((item)=>item.source!=='hit').map((item)=>({ value: item.file_id, label: item.display_name })) : {};
-   const groupedOptions=[{label:'Blast Hits', options:blastHitOptions}, {label: 'Project Sequences', options:muscleOptions}]
- 
+   const allOptions=filteredSequences?filteredSequences.map((item)=>({value: item.file_id, label: item.display_name, source:item.source})):{};
+   const blastHitOptions=allOptions.filter((item)=>item.source==='hit');
+  //  const muscleOptions=filteredSequences ? filteredSequences.filter((item)=>item.source!=='hit').map((item)=>({ value: item.file_id, label: item.display_name })) : {};
+   const refOptions=allOptions?.filter((item)=>item.source==='reference');
+   const sampleOptions=allOptions?.filter((item)=>item.source==='sample');
+   const importOptions=allOptions?.filter((item)=>item.source==='import');
+   const nanoporeOptions=allOptions?.filter((item)=>item.source==='nanopore');
+   const consensusOptions=allOptions?.filter((item)=>item.source==='consensus');
+   const uploadOptions=allOptions?.filter((item)=>item.source==='upload');
+   const boldOptions=allOptions?.filter((item)=>item.source==='bold');
+   const pasteOptions=allOptions?.filter((item)=>item.source==='paste');
+    
+   
+   const groupedOptions=[{label:'Blast Hits', options:blastHitOptions}, {label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options: pasteOptions}, {label: 'Bold', options:boldOptions}]
+ useEffect(()=>{
+  if(muscle_job && !muscle_data){
+    setLoading(true)
+
+  }else{
+    setLoading(false)
+  }
+  const timeout = setTimeout(() => {
+    setLoading(false)
+  }, 10000);
+  return () => clearTimeout(timeout);
+
+ }, [muscle_job, muscle_data])
+  
+   
    useEffect(()=>{
     if (selected.length>=3){
       setMinimumSeqs(true)
@@ -65,7 +101,7 @@ export default function MuscleUI({projectData}){
   <Stack direction={'column'}>
     {/* <FormControl fullWidth > */}  
     <SelectLabel children={'Select at least 3 reads to align'}></SelectLabel>
-    <Stack direction={'row'}>
+    <Stack  gap={2} direction={{xs:'column', sm:'row'}} width={'100%'}>
      
         {/* <InputLabel id="demo-multiple-checkbox-label">Select Data</InputLabel> */}
         {/* <Select
@@ -110,7 +146,7 @@ export default function MuscleUI({projectData}){
         }),
         valueContainer: (base) => ({
             ...base,
-            maxWidth:'50dvw',
+            width:'100%',
             overflow:'hidden',
             height: "100%",
       
@@ -118,13 +154,23 @@ export default function MuscleUI({projectData}){
         multiValue:(base)=>({
           ...base,
       
-        })
+        }),
+         groupHeading:(base)=>({
+            ...base,
+            color:darkBlue,
+            background:medGrey,
+            fontSize:'14px',
+            marginTop:0,
+            paddingTop:'6px',
+            paddingBottom:'6px'
+            
+          }),
       }}
       theme={(theme)=>({
         ...theme, 
         colors:{
           ...theme.colors,
-          primary:blue
+          primary:darkBlue
         }
         
       })}
@@ -136,34 +182,34 @@ export default function MuscleUI({projectData}){
       onChange={handleChange}
       closeMenuOnSelect={false}
       closeMenuOnScroll={false}
+      blurInputOnSelect={false}
+      hideSelectedOptions={false}
       >
 
       </Select>
-      <Box alignContent={'end'}>
-     {(!muscle_job || muscle_data) && <Button
-     disabled={!minimumSeqs}
-     variant='contained'
+      <Box alignContent={'end'} sx={{display:'flex', justifyContent:'end'}}>
+        <ButtonTooltip
+        enableConditions
+        conditionTest={minimumSeqs}
+        loading={loading}
+        
+        onClick={handleClick}
+        buttonProps={{
+          loadingIndicator:'Loading...',
+          sx:{height:'44px'}
+        }}
+        tooltipProps={{title:'Select at least 3 sequences to MUSCLE'}}
 
-     onClick={() => postData("muscle_sequence", {"pid": projectData.project.id, "file_ids": selected})}
-     sx={{ mx:1, minWidth:'85px', boxShadow:'none',height:'44px'}} >
-      MUSCLE
-     </Button>
-     }
-     {muscle_job && !muscle_data && 
-     <Button 
-       disabled
-       variant="contained"
-       sx={{mx:1, minWidth:'85px',height:'44px'}}
-       size="small"
-     >
-       Running...
-     </Button>
-     }
+        >
+          MUSCLE
+        </ButtonTooltip>
+      
+     
+     
+   
     </Box>
      </Stack> 
-    <InfoAlert>
-      At least 3 reads must be selected to create a MUSCLE alignment
-    </InfoAlert>
+   
   
    
      {/* </FormControl> */}

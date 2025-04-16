@@ -1,12 +1,13 @@
-import { gridFilterActiveItemsSelector, GridFilterListIcon, useGridApiContext, useGridSelector } from "@mui/x-data-grid-pro";
+//import { GridFilterListIcon } from "@mui/x-data-grid-pro";
+import { gridFilterActiveItemsSelector, useGridApiContext, useGridSelector } from "@mui/x-data-grid-pro";
 import React, { Fragment, useState } from "react";
 import { ToolbarButton } from "./ToolbarButton";
 import { Badge, List, ListItem, ListItemButton, ListItemIcon, ListItemText, ListSubheader, Typography } from "@mui/material";
 import { DrawerHeader, ProjectDrawer } from "./ProjectDrawer";
 import { PROJECT_TYPE_ICON } from "./ProjectIcon";
-import { CheckBox, CheckBoxOutlineBlank } from "@mui/icons-material";
+import { CheckBox, CheckBoxOutlineBlank, FilterAlt } from "@mui/icons-material";
 
-const DATE_CREATED_FILTERS = [
+/*const DATE_CREATED_FILTERS = [
     {
       label: 'All',
       id: 'all',
@@ -41,7 +42,7 @@ const DATE_CREATED_FILTERS = [
         new Date(Date.now() - 3 * 30 * 24 * 60 * 60 * 1000).setHours(0, 0, 0, 0),
       ).toISOString(),
     },
-  ];
+  ];*/
 
   export function ToolbarFilterItem(props){
 
@@ -51,11 +52,11 @@ const DATE_CREATED_FILTERS = [
     const activeFilters = useGridSelector(apiRef, gridFilterActiveItemsSelector);
     const currentProjectTypeFilter =
       activeFilters.filter((filter) => filter.field === 'type')?.[0]?.value ?? [];
-    const currentDateCreatedFilter = activeFilters.find(
+    /*const currentDateCreatedFilter = activeFilters.find(
       (filter) => filter.field === 'date',
-    );
+    );*/
   
-    const applyDateCreatedFilter = (filterItem) => {
+    /*const applyDateCreatedFilter = (filterItem) => {
         if (currentDateCreatedFilter) {
           apiRef.current.deleteFilterItem(currentDateCreatedFilter);
         }
@@ -70,7 +71,7 @@ const DATE_CREATED_FILTERS = [
         if (currentDateCreatedFilter) {
           apiRef.current.deleteFilterItem(currentDateCreatedFilter);
         }
-      };
+      };*/
     
   const applyProjectTypeFilter = (projectType, enable) => {
     apiRef.current.upsertFilterItem({
@@ -83,17 +84,17 @@ const DATE_CREATED_FILTERS = [
     });
   };
 
-  const clearFilters = () => {
+  /*const clearFilters = () => {
     apiRef.current.setFilterModel({
       items: [],
     });
-  };
+  };*/
   return(
     <Fragment>
         
          <ToolbarButton label='Filter' sx={{mx:1}} onClick={() => setOpen(true)}>
         <Badge badgeContent={activeFilters.length} color="warning" variant="dot">
-          <GridFilterListIcon fontSize="small" />
+          <FilterAlt fontSize="small" />
         </Badge>
       </ToolbarButton>
       <ProjectDrawer

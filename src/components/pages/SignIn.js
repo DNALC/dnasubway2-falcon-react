@@ -4,7 +4,8 @@ import Logo from "components/common/Logo";
 import { motion } from "framer-motion";
 import { darkBlue } from "./BlueLine/components/Colors";
 import { postData } from './FetchData';
-
+import { Link } from "react-router-dom";
+import paths from 'routes/paths';
 const theme=createTheme({
     components:{
         MuiButton:{
@@ -92,6 +93,7 @@ const theme=createTheme({
 })
 
 export default function SignIn(){
+
     const handleSubmit = (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
@@ -101,9 +103,11 @@ export default function SignIn(){
           return;
       }
       postData("login", formDataObj);
+      
+      
     }
     return(
-        <Stack direction="row" width={'100%'}  height={'100dvh'} margin='auto' bgcolor={'#0B1727'}>
+        <Stack direction="row" width={'100%'}  height={'100dvh'} margin='auto' bgcolor={darkBlue}>
                     <Stack className=" text-white"   px={8} py={6} height='100%' justifyContent={'start'} textAlign='start' sx={{display:{xs:'none', sm:'none', md:'flex'}}} margin={'auto'} width={'80%'}>
                         <Box paddingY={8} flexGrow={1}><Logo ></Logo></Box>
                     <Box flexGrow={1}>
@@ -118,7 +122,7 @@ export default function SignIn(){
                         </motion.h6> */}
                     </Box>
                     <Box display='flex' flexGrow={1} alignItems={'end'}>
-                        <p>Don't have an account? Create an account </p>
+                        <p>Don't have an account? <Link style={{color:'white', textDecoration:'underline'}} to={paths.createAccount}>Create account</Link>  </p>
                     </Box>
                     </Stack>
                     <Box py={2} px={4} display='flex' m={{sm:2, md:4}} borderRadius={4} flexDirection={'column'} bgcolor='white' width={'100%'}  justifyContent={'center'}>
@@ -127,22 +131,22 @@ export default function SignIn(){
                       <Stack gap={2} component={'form'} noValidate onSubmit={handleSubmit}>
                         <Box>
                         <Typography fontFamily={'poppins'} textAlign={{sm:'center', md:'left'}} fontWeight={'600'} variant="h5" >
-                       Set up your account
+                       Sign in
                     </Typography>
                     <Typography variant='p'>
                       Welcome back! Sign in with your email to get started.
                     </Typography>
                     </Box>
-                        <TextField type='email' id='email' name='email' label='Email' required />
+                        <TextField type='email' id='email' name='email' label='Email' />
 
                  
-                        <TextField id='password' type='password' name='password' label='Password' required />
+                        <TextField id='password' type='password' name='password' label='Password' />
                         <Button variant={'contained'} type="submit">
                           Sign In
                         </Button>
-                        <Typography py={2} variant="p">
+                        {/* <Typography py={2} variant="p">
                             Forgot password?
-                        </Typography>
+                        </Typography> */}
                       </Stack>
                    
                       

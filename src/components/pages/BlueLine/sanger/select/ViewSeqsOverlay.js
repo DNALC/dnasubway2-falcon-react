@@ -1,15 +1,17 @@
 import { Close, Notes, SsidChart } from "@mui/icons-material";
-import { Box, Dialog, IconButton, Stack, styled, ToggleButtonGroup, ToggleButton, toggleButtonGroupClasses, Typography, FormHelperText } from "@mui/material";
+import { Box, Dialog, IconButton, Stack, styled, ToggleButtonGroup, ToggleButton, Typography, FormHelperText, Button, DialogActions } from "@mui/material";
+//import { toggleButtonGroupClasses } from "@mui/material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import React, { Fragment, useContext, useState } from "react";
 import { ProjectDataContext } from "../../Starter";
 import ABIViewer from "../../components/ABIViewer";
 import { blue } from "../../components/Colors";
+import { Icon } from "components/pages/Icons";
 
 
 export function ViewSeqsOverlay(props){
     const { params, selectedId, onClose, isBelowMd, ...other } = props;
-    const seqName=params?.row?.name
+    //const seqName=params?.row?.name
 
 
     return(
@@ -24,20 +26,26 @@ export function ViewSeqsOverlay(props){
                         <Typography textOverflow={'ellipsis'} alignContent={'center'}>View Sequence</Typography>
                         <IconButton onClick={onClose}><Close></Close></IconButton>
 
+
                     </Stack>
                 </DrawerHeader>
                 <OverlayContent selectedId={selectedId}></OverlayContent>
+                <DialogActions>
+
+                <Button variant='outlined' onClick={onClose} sx={{m:2}}>Close</Button>
+
+                </DialogActions>
         </ViewSeqsOverlayContainer>
     )
 }
 const StyledToggleButtonGroup=styled(ToggleButtonGroup)(({theme})=>({
-    [`& .${toggleButtonGroupClasses.grouped}`]:{
+    [`& .MuiToggleButtonGroup-grouped`]:{
         backgroundColor:'white',
         color:blue,
         py:0,
         
       
-    },[`& .${toggleButtonGroupClasses.selected}`]:{
+    },[`& .MuiToggleButtonGroup-selected`]:{
             color:blue
         }
 })
@@ -54,7 +62,7 @@ function OverlayContent(props){
 
     return(
         <Fragment>
-            <Stack sx={{p:2, overflow:'hidden'}} gap={2}>
+            <Stack sx={{p:2, overflow:'hidden', flexGrow:1}} gap={2}>
                 <Stack direction={'row'} sx={{justifyContent:'space-between', flexWrap:'wrap', alignItems:'center' }}>
                 <Stack sx={{alignContent:'center'}}>
                       <Typography variant="subtitle1" width='100%' sx={{wordBreak:'break-all', flexWrap:'wrap'}}>{selectedData?.display_name}</Typography>
@@ -95,7 +103,7 @@ function TextViewer(props){
         <Box display='flex' flexWrap={'wrap'} overflow={'auto'} >
            
              { selectedData ? newArray.map((element, id)=>
-             <Typography px={0.25} fontFamily={'monospace'}  key={id} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'dimgrey'}>
+             <Typography px={0.25} fontFamily={'"Courier", monospace'}  key={id} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'dimgrey'}>
               {element}
               </Typography>
              ):[]}
@@ -104,20 +112,22 @@ function TextViewer(props){
 }
 function ViewSeqsOverlayContainer(props){
     //container
-const { children, anchor, width = 320, ...other } = props;
+//const { children, anchor, width = 320, ...other } = props;
+const { children, anchor, ...other } = props;
 return(
     <Dialog
     {...other}
     maxWidth='lg'
     fullWidth
-   sx={{height:'100%'}}
-   PaperProps={{
-     sx: {
-       fontFamily:'poppins',
-       height:'100%',
-       overflow:'hidden'
-     }
-    }}
+    slotProps={{
+        paper:{
+            sx:{
+           
+            fontFamily:'poppins',
+            minHeight:'500px',
+            overflow:'hidden'
+            }
+        }}}
     >
         {children}
     </Dialog>

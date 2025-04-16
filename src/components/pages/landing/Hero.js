@@ -1,47 +1,111 @@
-import React, { useState, useEffect } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useAppContext } from 'providers/AppProvider';
-import bg1 from 'assets/img/minion_gif_08.gif';
-import dashboardDark from 'assets/img/generic/dashboard-alt-dark.png';
-import subwayMap from 'assets/img/SubwayMap.jpeg'
-import dashboard from 'assets/img/generic/dashboard-alt.jpg';
-import Section from 'components/common/Section';
+import React, { useState, useEffect, Fragment } from 'react';
+
+import whiteSubwayMap from 'assets/img/white-subway-map.jpeg'
+import studentNanopore from 'assets/img/student-nanopore.png'
+import gloveNanopore from 'assets/img/nanopore-glove.webp'
 import { getData, postData } from "../FetchData";
-import { Col, Row } from 'react-bootstrap';
-import { Link, useNavigate, useRoutes } from 'react-router-dom';
-import { Typewriter } from 'react-simple-typewriter';
-import Background from 'components/common/Background';
-import { Box, Button, createTheme, Divider, Popover, Stack, ThemeProvider, Typography } from '@mui/material';
-import { blue, darkBlue, grey } from '../BlueLine/components/Colors.js';
-import { AddCircleOutline, Login, Logout } from '@mui/icons-material';
+
+import { useNavigate } from 'react-router-dom';
+//import { Link, useRoutes } from 'react-router-dom';
+
+//import { createTheme, Divider, Popover, ThemeProvider } from '@mui/material';
+import { Box, Button, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+
+//import { blue, grey } from '../BlueLine/components/Colors.js';
+import { darkBlue, medGrey, offWhite, textSecondary } from '../BlueLine/components/Colors.js';
 import { motion } from "framer-motion";
-const theme=createTheme({
-  palette:{
-          primary:{
-            main:darkBlue
-          }
-        },
-        typography:{
-          fontFamily:'poppins',
-          textTranform:'none',
-  
-          button:{
-            textTransform:'none',
-            fontFamily:'poppins'
-          }
-      
-        },
-        components:{
-      
+//import { ArrowForward, ArrowForwardIos } from '@mui/icons-material';
+import { DescriptionSection } from './DescriptionSection';
 
-      }
-  
-})
+const Buttons=(props)=>{
+  const {signedIn, data, setData, id, itemVariants, loading, navigate}=props
+  if (!loading){
+  if (signedIn){
+    return(
+      <Stack 
+      component={motion.div}
+      variants={itemVariants}
+      direction={'row'} sx={{flexWrap:'wrap', py:2, gap:2, justifyContent:'center'}}>
+             <Button
+            onClick={() => { postData("logout"); setData(null); }}
+            size='medium'
+            sx={{textTransform:'capitalize',background:medGrey, fontFamily:'poppins'}}
+           
 
-const Hero = () => {
+            >
+            Sign Out of {data?.username}
+          </Button>
+          <Button
+          aria-describedby={id} 
+          onClick={() => navigate('/create/blue')}
+          size='medium'
+          sx={{textTransform:'capitalize',background:medGrey, fontFamily:'poppins'}}
+          >
+          Create New Project
+        </Button>
+        </Stack>
+  )
+  }else{
+
+  
+  return(
+    <Stack 
+    component={motion.div}
+    variants={itemVariants}
+    direction={'row'} sx={{flexWrap:'wrap', py:2, gap:2, justifyContent:'center'}}>
+    <Button
+    // endIcon={<ArrowForward/>}
+    size='medium'
+    sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
+    onClick={() => navigate('/sign-in')}
+    >
+    Sign In
+    
+  </Button>
+    <Button
+      
+      size='medium'
+      sx={{textTransform:'capitalize',  fontFamily:'poppins', textDecoration:'underline'}}
+      onClick={() => navigate('/create-account')}
+      >
+      
+      Create Account
+    
+    </Button>
+    <Button
+      onClick={() => postData("guest")}
+      
+      size='medium'
+      sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
+    >
+      Continue as Guest
+      
+    </Button>
+      </Stack>
+      
+  )}}
+  
+}
+/*function Section2(){
+  return(
+    <Stack 
+    sx={{minHeight:'400px', background:darkBlue, py:6, px:4}}
+    >
+     <Typography variant='subtitle1' sx={{fontWeight:400, maxWidth:'600px', lineHeight:2, color:offWhite}}>
+     DNA Subway 2.0 ties together powerful bioinformatics tools and databases to bring you the ability to assemble gene models, investigate genomes, work with phylogenetic trees, and analyze DNA barcodes.
+
+     </Typography>
+    </Stack>
+  )
+}*/
+export function Hero(){
+ const theme=useTheme();
+ const smallScreen=useMediaQuery(theme.breakpoints.down('sm'))
  const navigate = useNavigate(); 
 
   const [data, setData] = useState(null);
+  const [signedIn, setSignedIn]=useState(false)
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,9 +113,17 @@ const Hero = () => {
         const result = await getData("profile");
         setData(result);
         setLoading(false);
+      
     })();
   }, []);
-  const [anchorEl, setAnchorEl] = React.useState(null);
+  useEffect(()=>{
+    if (data?.username){
+      setSignedIn(true)
+    }else{
+      setSignedIn(false)
+    }
+  }, [data])
+  /*const [anchorEl, setAnchorEl] = React.useState(null);
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -60,163 +132,176 @@ const Hero = () => {
   const handleClose = () => {
     setAnchorEl(null);
   };
-  const container=document.querySelector('main')
-  const open = Boolean(anchorEl);
+  const container=document.querySelector('main')*/
+  //const open = Boolean(anchorEl);
+  const open = null;
   const id = open ? 'create-popover' : undefined;
-  const visible = { opacity: 1, y: 0, transition: { duration: 0.5 } };
+  const visible = { opacity: 1, y: 0, transition: { duration: 1 } };
 
 const itemVariants = {
   hidden: { opacity: 0, y: 10 },
   visible
 };
+if (!loading){
   return (
-    // <Section
-    //   className="py-0 overflow-hidden"
-    //   // data-bs-theme="light"
-     
-    //   position="center bottom"
-    //   overlay
+  
+<Stack direction={'column'}   sx={{width:'100%'}}>
+ <Box sx={{display:'flex', 
+ 
+  backgroundImage:`linear-gradient(to left, ${offWhite}60, ${offWhite}60),url(${whiteSubwayMap})`,
+   backgroundSize:'cover', backgroundRepeat:'no-repeat', backgroundPosition:'bottom'
+  }}>
+      <Stack sx={{
+       width:'100%'
+       
+       }} >
+        <Stack
+       direction={'column'} 
+       sx={{p:{sm:8, xs:5}, minHeight:'88dvh', justifyContent:'center', textAlign:'center', alignItems:'center',
+       background:`radial-gradient(ellipse at center, ${offWhite} 40%, transparent 100% )`
+       
+      }}
 
-    // >
-    <ThemeProvider theme={theme}>
-<Stack direction={'column'}   margin='auto' backgroundColor={darkBlue}>
- <Box sx={{display:'flex',  backgroundImage:`linear-gradient(to left, #0B172790, #0B1727),url(${subwayMap})`, backgroundSize:'100dvw', backgroundRepeat:'no-repeat'}}>
-      <Stack sx={{ }} direction={'column'} p={{sm:8, xs:5}} maxWidth={'750px'}  justifyContent={'start'}>
-        <motion.div
-        
+        >
+
+       <Stack
+        component={motion.div}
         initial="hidden"
         animate="visible"
         exit={{ opacity: 0, transition: { duration: 1 } }}
-        variants={{ visible: { transition: { staggerChildren: 0.3 } } }}>
-
-      
-          <motion.h1 
-           variants={{
-            hidden: { opacity: 0},
-            visible
-          }}
-          className=" text-white pb-4"
-          style={{}}>
-            
-            {/* <span className="fw-bold">
-               <Typewriter
-                words={['Analyze', 'Explore', 'Edit', 'Examine']}
-                loop={false}
-                cursor={false}
-                cursorStyle="|"
-                typeSpeed={70}
-                deleteSpeed={50}
-                delaySpeed={1000}
-              />
+        variants={{ visible: { transition: { staggerChildren: 0.5, delay:0.3 } } }}
+        sx={{fontFamily:'poppins', gap:3, maxWidth:'860px'}}
+       >
         
-            </span> */}
-            <br />
-            Explore DNA Sequences 
-            <br/>
-            With DNA Subway
-          </motion.h1>
-          <motion.p variants={itemVariants} className="lead text-white">
-            
-            DNA Subway 2.0 ties together powerful bioinformatics tools and databases to bring you the ability to assemble gene models, investigate genomes, work with phylogenetic trees, and analyze DNA barcodes.
-          </motion.p>
-          <motion.div variants={itemVariants}>
-          <Stack direction={'row'} flexWrap={'wrap'} py={2} gap={2}>
-	  {!data?.username && 
-          <>
-          <Button
-            
-            size='large'
-            variant='contained'
-            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-            onClick={() => navigate('/sign-in')}
-            >
-            Sign In
-           
-          </Button>
-          <Button
-            
-            size='large'
-            variant='contained'
-            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-            onClick={() => navigate('/create-account')}
-            >
-           
-            Create Account
-          
-          </Button>
-          <Button
-            onClick={() => postData("guest")}
-            
-            size='large'
-            variant='contained'
-            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-         >
-            Continue as Guest
-            
-          </Button>
-          </>
-	  }
-	  {data?.username && 
-          <>
-            <Button
-            onClick={() => { postData("logout"); setData(null); }}
-            size='medium'
-            variant='contained'
-            sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-            >
-            Log Out of {data.username}
-          </Button>
-          <Button
-          aria-describedby={id} 
-          onClick={() => navigate('/pages/intro')}
-          size='medium'
-          variant='contained'
-          sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}
-          >
-          Create New Project
-        </Button>
-        {/* <Popover
+       
         
-          container={container}
-             id={id}
-             open={open}
-             anchorEl={anchorEl}
-             onClose={handleClose}
-             anchorOrigin={{
-               vertical: 'bottom',
-               horizontal: 'left',
-             }}
-             sx={{width:'100vw'}}
+        <Box
+        component={motion.div}
+        variants={itemVariants}
         >
-          <Box sx={{backgroundColor:'white', }}>
-
-          
-          <Button>
-            Blue Line
-          </Button>
-          </Box>
-        </Popover> */}
-            </>
-           
-          }</Stack>
-          </motion.div>  
-          </motion.div>
-          
-        </Stack></Box>
+         <Typography variant={smallScreen?'h6':'h4'} sx={{fontFamily:'poppins', fontWeight:'700', lineHeight:'2', color:darkBlue}} >
+         <span style={{fontWeight:'600'}}> Simple & Powerful</span><br/> Bioinformatics Workflow
+            </Typography>
+        </Box>
+      <Box
+      component={motion.div}
+      variants={itemVariants}
+      >
+              <Typography variant={'body1'}  sx={{color:textSecondary, fontWeight:'400', lineHeight:'1.75', fontSize:smallScreen?'.9rem':'1rem', textWrap:'pretty'}}>
+              DNA Subway is an educational platform that leverages research-grade bioinformatics tools and high performance computing to create an intuitive experience for both students and educators.
+              </Typography>
+      </Box>
+     
+      
+	  <Buttons signedIn={signedIn} navigate={navigate} data={data} setData={setData} id={id} itemVariants={itemVariants} loading={loading}></Buttons>
+         
+       </Stack>
+       
+          </Stack>
+        </Stack>
+        </Box>
         {/* <Divider sx={{borderColor:'white'}} /> */}
-         <Stack></Stack>
+        
 {/* <Box width={'100%'} maxHeight={'600px'}>
          <img src={bg1} style={{ width:"100%"}} alt='Nanopore Sequencing computer visual'></img>
           </Box> */}
-          
-          
+          <Stack
+          sx={{
+            backgroundColor:offWhite,
+            py:smallScreen?5:12,
+             px:smallScreen?4:7,
+             gap:smallScreen?3:10
+          }}
+          >
 
+          
+          <Stack 
+          component={motion.div}
+            initial={itemVariants.hidden}
+            whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
+            viewport={{amount:0.2, once:true}}
+            
+          sx={{ 
+             
+             columnGap:10, 
+             rowGap:3,
+             marginBottom:2
+            
+            }} 
+          direction={{md:'row', lg:'row', xl:'row'}} 
+           >
+            <Stack sx={{width:'100%', gap:3}}
+            
+            >
+              <Typography variant='h5' sx={{color:darkBlue, textWrap:'pretty', fontWeight:600 }}>Developed with Education in Mind</Typography>
+              <Typography variant='body1' sx={{color:darkBlue, lineHeight:2}}>
+              DNA Subway is built to be a helpful utility to educators who would like to introduce their students to complex DNA analysis concepts and processes. With this tool, students can engage in their own learning and bring to life concepts in molecular biology and genetics.
+
+              </Typography>
+            </Stack>
+            <Box sx={{ width:'100%', maxHeight:'280px',display:'flex', justifyContent:'center'}}>
+              <Box
+              sx={{
+                display:'contents',
+                width:'100%',
+               
+
+              }}
+            >
+                
+                <img style={{width:'100%', maxHeight:'100%', objectFit:'cover', borderRadius:'4px'}} alt='student doing nanopore sequencing'src={`${studentNanopore}`}/>
+            </Box>
+            </Box>
+            
+            
+          </Stack>
+          <Stack 
+            component={motion.div}
+            initial={itemVariants.hidden}
+            whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
+            viewport={{amount:0.4, once:true}}
+            
+          sx={{ 
+             
+             columnGap:10, 
+             rowGap:3,
+             
+            
+            }} 
+          direction={{md:'row-reverse', lg:'row-reverse', xl:'row-reverse'}} 
+           >
+            <Stack sx={{width:'100%', gap:3}}
+            
+            >
+              <Typography variant='h5' sx={{color:darkBlue, textWrap:'pretty', fontWeight:600 }}>Integrated with the Latest Technologies</Typography>
+              <Typography variant='body1' sx={{color:darkBlue, lineHeight:2}}>
+              DNA Subway incorporates many of the latest open source bioinformatics software tools into its workflows. This iteration of DNA Subway debuts a brand new support for nanopore sequence analysis in the <em>Blue Line: Determine Sequence Relationships</em> workflow.
+              </Typography>
+            </Stack>
+              
+                <Box sx={{ width:'100%', maxHeight:'280px',  minHeight:'200px',display:'flex', justifyContent:'center'}}>
+              <Box
+              sx={{
+                display:'contents',
+                width:'100%'
+              }}
+            >
+              <img style={{width:'100%', maxHeight:'100%', objectFit:'cover', borderRadius:'4px'}} alt='student doing nanopore sequencing'src={`${gloveNanopore}`}/>
+            </Box>
+            </Box>
+            
+            
+          </Stack>
+          </Stack>
+              <DescriptionSection></DescriptionSection>
     </Stack>
-    </ThemeProvider>
-    // </Section>
+    
+  
     
 
-  );
+  );}return(
+    <></>
+  )
 };
 
-export default Hero;
+

@@ -69,7 +69,7 @@ const ConsensusTab = ({ projectData }) => {
        <Accordion
        disableGutters
     elevation={0}
-    sx={{padding:2 }}
+    sx={{padding:1 }}
     >
         <AccordionSummary
         

@@ -1,12 +1,18 @@
 import React, { useEffect, useState } from "react";
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import { DataGridPro, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef } from '@mui/x-data-grid-pro';
+import { DataGridPro, GridToolbar, gridClasses, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarExport, GridToolbarFilterButton, GridToolbarQuickFilter, useGridApiRef, useGridApiContext } from '@mui/x-data-grid-pro';
 import { getData, postData } from "components/pages/FetchData";
+import { Stack, Typography } from "@mui/material";
+import { useLoaderData } from "react-router-dom";
 
 const columns=[
 
-    {field:'id', headerName:'ID'},
+    {field:'id', headerName:'Sequence Collection',
+      display:'flex',
+      flex:1,
+      renderCell:(params)=><CustomCell {...params}></CustomCell>
+    },
     {field: 'date', headerName:'Date'},
     {field:'title', headerName:'Title'},
     
@@ -20,6 +26,23 @@ const rows=[
     {id:'3', date:'2024-07-31', title:'1-M13F_A07'}
 
 ]
+
+function CustomCell(props){
+ const {...params}=props
+  const apiRef=useGridApiContext();
+  console.log(props)
+  return(
+    <Stack>
+     
+      <Typography>
+        {props.row.title}
+      </Typography>
+      <Typography variant="caption">
+        {props.row.date}
+      </Typography>
+    </Stack>
+  )
+}
 function CustomToolBar(){
     return(
         <GridToolbarContainer> 
@@ -30,16 +53,19 @@ function CustomToolBar(){
         </GridToolbarContainer>
     )
 }
-export default function SavedSequences({projectData}){
+export default function SavedSequences(props){
+  
+  const {projectData, uid, pid, selectedIds, setSelectedIds, ...other}=props
   const [sequenceRepositoryFiles, setSequenceRepositoryFiles] = useState(null);
   const [selectedDataFiles, setSelectedDataFiles] = useState([]);
+  const apiRef=useGridApiRef()
   useEffect(() => {
     const fetchData = async () => {
-      const sequenceFiles = await getData("get_sequence_repository_datafiles", {"user_id": projectData?.project?.uid});
+      const sequenceFiles = await getData("get_sequence_repository_datafiles", {"user_id": uid});
       const dataFiles = sequenceFiles["sequence_repository_datafiles"];
       setSequenceRepositoryFiles(dataFiles.map(item => ({
         title: item.name,
-        date: new Date(item.created),
+        date: new Date(item.created).toLocaleString('en-us', {year: 'numeric', month: 'short', day: 'numeric'}),
         id: item.datafile_id
       })));
     }
@@ -51,36 +77,58 @@ export default function SavedSequences({projectData}){
     };
     const handleSelectionChange = (ids) => {
       setSelectedDataFiles(ids);
+      setSelectedIds(ids);
     };
     const handleDuplicateSequences = () => {
-      postData("duplicate_datafiles", {"datafile_id": selectedDataFiles, "pid": projectData?.project?.id});
+      postData("duplicate_datafiles", {"datafile_id": selectedDataFiles, "pid": pid});
     };
     
     return(
 <Box sx={{ height:'auto', width: '100%' }}>
     <DataGridPro
+    apiRef={apiRef}
     rows={sequenceRepositoryFiles || rows}
     columns={columns}
     initialState={{
         filter: {
           filterModel: {
             items: [],
+            quickFilterExcludeHiddenColumns:false
            
           },
         },
+        columns:{
+          columnVisibilityModel:{
+            title:false,
+            date:false,
+          }
+        }
       }}
       checkboxSelection
-      autosizeOnMount
-      density="compact"
+      disableColumnResize
+     disableColumnFilter
+     disableColumnMenu
+     disableColumnSelector
       disableDensitySelector
       onRowClick={handleRowClick}
+      hideFooter
       onRowSelectionModelChange={handleSelectionChange}
+      rowSelectionModel={selectedIds}
       slots={{ toolbar: CustomToolBar }}
+     
       slotProps={{
         toolbar: {
           showQuickFilter: true,
         },}}
-        sx={{ [`& .${gridClasses.cell}:focus, & .${gridClasses.cell}:focus-within`]: {
+        sx={{ 
+          fontFamily:'poppins',
+          border:0,
+          borderRadius:0, 
+          [`& .${gridClasses.row}`]:{
+            minHeight:'36px'
+          },
+          
+          [`& .${gridClasses.cell}:focus, & .${gridClasses.cell}:focus-within`]: {
             outline: 'none',
           },
           [`& .${gridClasses.columnHeader}:focus, & .${gridClasses.columnHeader}:focus-within`]:
@@ -88,12 +136,8 @@ export default function SavedSequences({projectData}){
               outline: 'none',
             },}}
     ></DataGridPro>
-    {display}
-    <Button onClick={handleDuplicateSequences}
-  sx={{mb:2}}
-  >
-Add to Project
-  </Button>
+    {/* {display} */}
+   
 </Box>
     );
 }

@@ -6,6 +6,7 @@ import { blue } from "../components/Colors";
 import SelectLabel from "../components/SelectLabel";
 import { postData } from '../../FetchData'
 import { DriveFolderUpload } from "@mui/icons-material";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
 
 const StyledFormControlLabel = styled((props) => <FormControlLabel {...props}  />)(
     ({ theme }) => ({
@@ -143,7 +144,17 @@ function RadioButtons(){
         
       
                 </Stack>  <Box alignContent={'end'} alignSelf={'end'}>
-         <Button onClick={handleButtonClick} disabled={disabled} startIcon={<DriveFolderUpload/>} variant='contained' style={{height:'40px', boxShadow:'none'}}>Upload</Button>
+         <ButtonTooltip
+         onClick={handleButtonClick}
+         enableConditions
+         conditionTest={!disabled}
+         tooltipProps={{title:'Name the file group'}}
+         buttonProps={{startIcon:<DriveFolderUpload/>, sx:{height:'40px'}}}
+
+         >
+          Upload
+          </ButtonTooltip>         
+         {/* <Button onClick={handleButtonClick} disabled={disabled} startIcon={<DriveFolderUpload/>} variant='contained' style={{height:'40px', boxShadow:'none'}}>Upload</Button> */}
          <input
            type="file"
            ref={fileInputRef}

@@ -1,18 +1,22 @@
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useState } from "react";
+//import { useEffect } from "react";
 import { DrawerHeader, ProjectDrawer } from "./ProjectDrawer";
-import {Box, Button, IconButton, Input, InputBase, Stack, styled, TextField, Typography } from "@mui/material";
+//import { IconButton, InputBase, TextField, styled } from "@mui/material";
+import { Box, Button, Input, Stack, Typography } from "@mui/material";
 
-import { Delete, Edit, Public, PublicOff, Save } from "@mui/icons-material";
-import { PROJECT_TYPE_ICON, ProjectIcon } from "./ProjectIcon";
-import SelectLabel from "../../BlueLine/components/SelectLabel";
+//import { Delete, Public, PublicOff } from "@mui/icons-material";
+import { Edit, Save } from "@mui/icons-material";
+//import { ProjectIcon } from "./ProjectIcon";
+import { PROJECT_TYPE_ICON } from "./ProjectIcon";
+//import SelectLabel from "../../BlueLine/components/SelectLabel";
 import { formatDate } from "./DateFormatter";
-import { blue } from "../../BlueLine/components/Colors";
-const CustomInput=styled(TextField)`
+//import { blue } from "../../BlueLine/components/Colors";
+/*const CustomInput=styled(TextField)`
 & .MuiInputBase-root-MuiInput-root.Mui-disabled {
 WebkitTextFillColor:'black'
 opacity:'1'
 }
-`;
+`;*/
 function DrawerContent(props){
     const {params, onDescriptionChange, onTitleChange, onStatusChange, onClose}=props;
     const [description, setDescription] = useState(params.row.description || '');

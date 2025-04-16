@@ -12,6 +12,8 @@ import SelectSampleSet from "../components/SelectSampleSet";
 import { Add, AddOutlined, FileDownloadDone, FileDownloadDoneOutlined, Remove } from "@mui/icons-material";
 import NanoImport from "./NanoImport";
 import { NanoEditDataGrid } from "./nano-edit/NanoEditDataGrid";
+import { NanoViewGrid } from "./NanoViewGrid";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
 
 
 
@@ -177,6 +179,7 @@ export default function NanoSelect({ projectData }){
             Save
           </Button>
           <Button
+          
             variant="contained"
             size="small"
             className="ms-1"
@@ -267,6 +270,7 @@ function Expanding(){
     
   }
 }
+
   return(
     <ThemeProvider theme={theme}>
     <Stack gap={2} py={2} >
@@ -281,11 +285,12 @@ function Expanding(){
             
 </Card.Header>
 <Card.Body>
+  <NanoViewGrid></NanoViewGrid>
           
-            {currentFiles && 
+            {/* {currentFiles && 
             
             <Expanding/>
-            }
+            } */}
           
 </Card.Body>
 </Card>
