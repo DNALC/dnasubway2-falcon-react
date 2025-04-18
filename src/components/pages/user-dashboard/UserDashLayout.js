@@ -155,15 +155,20 @@ export default function UserDashLayout(){
                     <OverviewMain handleChange={handleChange}/>
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={1}>
+
                     <div style={{display:'flex', flexDirection:'column', width:'100%',}}>
-                
-                    <DataGridMain/>
+                    {value == 1 &&
+                      <DataGridMain/>
+                    }
+                  
                     
                     </div>
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={2}>
-                   
-                  <SequencesMain/>
+                   {value == 2 && 
+                   <SequencesMain/>
+                   }
+                  
                 </CustomTabPanel>
                 </Box>
             </TabsContext.Provider>

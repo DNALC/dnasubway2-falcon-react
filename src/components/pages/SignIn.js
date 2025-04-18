@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Button, createTheme, Stack, TextField, ThemeProvider, Typography } from "@mui/material";
 import Logo from "components/common/Logo";
 import { motion } from "framer-motion";
-import { darkBlue } from "./BlueLine/components/Colors";
+import { darkBlue, offWhite } from "./BlueLine/components/Colors";
 import { postData } from './FetchData';
 import { Link } from "react-router-dom";
 import paths from 'routes/paths';
@@ -125,12 +125,12 @@ export default function SignIn(){
                         <p>Don't have an account? <Link style={{color:'white', textDecoration:'underline'}} to={paths.createAccount}>Create account</Link>  </p>
                     </Box>
                     </Stack>
-                    <Box py={2} px={4} display='flex' m={{sm:2, md:4}} borderRadius={4} flexDirection={'column'} bgcolor='white' width={'100%'}  justifyContent={'center'}>
+                    <Box py={2} px={4} display='flex' m={{sm:2, md:4}} borderRadius={4} flexDirection={'column'} bgcolor={offWhite} width={'100%'}  justifyContent={'center'}>
                     
                     <ThemeProvider theme={theme}>
-                      <Stack gap={2} component={'form'} noValidate onSubmit={handleSubmit}>
+                      <Stack gap={2} component={'form'} noValidate onSubmit={handleSubmit} sx={{width:'100%', maxWidth:'600px', margin:'auto'}}>
                         <Box>
-                        <Typography fontFamily={'poppins'} textAlign={{sm:'center', md:'left'}} fontWeight={'600'} variant="h5" >
+                        <Typography fontFamily={'poppins'} textAlign={'left'} fontWeight={'600'} variant="h5" >
                        Sign in
                     </Typography>
                     <Typography variant='p'>

@@ -1,5 +1,5 @@
 import { ArrowForwardIos, Circle } from '@mui/icons-material';
-import { Box, Button, ButtonBase, createTheme, Divider, FormControl, FormControlLabel, FormLabel, Input, Radio, RadioGroup, Stack, TextField, Typography} from '@mui/material';
+import { Box, Button, ButtonBase, createTheme, Divider, FormControl, FormControlLabel, FormLabel, Input, Radio, RadioGroup, Stack, TextField, ThemeProvider, Typography} from '@mui/material';
 import Flex from 'components/common/Flex';
 import React, { useEffect, useState } from 'react';
 import {  ButtonGroup, Card, Col, Form, Nav, NavItem, Row, Tab, TabContainer, Tabs } from 'react-bootstrap';
@@ -7,8 +7,92 @@ import img from 'assets/img/illustrations/authentication-corner.png';
 import { blue, darkBlue, medGrey, offWhite } from './Colors';
 import { getData, postData } from "../../FetchData";
 import SelectLabel from './SelectLabel';
+import { Icon } from 'components/pages/Icons';
 const theme = createTheme({
     components:{
+      MuiButton:{
+        defaultProps:{
+            variant:'contained'
+        },
+        styleOverrides:{
+          contained:{
+            backgroundColor:darkBlue,
+          },
+          outlined:{
+            borderColor:darkBlue,
+            color:darkBlue
+          },
+            root:{
+                boxShadow:'none',
+                fontFamily:'poppins',
+                textTransform:'none',
+             
+                fontSize:'16px'
+            }
+        }
+    },
+    MuiMenuItem:{
+      styleOverrides:{
+        root:{
+          fontFamily:'poppins'
+        }
+      }
+    },
+    MuiTextField:{
+        defaultProps:{
+            fullWidth:true, 
+            variant:'outlined',
+           
+            slotProps:{
+              select:{
+                MenuProps:{
+                  sx:{
+                    maxHeight:'50vh'
+                  }
+                }
+              },
+                inputLabel:{
+                    variant:'filled',
+                    shrink:true,
+                    sx:{
+                        fontFamily:'poppins',
+                        fontSize:'18px',
+                        color:darkBlue,
+                       
+                       
+                        mb:'2px'
+                    }
+                },
+                htmlInput:{
+                    sx:{
+                      paddingTop:'26px',
+                      paddingBottom:'8px',
+                      className:'form-control',
+                      fontSize:'16px'
+                    }
+                },
+                input:{
+                    label:'',
+
+                    sx:{
+                        fontFamily:'poppins',
+                        fontSize:'16px',
+                        background:offWhite,
+                    }
+                },
+                formHelperText:{
+                    sx:{
+                        mx:'2px'
+                    }
+                }
+            }
+        },
+        styleOverrides:{
+            root:{
+               
+            }
+        },
+    }
 
     }})
     async function createProject() {
@@ -80,8 +164,14 @@ return(
 {/*   
     <Typography  fontFamily='poppins'  variant={'h6'} sx={{ py:1}}>
        Start a new project</Typography> */}
-       <Stack gap={.5}>
-        <SelectLabel>Project Title</SelectLabel>
+       <Stack gap={2}>
+        <Typography variant='h6'>Create Project</Typography>
+        <ThemeProvider theme={theme}>
+        <TextField autoFocus id='title' name='title' label='Project Title' ></TextField>
+        <TextField multiline minRows={2} id='description' name='description' label='Description (optional)'></TextField>
+       
+        </ThemeProvider>
+        {/* <SelectLabel>Project Title</SelectLabel>
        
        <Input
        id="title"
@@ -113,7 +203,7 @@ return(
        }}
        
        size='small'
-       ></Input>
+       ></Input> */}
        </Stack>
         {/* <TextField id="title" required label="Project Title" variant="filled" sx={{backgroundColor:'white', borderRadius:1, fontFamily:'poppins'}}></TextField> */}
         <TypeRadio></TypeRadio>
@@ -122,7 +212,7 @@ return(
    
 </Stack>
  <Box mt={2}>
- <Button endIcon={<ArrowForwardIos></ArrowForwardIos>}
+ <Button endIcon={<Icon icon='next'/>}
  fullWidth
  size='medium' 
  variant='contained'

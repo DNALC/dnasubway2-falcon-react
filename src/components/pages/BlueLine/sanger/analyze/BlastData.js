@@ -7,19 +7,27 @@ import {
     MRT_ToolbarAlertBanner,
     useMaterialReactTable,
      MRT_ColumnDef,
+     MRT_ToggleGlobalFilterButton,
+     MRT_ShowHideColumnsMenu,
+     MRT_ShowHideColumnsButton,
 } from 'material-react-table';
 import React from 'react';
 //import {Worker as JestWorker} from 'jest-worker';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ImageList, ImageListItem, Link, Modal, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ImageList, ImageListItem, Link, Modal, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { blue } from '../../components/Colors.js';
 import { postData } from '../../../FetchData.js';
 import { DrawerHeader } from 'components/pages/user-dashboard/GridUserProjects/ProjectDrawer.js';
 import { Close } from '@mui/icons-material';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { useAppSelector } from 'app/hooks.ts';
+import { useAppDispatch, useAppSelector } from 'app/hooks.ts';
 import { useSelector } from 'react-redux';
-import { api, selectAllProjects, useGetProjectQuery } from 'features/api/apiSlice.ts';
+import { api, selectAllProjects, selectSequencesBySource, useGetProjectQuery } from 'features/api/apiSlice.ts';
+import { InfoDrawer } from 'components/pages/InfoDrawer.js';
+import BlastInfo from './BlastInfo.js';
+import { useUploadBlastMutation } from 'features/api/blueSlice.ts';
+import { showSnackbar } from 'features/api/snackbarActions.js';
+import { ButtonTooltip } from 'components/pages/ButtonTooltip.js';
 
 function limitIntroText(text) {
   const maxLength = 128;
@@ -34,14 +42,16 @@ function limitIntroText(text) {
 const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
   const { data, isError, isLoading } =useGetProjectQuery();
   
- const added=projectData?.project?.sequences?.map((item)=>{
-  item.source==='hit'
- })
+
   
   const [open, setOpen] = useState(false); // Track modal state
   const [modalContent, setModalContent] = useState({});
   const [searchData, setSearchData] = useState(null); // For Google search images
-
+  const blastSeqs=useAppSelector((state)=>selectSequencesBySource(state, 'hit'))
+  const dispatch=useAppDispatch();
+  const [uploadBlast, {...blastOther}]=useUploadBlastMutation();
+  const existingAccessions=blastSeqs?.map((seq)=>seq?.name?.split("|"));
+  console.log(blastSeqs?.map((seq)=>seq?.name?.split("|")))
   const handleOpen = (blastDescription) => {
     
     const wikiSearchTerm = parseTerm(blastDescription);
@@ -185,13 +195,14 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
     //should be memoized or stable
   const ref=useRef(null)
     const blastResults = projectData?.project?.sequences?.find((seq) => seq.file_id === currentId)?.blast_results || [];
+ 
     const columns = useMemo(
         () => [
            
              {
                 accessorKey: 'bitscore',
                 header: 'Bit Score',
-                size:90,
+                size:120,
                 grow:false
             }, {
                 accessorKey: 'evalue',
@@ -212,31 +223,47 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
                 // })
                 
                 Cell: ({ cell }) => (
-                  <span
+                  <ButtonBase
+                  focusVisibleClassName="process-focused"
                     onClick={() => handleOpen(cell.getValue())} // Pass the blast description
-                    style={{ cursor: 'pointer', color: '#3C679A', fontWeight: 'bold' }}
+                   
+                    sx={{
+                      color: blue, 
+                      fontWeight: 'bold', 
+                      textDecoration:'underline',
+                      width:'100%',
+
+                         '&.Mui-focusVisible':{
+                          
+                            outline:`2px solid ${blue}`, 
+                            }
+                    }}
                   >
+                    <Typography 
+                    sx={{width:'100%',overflow:'hidden', textOverflow:'ellipsis'}}
+                    >
                     {cell.getValue()}
-                  </span>
+                    </Typography>
+                  </ButtonBase>
               ),
             },    
              {
                 accessorKey: 'accession', //access nested data with dot notation
                 header: 'Accession #',
-                size:130,
+                size:150,
                 grow:false
             }, 
             {
                 accessorKey: 'length', 
                 header: 'Aln. Length',
-                size:110,
+                size:130,
                 grow:false
             },
           
             {
                 accessorKey: 'mismatches',
                 header: 'Mismatches',
-                size:110,
+                size:140,
                 grow:false
 
             },
@@ -272,6 +299,12 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
             }
 
        },
+       muiTableBodyProps:{
+        sx:{
+          '& tr:nth-of-type(odd)': {
+            backgroundColor: 'rgba(0,0,0,0.04) !important'
+          }
+        }},
        muiSelectCheckboxProps:{
 
        },
@@ -299,10 +332,35 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
             </Box>
         </Stack>
     ),
+    renderToolbarInternalActions:({table})=>(
+      <>
+       <MRT_ToggleGlobalFilterButton table={table}/>
+       <MRT_ShowHideColumnsButton table={table}/>
+        <InfoDrawer title='BLAST'>
+        <BlastInfo></BlastInfo>
+      </InfoDrawer>
+      </>
+     
+
+    ),
+   
         initialState:{density:'compact'},
         layoutMode:'grid'
     });
-
+    const handleAdd=async () => {
+      //select output data
+      const selectedRows = table.getSelectedRowModel().flatRows; //read entire rows
+      const selectedIds = selectedRows.map(row => row.original.id);
+      let resp
+      try{
+        resp = await uploadBlast({pid: projectData.project.id, blast_result_ids: selectedIds});
+        dispatch(showSnackbar(resp?.data?.message,'success'))
+      }catch(err){
+        dispatch(showSnackbar(`Failed:${err}`,'error'))
+      }
+    
+      setRowSelection({})
+  }
        
     return (
     <Fragment>
@@ -318,7 +376,21 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
      
   
            <Box>
-                <Button
+            <ButtonTooltip
+            loading={blastOther.isLoading}
+            enableConditions={true}
+            conditionTest={table.getIsSomeRowsSelected()}
+            onClick={handleAdd}
+            buttonProps={{
+              loadingIndicator:'Adding...'
+            }}
+            tooltipProps={{
+              title:'Select BLAST results to add'
+            }}
+            >
+              Add to Project
+            </ButtonTooltip>
+                {/* <Button
                 sx={{
                    
                 }}
@@ -329,24 +401,19 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
                     //select output data
                     const selectedRows = table.getSelectedRowModel().flatRows; //read entire rows
                     const selectedIds = selectedRows.map(row => row.original.id);
-                    const resp = await postData("upload_blast_results", {pid: projectData.project.id, blast_result_ids: selectedIds});
-                    if (resp && !resp.error && resp.status !== "error") {
-                        let message = "";
-                        if (resp.warnings) {
-                            message += resp.warnings.join("\n") + "\n";
-                        }
-                        if (resp.sequences_added) {
-                            message += "Blast results added.";
-                        } else {
-                            message += "No blast results added.";
-                        }
-                        alert(message);
+                    let resp
+                    try{
+                      resp = await uploadBlast({pid: projectData.project.id, blast_result_ids: selectedIds});
+                      dispatch(showSnackbar(resp?.data?.message,'success'))
+                    }catch(err){
+                      dispatch(showSnackbar(`Failed:${err}`,'error'))
                     }
+                  
                     setRowSelection({})
                 }}
                 >
                     Add to project
-                </Button>
+                </Button> */}
               </Box>
               <Box>
                 

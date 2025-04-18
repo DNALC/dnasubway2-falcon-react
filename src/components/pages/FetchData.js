@@ -20,7 +20,7 @@ export async function getAzentaFiles(orderId) {
 }
 
 export function fixup(path) {
-  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu.cshl.edu:8002" : document.location.origin;
+  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu.cshl.edu:8000" : document.location.origin;
 
   // Ensure the path starts with "/backend/" if it's not a full URL
   if (!path.startsWith("http://") && !path.startsWith("https://")) {
@@ -109,7 +109,7 @@ export async function getCSRF() {
   if (cachedCsrfToken) {
     return cachedCsrfToken;
   }
-  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu.cshl.edu:8002" : document.location.origin;
+  const origin = document.location.origin.indexOf("zmeu") !== -1 ? "http://zmeu.cshl.edu:8000" : document.location.origin;
   const csrfResponse = await fetch(origin + "/backend/csrf_token", {
     credentials: "include",
   });

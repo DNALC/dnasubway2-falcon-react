@@ -213,6 +213,9 @@ import { CreateMain } from 'components/pages/create-project/CreateMain';
 //import { path } from 'd3';
 import { CreateBlue } from 'components/pages/create-project/CreateBlue';
 import { dataLoader, overviewLoader, postAction } from 'components/pages/dataLoader';
+import VerifyEmail from 'components/pages/verification/VerifyEmail';
+import VerifyCompleted from 'components/pages/verification/VerifyCompleted';
+import ForgotPassword from 'components/pages/ForgotPassword';
 //import { userProfileLoader, userProjectsLoader, userSeqsLoader } from 'components/pages/dataLoader';
 
 const routes = [
@@ -236,12 +239,30 @@ const routes = [
             element: <Landing />
           },
           {
-        path:'create-account',
-        element:<CreateAccount/>
+        path:rootPaths.createAccountRoot,
+        children:[
+          {
+            index:true,
+            element:<CreateAccount/>
+          },
+          {
+            path:paths.verifyEmail,
+            element:<VerifyEmail/>
+          },
+          {
+            path:paths.verifyCompleted,
+            element:<VerifyCompleted/>
+          }
+        ]
+       
       },
       {
         path:'sign-in',
         element:<SignIn/>
+      },
+      {
+        path:'forgot',
+        element:<ForgotPassword/>
       },
       {
         path:rootPaths.createRoot,

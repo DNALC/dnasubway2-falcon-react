@@ -176,9 +176,36 @@ export const api = createApi({
 })
 
 
-export const {useGetProjectQuery, useGetProfileQuery, useGetUserProjectsQuery, useEditProjectMutation, useUploadReferenceSetMutation, useGetSequenceRepoQuery}=api;
+export const {
+    useGetProjectQuery, 
+    useGetProfileQuery, 
+    useGetUserProjectsQuery, 
+    useEditProjectMutation, 
+    useUploadReferenceSetMutation, 
+    useGetSequenceRepoQuery}=api;
 
-export const selectUserResult = api.endpoints.getProject.select()
+export const selectProjectResult = api.endpoints.getProject.select()
+
+//select all sequences
+export const selectAllSequences=createSelector(
+    selectProjectResult,
+    projectResult=>projectResult?.data?.sequences
+)
+
+//select all sequences with a certain source 
+export const selectSequencesBySource=createSelector(
+    selectAllSequences,
+    (state, source)=>source,
+    (sequences, source)=>sequences.filter(sequence=>sequence.source===source)
+)
+
+//select sequence by id 
+export const selectSequenceById=createSelector(
+    selectAllSequences,
+    (state, id)=>id,
+    (sequences, id)=>sequences.filter(sequence=>sequence.file_id===id)
+)
+
 export const selectFromProject=createSelector(
     (id)=>api.endpoints.getProject.select()
 )
@@ -187,7 +214,7 @@ export const selectSequences=createSelector(
     (result)=>result?.data,
     (data)=>data?.sequences
   )
-  
+
   export const selectNanoSeqs=createSelector(
     (result)=>result?.data,
     (data)=>data?.nanopore
@@ -197,17 +224,14 @@ export const selectProjectInfo=createSelector(
     (result)=>result?.data,
     (data)=>data?.projectInfo
 )
- export const selectSequenceById=createSelector(
-    [selectSequences, (state, id)=>id],
-    (sequences, id)=>sequences?.find(sequence=>sequence?.file_id===id)
-  )
+
 
 export const sequences=()=>api.endpoints.getProject.useQueryState()?.data?.sequences
 export const selectUserId=()=>api.endpoints.getProfile.useQueryState()?.data?.id
 export const selectProjectId=()=>api.endpoints.getProject.useQueryState()?.data?.id
 export const selectSequencingType=()=>api.endpoints.getProject.useQueryState()?.data?.projectInfo.sequencingType
 
-export const projectSeqs=()=>useGetProjectQuery(undefined,{
+export const ProjectSeqs=()=>useGetProjectQuery(undefined,{
     selectFromResult:result=>({
       ...result,
       sequences:selectSequences(result)
@@ -217,7 +241,7 @@ export const projectSeqs=()=>useGetProjectQuery(undefined,{
   )
 
  
-  export const projectInfo=()=>useGetProjectQuery(undefined,{
+  export const ProjectInfo=()=>useGetProjectQuery(undefined,{
     selectFromResult:result=>({
     //   ...result,
       projectInfo:selectProjectInfo(result)

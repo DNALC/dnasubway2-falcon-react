@@ -307,13 +307,14 @@ export default function ConsensusComposite(props){
         </CompositeItem>
     ))
   ), [consensusArray]);
+const dispatch=useAppDispatch();
+ const [undoTrim, {...undoOther}]=useUndoTrimMutation();
+    const [trimSequence, {...trimOther}]=useTrimSequenceMutation();
 
   if (!selectedSeq) {
     return "";
   }
-  const dispatch=useAppDispatch();
-    const [undoTrim, {...undoOther}]=useUndoTrimMutation();
-    const [trimSequence, {...trimOther}]=useTrimSequenceMutation();
+
 
   const handleRevertOriginal=async()=>{
     let resp

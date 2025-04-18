@@ -9,6 +9,10 @@ import PhylipUI from "./PhylipUI";
 import BlastUI from "./BlastUI";
 import AnalyzeIcon from "../../components/Icons/AnalyzeIcon";
 import { blue } from "../../components/Colors";
+import { InfoDrawer } from "components/pages/InfoDrawer";
+import { PhylipInfo } from "./PhylipInfo";
+import MuscleInfo from "./MuscleInfo";
+import BlastInfo from "./BlastInfo";
 
 const theme = createTheme({
     palette:{
@@ -80,10 +84,17 @@ function CustomToggle({ children, eventKey, callback }) {
 
                     <Card.Header className=" text-start pb-0" >
                             <Stack mb={1}>
-                            <Stack direction={'row'} alignItems={'center'} gap={2} mb={1}> 
+                            <Stack direction={'row'} sx={{justifyContent:'space-between'}}>
+
+                            <Stack direction={'row'} alignItems={'center'} gap={2}> 
                                 <AnalyzeIcon />  
                                 <Typography variant="h6">BLASTn</Typography>
-                            </Stack> <Typography style={{fontSize:'.9em'}}>
+                            </Stack> 
+                            <InfoDrawer title='BLAST'>
+                                <BlastInfo/>
+                            </InfoDrawer>
+                            </Stack>
+                            <Typography style={{fontSize:'.9em'}}>
                             (Nucleotide Basic Local Alignment Search Tool)<br/>
                             Search a local copy of BLAST databases to check for published matches in GenBank.
                             </Typography>
@@ -106,10 +117,19 @@ function CustomToggle({ children, eventKey, callback }) {
 
                                 <Card.Header className="text-start"> 
                                 <Stack mb={1}>
-                            <Stack direction={'row'} alignItems={'center'} gap={2} mb={1}> 
+                            <Stack direction={'row'} sx={{justifyContent:'space-between'}}>
+
+                            <Stack direction={'row'} alignItems={'center'} gap={2} > 
                                 <MuscleIcon />  
+
                                 <Typography variant="h6">MUSCLE </Typography>
-                            </Stack> <Typography style={{fontSize:'.9em'}}>
+
+                            </Stack>
+                            <InfoDrawer title='MUSCLE'>
+                                <MuscleInfo/>
+                            </InfoDrawer>
+                            </Stack>
+                             <Typography style={{fontSize:'.9em'}}>
                             (Multiple Sequence Comparison by Log-Expectation)<br/>
                             Select multiple project sequences to align and reveal conserved regions and potential evolutionary relationships.
                             </Typography>
@@ -139,13 +159,22 @@ function CustomToggle({ children, eventKey, callback }) {
 
                         <Card.Header className="text-start pb-0">
                         <Stack mb={1}>
-                            <Stack direction={'row'} alignItems={'center'} gap={2} mb={1}> 
+                            <Stack direction={'row'} sx={{justifyContent:'space-between'}}>
+
+                           
+                            <Stack direction={'row'} alignItems={'center'} gap={2} > 
                                 <PhylipIcon />  
                                 <Typography variant="h6">PHYLIP</Typography>
-                            </Stack> <Typography style={{fontSize:'.9em'}}>
+                            </Stack> 
+                             <InfoDrawer title='PHYLIP'>
+                                <PhylipInfo></PhylipInfo>
+                            </InfoDrawer>
+                             </Stack>
+                            <Typography style={{fontSize:'.9em'}}>
                             (PHYLogeny Inference Package)<br/>
                             Use Neighbor Joining (NJ) or Maximum Likelihood (ML) method to construct phylogenetic trees with MUSCLE data.
                             </Typography>
+                           
                             </Stack>  
                               </Card.Header>
                               <Card.Body className="pt-0 px-3 pb-3">

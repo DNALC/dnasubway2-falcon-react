@@ -38,7 +38,7 @@ export const rootPaths = {
   dashboardRoot:'dashboard',
   landingRoot:'landing',
   createRoot:'create',
-  
+  createAccountRoot:'create-account'
 };
 
 const allPaths = {
@@ -46,7 +46,9 @@ const allPaths = {
   widgets: '/widgets',
   home:'/user-dash',
   signIn:'/sign-in',
-  forgotPassword:'/forgot-password',
+  forgot:'/forgot',
+  verifyEmail:`/${rootPaths.createAccountRoot}/verify`,
+  verifyCompleted:`/${rootPaths.createAccountRoot}/verify-completed`,
   createBlue:`/${rootPaths.createRoot}/blue`,
   default:`/${rootPaths.dashboardRoot}/default`,
   projects:`/${rootPaths.dashboardRoot}/projects`,

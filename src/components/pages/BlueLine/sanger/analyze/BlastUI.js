@@ -14,7 +14,7 @@ import { ProjectDataContext } from "../../Starter.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { BlastViewGrid } from "./BlastViewGrid.js";
 import { Icon } from "components/pages/Icons.js";
-import { api, useGetProjectQuery, selectSequences, projectSeqs, selectUserResult, sequences, useGetProfileQuery, selectSequenceById, useGetSequenceRepoQuery, selectUserId, selectSequencingType,} from "features/api/apiSlice.ts";
+import { api, useGetProjectQuery, selectSequences, sequences, useGetProfileQuery, selectSequenceById, useGetSequenceRepoQuery, selectUserId, selectSequencingType,} from "features/api/apiSlice.ts";
 import { createSelector } from "@reduxjs/toolkit";
 import { useAppSelector } from "app/hooks.ts";
 import { useGetRefsQuery } from "features/api/blueSlice.ts";
@@ -121,8 +121,8 @@ const repo=useGetSequenceRepoQuery(userId);
     const [loading, setLoading]=useState();
 
 const useQueryResult=api.endpoints.getProject.useQueryState().data
-const projectSequences=projectSeqs() 
-const appSeqs=useAppSelector(state=>selectUserResult(state))
+
+
 const seqs=sequences()
 const seqById=useAppSelector((state)=>selectSequenceById(state, '24273'))
 // console.log(seqById)

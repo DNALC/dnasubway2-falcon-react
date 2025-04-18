@@ -13,9 +13,11 @@ import { OpenInNew, SaveAlt } from "@mui/icons-material";
 import InfoAlert from "../../components/InfoAlert";
 import { usePhylipMLMutation, usePhylipNJMutation } from "features/api/blueSlice.ts";
 import { Link as RouterLink } from "react-router-dom";
+import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { useAppDispatch } from "app/hooks.ts";
 
 const TidyTreeChart = (props) => {
-  const { newick, totalSequences, defaultType, sampleRoot, phylipId}=props;
+  const { newick, totalSequences, defaultType, sampleRoot, phylipId, setLoading}=props;
   const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
 
   // Update vw when window is resized
@@ -47,12 +49,16 @@ const TidyTreeChart = (props) => {
   }*/
   useEffect(() => {
     let tidyTreeInstance = null;
+    let tree=null
+   
     if (window.TidyTree && treeContainerRef.current) {
+       setLoading(true)
       try {
         if (newick) {
           window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8 });
+          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8, });
           tidyTreeInstance = treeContainerRef.current;
+         
           if (sampleRoot) {
               //const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
               /*console.log("NodeGUIDs");
@@ -65,6 +71,8 @@ const TidyTreeChart = (props) => {
         }
       } catch (error) {
         console.error('Error initializing TidyTree:', error);
+      }finally{
+        setLoading(false)
       }
     }
     // Cleanup function to remove TidyTree on unmount
@@ -73,6 +81,8 @@ const TidyTreeChart = (props) => {
         window.d3.select(tidyTreeInstance).selectAll('*').interrupt();
         //treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
         tidyTreeInstance.textContent = ''; // Clean up any instance
+        
+        
       }
     };
   }, [newick, vw, defaultType, sampleRoot]);
@@ -238,7 +248,7 @@ return (
           
       <div
         ref={treeContainerRef}
-        style={{ height: `${totalSequences * 75}px`}}
+        style={{ height: `${totalSequences * 75}px`, cursor:'move'}}
       >
        
       </div>
@@ -251,7 +261,8 @@ return (
  
 export default function PhylipUI({projectData}) {
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
-
+  const [mlLoading, setMlLoading]=useState(false);
+  const [njLoading, setNjLoading]=useState(false)
   useEffect(() => {
     const loadScripts = async () => {
       // Check if D3.js is already loaded
@@ -447,17 +458,30 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
           >
 
         </Select>
-       
-        <Button
+    
+
+      
+       <ButtonTooltip
+        loading={njLoading || !scriptsLoaded}
+        onClick={()=> phylipNJ({"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})}
+        buttonProps={{
+          sx:{mx:2, minWidth:'85px'}
+        }}
+       >
+        Submit
+       </ButtonTooltip> 
+      
+        {/* <Button
         variant='contained'
         sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none'}} 
+        loading={njLoading || !scriptsLoaded}
         size='small'
         disabled={phylipNJJob && !phylipNJData}
         onClick={()=> postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})
-      }>{phylipNJJob && !phylipNJData && "Loading..."}
+      }>
       {(!phylipNJJob || phylipNJData) &&
           'Submit'}
-        </Button>
+        </Button> */}
         </Stack> 
         </Stack>
         {/* </FormControl> */}
@@ -474,6 +498,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
   totalSequences={Object.keys(muscleData?.sequences)?.length} 
   defaultType={'weighted'} 
   sampleRoot={phylipNJOutgroup} 
+  setLoading={setNjLoading}
   phylipId={`nj/${projectData?.project?.phylip_nj_data_id}/`}
   /></Box>
   </Stack>}
@@ -523,13 +548,22 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
             }
             
           })}
-          name="phylip nj"
+          name="phylip ml"
           options={phylipOptions}
           onChange={handleChangeML}
           >
 
         </Select>
-        <Button
+        <ButtonTooltip
+          onClick={()=> phylipML({"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})}
+          loading={mlLoading || !scriptsLoaded}
+          buttonProps={{
+            sx:{mx:2, minWidth:'85px'}
+          }}
+        >
+          Submit
+        </ButtonTooltip>
+        {/* <Button
         variant='contained'
         sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none'}} 
         size='small'
@@ -539,7 +573,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
           {phylipMLJob && !phylipMLData && "Loading..."}
       {(!phylipMLJob || phylipMLData) &&
           'Submit'}
-        </Button>
+        </Button> */}
         </Stack>
         {/* </FormControl> */}
         {scriptsLoaded && 
@@ -549,6 +583,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
         totalSequences={Object.keys(muscleData?.sequences)?.length} 
         sampleRoot={phylipMLOutgroup}
         defaultType={'weighted'} 
+        setLoading={setMlLoading}
         phylipId={`ml/${projectData?.project?.phylip_ml_data_id}/`}
         />}
 	      {scriptsLoaded && false && <div id="MLTreeContainer" />}

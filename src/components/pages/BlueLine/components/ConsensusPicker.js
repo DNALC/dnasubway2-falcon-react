@@ -32,10 +32,11 @@ function ConsensusSelector({ projectData }){
         </Typography>
       )
     }
+    const selected=useAppSelector((state)=>selectSequenceById(state, value))
+
     function SelectOutput(){
         if (value!==''){          
             const selectedSeq = seqs?.find((seq) => seq.file_id === value);
-            const selected=useAppSelector((state)=>selectSequenceById(state, value))
 
       
             return(

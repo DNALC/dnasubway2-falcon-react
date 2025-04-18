@@ -85,6 +85,15 @@ export const apiBlueLine=api.injectEndpoints({
                 })
 
              }),
+             uploadBlast:builder.mutation({
+                query:(body)=>({
+                    url:'upload_blast_results',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+             }),
        
          
     })
@@ -102,7 +111,8 @@ export const {
     usePairSequenceMutation,
     useUndoPairMutation,
     usePhylipMLMutation,
-    usePhylipNJMutation
+    usePhylipNJMutation,
+    useUploadBlastMutation,
 
 }=apiBlueLine
 

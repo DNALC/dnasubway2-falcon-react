@@ -153,7 +153,7 @@ const ButtonTipComponent=forwardRef(function ButtonTipComponent(props, ref){
     useEffect(() => {
         const timeout = setTimeout(() => {
           setOpen(false)
-        }, 2000);
+        }, 2500);
         return () => clearTimeout(timeout);
       });
 
