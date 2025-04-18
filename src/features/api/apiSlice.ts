@@ -203,7 +203,7 @@ export const selectSequencesBySource=createSelector(
 export const selectSequenceById=createSelector(
     selectAllSequences,
     (state, id)=>id,
-    (sequences, id)=>sequences.filter(sequence=>sequence.file_id===id)
+    (sequences, id)=>sequences?.filter(sequence=>sequence.file_id===id)
 )
 
 export const selectFromProject=createSelector(
