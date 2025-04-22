@@ -16,52 +16,47 @@ import { darkBlue, medGrey, offWhite, textSecondary } from '../BlueLine/componen
 import { motion } from "framer-motion";
 //import { ArrowForward, ArrowForwardIos } from '@mui/icons-material';
 import { DescriptionSection } from './DescriptionSection';
+import { api } from 'features/api/apiSlice.ts';
+import { useGuestLoginMutation, useLogoutMutation } from 'features/api/profileSlice.ts';
+
 
 const Buttons=(props)=>{
   const {signedIn, data, setData, id, itemVariants, loading, navigate}=props
-  if (!loading){
-  if (signedIn){
-    return(
-      <Stack 
-      component={motion.div}
-      variants={itemVariants}
-      direction={'row'} sx={{flexWrap:'wrap', py:2, gap:2, justifyContent:'center'}}>
-             <Button
-            onClick={() => { postData("logout"); setData(null); }}
-            size='medium'
-            sx={{textTransform:'capitalize',background:medGrey, fontFamily:'poppins'}}
-           
-
-            >
-            Sign Out of {data?.username}
-          </Button>
+  const profileState=api.endpoints.getProfile.useQueryState().isError
+    const [guestLogin, {...guestOther}]=useGuestLoginMutation();
+  const [logout, {...logoutOther}]=useLogoutMutation();
+  
+    const yesProfileButtons=<Fragment>
+      
           <Button
           aria-describedby={id} 
           onClick={() => navigate('/create/blue')}
           size='medium'
-          sx={{textTransform:'capitalize',background:medGrey, fontFamily:'poppins'}}
+          sx={{textTransform:'capitalize',textDecoration:'underline', fontFamily:'poppins'}}
           >
-          Create New Project
-        </Button>
-        </Stack>
-  )
-  }else{
+          Create Project
+        </Button> 
+        <Button
+            onClick={logout}
+            size='medium'
+            sx={{textTransform:'capitalize',textDecoration:'underline', fontFamily:'poppins'}}
+           
 
-  
-  return(
-    <Stack 
-    component={motion.div}
-    variants={itemVariants}
-    direction={'row'} sx={{flexWrap:'wrap', py:2, gap:2, justifyContent:'center'}}>
-    <Button
-    // endIcon={<ArrowForward/>}
-    size='medium'
-    sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
-    onClick={() => navigate('/sign-in')}
+            >
+            Sign Out
+          </Button>
+    </Fragment>;
+
+    const noProfileButtons=<Fragment>  
+      <Button
+      onClick={guestLogin}
+      
+      size='medium'
+      sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
     >
-    Sign In
-    
-  </Button>
+      Continue as Guest
+      
+    </Button> 
     <Button
       
       size='medium'
@@ -72,20 +67,35 @@ const Buttons=(props)=>{
       Create Account
     
     </Button>
-    <Button
-      onClick={() => postData("guest")}
-      
-      size='medium'
-      sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
+       <Button
+    // endIcon={<ArrowForward/>}
+    size='medium'
+    sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
+    onClick={() => navigate('/sign-in')}
     >
-      Continue as Guest
-      
-    </Button>
-      </Stack>
-      
-  )}}
+    Sign In
+    
+  </Button>
+   
+  
+    </Fragment>
+  
+  
+    return(
+      <Stack 
+      component={motion.div}
+      variants={itemVariants}
+      direction={'row'} sx={{flexWrap:'wrap', py:2, gap:2, justifyContent:'center'}}>
+          {profileState ?
+        noProfileButtons:yesProfileButtons  
+        }
+        </Stack>
+  )
+ 
   
 }
+  
+
 /*function Section2(){
   return(
     <Stack 
@@ -134,6 +144,7 @@ export function Hero(){
   };
   const container=document.querySelector('main')*/
   //const open = Boolean(anchorEl);
+  const profile=api.endpoints.getProfile.useQueryState()
   const open = null;
   const id = open ? 'create-popover' : undefined;
   const visible = { opacity: 1, y: 0, transition: { duration: 1 } };
@@ -142,10 +153,10 @@ const itemVariants = {
   hidden: { opacity: 0, y: 10 },
   visible
 };
-if (!loading){
+
   return (
   
-<Stack direction={'column'}   sx={{width:'100%'}}>
+<Stack direction={'column'}   sx={{width:'100%', }}>
  <Box sx={{display:'flex', 
  
   backgroundImage:`linear-gradient(to left, ${offWhite}60, ${offWhite}60),url(${whiteSubwayMap})`,
@@ -163,6 +174,8 @@ if (!loading){
       }}
 
         >
+{!loading &&
+
 
        <Stack
         component={motion.div}
@@ -196,7 +209,7 @@ if (!loading){
 	  <Buttons signedIn={signedIn} navigate={navigate} data={data} setData={setData} id={id} itemVariants={itemVariants} loading={loading}></Buttons>
          
        </Stack>
-       
+       }
           </Stack>
         </Stack>
         </Box>
@@ -275,7 +288,7 @@ if (!loading){
             >
               <Typography variant='h5' sx={{color:darkBlue, textWrap:'pretty', fontWeight:600 }}>Integrated with the Latest Technologies</Typography>
               <Typography variant='body1' sx={{color:darkBlue, lineHeight:2}}>
-              DNA Subway incorporates many of the latest open source bioinformatics software tools into its workflows. This iteration of DNA Subway debuts a brand new support for nanopore sequence analysis in the <em>Blue Line: Determine Sequence Relationships</em> workflow.
+                DNA Subway incorporates many of the latest open source bioinformatics software tools into its workflows. This iteration of DNA Subway debuts a brand new support for nanopore sequence analysis in the <em>Blue Line: Determine Sequence Relationships</em> workflow.
               </Typography>
             </Stack>
               
@@ -296,12 +309,7 @@ if (!loading){
               <DescriptionSection></DescriptionSection>
     </Stack>
     
-  
-    
-
-  );}return(
-    <></>
-  )
+  ); 
 };
 
 

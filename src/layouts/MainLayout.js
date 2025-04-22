@@ -1,3 +1,4 @@
+import { useGetProfileQuery } from 'features/api/apiSlice.ts';
 import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 //import classNames from 'classnames';
@@ -70,6 +71,7 @@ const MainLayout = () => {
   /*const {
     config: { isFluid, navbarPosition }
   } = useAppContext();*/
+useGetProfileQuery(); 
 
   useEffect(() => {
     setTimeout(() => {
@@ -86,6 +88,7 @@ const MainLayout = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
 
   return (
 

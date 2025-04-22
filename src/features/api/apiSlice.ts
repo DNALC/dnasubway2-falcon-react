@@ -70,23 +70,37 @@ const csrf=getCookieValue('csrftoken')
 const projectAdapter=createEntityAdapter<ProjectAdapter>()
 const initialState=projectAdapter.getInitialState()
 
+
+
+const dynamicURL=()=>{
+    let url=document.createElement('a');
+    url.href=window.location.origin;
+    if (window.location.port){
+        if(url.port==='3003'){
+            url.port='8003'
+        }else{
+            url.port='8000' 
+        }
+       
+    } 
+    url.pathname='/backend'
+    console.log(url.href)
+    return(url.href)
+}
+
+
 export const api = createApi({
-    tagTypes:['Project', 'User', 'Sequences', 'Repo','UNAUTHORIZED', 'UNKNOWN'],
+    tagTypes:['Project', 'Profile', 'Sequences', 'Repo','UNAUTHORIZED', 'UNKNOWN'],
     reducerPath:'api',
     refetchOnMountOrArgChange:true,
     baseQuery:fetchBaseQuery({
         credentials:'include',
-        baseUrl:'/backend',
+	    baseUrl:dynamicURL(),
       
         prepareHeaders:(headers)=>{
-            
-       
             headers.set('Authorization', `Basic c3JvYmluc286ZG5hbGM=`)
-            
             headers.set('X-CSRFToken', csrf)
-          
-          
-          
+         
         return headers
     },
     }),
@@ -94,7 +108,8 @@ export const api = createApi({
       
   
         getProfile:builder.query({
-            query:()=>'profile'
+            query:()=>'profile',
+            providesTags:(result, error) => [{ type: 'Profile'}],
         }),
         getUserProjects:builder.query({
             query:()=>'user_projects'
@@ -102,6 +117,7 @@ export const api = createApi({
 
 
         getSequenceRepo:builder.query({
+            
             query:(id)=>({
                 url:'get_sequence_repository_datafiles',
                 params:id
@@ -207,7 +223,8 @@ export const selectSequenceById=createSelector(
 )
 
 export const selectFromProject=createSelector(
-    (id)=>api.endpoints.getProject.select()
+    (id)=>api.endpoints.getProject.select(),
+    id=>id
 )
 type GetSequencesSelectFrom=TypedUseQueryStateResult<DataFormat,any,any>
 export const selectSequences=createSelector(

@@ -6,7 +6,7 @@ import { api } from "./apiSlice.ts";
 export const apiBlueLine=api.injectEndpoints({
     
     endpoints:(builder)=>({
-    
+        
         getRefs:builder.query({
         
             query: ()=>'reference_sets'
@@ -42,14 +42,18 @@ export const apiBlueLine=api.injectEndpoints({
                     method:'POST',
                     body:body
 
-                })
+                }),
+                invalidatesTags:[{type:'Project'}]
+
             }),
             trimSequence:builder.mutation({
                 query:(body)=>({
                     url:'trim_sequence',
                     method:'POST',
                     body:body
-                })
+                }),
+                invalidatesTags:[{type:'Project'}]
+
             }),
             pairSequence:builder.mutation({
                 query:(body)=>({

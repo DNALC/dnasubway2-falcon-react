@@ -8,31 +8,7 @@ import Flex from "components/common/Flex";
 import {ReactComponent as ConsIcon} from "./Icons/icon_Consensus.svg";
 import { Accordion, AccordionDetails, AccordionSummary, ThemeProvider, Typography, Box, createTheme, Stack, SvgIcon } from "@mui/material";
 import { ArrowForwardIos } from "@mui/icons-material";
-const theme=createTheme({
-    components:{
-        MuiAccordionSummary:{
-            styleOverrides:{
-                expandIconWrapper:
-             {
-                
-                '&.Mui-expanded':{
-                transform: 'rotate(90deg)'
-            }  }
-            }
-          },
-          MuiAccordion:{
-            styleOverrides:{
-            root:{
-                '&:last-of-type':{
-                    borderBottomLeftRadius:'6px',
-                    borderBottomRightRadius:'6px'
-                }
-            }
-            }
-          }
-        }
-    
-}) 
+
 function ConsensusIcon(props){
     return(
     <SvgIcon {...props} inheritViewBox>
@@ -65,7 +41,7 @@ const ConsensusTab = ({ projectData }) => {
     //     </Card.Header>
     // );}
     return (
-       <ThemeProvider theme={theme}>
+      
        <Accordion
        disableGutters
     elevation={0}
@@ -89,8 +65,7 @@ const ConsensusTab = ({ projectData }) => {
         <ConsensusPicker projectData={projectData} />
         </AccordionDetails>
     </Accordion>
-       </ThemeProvider>
-        
+       
             
        
     );

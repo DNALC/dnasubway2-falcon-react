@@ -17,6 +17,8 @@ import MenuItem from '@mui/material/MenuItem';
 import { useNavigate } from 'react-router-dom';
 import { getData, postData } from "../FetchData";
 import { darkBlue, offWhite } from "./components/Colors.js";
+import { api, useGetProfileQuery } from "features/api/apiSlice.ts";
+import { useGuestLoginMutation, useLogoutMutation } from "features/api/profileSlice.ts";
 //const pages = ['Projects', 'About', 'Resources'];
 //const container=document.querySelector('main')
 //const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
@@ -26,8 +28,23 @@ import { darkBlue, offWhite } from "./components/Colors.js";
     'Dashboard': '/dashboard',
     'Logout': '/backend/logout',
 };*/
+function getUrl(){
+  let startURL=document.createElement('a');
+  startURL.href='https://dnasubwayv2.dnalc.org/pages/starter?pid=1228'
+  let url=document.createElement('a');
+  url.href=startURL.origin;
+  if (url.port){
+      url.port='8000'
+  } 
+  url.pathname='/backend'
+ 
+  return(url.href)
+}
+
 export default function AppBarMui(){
   const [data, setData] = useState(null);
+  const [guestLogin, {...guestOther}]=useGuestLoginMutation();
+  const [logout, {...logoutOther}]=useLogoutMutation();
   //const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,21 +54,23 @@ export default function AppBarMui(){
         //setLoading(false);
     })();
   }, []);
+  const profileState=api.endpoints.getProfile.useQueryState().isError
+ 
   const pageLinks = useMemo(() => (
-    data && "error" in data && data.error === "User not authenticated"
+    profileState
       ? {
         
-        'Continue as Guest': () => postData('guest'),
+        'Continue as Guest': guestLogin,
+        'Create Account': '/create-account',
         'Sign In': '/sign-in',
-        'Create Account': '/create-account'
       }
       : {
         
         'Dashboard': '/dashboard',
         'Create Project': '/create/blue',
-        'Sign Out': () => getData('logout'),
+        'Sign Out': logout,
       }
-    ), [data]);
+    ), [profileState, logout, guestLogin]);
     const navigate = useNavigate();
     const [anchorElNav, setAnchorElNav] = React.useState(null);
     //const [anchorElUser, setAnchorElUser] = React.useState(null);
@@ -73,7 +92,7 @@ export default function AppBarMui(){
           navigate(link);
         } else if (link) {
           link();
-          document.location.href = "/";
+          // document.location.href = "/";
 	}
         setAnchorElNav(null);
     }
@@ -111,10 +130,10 @@ export default function AppBarMui(){
           </List>
         </Box>
       );*/
-     
+     getUrl()
     return(
         <AppBar component='nav' position="sticky" sx={{backgroundColor:darkBlue, boxShadow:'none'}}>
-        <Container maxWidth="xl" sx={{}}>
+        <Container maxWidth="10000px" sx={{}}>
           <Toolbar disableGutters>
         <Box display={{xs:'none', md:'flex'}}>
             <Logo/>

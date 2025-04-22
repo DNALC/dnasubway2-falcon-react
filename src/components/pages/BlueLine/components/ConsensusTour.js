@@ -1,8 +1,9 @@
-import { IconButton } from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import { Icon } from "components/pages/Icons";
 import React from "react";
 import { useShepherd } from "react-shepherd";
 import { offset } from "@floating-ui/react";
+import { blue } from "./Colors";
 
 const tourOptions = {
     defaultStepOptions: {
@@ -256,11 +257,14 @@ tour.addSteps([
     },
 ])
 return(
+  <Tooltip title='Help'>
     <IconButton
     onClick={tour.start}
+    sx={{color:blue}}
     >
       <Icon icon='liveHelp'></Icon>
     </IconButton>
+  </Tooltip>
 )
 
 }

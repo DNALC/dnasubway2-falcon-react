@@ -7,7 +7,7 @@ import Select from 'react-select';
 
 import { useState } from 'react';
 import { Card, Form, Row, Col, Pagination } from "react-bootstrap";
-import { Chip, FormControl, Grid, Input,  InputLabel, MenuItem, Typography, Divider, IconButton, Stack, Box, Button, buttonClasses } from "@mui/material";
+import { Chip, FormControl, Grid, Input,  InputLabel, MenuItem, Typography, Divider, IconButton, Stack, Box, Button, buttonClasses, Tooltip } from "@mui/material";
 import { set } from "react-hook-form";
 import { ArrowDownward, ArrowUpward, Upcoming } from "@mui/icons-material";
 import { blue, darkBlue, medGrey } from "./Colors.js";
@@ -334,11 +334,14 @@ function ShepherdButton(props){
   
 
   return(
+    <Tooltip title='Help'>
     <IconButton
     onClick={tour.start}
+    sx={{color:blue}}
     >
       <Icon icon='liveHelp'></Icon>
     </IconButton>
+    </Tooltip>
   )
 }
 export default function TrimVisual({projectData}){

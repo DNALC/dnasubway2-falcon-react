@@ -21,11 +21,39 @@ const theme = createTheme({
         fontFamily:'poppins'
       }
   
-    }
+    },
+    components:{
+        
+      MuiAccordionSummary:{
+          styleOverrides:{
+              expandIconWrapper:
+           {
+              
+              '&.Mui-expanded':{
+              transform: 'rotate(90deg)'
+          }  }
+          }
+        },
+        MuiAccordion:{
+          styleOverrides:{
+          root:{
+              border:'none !important',
+              borderRadius:'6px',
+              '&::before':{
+                backgroundColor:'transparent'
+
+              }
+              
+            
+          }
+          
+          }
+        }
+      }
   }) 
 const Edit = ({ projectData }) => {
     return (
-           <Stack py={2}>
+           <Stack py={2} gap={1}>
        
           <ThemeProvider theme={theme}>
      

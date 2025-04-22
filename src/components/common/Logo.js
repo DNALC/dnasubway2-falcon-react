@@ -70,6 +70,6 @@ Logo.propTypes = {
   textClass: PropTypes.string
 };
 
-Logo.defaultProps = { at: 'auth', width: 80 };
+// Logo.defaultProps = { at: 'auth', width: 80 };
 
 export default Logo;

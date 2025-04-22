@@ -1,6 +1,6 @@
 import React, { useCallback, useState, useRef, createRef, useMemo, useEffect } from "react";
 import {Composite, CompositeItem, useCompositeStore, CompositeProvider, CompositeGroup, useStoreState} from "@ariakit/react"
-import { Box, Button, createTheme, CssBaseline, IconButton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ThemeProvider, Typography } from "@mui/material";
+import { Box, Button, createTheme, CssBaseline, IconButton, Skeleton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ThemeProvider, Typography } from "@mui/material";
 import { Tab } from "react-bootstrap";
 import { blue, darkBlue } from "./Colors";
 import ABIViewer from "./ABIViewer";
@@ -8,7 +8,7 @@ import { postData } from "../../FetchData";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import { Icon } from "components/pages/Icons";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import { selectProjectId, sequences } from "features/api/apiSlice.ts";
+import { api, selectProjectId, sequences } from "features/api/apiSlice.ts";
 import { useTrimSequenceMutation, useUndoTrimMutation } from "features/api/blueSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
@@ -310,6 +310,7 @@ export default function ConsensusComposite(props){
 const dispatch=useAppDispatch();
  const [undoTrim, {...undoOther}]=useUndoTrimMutation();
     const [trimSequence, {...trimOther}]=useTrimSequenceMutation();
+const projectState=api.endpoints.getProject.useQueryState();
 
   if (!selectedSeq) {
     return "";
@@ -320,9 +321,9 @@ const dispatch=useAppDispatch();
     let resp
     try{
       resp=await undoTrim({"pid": pid, "file_id": selectedSeq?.file_id})
-      dispatch(showSnackbar('Original sequence restored.', 'success'))
+      
     }catch(err){
-      dispatch(showSnackbar(resp.data.message, 'error'))
+      dispatch(showSnackbar(`Failed: ${resp.data.message}`, 'error'))
     }
   }
   const handleSaveTrim=async()=>{
@@ -334,10 +335,10 @@ const dispatch=useAppDispatch();
         left_trim: leftTrim,
         right_trim: rightTrim
       })
-      dispatch(showSnackbar(resp.data.message, 'success'))
+     
   
     }catch(err){
-      dispatch(showSnackbar(`Failed:${err}`, 'error'))
+      dispatch(showSnackbar(`Failed:${resp.data.message}`, 'error'))
       console.error('Failed', err)
     }
   }   
@@ -419,7 +420,7 @@ const dispatch=useAppDispatch();
         <Box my={2}> 
        
             <CompositeProvider>
-            <Stack direction={'row'} className='cons-tour-trimmer'>
+            <Stack direction={'row'} className='cons-tour-trimmer' sx={{}}>
 
                 <ThemeProvider theme={theme}>
             <TableContainer sx={{maxWidth:'20%', minWidth:'120px', paddingRight:1}}>
@@ -448,13 +449,18 @@ const dispatch=useAppDispatch();
                 <TableHead>  
                 
                     <TableRow className='consensus' sx={{fontFamily:'"Courier", monospace'}}> 
-                      {forwardCells} 
+                      {projectState.status==='pending'?<TableCell colSpan={forwardArray?.length}><Skeleton></Skeleton></TableCell>:forwardCells }
+                      
                     </TableRow>
                     <TableRow className='consensus'>
-                      {reverseCells}
+                    {projectState.status==='pending'?<TableCell colSpan={reverseArray?.length}><Skeleton></Skeleton></TableCell>:reverseCells }
+
+                     
                     </TableRow>
                     <TableRow style={{overflowX: "auto"}} className='consensus cons-tour-item'>
-                      {consensusCells}
+                    {projectState.status==='pending'?<TableCell sx={{height:'50px'}} colSpan={consensusArray?.length}><Skeleton></Skeleton></TableCell>:consensusCells }
+                      
+                      
                     </TableRow>
                 </TableHead> 
                
@@ -469,7 +475,7 @@ const dispatch=useAppDispatch();
            
              
             </Stack>
-            <Stack direction={{xs:'column-reverse', sm:'row',md:'row', lg:'row', xl:'row'}} sx={{flex:'auto',flexWrap:'wrap',justifyContent:'space-between'}}>
+            <Stack direction={{xs:'column-reverse', sm:'column-reverse',md:'row', lg:'row', xl:'row'}} sx={{flex:'auto',flexWrap:'wrap',justifyContent:'space-between'}}>
             <StatsSection></StatsSection>
            
             <Stack>
@@ -513,7 +519,7 @@ const dispatch=useAppDispatch();
                     buttonProps={{
                       className:"cons-tour-revert",
                       size:'small',
-                      sx:{fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'0 1 130px', minWidth:'130px',},
+                      sx:{fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'0 1 130px', minWidth:'130px',color:((selectedSeq?.trim_start == 0) && (selectedSeq?.trim_end == 0))?'grey':''},
                       variant:'text',
                       loadingIndicator:'Loading...'
                       
@@ -540,7 +546,7 @@ const dispatch=useAppDispatch();
                       className:"cons-tour-save",
                       size:'small',
                       sx:{fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'0 1 130px'},
-                      loadingIndicator:'Loading...'
+                      
                       
                     }}
                     >

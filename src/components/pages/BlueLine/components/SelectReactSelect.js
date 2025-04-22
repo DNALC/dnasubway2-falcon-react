@@ -251,22 +251,25 @@ const typeOptions = allTypes.map(item => ({ value: item, label: item }));
          resp?.results?.data?.sequences_added ?
           dispatch(showSnackbar(`Reference and/or sample data successfully added.`, 'success'))
           :
-          dispatch(showSnackbar(`These files already exist in your project`, 'error'))
+          dispatch(showSnackbar(`These files have already been added to your project.`, 'error'))
 
          
         
         }catch(err){
-          dispatch(showSnackbar(`Failed:${err}`, 'error'))
+          dispatch(showSnackbar(`Failed:${resp?.data?.message}`, 'error'))
           console.error('Failed', err)
         }
       }
     if (selectedRefs.length > 0 || selectedSamples.length > 0) {
         // resp = await postData("upload_reference_sets", {pid: pid, reference_id: selectedRefs, sample_id: selectedSamples});
       try{
-        await uploadReferenceSet({pid: pid, reference_id: selectedRefs, sample_id: selectedSamples}).unwrap()
+        resp=await uploadReferenceSet({pid: pid, reference_id: selectedRefs, sample_id: selectedSamples}).unwrap()
+        !resp?.status ?
         dispatch(showSnackbar(`Reference and/or sample data successfully added.`, 'success'))
+        :
+        dispatch(showSnackbar(`These files already exist in your project.`, 'success'))
       }catch(err){
-        dispatch(showSnackbar(`Failed:${err}`, 'error'))
+        dispatch(showSnackbar(`Failed:${resp?.data?.message}`, 'error'))
         console.error('Failed', err)
       }
       

@@ -92,7 +92,7 @@ function RecentMain(props){
     const largeUp=useMediaQuery((theme)=>theme.breakpoints.up('xl'));
     const filledArray=createRepeatedArray(5, type);
     const minLength=smallDown?3:largeUp?5:4;
-    const recentProjects=user.projects.slice(0,5).map((item)=>{
+    const recentProjects=user?.projects?.slice(0,5).map((item)=>{
         const href=`../pages/starter${item.id ? "?pid=" + item.id : ""}`
         const labels={
                         "PHY": 'Blue',

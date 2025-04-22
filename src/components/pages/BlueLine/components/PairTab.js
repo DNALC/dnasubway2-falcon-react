@@ -13,36 +13,6 @@ import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { usePairSequenceMutation } from "features/api/blueSlice.ts";
 import { selectProjectId } from "features/api/apiSlice.ts";
 
-const theme=createTheme({
-  palette:{
-    primary:{
-      main:blue
-    }
-  },
-  typography:{
-    fontFamily:'poppins',
-    textTranform:'none',
-
-    button:{
-      textTransform:'none',
-      fontFamily:'poppins'
-    }
-
-  },
-    components:{
-        MuiAccordionSummary:{
-            styleOverrides:{
-                expandIconWrapper:
-             {
-                
-                '&.Mui-expanded':{
-                transform: 'rotate(90deg)'
-            }  }
-            }
-          }
-        }
-    
-})
 function PairIcon(props){
     return(
     <SvgIcon {...props} inheritViewBox>
@@ -139,18 +109,18 @@ const PairTab = ({projectData}) => {
 const nonePaired=data.length === allData.length 
 const allPaired=data.length <= 0
     return (
-       <ThemeProvider theme={theme}>
+    
             <Accordion
             disableGutters
             elevation={0}
-            sx={{padding:1,  borderBottom: `1px solid lightgray`}}
+            sx={{py:1,px:0,}}
     >
         <AccordionSummary
-        
+        sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}
         aria-controls="trim-panel-content"
         id='trim-panel-header'
         expandIcon={<ArrowForwardIos/>}
-      
+
         >
         <Stack  direction={'row'} justifyContent={'space-between'} alignItems={'center'}>
          
@@ -159,11 +129,15 @@ const allPaired=data.length <= 0
          {/* <ArrowForwardIos style={{transform: transform}}/> */}
      </Stack>
         </AccordionSummary>
-        <AccordionDetails>
-          <Box>
-          <Box className=' mx-0 align-content-start' textAlign={'start'}>
+        <AccordionDetails sx={{px:0}}>
+          
+          <Stack direction={'row'} flexWrap={'wrap'} sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}, justifyContent:'space-between'}}>
+          <Box  className=' mx-0 align-content-start' textAlign={'start'}>
+
+         
           <Typography textAlign={'start'} fontWeight={600}>Auto Pair</Typography>
-            <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the 'auto pair' button to automatically pair all unpaired sequences</Typography>
+            <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the 'auto pair' button to automatically pair all unpaired sequences.</Typography>
+            </Box>
             <Box mb={2} mt={1}>
               <ButtonTooltip
               enableConditions
@@ -179,52 +153,27 @@ const allPaired=data.length <= 0
               {allPaired ? 'All Pairs Complete': nonePaired? 'Auto Pair All':'Auto Pair Unpaired'}
 
               </ButtonTooltip>
-            {/* <Button 
-              startIcon={allPaired?<Check/>:<AutoAwesome/>}
-              disabled={allPaired}
-              type='button'
-              style={{fontFamily:'poppins', textTransform:'none',borderRadius:4, boxShadow:'none', color:allPaired ?blue :'white'}}
-              variant={'contained'}
-              onClick={autoPair}
-                >
-                  {allPaired ? 'All Pairing Completed': nonePaired? 'Auto Pair All':'Auto Pair Unpaired'}
-            </Button> */}
+        
             </Box>
-          </Box>
-	    {/* {data.length > 0 && 
-      <Row className='px-0 align-items-center justify-content-center text-center' >
-                <Col>
-                    <Button
-                       style={{borderRadius:8}}
-                       onClick={autoPair}
-                       className="py-2 mb-2 align-content-center bg-primary text-base " 
-                           type='button'
-                        
-                           variant="contained"
-                    >
-                        <p className="py-0 my-0 px-3">{somePaired ? 'Auto Pair All' : 'Auto Pair Unpaired'}</p>
-                    </Button>
-                </Col>
-                
-            </Row>}
-	  */}
+          </Stack>
+
        <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
-      
+      <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
        <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Pair</Typography>
-             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>Create pairs by selecting two sequences to pair</Typography>
+             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>Create pairs by selecting two sequences to pair.</Typography>
       
               </Stack>
               
-               </Box> 
-           
-         
+              
+        
+        
             {/* <PairsFinalMRT projectData={projectData}></PairsFinalMRT> */}
-<PairMRT projectData={projectData} titleRefs={titleRefs}></PairMRT> 
-
+          <PairMRT projectData={projectData} titleRefs={titleRefs}></PairMRT> 
+          </Box> 
         </AccordionDetails>
         </Accordion>
-       </ThemeProvider>
+
     
         
     );

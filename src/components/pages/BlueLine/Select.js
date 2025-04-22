@@ -7,7 +7,7 @@ import SelectSampleSet from './components/SelectSampleSet';
 
 
 import NanoSelect from './nanopore/NanoSelect';
-import { Stack } from '@mui/material';
+import { Divider, Stack } from '@mui/material';
 import ViewTransition from './components/ViewTransition';
 import { ProjectDataContext } from './Starter';
 import { ViewSeqsDataGrid } from './sanger/select/ViewSeqsDataGrid';
@@ -33,9 +33,14 @@ const Select = () => {
       <Stack gap={2} py={2}>
 
               
-              
+              <Card style={{boxShadow:'none' }}>
+
+            
                 <ImportFiles projectData={projectData}></ImportFiles>
+                <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
+
                 <SelectSampleSet projectData={projectData} type={type}></SelectSampleSet>
+                     </Card>
                     <ViewSeqsDataGrid></ViewSeqsDataGrid>
                     {/* <ViewTransition projectData={projectData}></ViewTransition> */}
             

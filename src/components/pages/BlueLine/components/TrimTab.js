@@ -15,48 +15,6 @@ import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { ProjectDataContext } from "../Starter";
 
 
-const theme=createTheme({
-    palette:{
-            primary:{
-              main:blue
-            }
-          },
-          typography:{
-            fontFamily:'poppins',
-            textTranform:'none',
-    
-            button:{
-              textTransform:'none',
-              fontFamily:'poppins'
-            }
-        
-          },
-          components:{
-        
-        MuiAccordionSummary:{
-            styleOverrides:{
-                expandIconWrapper:
-             {
-                
-                '&.Mui-expanded':{
-                transform: 'rotate(90deg)'
-            }  }
-            }
-          },
-          MuiAccordion:{
-            styleOverrides:{
-            root:{
-                '&:first-of-type':{
-                    borderTopLeftRadius:'6px',
-                    borderTopRightRadius:'6px'
-                },
-              
-            }
-            }
-          }
-        }
-    
-})
 function TrimIcon(props){
     return(
     <SvgIcon {...props} inheritViewBox>
@@ -119,18 +77,17 @@ const TrimTab = () => {
 
     return (
        
-<ThemeProvider theme={theme}>
+
     <Accordion
     elevation={0}
     disableGutters={true}
-    sx={{padding:1,
-        borderTopRightRadius:'8px',
-        borderTopLeftRadius:'8px',
-        borderBottom:`1px solid lightgray`
+    sx={{py:1,
+        px:0,
+      
     }}
     >
         <AccordionSummary
-        
+        sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}
         aria-controls="trim-panel-content"
         id='trim-panel-header'
         expandIcon={<ArrowForwardIos/>}
@@ -143,10 +100,13 @@ const TrimTab = () => {
          {/* <ArrowForwardIos style={{transform: transform}}/> */}
      </Stack>
         </AccordionSummary>
-        <AccordionDetails>
+        <AccordionDetails sx={{px:0}}>
                <Box className=' mx-0 align-content-start' textAlign={'start'}>
+        <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
+
+       
         <Typography textAlign={'start'} fontWeight={600}>Auto Trim</Typography>
-            <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the "auto trim" button to automatically trim all untrimmed sequences</Typography>
+            <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the "auto trim" button to automatically trim all untrimmed sequences.</Typography>
     
               <Box mb={2} mt={1}>
                 <ButtonTooltip
@@ -176,8 +136,12 @@ const TrimTab = () => {
                     >
                         {noneTrimmed ? 'Auto Trim All' : allTrimmed?'All Trimming Completed':'Auto Trim Untrimmed'}
                     </Button> */}
+                </Box> 
                 </Box>
                 <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
+                <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
+
+                
             <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Trim</Typography>
              <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>To begin manually trimming, select a sequence below.</Typography>
@@ -185,11 +149,12 @@ const TrimTab = () => {
                 <SequencePicker projectData={projectData}></SequencePicker>
                 
             </Stack>
+            </Box>
         
         </Box>
         </AccordionDetails>
     </Accordion>
-       </ThemeProvider>
+      
     );
 };
 
