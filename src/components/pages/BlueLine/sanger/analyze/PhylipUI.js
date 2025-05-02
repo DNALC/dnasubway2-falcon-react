@@ -1,25 +1,37 @@
-import { Box, Button, Menu, MenuItem, Stack } from "@mui/material";
+import { Box, Button, Menu, MenuItem, Stack, styled, SvgIcon, ToggleButton, Tooltip } from "@mui/material";
 //import { Alert, FormControl, FormHelperText, InputLabel, Typography } from "@mui/material";
 import React, { useRef, useEffect, useState } from "react";
 //import { useLayoutEffect } from "react";
 //import { phylotree } from 'phylotree';
-import { blue } from "../../components/Colors";
+import { blue, darkBlue, offWhite } from "../../components/Colors";
 import { postData } from "components/pages/FetchData.js";
 import "../../../../../../node_modules/phylotree/dist/phylotree.css";
 import Select from 'react-select';
 import SelectLabel from "../../components/SelectLabel";
-import { OpenInNew, SaveAlt } from "@mui/icons-material";
+import { OpenInNew, SaveAlt, ZoomIn } from "@mui/icons-material";
 //import { InfoOutlined } from "@mui/icons-material";
 import InfoAlert from "../../components/InfoAlert";
 import { usePhylipMLMutation, usePhylipNJMutation } from "features/api/blueSlice.ts";
 import { Link as RouterLink } from "react-router-dom";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import {ReactComponent as DragIcon} from '../../components/Icons/drag-pan.svg';
 import { useAppDispatch } from "app/hooks.ts";
+import { selection, zoom, zoomIdentity } from "d3";
+import { Icon } from "components/pages/Icons";
+
+const CustomToggle=styled(ToggleButton)(({theme})=>({
+  color:blue,
+  border:`solid 1px ${blue}`,
+  '&.Mui-selected, &.Mui-selected:hover':{
+    backgroundColor:blue,
+    color:offWhite
+  }
+}))
 
 const TidyTreeChart = (props) => {
   const { newick, totalSequences, defaultType, sampleRoot, phylipId, setLoading}=props;
   const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
-
+  const [zoomState, setZoomState]=useState(false);
   // Update vw when window is resized
   useEffect(() => {
     const handleResize = () => {
@@ -47,18 +59,30 @@ const TidyTreeChart = (props) => {
       return nodeData.children.every(getRootNode);
     }
   }*/
+
   useEffect(() => {
     let tidyTreeInstance = null;
     let tree=null
    
     if (window.TidyTree && treeContainerRef.current) {
+      
+      
        setLoading(true)
+       window.d3.select(treeContainerRef.current).selectAll('*');
+       {!zoomState &&
+        window.d3.selectAll('.phylip-tree > svg').call(window.d3.zoom().filter(()=>zoomState))
+      } 
       try {
         if (newick) {
-          window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8, });
+          // window.d3.select(treeContainerRef.current).selectAll('*').remove();
+          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8,animation:0 });
+          console.log(tree)
           tidyTreeInstance = treeContainerRef.current;
-         
+          {!zoomState &&
+            window.d3.selectAll('.phylip-tree > svg').call(window.d3.zoom().filter(()=>zoomState))
+          }
+          
+          
           if (sampleRoot) {
               //const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
               /*console.log("NodeGUIDs");
@@ -79,13 +103,14 @@ const TidyTreeChart = (props) => {
     return () => {
       if (tidyTreeInstance) {
         window.d3.select(tidyTreeInstance).selectAll('*').interrupt();
+       
         //treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
         tidyTreeInstance.textContent = ''; // Clean up any instance
         
         
       }
     };
-  }, [newick, vw, defaultType, sampleRoot]);
+  }, [newick, vw, defaultType, sampleRoot, zoomState]);
 
   const downloadSVG = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
@@ -114,7 +139,6 @@ const TidyTreeChart = (props) => {
     // Get the bounding box of the SVG
     const width = svgElement.clientWidth || svgElement.getBoundingClientRect().width;
     const height = svgElement.clientHeight || svgElement.getBoundingClientRect().height;
-
     if (!width || !height) {
       console.error("SVG element must have defined dimensions (width/height)!");
       return;
@@ -203,8 +227,24 @@ return (
       <Stack direction={'column'} justifyContent={'space-between'}>
         <SelectLabel>Current outgroup: {sampleRoot}</SelectLabel>
         <Stack direction={'row'} gap={2} sx={{justifyContent:'end'}}>
+          <Box>
+
+          <Tooltip title='Enable/Disable tree drag, zoom, and pan'>
+        <CustomToggle
+        value='zoom'
+        size='small'
+        selected={zoomState}
+        onChange={()=>setZoomState((prevZoom)=>!prevZoom)}
+     
+        >
+          <SvgIcon  component={DragIcon} inheritViewBox>
+            
+          </SvgIcon>
+          
+        </CustomToggle>
+        </Tooltip>
+        </Box>
         
-        <div>
         <Button
         id='download-button'
         variant='outlined'
@@ -230,7 +270,10 @@ return (
           <MenuItem onClick={downloadPNG}>PNG</MenuItem>
           <MenuItem onClick={downloadNewick}>Newick</MenuItem>
         </Menu>
-        </div>
+        
+       
+
+      
         <Button
         size="small"
         variant='outlined'
@@ -242,13 +285,14 @@ return (
         >
             Open TidyTree
           </Button>
-          
+           
         </Stack>
       </Stack>
           
       <div
         ref={treeContainerRef}
-        style={{ height: `${totalSequences * 75}px`, cursor:'move'}}
+        className="phylip-tree"
+        style={{ height: `${totalSequences * 75}px`, cursor:zoomState?'move':'default'}}
       >
        
       </div>
@@ -262,7 +306,8 @@ return (
 export default function PhylipUI({projectData}) {
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
   const [mlLoading, setMlLoading]=useState(false);
-  const [njLoading, setNjLoading]=useState(false)
+  const [njLoading, setNjLoading]=useState(false);
+  
   useEffect(() => {
     const loadScripts = async () => {
       // Check if D3.js is already loaded
@@ -371,8 +416,15 @@ export default function PhylipUI({projectData}) {
       setSequenceNameML(selected.value)
       // postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": value})
   };
+ 
  const [phylipNJ, {...NJother}]=usePhylipNJMutation();
  const [phylipML, {...MLother}]=usePhylipMLMutation();
+
+
+
+ 
+
+
   return(
 <Stack>
   <InfoAlert>
@@ -500,6 +552,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
   sampleRoot={phylipNJOutgroup} 
   setLoading={setNjLoading}
   phylipId={`nj/${projectData?.project?.phylip_nj_data_id}/`}
+  
   /></Box>
   </Stack>}
 	{scriptsLoaded &&  false && <div id="NJTreeContainer" />}

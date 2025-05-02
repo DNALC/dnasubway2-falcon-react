@@ -36,10 +36,10 @@ interface ProjectAdapter{
     data: Original
 }
 const emptyProject: ProjectAdapter[]=[]
-interface DataFormat{
+export interface DataFormat{
     id:unknown
     sequences:[]
-    nanopore_sequences:[]
+    nanopore:[]
     user:{
         uid:unknown
         username:unknown
@@ -58,9 +58,11 @@ interface DataFormat{
         phylipNjJob:boolean
         phylipNjData:unknown
         phylipNjOutgroup:string
+        phylipNjId:unknown
         phylipMlJob:boolean
         phylipMlData:unknown
         phylipMlOutgroup:string
+        phylipMlId:unknown
     }
     project:Project
 }
@@ -131,7 +133,7 @@ export const api = createApi({
                     }
             }
         }),
-          getProject:builder.query<Original, void>({
+          getProject:builder.query<DataFormat, void>({
             query: ()=>'project_info'+window.location.search,
             providesTags: (result, error) => result ?[{ type: 'Project', id:result?.id}]: error?.status===401 ?['UNAUTHORIZED']:['UNKNOWN'],
             transformResponse: (response:Original, meta, arg)=>{
@@ -207,12 +209,15 @@ export const selectAllSequences=createSelector(
     selectProjectResult,
     projectResult=>projectResult?.data?.sequences
 )
-
+export const selectNano=createSelector(
+    selectProjectResult,
+    projectResult=>projectResult?.data?.nanopore
+)
 //select all sequences with a certain source 
 export const selectSequencesBySource=createSelector(
     selectAllSequences,
     (state, source)=>source,
-    (sequences, source)=>sequences.filter(sequence=>sequence.source===source)
+    (sequences, source)=>sequences.filter(sequence=>sequence.source===source)||[]
 )
 
 //select sequence by id 
@@ -243,10 +248,10 @@ export const selectProjectInfo=createSelector(
 )
 
 
-export const sequences=()=>api.endpoints.getProject.useQueryState()?.data?.sequences
-export const selectUserId=()=>api.endpoints.getProfile.useQueryState()?.data?.id
-export const selectProjectId=()=>api.endpoints.getProject.useQueryState()?.data?.id
-export const selectSequencingType=()=>api.endpoints.getProject.useQueryState()?.data?.projectInfo.sequencingType
+export const sequences=()=>api.endpoints.getProject.useQueryState()?.data?.sequences ||[]
+export const selectUserId=()=>api.endpoints.getProfile.useQueryState()?.data?.id ||''
+export const selectProjectId=()=>api.endpoints.getProject.useQueryState()?.data?.id ||''
+export const selectSequencingType=()=>api.endpoints.getProject.useQueryState()?.data?.projectInfo.sequencingType ||''
 
 export const ProjectSeqs=()=>useGetProjectQuery(undefined,{
     selectFromResult:result=>({

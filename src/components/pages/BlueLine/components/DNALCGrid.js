@@ -15,7 +15,7 @@ import {
   useGridSelector,
   selectedGridRowsSelector,
 } from '@mui/x-data-grid-pro';
-import { getAzentaData, getAzentaFiles, postData, getData } from "../../FetchData";
+import { getAzentaData, getAzentaFiles, getData } from "../../FetchData";
 import {
   Box,
   Button,
@@ -32,7 +32,9 @@ import {
 } from "@mui/material";
 import { ArrowBackIos, WarningAmber } from "@mui/icons-material";
 import { blue } from "./Colors.js";
-import { ProjectDataContext } from "../Starter";
+
+import { useImportDNALCMutation } from "features/api/blueSlice.ts";
+import { selectProjectId } from "features/api/apiSlice.ts";
 
 const columns=[
     {field:'number', headerName:'Tracking #', minWidth:'130', cellClassName:'link-format'},
@@ -68,7 +70,7 @@ function DetailPage(props) {
   const [checked, setChecked] = React.useState();
 
   
-  const {pid}=useContext(ProjectDataContext)
+  
 
   if (!rowParams || !files) {
     return (
@@ -222,24 +224,25 @@ export default function DNALCGrid(props) {
       apiRef.current.setRowSelectionModel([]);
       setSelectedFiles([]);
     };
-    
-    const {pid}=useContext(ProjectDataContext)
+    const [importDNALC, {...dnalcOther}]=useImportDNALCMutation();
+    const pid=selectProjectId();
     const handleRowClick= (params) => {
         setRowParams(params.row)
     }
     const addToProject = () => {
       
       if (anySelected) {
-        postData("dnalc_import", {"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid});
+        importDNALC({"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid})
       }else{
-        postData("dnalc_import", {"o": rowParams.id.toString(), "f": Object.keys(files), "pid": pid});
+        importDNALC({"o": rowParams.id.toString(), "f": Object.keys(files), "pid": pid})
       }
     }
     const addHighQuality=()=>{
      const filteredObj=Object.fromEntries(
       Object.entries(fileQuality).filter(([key, value])=>value==false)
      );
-     postData("dnalc_import", {"o": rowParams.id.toString(), "f": Object.keys(filteredObj), "pid": pid});
+
+     importDNALC({"o": rowParams.id.toString(), "f": Object.keys(filteredObj), "pid": pid});
      
     
     }

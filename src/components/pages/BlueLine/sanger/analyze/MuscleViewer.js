@@ -9,8 +9,11 @@ import ContentCutIcon from '@mui/icons-material/ContentCut';
 import { blue } from "../../components/Colors";
 import { postData } from "components/pages/FetchData.js";
 //import { TableChart, TableChartOutlined, Undo } from '@mui/icons-material';
-import { ZoomIn, ZoomOut } from '@mui/icons-material';
+import { Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
 import { Icon } from 'components/pages/Icons';
+import { useTrimMuscleMutation, useUndoMuscleTrimMutation } from 'features/api/blueSlice.ts';
+import { useAppDispatch } from 'app/hooks.ts';
+import { showSnackbar } from 'features/api/snackbarActions';
 
 function DNAIcon(props) {
   return (
@@ -100,9 +103,11 @@ export default function MuscleViewer({ projectData }) {
     setBarWidth(12);
     setRemoveBg(true);
   };
-
+  const dispatch=useAppDispatch();
+  const [trimMuscleSave, {...trimOther}]=useTrimMuscleMutation();
+  const [undoTrim, {...undoOther}]=useUndoMuscleTrimMutation();
   const sequenceData = data?.sequences;
-  const trimMuscle = () => {
+  const trimMuscle = async() => {
     let firstIndex = -1;
     let lastIndex = -1;
     const keys = Object.keys(sequenceData);
@@ -124,10 +129,24 @@ export default function MuscleViewer({ projectData }) {
       setTrimStart(-1);
       setTrimEnd(-1);
     }
+    let resp
     if (firstIndex > 0 || lastIndex > 0) {
-      postData("trim_muscle_alignment", {left_trim: firstIndex, right_trim: length - lastIndex - 1, muscle_data_id: data.id});
+      try{
+      resp=await trimMuscleSave({left_trim: firstIndex, right_trim: length - lastIndex - 1, muscle_data_id: data.id});
+      dispatch(showSnackbar('MUSCLE successfully trimmed.'))
+    }catch(err){
+      dispatch(showSnackbar('Failed: An error occured.', 'error'))
+     
+    }
     } else {
-      postData("undo_muscle_trim", {muscle_data_id: data.id});
+      try{
+        resp= await undoTrim({muscle_data_id: data.id});
+        dispatch(showSnackbar('MUSCLE trim has been undone.'))
+     
+      }catch(err){
+      dispatch(showSnackbar('Failed: An error occured.', 'error'))
+
+      }
     }
   };
 
@@ -295,7 +314,7 @@ export default function MuscleViewer({ projectData }) {
       size='small'
      aria-label="Trim Sequence"
      sx={{boxShadow:'none'}}
-     startIcon={<ContentCutIcon/>}
+     startIcon={trimStart === -1 && trimEnd === -1 ? <ContentCutIcon/>: <Undo/>}
     >
       {trimStart === -1 && trimEnd === -1 ? 'Auto Trim' : 'Undo Trim'}
      

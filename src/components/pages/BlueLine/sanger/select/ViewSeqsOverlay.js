@@ -7,6 +7,7 @@ import { ProjectDataContext } from "../../Starter";
 import ABIViewer from "../../components/ABIViewer";
 import { blue } from "../../components/Colors";
 import { Icon } from "components/pages/Icons";
+import { sequences } from "features/api/apiSlice.ts";
 
 
 export function ViewSeqsOverlay(props){
@@ -52,9 +53,9 @@ const StyledToggleButtonGroup=styled(ToggleButtonGroup)(({theme})=>({
 
 )
 function OverlayContent(props){
-    const {projectData}=useContext(ProjectDataContext)
+    const seqs=sequences();
     const {selectedId}=props
-    const selectedData = selectedId ? projectData?.project?.sequences?.find((itm) => itm.file_id === selectedId):projectData?.project?.sequences[0]
+    const selectedData = selectedId ? seqs?.find((itm) => itm.file_id === selectedId):seqs[0]
     const newArray=selectedData ? Array.from(selectedData?.sequence): [];
     const hasTrace=selectedData?.trace_file_path ? true : false
     const [viewAbi, setViewAbi]=useState(false) 

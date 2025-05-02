@@ -22,12 +22,15 @@ import { Close } from '@mui/icons-material';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from 'app/hooks.ts';
 import { useSelector } from 'react-redux';
-import { api, selectAllProjects, selectSequencesBySource, useGetProjectQuery } from 'features/api/apiSlice.ts';
+import { api, selectAllProjects, selectProjectId, selectSequencesBySource, sequences, useGetProjectQuery } from 'features/api/apiSlice.ts';
 import { InfoDrawer } from 'components/pages/InfoDrawer.js';
 import BlastInfo from './BlastInfo.js';
 import { useUploadBlastMutation } from 'features/api/blueSlice.ts';
 import { showSnackbar } from 'features/api/snackbarActions.js';
 import { ButtonTooltip } from 'components/pages/ButtonTooltip.js';
+import { googleApi, useGetSearchQuery } from 'features/api/externalSlice.ts';
+
+
 
 function limitIntroText(text) {
   const maxLength = 128;
@@ -39,7 +42,7 @@ function limitIntroText(text) {
 }
 
 
-const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
+const BlastData = ({ currentId, handleParentModalClose }) => {
   const { data, isError, isLoading } =useGetProjectQuery();
   
 
@@ -49,12 +52,18 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
   const [searchData, setSearchData] = useState(null); // For Google search images
   const blastSeqs=useAppSelector((state)=>selectSequencesBySource(state, 'hit'))
   const dispatch=useAppDispatch();
+  const seqs=sequences()
   const [uploadBlast, {...blastOther}]=useUploadBlastMutation();
+  const [trigger, {queryData}]=googleApi.endpoints.getSearch.useLazyQuery();
   const existingAccessions=blastSeqs?.map((seq)=>seq?.name?.split("|"));
-  console.log(blastSeqs?.map((seq)=>seq?.name?.split("|")))
+  // console.log(blastSeqs?.map((seq)=>seq?.name?.split("|")))
+  const pid=selectProjectId()
   const handleOpen = (blastDescription) => {
-    
+    console.log(blastDescription)
+
     const wikiSearchTerm = parseTerm(blastDescription);
+    const query=encodeURIComponent(wikiSearchTerm)
+    trigger(query)
     if (wikiSearchTerm) {
       
       fetchWikipediaIntro(wikiSearchTerm);
@@ -150,6 +159,9 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
   }
   function fetchGoogleImages(searchQuery) {
     // Fetch the data from your API (adjust the URL as needed)
+    const query=encodeURIComponent(searchQuery)
+    
+   
     fetch(`https://www.googleapis.com/customsearch/v1?q=${encodeURIComponent(searchQuery)}&key=AIzaSyAPBaSI8KMJog1cue5RJlk6__VuuA3n2EU&cx=018435877264904384749:ir52msyfye4&searchType=image&num=10&safe=high`)
       .then((response) => response.json())
       .then((data) => {
@@ -194,7 +206,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
 
     //should be memoized or stable
   const ref=useRef(null)
-    const blastResults = projectData?.project?.sequences?.find((seq) => seq.file_id === currentId)?.blast_results || [];
+    const blastResults = seqs?.find((seq) => seq.file_id === currentId)?.blast_results || [];
  
     const columns = useMemo(
         () => [
@@ -353,7 +365,7 @@ const BlastData = ({ projectData, currentId, handleParentModalClose }) => {
       const selectedIds = selectedRows.map(row => row.original.id);
       let resp
       try{
-        resp = await uploadBlast({pid: projectData.project.id, blast_result_ids: selectedIds});
+        resp = await uploadBlast({pid: pid, blast_result_ids: selectedIds});
         dispatch(showSnackbar(resp?.data?.message,'success'))
       }catch(err){
         dispatch(showSnackbar(`Failed:${err}`,'error'))

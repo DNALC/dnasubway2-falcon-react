@@ -1,10 +1,10 @@
-import { Button, IconButton, Menu, Tooltip } from "@mui/material";
+import { Button, IconButton, ListItemIcon, Menu, MenuItem, Tooltip, Typography } from "@mui/material";
 import React, { Children, useState } from "react";
 import { Icon } from "../Icons";
 import { MoreVert } from "@mui/icons-material";
 
 export function CustomGridMenu(props){
-    const {children,items, ...other}=props
+    const {children, items, ...other}=props
 const [anchorEl, setAnchorEl]=useState(null);
 const open=Boolean(anchorEl);
 const handleClick=(event)=>{
@@ -13,10 +13,15 @@ const handleClick=(event)=>{
 const handleClose=()=>{
     setAnchorEl(null)
 };
+const handleItemClick=(onClick)=>{
+    onClick();
+    handleClose();
+}
 return(
     <span>
+       
         <Tooltip
-        title='View Menu'
+        title='Options'
         >
 
         
@@ -34,17 +39,27 @@ return(
         onClose={handleClose}
         aria-label="grid-menu"
         >
-            {items.map((item)=>{
+            {items.map((item, index)=>{
                 
                 return(
+                    
                   <MenuItem
+                  key={index}
+                  onClick={()=>handleItemClick(item.onClick)}
                   
                   >
-                  {item.label}
+                    <ListItemIcon>
+                        {item.icon}
+                    </ListItemIcon>
+                    <Typography variant="body2" fontWeight={500}>
+                         {item.label}
+                    </Typography>
+                 
                 </MenuItem>  
                 )
                 
             })}
+            {children}
         </Menu>
         
     </span>
@@ -52,7 +67,7 @@ return(
 )
 
 }
-export function MenuItem(props){
+export function CustomMenuItem(props){
     const {icon, label, onClick, onClose}=props;
     const clickHandler=()=>{
         onClick();

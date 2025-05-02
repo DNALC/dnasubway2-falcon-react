@@ -247,11 +247,12 @@ const typeOptions = allTypes.map(item => ({ value: item, label: item }));
     if (selectedNano.length > 0) {
         // resp = await postData("upload_nanopore_sample_set",  {pid: pid, set_id: selectedNano});
         try{
-         resp= await uploadNanoSampleSet({pid: pid, set_id: selectedNano}).unwrap();
-         resp?.results?.data?.sequences_added ?
+         resp= await uploadNanoSampleSet({pid: pid, set_id: selectedNano});
+        
+         resp?.data?.results[0]?.data?.sequences_added ?
           dispatch(showSnackbar(`Reference and/or sample data successfully added.`, 'success'))
           :
-          dispatch(showSnackbar(`These files have already been added to your project.`, 'error'))
+          dispatch(showSnackbar(`These files already exist in your project.`, 'success'))
 
          
         

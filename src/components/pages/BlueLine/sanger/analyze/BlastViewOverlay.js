@@ -31,13 +31,13 @@ function OverlayContainer(props){
     )
 }
 function OverlayContent(props){
-    const {projectData}=useContext(ProjectDataContext);
+
     const {selectedId, onClose}=props;
     return(
        
             
             
-                <BlastData projectData={projectData} currentId={selectedId} handleParentModalClose={onClose}></BlastData>
+                <BlastData  currentId={selectedId} handleParentModalClose={onClose}></BlastData>
              
         
     )

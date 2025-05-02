@@ -9,17 +9,19 @@ import SelectSampleSet from './components/SelectSampleSet';
 import NanoSelect from './nanopore/NanoSelect';
 import { Divider, Stack } from '@mui/material';
 import ViewTransition from './components/ViewTransition';
-import { ProjectDataContext } from './Starter';
+
 import { ViewSeqsDataGrid } from './sanger/select/ViewSeqsDataGrid';
 import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
+import { api, selectSequencingType } from 'features/api/apiSlice.ts';
 
 
 const Select = () => {
-  const {projectData}=useContext(ProjectDataContext)
+  
   useGetRefsQuery();
   useGetSamplesQuery();
   useGetNanoSamplesQuery();
-  const type = projectData?.project?.sequencing_type || "Type";
+  const type=selectSequencingType()||"Type"
+
   function Return(){
 
   
@@ -36,10 +38,10 @@ const Select = () => {
               <Card style={{boxShadow:'none' }}>
 
             
-                <ImportFiles projectData={projectData}></ImportFiles>
+                <ImportFiles></ImportFiles>
                 <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
 
-                <SelectSampleSet projectData={projectData} type={type}></SelectSampleSet>
+                <SelectSampleSet></SelectSampleSet>
                      </Card>
                     <ViewSeqsDataGrid></ViewSeqsDataGrid>
                     {/* <ViewTransition projectData={projectData}></ViewTransition> */}

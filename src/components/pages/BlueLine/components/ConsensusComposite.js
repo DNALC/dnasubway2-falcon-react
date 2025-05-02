@@ -4,7 +4,7 @@ import { Box, Button, createTheme, CssBaseline, IconButton, Skeleton, Stack, Tab
 import { Tab } from "react-bootstrap";
 import { blue, darkBlue } from "./Colors";
 import ABIViewer from "./ABIViewer";
-import { postData } from "../../FetchData";
+
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import { Icon } from "components/pages/Icons";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
@@ -532,12 +532,7 @@ const projectState=api.endpoints.getProject.useQueryState();
                     loading={trimOther.isLoading}
                     conditionTest={(leftTrim>0 || rightTrim>0)}
                     onClick={handleSaveTrim
-                    //   postData("trim_sequence", {
-                    //   pid: projectData?.project?.id,
-                    //   file_id: selectedSeq?.file_id,
-                    //   left_trim: leftTrim,
-                    //   right_trim: rightTrim
-                    // })
+                
                     }
                     tooltipProps={{
                       title:'Select bases to trim.'

@@ -14,10 +14,11 @@ import { ProjectDataContext } from "../../Starter.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { BlastViewGrid } from "./BlastViewGrid.js";
 import { Icon } from "components/pages/Icons.js";
-import { api, useGetProjectQuery, selectSequences, sequences, useGetProfileQuery, selectSequenceById, useGetSequenceRepoQuery, selectUserId, selectSequencingType,} from "features/api/apiSlice.ts";
+import { selectProjectId, sequences,} from "features/api/apiSlice.ts";
 import { createSelector } from "@reduxjs/toolkit";
-import { useAppSelector } from "app/hooks.ts";
-import { useGetRefsQuery } from "features/api/blueSlice.ts";
+import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { useBlastSequenceMutation, useGetRefsQuery } from "features/api/blueSlice.ts";
+import { showSnackbar } from "features/api/snackbarActions.js";
 
 
 function MenuList(props){ 
@@ -110,26 +111,19 @@ function GroupHeading(props){
 
 export default function BlastUI() {
  
-  useGetProfileQuery();
-const userId=selectUserId()
+//   useGetProfileQuery();
+// const userId=selectUserId()
 
-const repo=useGetSequenceRepoQuery(userId);
+// const repo=useGetSequenceRepoQuery(userId);
 
-    const {projectData}=useContext(ProjectDataContext)
+    
     const [selected, setSelected] = useState([]); 
     const theme=useTheme();
     const [loading, setLoading]=useState();
-
-const useQueryResult=api.endpoints.getProject.useQueryState().data
-
-
-const seqs=sequences()
-const seqById=useAppSelector((state)=>selectSequenceById(state, '24273'))
-// console.log(seqById)
-// console.log(seqs)
-// console.log(appSeqs)
-// console.log(useQueryResult)
-// console.log(projectSequences)
+const pid=selectProjectId();
+const seqs=sequences();
+const [blastSequence, {...other}]=useBlastSequenceMutation();
+const dispatch=useAppDispatch();
 const handleChange = (blastSelect) => {
 
     setSelected(blastSelect.map(item=>item.value));
@@ -139,11 +133,17 @@ const handleChange = (blastSelect) => {
   const clearValue=()=>{
         selectRef.current?.clearValue();
        }
-  const handleBlast=()=>{
-    postData("blast_sequence", {"pid": projectData.project.id, "file_id": selected});
+  const handleBlast=async ()=>{
+    let resp
+    try{
+      resp= await blastSequence({"pid": pid, "file_id": selected})
+    }catch(err){
+      dispatch(showSnackbar('Failed: An error occured.'))
+    }
+    // postData("blast_sequence", {"pid": projectData.project.id, "file_id": selected});
     setLoading(true)
   }
-      const filteredSequences = projectData?.project?.sequences?.filter((seq) => !seq.consensus_id && seq.sequence);
+      const filteredSequences = seqs?.filter((seq) => !seq.consensus_id && seq.sequence);
       
       //sorts by whether or not a blast job was already done
       const blastOptions=filteredSequences ? filteredSequences?.sort(function(x, y){return !y.blast_job-!x.blast_job})?.map((item)=>({ value: item.file_id, label: item.display_name, source: item.source, blastJob:item.blast_job })) : {};
@@ -164,17 +164,17 @@ const handleChange = (blastSelect) => {
       const selectedId = selected?.length === 1 ? selected[0] : undefined;
       const allSelectedRun = selected && selected?.length > 0
         ? selected.every(id => {
-          const selection = projectData?.project?.sequences.find(itm => itm.file_id === id);
+          const selection = seqs.find(itm => itm.file_id === id);
           return selection?.blast_job ?? false;
         })
         : false;
       const allSelectedDone = selected && selected?.length > 0
         ? selected.every(id => {
-          const selection = projectData?.project?.sequences.find(itm => itm.file_id === id);
+          const selection = seqs.find(itm => itm.file_id === id);
           return selection?.blast_results ?? false;
         })
         : false;
-      const currentSequence=projectData?.project?.sequences?.find((item)=>item.file_id===selectedId)
+      const currentSequence=seqs.find((item)=>item.file_id===selectedId)
        const loadingClear=()=>{
         setLoading(false);
         clearValue();
@@ -187,10 +187,11 @@ const handleChange = (blastSelect) => {
     loadingClear()
     :
     setLoading(false)
+   
     }
     
-    
-  });
+    setLoading(false)
+  }, [allSelectedDone, allSelectedRun]);
   const conditionTest=selected?.length>0 
 
       return (

@@ -4,12 +4,12 @@ import React, { useContext, useState }  from "react"
 import { Card, Row, Col, Form, useAccordionButton, AccordionContext, Accordion, AccordionCollapse } from "react-bootstrap"
 import { blue } from "./Colors";
 import { postData } from "../../FetchData";
-import { ProjectDataContext } from "../Starter";
+import { selectProjectId } from "features/api/apiSlice.ts";
 
 
 const PasteFiles = ({projectData}) => {
   const [fastaContent, setFastaContent] = useState("");
-const {pid}=useContext(ProjectDataContext)
+const pid=selectProjectId();
   const handleSubmit = async () => {
    
     const data = await postData("upload_fasta_content", {pid: pid, fasta_content: fastaContent})

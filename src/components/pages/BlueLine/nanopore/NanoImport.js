@@ -7,6 +7,10 @@ import SelectLabel from "../components/SelectLabel";
 import { postData } from '../../FetchData'
 import { DriveFolderUpload } from "@mui/icons-material";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { selectProjectId } from "features/api/apiSlice.ts";
+import { useUploadNanoDirectoryMutation, useUploadNanoFilesMutation } from "features/api/blueSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 
 const StyledFormControlLabel = styled((props) => <FormControlLabel {...props}  />)(
     ({ theme }) => ({
@@ -41,12 +45,15 @@ const StyledFormControlLabel = styled((props) => <FormControlLabel {...props}  /
       ],
     }),
   );
-export default function NanoImport({projectData}){
+export default function NanoImport(){
   const [radioValue, setRadioValue]=useState('directory');
   const [folderName, setFolderName]=useState("")
   const [disabled, setDisabled]=useState(false)
   const fileInputRef = useRef(null);
-
+  const dispatch=useAppDispatch();
+  const [uploadFiles, {...filesOther}]=useUploadNanoFilesMutation();
+  const [uploadDirectory, {...directoryOther}]=useUploadNanoDirectoryMutation();
+const pid=selectProjectId();
   function arrayBufferToBase64(buffer) {
     let binary = '';
     const bytes = new Uint8Array(buffer);
@@ -70,9 +77,26 @@ export default function NanoImport({projectData}){
         fileContents[file.webkitRelativePath || file.path || file.name] = base64Content;
     }
     if (radioValue === "file") {
-        postData("upload_nanopore_files", {files: fileContents, folder: folderName, pid: projectData?.project?.id});
+      let resp
+      try{
+        resp=uploadFiles({files: fileContents, folder: folderName, pid: pid}).unwrap()
+        dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
+        setFolderName("")
+      }catch(err){
+        dispatch(showSnackbar(`Failed: ${resp?.data?.message}.`, 'error'))
+
+      }
+        // postData("upload_nanopore_files", {files: fileContents, folder: folderName, pid: pid});
     } else {
-        postData("upload_nanopore_directory", {files: fileContents, pid: projectData?.project?.id});
+      let resp
+      try{
+        resp=uploadDirectory({files: fileContents, pid: pid}).unwrap()
+        dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
+      }catch(err){
+        dispatch(showSnackbar(`Failed: ${resp?.data?.message}.`, 'error'))
+
+      }
+        // postData("upload_nanopore_directory", {files: fileContents, pid: pid});
     }
   };
 
@@ -103,9 +127,9 @@ const filesLabel=<Typography variant="p" fontSize={'1.1em'} fontWeight={500}>Upl
 function RadioButtons(){
 
     return(
-        <Stack gap={1} >
+        <Stack gap={1}>
           <Typography fontSize={'.9em'} fontWeight={500} color='textPrimary'>Upload Format Options:</Typography>
-            <RadioGroup name='upload-options'  value={radioValue} onChange={handleChange} style={{display:"flex", flexDirection:'row'}}>
+            <RadioGroup name='upload-options' value={radioValue} onChange={handleChange} style={{display:"flex", flexDirection:'row'}}>
                
        <Stack direction={'row'} gap={2} flexWrap={'wrap'}> 
         <StyledFormControlLabel checked={radioValue==='directory'} value='directory' label={directoryLabel} control={<Radio size="small"/>}></StyledFormControlLabel>

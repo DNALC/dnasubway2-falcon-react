@@ -24,6 +24,8 @@ import { Steps } from 'intro.js-react';
 import "intro.js/introjs.css";
 import 'shepherd.js/dist/css/shepherd.css';
 import SuccessSnackbar from 'components/pages/SuccessSnackbar';
+import { useGetProfileQuery } from 'features/api/apiSlice.ts';
+
 
 const clarityID='pqb5dy597e'
 Clarity.init(clarityID);
@@ -111,7 +113,8 @@ const App = () => {
     
     })
    
- 
+ useGetProfileQuery(); 
+
     
   return (
     <>

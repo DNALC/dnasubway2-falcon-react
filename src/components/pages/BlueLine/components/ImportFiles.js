@@ -16,8 +16,9 @@ import DNALCGrid from "./DNALCGrid";
 import SavedSequences from "./SavedSequences";
 import { blue } from "./Colors";
 import { postData } from "../../FetchData";
-import { ProjectDataContext } from "../Starter";
+
 import ImportFilesDialog from "./ImportFilesDialog";
+import { selectProjectId } from "features/api/apiSlice.ts";
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 }));
@@ -35,8 +36,9 @@ const VisuallyHiddenInput = styled('input')({
   whiteSpace: 'nowrap',
   width: 1,
 }); 
-const ImportFiles = ({projectData}) => {
-  const {pid}=useContext(ProjectDataContext)
+const ImportFiles = () => {
+  const pid=selectProjectId()||''
+
 const [expand, setExpand]=React.useState(false);
   const expandClick=()=>{
     setExpand(!expand)

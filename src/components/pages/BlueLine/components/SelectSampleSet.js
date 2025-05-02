@@ -8,6 +8,7 @@ import SelectReactSelect from "./SelectReactSelect.js";
 import { blue } from "./Colors.js";
 import SelectLabel from "./SelectLabel.js";
 import InfoAlert from "./InfoAlert.js";
+import { selectSequencingType } from "features/api/apiSlice.ts";
 
 const theme = createTheme({
     palette:{
@@ -26,9 +27,10 @@ const theme = createTheme({
     }
     
   })
-const SelectSampleSet = ({ projectData, type }) => {
+const SelectSampleSet = () => {
     const [radioValue, setRadioValue] = useState('1');
     const [transform, setTransform] = useState('rotate(0deg)')
+    const type=selectSequencingType()||''
     function CustomToggle({ children, eventKey, callback }) {
  
         const { activeEventKey } = useContext(AccordionContext);
@@ -60,7 +62,7 @@ const SelectSampleSet = ({ projectData, type }) => {
 
     return (
         <ThemeProvider theme={theme}>
-        <Card className='my-2 justify-content-start align-content-center text-start flex-fill' style={{boxShadow:'none'}}>
+        <Card className='my-0 justify-content-start align-content-center text-start flex-fill' style={{boxShadow:'none'}}>
         
            <Card.Header className=' flex-fill pb-3'>
             <Flex direction='row' className='align-content-center flex-fill justify-content-between'>
@@ -76,7 +78,7 @@ const SelectSampleSet = ({ projectData, type }) => {
             <Card.Body className='pt-0 mt-0'>
             
             
-              <SelectReactSelect projectData={projectData} type={type}></SelectReactSelect>
+              <SelectReactSelect ></SelectReactSelect>
             
             {type==='nanopore' &&
             <InfoAlert>Reference data will only be available in the Analyze step</InfoAlert>
