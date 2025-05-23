@@ -55,6 +55,7 @@ export const apiBlueLine=api.injectEndpoints({
                     
 
                 }),
+               
                 invalidatesTags:['Project']
             }),
             renameNanoporeFile:builder.mutation({

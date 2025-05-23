@@ -88,10 +88,39 @@ async function loadIGV(medakaOutputDir) {
 //   'fastp':'Fastp Viewer'
 
 // }
+const onLoadPorechop=(ev) => {
+  console.log(ev.target)
+    const body = ev.target.contentDocument?.querySelector("body");
+    const iframe=ev.target.contentDocument
+    
+    body.style.color = "#333";
+    body.style.backgroundColor ="white" ;
+    const blacks=ev.target.contentDocument?.querySelectorAll(".body_foreground")
+    blacks.style.color='#000000'
+    const background=iframe.querySelectorAll('.body_background')
+    background.style.backgroundColor='#FFFFFF'
+    iframe.querySelectorAll(".ansi31").style.fontFamily='Courier'
+    const greens = ev.target.contentDocument?.querySelectorAll(".ansi32");
+    const reds = ev.target.contentDocument?.querySelectorAll(".ansi31");
+    
+    greens?.forEach((green) => green.style.color = "lightgreen");
+    reds?.forEach((red) => red.style.color = "lightcoral");
+    const preElement = ev.target.contentDocument?.querySelector("pre");
+    if (preElement) {
+        preElement.childNodes?.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+            // Split the text content by new lines, filter out lines with %, and join them back
+            const filteredText = node.nodeValue
+                .split("\n")
+                .filter((line) => !line.includes("%"))
+                .map((line) => line.replace("/var/www/vhosts/dnasubway2-django/", ""))
+                .join("\n");
+
+                node.nodeValue = filteredText; // Replace text node content with filtered text
+            }
+        })}}
 export function NanoDetailsDrawer(props){
     const { params, selectedId,  listView, onClose, viewer, ...other } = props;
-  
-
 
 const seqName=params?.row?.name
 const medakaOutoutDir=params?.row?.medakaResult?.medaka_output_dir
@@ -107,9 +136,9 @@ if (viewer==='fastp'){
   setHeader("Fastp Viewer")
   waitForElm("iframe[title='fastp-iframe']").then((elm) => {
     elm.addEventListener("load", (ev) => {
-        const summary = ev.target.contentDocument.querySelector("div#summary");
-        const tables = summary.querySelectorAll("table");
-        tables.forEach((table) => table.style.maxWidth = "100%");
+        const summary = ev?.target?.contentDocument?.querySelector("div#summary");
+        const tables = summary?.querySelectorAll("table");
+        tables?.forEach((table) => table.style.maxWidth = "100%");
     });
     
 });
@@ -117,30 +146,12 @@ if (viewer==='fastp'){
 if (viewer==='porechop'){
   setHeader('Porechop Viewer')
   waitForElm("iframe[title='porechop-iframe']").then((elm) => {
-    elm.addEventListener("load", (ev) => {
-        const body = ev.target.contentDocument.querySelector("body");
-        body.style.color = "white";
-        body.style.backgroundColor = "#333";
-        const greens = ev.target.contentDocument.querySelectorAll(".ansi32");
-        const reds = ev.target.contentDocument.querySelectorAll(".ansi31");
-        greens.forEach((green) => green.style.color = "lightgreen");
-        reds.forEach((red) => red.style.color = "lightcoral");
-        const preElement = ev.target.contentDocument.querySelector("pre");
-        if (preElement) {
-            preElement.childNodes.forEach((node) => {
-            if (node.nodeType === Node.TEXT_NODE) {
-                // Split the text content by new lines, filter out lines with %, and join them back
-                const filteredText = node.nodeValue
-                    .split("\n")
-                    .filter((line) => !line.includes("%"))
-                    .map((line) => line.replace("/var/www/vhosts/dnasubway2-django/", ""))
-                    .join("\n");
+  
+    elm.addEventListener("load", onLoadPorechop,{passive:true});
+    return ()=>{
+      elm.removeEventListener("load", onLoadPorechop)
+    }
 
-                    node.nodeValue = filteredText; // Replace text node content with filtered text
-                }
-            });
-        }
-    });
   });
 }
   

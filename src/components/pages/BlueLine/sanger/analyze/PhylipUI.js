@@ -1,4 +1,4 @@
-import { Box, Button, Menu, MenuItem, Stack, styled, SvgIcon, ToggleButton, Tooltip } from "@mui/material";
+import { Box, Button, FormControl, FormControlLabel, FormLabel, Menu, MenuItem, Stack, styled, SvgIcon, Switch, ToggleButton, Tooltip, Typography } from "@mui/material";
 //import { Alert, FormControl, FormHelperText, InputLabel, Typography } from "@mui/material";
 import React, { useRef, useEffect, useState } from "react";
 //import { useLayoutEffect } from "react";
@@ -27,11 +27,34 @@ const CustomToggle=styled(ToggleButton)(({theme})=>({
     color:offWhite
   }
 }))
+const CustomSwitch=styled(Switch)(({theme})=>({
+  padding: 8,
+  
 
+  '& .MuiSwitch-track': {
+    borderRadius: 22 / 2,
+    '&::before, &::after': {
+      content: '""',
+      position: 'absolute',
+      top: '50%',
+      transform: 'translateY(-50%)',
+      width: 14,
+      height: 14,
+    },
+  },
+  '& .MuiSwitch-thumb': {
+    boxShadow: 'none',
+    width: 14,
+    height: 14,
+    margin: 3,
+  },
+
+}))
 const TidyTreeChart = (props) => {
   const { newick, totalSequences, defaultType, sampleRoot, phylipId, setLoading}=props;
   const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
   const [zoomState, setZoomState]=useState(false);
+  const [branchDistance, setBranchDistance]=useState(false)
   // Update vw when window is resized
   useEffect(() => {
     const handleResize = () => {
@@ -63,6 +86,29 @@ const TidyTreeChart = (props) => {
   useEffect(() => {
     let tidyTreeInstance = null;
     let tree=null
+    const observers = [];
+    function stripTouchActionFromTree() {
+      const svgs = window.d3?.selectAll('.phylip-tree > svg')?.nodes?.() || [];
+
+      svgs.forEach(svg => {
+        const observer = new MutationObserver(() => {
+          if (svg.style?.touchAction === 'none') {
+            svg.style.touchAction = '';
+          }
+        });
+
+        observer.observe(svg, {
+          attributes: true,
+          attributeFilter: ['style'],
+        });
+
+        if (svg.style?.touchAction === 'none') {
+          svg.style.touchAction = '';
+        }
+
+        observers.push(observer);
+      });
+    }
    
     if (window.TidyTree && treeContainerRef.current) {
       
@@ -75,8 +121,8 @@ const TidyTreeChart = (props) => {
       try {
         if (newick) {
           // window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: true, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8,animation:0 });
-          console.log(tree)
+          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: branchDistance, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8, animation:0 });
+          stripTouchActionFromTree();
           tidyTreeInstance = treeContainerRef.current;
           {!zoomState &&
             window.d3.selectAll('.phylip-tree > svg').call(window.d3.zoom().filter(()=>zoomState))
@@ -101,6 +147,7 @@ const TidyTreeChart = (props) => {
     }
     // Cleanup function to remove TidyTree on unmount
     return () => {
+      observers.forEach(observer => observer.disconnect());
       if (tidyTreeInstance) {
         window.d3.select(tidyTreeInstance).selectAll('*').interrupt();
        
@@ -110,7 +157,7 @@ const TidyTreeChart = (props) => {
         
       }
     };
-  }, [newick, vw, defaultType, sampleRoot, zoomState]);
+  }, [newick, vw, defaultType, sampleRoot, zoomState, branchDistance]);
 
   const downloadSVG = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
@@ -224,27 +271,55 @@ if (!newick) {
 }
 return (
     <div>  
-      <Stack direction={'column'} justifyContent={'space-between'}>
+      <Stack direction={'column'} justifyContent={'space-between'} gap={1}>
         <SelectLabel>Current outgroup: {sampleRoot}</SelectLabel>
-        <Stack direction={'row'} gap={2} sx={{justifyContent:'end'}}>
-          <Box>
-
-          <Tooltip title='Enable/Disable tree drag, zoom, and pan'>
-        <CustomToggle
-        value='zoom'
-        size='small'
-        selected={zoomState}
-        onChange={()=>setZoomState((prevZoom)=>!prevZoom)}
-     
-        >
-          <SvgIcon  component={DragIcon} inheritViewBox>
-            
-          </SvgIcon>
-          
-        </CustomToggle>
-        </Tooltip>
-        </Box>
+        <Stack direction={'row'} gap={2} flexWrap={'wrap'} sx={{justifyContent:'end' }}>
+          <Stack direction={'row'} gap={2} sx={{justifyContent:'space-between'}}>
+          <FormControl>
+            <FormLabel component="legend"> Tree Options</FormLabel>
+         
+          <FormControlLabel
+          sx={{m:0,}}
+          label={<Typography color="textPrimary" variant="body2" fontWeight={500}>Branch Distance</Typography>}
+          control={<CustomSwitch
+          checked={branchDistance}
         
+          onChange={()=>setBranchDistance((prev)=>!prev)}
+          />}
+          /> 
+          <FormControlLabel
+          sx={{m:0,}}
+          label={<Typography color="textPrimary" variant="body2" fontWeight={500}>Interactive Tree</Typography>}
+          control={<CustomSwitch
+          checked={zoomState}
+        
+          onChange={()=>setZoomState((prev)=>!prev)}
+          />}
+          />
+
+          
+          </FormControl>
+          {/* <Box>
+
+            <Tooltip title='Enable/Disable tree interactions'>
+              <CustomToggle
+              value='zoom'
+              size='small'
+              selected={zoomState}
+              onChange={()=>setZoomState((prevZoom)=>!prevZoom)}
+          
+              >
+                <SvgIcon  component={DragIcon} inheritViewBox>
+                  
+                </SvgIcon>
+                
+              </CustomToggle>
+          </Tooltip>
+        </Box> */}
+        </Stack>
+        <Stack direction={'row'} gap={2}>
+            
+          
         <Button
         id='download-button'
         variant='outlined'
@@ -254,6 +329,7 @@ return (
         aria-expanded={open ? 'true' : undefined}
         onClick={handleOpenMenu}
         startIcon={<SaveAlt/>}
+        sx={{textWrap:'nowrap'}}
         >
           Download File
         </Button>
@@ -279,13 +355,15 @@ return (
         variant='outlined'
         startIcon={<OpenInNew/>}
         component={RouterLink}
-        to={`https://dnalc.github.io/TidyTree/app/?file=${encodeURIComponent(`${document.location.origin}/backend/phylip/${phylipId}`)}`}
+        to={`https://cdcgov.github.io/TidyTree/app/?file=${encodeURIComponent(`${document.location.origin}/backend/phylip/${phylipId}`)}`}
         target="_blank"
         rel='noopener noreferrer'
+        sx={{textWrap:'nowrap'}}
+
         >
             Open TidyTree
           </Button>
-           
+           </Stack>
         </Stack>
       </Stack>
           

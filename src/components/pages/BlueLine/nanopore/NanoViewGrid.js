@@ -38,7 +38,7 @@ useEffect(() => {
   return () => {
     clearInterval(interval);
   };
-}, []);
+}, [seqs]);
 return rows;
 }
 const getTreeDataPath=(row)=>[row.setName, row.id]

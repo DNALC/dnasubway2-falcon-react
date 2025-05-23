@@ -1,4 +1,4 @@
-import { Box, Button, Collapse, createTheme, FormControlLabel, Radio, RadioGroup, Stack, styled, TextField, Typography, useRadioGroup } from "@mui/material";
+import { Box, Button, Collapse, createTheme, FormControl, FormControlLabel, Radio, RadioGroup, Stack, styled, TextField, Typography, useRadioGroup } from "@mui/material";
 import React, { useEffect, useState, useRef } from "react";
 import PropTypes from 'prop-types';
 import { Card } from "react-bootstrap";
@@ -63,13 +63,33 @@ const pid=selectProjectId();
     }
     return window.btoa(binary);
   }
+useEffect(()=>{
+  const fileInput = fileInputRef.current;
+  
+  if (!fileInput) {
+  
+    return;
+  }
+  const onCancel = () => {
+    // Actions to perform when the file selection is cancelled
+    return;
+  };
 
+  fileInput.addEventListener('cancel', onCancel);
+
+  return () => {
+    fileInput.removeEventListener('cancel', onCancel);
+  };
+}, [fileInputRef.current]);
   const handleButtonClick = () => {
     fileInputRef.current.click();
+    
   };
 
   const handleFileChange = async (event) => {
     const files = event.target.files;
+    
+    if (files.length>0){
     const fileContents = {};
     for (const file of files) {
         const content = await file.arrayBuffer();
@@ -79,25 +99,37 @@ const pid=selectProjectId();
     if (radioValue === "file") {
       let resp
       try{
-        resp=uploadFiles({files: fileContents, folder: folderName, pid: pid}).unwrap()
+        resp=await uploadFiles({files: fileContents, folder: folderName, pid: pid}).unwrap()
+        console.log(resp.data.status)
+        if (resp.data.status==='error'){
+        dispatch(showSnackbar(`Failed: ${resp?.data?.message}.`, resp.data.status))
+
+        }
         dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
         setFolderName("")
       }catch(err){
-        dispatch(showSnackbar(`Failed: ${resp?.data?.message}.`, 'error'))
+        dispatch(showSnackbar(`Failed: ${resp?.message}`, 'error'))
 
       }
         // postData("upload_nanopore_files", {files: fileContents, folder: folderName, pid: pid});
     } else {
       let resp
       try{
-        resp=uploadDirectory({files: fileContents, pid: pid}).unwrap()
-        dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
+        resp=await uploadDirectory({files: fileContents, pid: pid}).unwrap();
+        console.log(resp.data.status)
+      
+          dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
+        
       }catch(err){
-        dispatch(showSnackbar(`Failed: ${resp?.data?.message}.`, 'error'))
+        console.log(resp?.message)
+        console.log(err)
+        dispatch(showSnackbar(`Failed: ${resp?.message}`, 'error'))
 
+     
       }
+    }}
         // postData("upload_nanopore_directory", {files: fileContents, pid: pid});
-    }
+    
   };
 
   const handleChange=(e)=>{
@@ -116,7 +148,7 @@ const pid=selectProjectId();
       setDisabled(false)
     }
 
-  })
+  }, [radioValue, folderName])
 const directoryLabel=
 <Typography variant="p" fontSize={'1.1em'} fontWeight={500}>
   Upload nested folders (fastq_pass)
@@ -142,7 +174,7 @@ function RadioButtons(){
         </Stack>
     )
 }
-
+console.log(directoryOther, filesOther)
 
   
     return(
@@ -168,15 +200,20 @@ function RadioButtons(){
         
       
                 </Stack>  <Box alignContent={'end'} alignSelf={'end'}>
+         <FormControl>
+
+         
          <ButtonTooltip
+         
          onClick={handleButtonClick}
          enableConditions
          conditionTest={!disabled}
          tooltipProps={{title:'Name the file group'}}
-         buttonProps={{startIcon:<DriveFolderUpload/>, sx:{height:'40px'}}}
+         buttonProps={{startIcon:<DriveFolderUpload/>, sx:{height:'40px'}, loadingIndicator:'Uploading...'}}
 
          >
           Upload
+         
           </ButtonTooltip>         
          {/* <Button onClick={handleButtonClick} disabled={disabled} startIcon={<DriveFolderUpload/>} variant='contained' style={{height:'40px', boxShadow:'none'}}>Upload</Button> */}
          <input
@@ -187,6 +224,7 @@ function RadioButtons(){
            multiple={radioValue === "file"}
            webkitdirectory={radioValue === "directory" ? "" : undefined}
          />
+         </FormControl>
          </Box></Stack>
                 <Stack direction={'row'}>
                 
