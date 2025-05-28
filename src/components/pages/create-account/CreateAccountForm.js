@@ -239,7 +239,8 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
       const combinedData = {
         ...form1DataObj,
         ...form2DataObj,
-        ethnicity: multiple // Replace ethnicity with the array from "multiple"
+        ethnicity: ["pn"] // Replace ethnicity with an array with "pn"
+        //ethnicity: multiple // Replace ethnicity with the array from "multiple"
       };
       if (!e.target.checkValidity()) {
           e.target.reportValidity();
@@ -273,7 +274,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             <TextField  id='zip-code' name='zip' label='Zip Code' slotProps={{htmlInput: { maxLength: '12' }}}>
 
             </TextField>
-            <TextField id="select-gender" name='gender' label="Gender" select defaultValue="">
+            <TextField id="select-gender" name='gender' label="Gender" select defaultValue="-" hidden>
             <MenuItem value="m">Male</MenuItem>
             <MenuItem value="f">Female</MenuItem>
             <MenuItem value="n">Non-Binary/Other</MenuItem>
@@ -283,9 +284,10 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             id="select-race" 
             label="Race" 
             name="ethnicity" 
-            value={multiple} 
-            onChange={handleMultiple}
-	    
+            value={["pn"]}
+            //value={multiple}
+            //onChange={handleMultiple}
+            hidden
             select 
             slotProps={{select:{multiple:true}}}
             >
