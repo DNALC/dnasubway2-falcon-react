@@ -180,7 +180,7 @@ const TidyTreeChart = (props) => {
   }
 
   const downloadPNG = () => {
-    const scale = 2;
+    const scale = 1;
     const svgElement = treeContainerRef.current.firstElementChild;
 
     // Get the bounding box of the SVG
@@ -211,6 +211,10 @@ const TidyTreeChart = (props) => {
       canvas.width = width * scale; // Scale up for better resolution
       canvas.height = height * scale;
       const context = canvas.getContext("2d");
+
+      // Fill with white background
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
       
       // Scale the context to ensure high resolution
       context.scale(scale, scale);

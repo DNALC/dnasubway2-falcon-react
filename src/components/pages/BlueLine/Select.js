@@ -27,7 +27,7 @@ const Select = () => {
   
   if  (type==='nanopore'){
     return(
-<NanoSelect></NanoSelect>
+    <NanoSelect></NanoSelect>
     );
   }
   else{

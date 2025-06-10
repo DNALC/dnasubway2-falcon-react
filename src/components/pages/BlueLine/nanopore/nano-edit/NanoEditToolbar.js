@@ -9,64 +9,67 @@ import { NanoToolbarFilter } from "./NanoToolbarFilter";
 import { blue, darkBlue } from "../../components/Colors";
 import { MedakaIcon, PorechopIcon } from "./NanoEdit";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { useAppSelector } from "app/hooks.ts";
+import { selectNano, selectProjectId } from "features/api/apiSlice.ts";
+import { useRunFastpMutation, useRunMedakaMutation, useRunPorechopMutation } from "features/api/blueSlice.ts";
 
 
-function Medaka(props){
-    return(
-        <Box>
-            <Button
-            variant='contained'
-            sx={{boxShadow:'none'}}
+// function Medaka(props){
+//     return(
+//         <Box>
+//             <Button
+//             variant='contained'
+//             sx={{boxShadow:'none'}}
             
-            >
-                Build Consensus
-            </Button>
-        </Box>
-    )
+//             >
+//                 Build Consensus
+//             </Button>
+//         </Box>
+//     )
 
-}
-function Porechop(props){
-    return(
-        <Box>
-            <Button>
-                Remove Adapters
-            </Button>
-        </Box>
-    )
+// }
+// function Porechop(props){
+//     return(
+//         <Box>
+//             <Button>
+//                 Remove Adapters
+//             </Button>
+//         </Box>
+//     )
 
 
-}  
+// }  
 
-function Fastp(props){
-    const { selected, selectedId, projectData, handleFastp}=props;
-     const allSelectedRun = selected && selected.length > 0
-    ? selected.every(id => {
-      const selection = projectData?.project?.nanopore_sequences.find(itm => itm.nanopore_sequence_id === id);
-      return selection?.fastp_run ?? false;
-    })
-    : false;
-    const allSelectedDone = selected && selected.length > 0
-    ? selected.every(id => {
-      const selection = projectData?.project?.nanopore_sequences.find(itm => itm.nanopore_sequence_id === id);
-      return selection?.fastp_result ?? false;
-    })
-    : false;
-    const selectedData = projectData?.project?.nanopore_sequences.find((itm) => itm.nanopore_sequence_id == selectedId);
+// function Fastp(props){
+//     const { selected, selectedId, projectData, handleFastp}=props;
+//      const allSelectedRun = selected && selected.length > 0
+//     ? selected.every(id => {
+//       const selection = seqs.find(itm => itm.nanopore_sequence_id === id);
+//       return selection?.fastp_run ?? false;
+//     })
+//     : false;
+//     const allSelectedDone = selected && selected.length > 0
+//     ? selected.every(id => {
+//       const selection = projectData?.project?.nanopore_sequences.find(itm => itm.nanopore_sequence_id === id);
+//       return selection?.fastp_result ?? false;
+//     })
+//     : false;
+//     const selectedData = projectData?.project?.nanopore_sequences.find((itm) => itm.nanopore_sequence_id == selectedId);
     
 
-    return(
-        <Box>
-              <Button
-               onClick={handleFastp} 
-                >
-                Fastp
-                </Button>
+//     return(
+//         <Box>
+//               <Button
+//                onClick={handleFastp} 
+//                 >
+//                 Fastp
+//                 </Button>
               
-        </Box>
-    )
+//         </Box>
+//     )
 
 
-}
+// }
 
 // export function ButtonTooltip(props){
 //     const {selected, clickHandler, icon, children}=props
@@ -120,9 +123,12 @@ function Fastp(props){
 //  )
     
 // }
-export function NanoEditToolbar(props){
-    const { projectData}=props
-
+export function NanoEditToolbar(){
+   
+        const [runFastp, {...fastpOther}]=useRunFastpMutation();
+        const [runPorechop, {...porechopOther}]=useRunPorechopMutation();
+        const [runMedaka, {...medakaOther}]=useRunMedakaMutation();
+    const seqs=useAppSelector(selectNano)||[];
     const apiRef = useGridApiContext();
     const selectedRows = useGridSelector(apiRef, selectedGridRowsSelector);
     const selectionCount = selectedRows.size;
@@ -131,6 +137,11 @@ export function NanoEditToolbar(props){
     const selectedId = selected && selected.length === 1 ? selected[0] : undefined;
     const allIds=apiRef.current.getAllRowIds();
     const [allRows, setAllRows]=useState(true);
+    const pid=selectProjectId();
+    const pidRef=useRef(pid);
+    useEffect(()=>{
+        pidRef.current=pid
+    },[pid])
 
 //     const [disabled, setDisabled]=useState({fastp: true, porechop:  true, medaka: true})
 
@@ -141,28 +152,24 @@ export function NanoEditToolbar(props){
 //     }else{
 //         setDisabled({fastp:true, porechop:true, medaka:true})
 //     }
-
 // })
 
-const allFastp=projectData?.project?.nanopore_sequences?.every((item)=>item.fastp_result)
-const allPorechop=projectData?.project?.nanopore_sequences?.every((item)=>item.porechop_result)
-const allMedaka=projectData?.project?.nanopore_sequences?.every((item)=>item.medaka_result)
+const allFastp=seqs?.every((item)=>item.fastp_result)
+const allPorechop=seqs?.every((item)=>item.porechop_result)
+const allMedaka=seqs?.every((item)=>item.medaka_result)
 
 
 const handleFastp=()=>{
   
-         postData("run_fastp", {"pid": projectData.project.id, "nanopore_sequence_id":allIds })
-      
-    
+         runFastp({"pid": pidRef.current, "nanopore_sequence_id":allIds })  
 }
 const handlePorechop =()=>{   
     
-    postData("run_porechop", {"pid": projectData.project.id, "nanopore_sequence_id":allIds })   
-
+    runPorechop( {"pid": pidRef.current, "nanopore_sequence_id":allIds })   
 } 
 
 const handleMedaka=()=>{
-    postData("run_medaka", {"pid": projectData.project.id, "nanopore_sequence_id":allIds })
+    runMedaka( {"pid": pidRef.current, "nanopore_sequence_id":allIds })
     
 }
 

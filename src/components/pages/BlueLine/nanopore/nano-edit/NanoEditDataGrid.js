@@ -1,5 +1,5 @@
-import { DataGridPro,  gridClasses, GridActionsCellItem, selectedGridRowsSelector, useGridApiRef, useGridSelector } from "@mui/x-data-grid-pro";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { DataGridPro,  gridClasses, GridActionsCellItem, selectedGridRowsSelector, useGridApiRef, useGridSelector, GridOverlay } from "@mui/x-data-grid-pro";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NanoEditListCell } from "./NanoEditListCell";
 import { Box, Button, IconButton, styled, Tooltip, useMediaQuery, useTheme } from "@mui/material";
 import { NanoEditToolbar } from "./NanoEditToolbar";
@@ -7,6 +7,11 @@ import { postData } from "components/pages/FetchData";
 import { Loop, NotStarted, NotStartedOutlined, OpenInNew, PlayCircleOutline, TaskAlt } from "@mui/icons-material";
 import { blue, darkBlue } from "../../components/Colors";
 import { NanoDetailsDrawer } from "./NanoDetailsDrawer";
+import { useRunFastpMutation, useRunMedakaMutation, useRunPorechopMutation } from "features/api/blueSlice.ts";
+import { api, selectNano, selectProjectId, useGetProjectQuery } from "features/api/apiSlice.ts";
+import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { listenerMiddleware } from "app/listenerMiddleware.ts";
+import { store } from "app/store.ts";
 
 
 
@@ -24,19 +29,8 @@ const StyledGrid=styled(DataGridPro)(({theme})=>({
     }
     
   }))
-export function NanoEditDataGrid({projectData}){
-    const theme= useTheme();
-    const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
-    const isListView=isBelowMd;
-
-    const apiRef=useGridApiRef();
-    const [loading, setLoading]=useState(false);
-    const [data, setData]= useState([]);
-    const [rowSelectionModel, setRowSelectionModel] =useState([]);
-    const [viewer, setViewer]=useState('');
-    useEffect(()=>{
-        if (projectData?.project?.nanopore_sequences){
-            const mappedSeqs=projectData?.project?.nanopore_sequences.map((item)=>({
+  function getRows(seqs){
+     const rows=seqs.map((item)=>({
                 id: item.nanopore_sequence_id,
                 name: item.name,
                 sample: item.sample,
@@ -62,11 +56,75 @@ export function NanoEditDataGrid({projectData}){
                     : item.medaka_run ? 'running'
                     : 'not run'
 
-            }))
-            setData(mappedSeqs);
-            setLoading(false)
-        }
-    },[projectData]);
+            }));
+            return rows;
+            
+   }
+   const useGridRows=()=>{ 
+    
+     const seqs=useAppSelector(selectNano)||[];
+   
+     const [rows, setRows]=useState(getRows(seqs));
+   useEffect(() => {
+         
+        const interval = setInterval(() => {
+     
+        setRows(getRows(seqs));
+      }, 2000);
+      return () => {
+        clearInterval(interval);
+      };
+        
+       }, [seqs]);
+   return rows;
+   }
+
+export function NanoEditDataGrid(){
+    const theme= useTheme();
+    const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
+    const isListView=isBelowMd;
+    const apiRef=useGridApiRef();
+    const dispatch=useAppDispatch();
+    const [loading, setLoading]=useState(false);
+    const pid=dispatch(selectProjectId); 
+    const pidRef=useRef(pid);
+
+    const [rowSelectionModel, setRowSelectionModel] =useState([]);
+    const [viewer, setViewer]=useState('');
+    const [runFastp, {...fastpOther}]=useRunFastpMutation();
+    const [runPorechop, {...porechopOther}]=useRunPorechopMutation();
+    const [runMedaka, {...medakaOther}]=useRunMedakaMutation();
+    const [pollingInterval, setPollingInterval]=useState(0);
+    const apitest=api.endpoints.getProject.useQueryState()?.data?.id
+   const {data, refetch}=useGetProjectQuery(undefined,{pollingInterval:pollingInterval, skipPollingIfUnfocused:true})
+
+    const rows=useGridRows(); 
+   const initRowsRef=useRef(rows);
+
+useEffect(()=>{
+    pidRef.current=pid;
+},[pid])
+
+useEffect(() => {
+    if (rows !== initRowsRef.current) {
+      apiRef.current.updateRows(rows);
+    }
+  }, [apiRef, rows]);
+
+useEffect(() => {
+    const allLoaded=rows.every(row=>((row.fastpStatus==='done'||row.fastpStatus==='not run')&&(row.porechopStatus==='done'||row.porechopStatus==='not run')&&(row.medakaStatus==='done'||row.medakaStatus==='not run')))
+    const allLoadedFastp=rows.every(row=>(row.fastpStatus==='done'||row.fastpStatus==='not run'))
+    const allLoadedPorechop=rows.every(row=>(row.porechopStatus==='done'||row.porechopStatus==='not run'))
+    const allLoadedMedaka=rows.every(row=>((row.medakaStatus==='done'||row.medakaStatus==='not run')))
+ if (allLoadedFastp && allLoadedPorechop && allLoadedMedaka){
+    setPollingInterval(0)
+   }
+  else if (!allLoadedFastp){setPollingInterval(2000)}
+  else if (!allLoadedPorechop) {setPollingInterval(10000)}
+  else if(!allLoadedMedaka){setPollingInterval(10000)}
+  
+  }, [data, rows]);
+
 
    const [overlayState, setOverlayState]=useState({
     overlay:null,
@@ -81,20 +139,48 @@ export function NanoEditDataGrid({projectData}){
     
    }
 
-const handleFastp=(id)=>()=>{
+const handleFastp=(row)=>async()=>{
+
+    const projectId=pidRef.current 
     
-    postData("run_fastp", {"pid": projectData.project.id, "nanopore_sequence_id":id })
-      
+    let resp
+
+    try{
+    
+    resp=await runFastp({"pid": projectId, "nanopore_sequence_id":row.id });
+   
+   refetch();
+   setPollingInterval(2000)
+    }catch(err){
+    console.error(err)
+    }
+   
 }
-const handlePorechop=(id)=>()=>{
-    
-    postData("run_porechop", {"pid": projectData.project.id, "nanopore_sequence_id":id })
-      
+const handlePorechop=(id)=>async ()=>{
+    const projectId=pidRef.current
+    try{
+
+   
+     let resp
+    resp=await runPorechop({"pid": projectId, "nanopore_sequence_id":id })
+         refetch(); 
+         setPollingInterval(10000)
+    }catch(err){
+        console.error(err)
+    }
 }
-const handleMedaka=(id)=>()=>{
+const handleMedaka=(id)=>async ()=>{
+     const projectId=pidRef.current
     
-    postData("run_medaka", {"pid": projectData.project.id, "nanopore_sequence_id":id })
-      
+    try{
+
+    let resp
+    resp=await runMedaka({"pid": projectId, "nanopore_sequence_id":id })
+    refetch(); 
+    setPollingInterval(10000);
+    }catch(err){
+        console.error(err)
+    }
 }
     const columns=useMemo(
         ()=>[
@@ -135,6 +221,7 @@ const handleMedaka=(id)=>()=>{
                         <GridActionsCellItem
                         label='Run Fastp'
                         color="info"
+                        loading={params.row.fastpStatus=== 'running'}
                         icon={<Tooltip 
                             title='Run Fastp'
                             slotProps={{
@@ -150,7 +237,7 @@ const handleMedaka=(id)=>()=>{
                                 },
                               }}
                             ><NotStartedOutlined/></Tooltip>}
-                        onClick={handleFastp(params.id)}
+                        onClick={handleFastp(params.row)}
                         />                            
                 ]
                    
@@ -205,6 +292,7 @@ const handleMedaka=(id)=>()=>{
                         <GridActionsCellItem
                         color="primary"
                         label='Running'
+                       
                         icon={<Tooltip title='Running'><Loop/></Tooltip>}
                         />       
                         
@@ -270,95 +358,6 @@ const handleMedaka=(id)=>()=>{
             }
 
         },
-        // {
-        //     type:'actions',
-        //     field:'actions',
-        //     resizable:false, 
-        //     hideable:false,
-        //     key:0,
-        //     getActions: (params)=>{
-              
-        //         if (params.row.fastpResult && !params.row.porechopResult){
-        //         return[
-        //             <GridActionsCellItem
-        //             label="View Fastp"
-        //             showInMenu
-                    
-        //             />,
-        //             <GridActionsCellItem
-        //             label="Run Porechop"
-        //             showInMenu
-        //             closeMenuOnClick={false}
-        //             onClick={handlePorechop(params.id)}
-        //             />,
-        //             <GridActionsCellItem
-        //             label="Run Medaka"
-        //             onClick={handleMedaka(params.id)}
-        //             showInMenu
-        //             disabled
-        //             />
-        //         ]}
-        //         if (params.row.porechopResult && !params.row.medakaResult){
-        //             return[
-        //             <GridActionsCellItem
-        //             label="View Fastp"
-        //             showInMenu
-                    
-        //             />,
-        //             <GridActionsCellItem
-        //             label="View Porechop"
-        //             showInMenu
-        //             />,
-        //             <GridActionsCellItem
-        //             label="Run Medaka"
-        //             onClick={handleMedaka(params.id)}
-        //             showInMenu
-        //             closeMenuOnClick={false}
-        //             />
-
-        //         ]
-        //         }
-        //         if (params.row.medakaResult){
-        //             return[
-        //                 <GridActionsCellItem
-        //                 label="View Fastp"
-        //                 showInMenu
-                        
-        //                 />,
-        //             <GridActionsCellItem
-        //             label="View Porechop"
-        //             showInMenu
-        //             />,
-        //             <GridActionsCellItem
-        //             label='View Medaka'
-        //             showInMenu
-        //             />
-        //         ]
-        //         }
-        //         return[
-        //             <GridActionsCellItem
-        //             label='Run Fastp'
-        //             onClick={handleFastp(params.id)}
-        //             closeMenuOnClick={false}
-        //             showInMenu
-        //             />,
-        //             <GridActionsCellItem
-        //             label="Run Porechop"
-        //             showInMenu
-        //             closeMenuOnClick={false}
-        //             onClick={handlePorechop(params.id)}
-        //             disabled
-        //             />,
-        //             <GridActionsCellItem
-        //             label="Run Medaka"
-        //             onClick={handleMedaka(params.id)}
-        //             showInMenu
-        //             disabled
-        //             />
-        //         ]
-        //     }
-        // },
-        
         
         
 
@@ -376,22 +375,31 @@ const handleMedaka=(id)=>()=>{
         )
     }))
 
+   function CustomOverlay(){
+    return(
+        <GridOverlay><Box>No Samples to Edit</Box></GridOverlay>
+    )
+           
+
+   }
     return(
         
-        <Box sx={{height:'500px', backgroundColor:'white', borderRadius:2, paddingY:2}}>
+        <Box sx={{width:'100%', display:'flex', backgroundColor:'white', borderRadius:2, paddingY:2}}>
+            <div style={{ display: 'flex', flexDirection: 'column', width:'100%', maxHeight:'473px', minHeight:(((rows?.length%6)!=0) & (rows?.length!=0))?'473px':'0' }}>
+            
             <StyledGrid
      
         apiRef={apiRef}
         
-          rows={data}
+          rows={initRowsRef.current}
           columns={columns}
-          loading={loading}
+        
         //  unstable_listView
         //  unstable_listColumn={listColDef}
         disableColumnMenu
         disableColumnSorting
         disableRowSelectionOnClick
-        hideFooter
+     
         // isRowSelectable={(params)=>!params.row.medakaResult}
         //   rowHeight={44}
         //   checkboxSelection
@@ -399,11 +407,21 @@ const handleMedaka=(id)=>()=>{
         //     setRowSelectionModel(newRowSelectionModel)
         //   }}
         //   rowSelectionModel={rowSelectionModel}
-         autoPageSize
-         slots={{toolbar: NanoEditToolbar}}
+         initialState={{
+              
+                pagination:{
+                    paginationModel:{pageSize:6, page:0}
+                }
+            }} 
+        pagination
+         pageSizeOptions={[6]}
+         slots={{
+            toolbar: NanoEditToolbar,
+            noRowsOverlay:CustomOverlay
+         }}
          slotProps={{
             toolbar:{
-                projectData:projectData
+                
             },
         
             
@@ -440,6 +458,7 @@ const handleMedaka=(id)=>()=>{
         >
 
         </NanoDetailsDrawer>
+        </div>
         </Box>
       
 

@@ -5,6 +5,7 @@ import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 
 
 
+
 export const apiBlueLine=api.injectEndpoints({
     
     endpoints:(builder)=>({
@@ -24,9 +25,36 @@ export const apiBlueLine=api.injectEndpoints({
             }),
             invalidatesTags:['Project']
           }),
+              uploadBoldData: builder.mutation({
+                query:(body)=>({
+                    url:'upload_bold_data',
+                    method:'POST',
+                    body:body,
+
+                }),
+                invalidatesTags:['Project']
+            }),
+           uploadSangerFiles: builder.mutation({
+                query:(body)=>({
+                    url:'upload_sanger_files',
+                    method:'POST',
+                    body:body,
+
+                }),
+                invalidatesTags:['Project']
+            }),
           getNanoSamples:builder.query({
              query: ()=>'nanopore_sample_sets'
           }),
+           uploadGenbankData: builder.mutation({
+                query:(body)=>({
+                    url:'upload_genbank_data',
+                    method:'POST',
+                    body:body,
+
+                }),
+                invalidatesTags:['Project']
+            }),
            uploadNanoSampleSet: builder.mutation({
                 query:(body)=>({
                     url:'upload_nanopore_sample_set',
@@ -63,20 +91,17 @@ export const apiBlueLine=api.injectEndpoints({
                     url:'rename_nanopore_file',
                     method:'POST',
                     body:body,
-                    
-
                 }),
                 async onQueryStarted({...body}, lifecycleApi) {
                     const getRenamePatchResults=lifecycleApi.dispatch(
                         api.util.updateQueryData('getProject', undefined, draft=>{
                            
-                            const seq=draft.nanopore.find(seq=>seq.nanopore_sequence_id===body.nanoporeSeqId)
+                            const seq=draft.nanopore.find(seq=>seq.id===body.nanoporeSeqId)
                             if(seq){
                                 seq.name=body.seqName
                             }
                         } )
-                    )  
-                   
+                    )
                     try{
                       
                         await lifecycleApi.queryFulfilled
@@ -87,6 +112,41 @@ export const apiBlueLine=api.injectEndpoints({
                     }
                 },
             }),
+            deleteSangerFile:builder.mutation({
+                query:(body)=>({
+                    url:'delete_sanger_file',
+                    method:'POST',
+                    body:body
+                }),
+                   invalidatesTags:['Project']
+            }),
+            renameSangerFile:builder.mutation({
+                query:(body)=>({
+                    url:'rename_sanger_file',
+                    method:'POST',
+                    body:body,
+                }),
+                async onQueryStarted({...body}, lifecycleApi) {
+                    const getRenamePatchResults=lifecycleApi.dispatch(
+                        api.util.updateQueryData('getProject', undefined, draft=>{
+                           
+                            const seq=draft.sequences.find(seq=>seq.file_id===body.sangerSeqId)
+                            if(seq){
+                                seq.display_name=body.seqName
+                            }
+                        } )
+                    )
+                    try{
+                      
+                        await lifecycleApi.queryFulfilled
+                    }catch(err){
+                        getRenamePatchResults.undo()
+                        lifecycleApi.dispatch(showSnackbar(`Failed: Sample sets and reference data cannot be renamed.`, 'error'))
+                    // console.log(err.error.data.error)
+                    }
+                },
+            }),
+
             toggleSequenceRepo:builder.mutation({
                 query:({id, name, state})=>({
                     url:'toggle_sequence_repository',
@@ -166,7 +226,8 @@ export const apiBlueLine=api.injectEndpoints({
                     url:'phylip_nj_sequence',
                     method:'POST',
                     body:body
-                })
+                }),
+                invalidatesTags:[{type:'Project'}]
 
              }),
              phylipML:builder.mutation({
@@ -174,7 +235,8 @@ export const apiBlueLine=api.injectEndpoints({
                     url:'phylip_ml_sequence',
                     method:'POST',
                     body:body
-                })
+                }),
+                invalidatesTags:[{type:'Project'}]
 
              }),
              uploadBlast:builder.mutation({
@@ -200,7 +262,8 @@ export const apiBlueLine=api.injectEndpoints({
                     url:'trim_muscle_alignment',
                     method:'POST',
                     body:body
-                })
+                }),
+                invalidatesTags:[{type:'Project'}]
 
              }),
              undoMuscleTrim:builder.mutation({
@@ -208,9 +271,40 @@ export const apiBlueLine=api.injectEndpoints({
                     url:'undo_muscle_trim',
                     method:'POST',
                     body:body
-                })
+                }),
+                invalidatesTags:[{type:'Project'}]
 
              }),
+              runFastp:builder.mutation({
+                query:(body)=>({
+                    url:'run_fastp',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}],
+            
+
+             }),
+             runPorechop:builder.mutation({
+                query:(body)=>({
+                    url:'run_porechop',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+             }),
+             runMedaka:builder.mutation({
+                query:(body)=>({
+                    url:'run_medaka',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+             }),
+           
+         
     
        
          
@@ -238,8 +332,14 @@ export const {
     useTrimMuscleMutation,
     useUndoMuscleTrimMutation,
     useBlastSequenceMutation,
-    
-   
+    useRenameSangerFileMutation,
+    useUploadGenbankDataMutation,
+    useUploadBoldDataMutation,
+    useUploadSangerFilesMutation,
+    useRunFastpMutation,
+    useRunMedakaMutation,
+    useRunPorechopMutation,
+
     
 
 }=apiBlueLine

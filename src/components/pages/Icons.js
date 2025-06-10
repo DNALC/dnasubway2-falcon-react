@@ -1,6 +1,6 @@
 import React from "react";
 //import { Help, Info } from "@mui/icons-material";
-import { Add, Assistant, AutoAwesome, Check, Close, CrisisAlert, ExpandCircleDown, ExpandLess, ExpandMore, HelpOutline, Info, InfoOutlined, KeyboardDoubleArrowDown, KeyboardDoubleArrowLeft, KeyboardDoubleArrowRight, KeyboardDoubleArrowUp, LiveHelp, Map, MoreVert, NavigateBefore, NavigateNext, OpenInNew, Remove, Route, TipsAndUpdates, TransitEnterexit, Visibility, WarningAmber, ZoomIn, ZoomOut } from "@mui/icons-material";
+import { Add, Assistant, AutoAwesome, Check, Close, CrisisAlert, ExpandCircleDown, ExpandLess, ExpandMore, HelpOutline, Info, InfoOutlined, KeyboardDoubleArrowDown, KeyboardDoubleArrowLeft, KeyboardDoubleArrowRight, KeyboardDoubleArrowUp, LiveHelp, Map, MoreVert, NavigateBefore, NavigateNext, OpenInNew, Remove, Route, SearchOff, TipsAndUpdates, TransitEnterexit, Visibility, WarningAmber, ZoomIn, ZoomOut } from "@mui/icons-material";
 import { SvgIcon } from "@mui/material";
 import PropTypes from 'prop-types';
 
@@ -34,7 +34,8 @@ const ICONS={
     jumpToTop:KeyboardDoubleArrowUp,
     expandCircle:ExpandCircleDown,
     zoomIn:ZoomIn,
-    zoomOut:ZoomOut
+    zoomOut:ZoomOut,
+    searchOff:SearchOff
 
 }
 

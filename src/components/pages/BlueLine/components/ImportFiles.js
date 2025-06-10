@@ -19,6 +19,9 @@ import { postData } from "../../FetchData";
 
 import ImportFilesDialog from "./ImportFilesDialog";
 import { selectProjectId } from "features/api/apiSlice.ts";
+import { useUploadBoldDataMutation, useUploadGenbankDataMutation, useUploadSangerFilesMutation } from "features/api/blueSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 }));
@@ -172,7 +175,7 @@ function BOLDToggle({ }) {
 }
 function GenBankDisplay(){
   const [accessionNumber, setAccessionNumber] = useState('');
-
+  const [uploadGenbankData, {...genbankOther}]=useUploadGenbankDataMutation();
   // Handle the text field value change
   const handleInputChange = (event) => {
     setAccessionNumber(event.target.value);
@@ -180,7 +183,8 @@ function GenBankDisplay(){
 
   // Handle the button click
   const handleSubmit = () => {
-    postData("upload_genbank_data", {"pid": pid, "accessions": accessionNumber});
+    uploadGenbankData({"pid": pid, "accessions": accessionNumber});
+    // postData("upload_genbank_data", {"pid": pid, "accessions": accessionNumber});
   };
   return(
     <Stack direction='row' pt={2} gap={1}>
@@ -215,7 +219,7 @@ function GenBankDisplay(){
 }
 function BoldDisplay(){
   const [processId, setProcessId] = useState('');
-
+  const [uploadBoldData, {...boldOther}]=useUploadBoldDataMutation()
   // Handle the text field value change
   const handleInputChange = (event) => {
     setProcessId(event.target.value);
@@ -223,7 +227,9 @@ function BoldDisplay(){
 
   // Handle the button click
   const handleSubmit = () => {
-    postData("upload_bold_data", {"pid": pid, "processids": processId});
+    uploadBoldData({"pid": pid, "processids": processId});
+   
+    // postData("upload_bold_data", {"pid": pid, "processids": processId});
   };
  
   return(
@@ -244,6 +250,7 @@ function BoldDisplay(){
       </TextField>
      
       <Button 
+        loading={boldOther.status==='pending'}
         className="align-content-center " 
         component="label"
         role={undefined}
@@ -280,8 +287,9 @@ if (currentExpand === 'paste'){
 }
 
 }
+  const dispatch=useAppDispatch();
 
-  
+  const [uploadSangerFiles, {...sangerOther}]=useUploadSangerFilesMutation();
   const [currentExpand, setCurrentExpand] = useState(null);
     const style = {
         position: 'absolute',
@@ -325,8 +333,9 @@ if (currentExpand === 'paste'){
         const handleCurrent = (props) =>{
          setCurrent(true) 
         }
-   
+  
 const fileReader= new FileReader();
+const [uploadLoading, setUploadLoading]=useState(false)
     // Helper function to encode ArrayBuffer to Base64
     const arrayBufferToBase64 = (buffer) => {
       let binary = '';
@@ -336,6 +345,37 @@ const fileReader= new FileReader();
       }
       return btoa(binary);
     };
+
+    const handleFileChange=async(event)=>{
+
+      setUploadLoading(true)
+        const acceptedFiles = event.target.files;
+        console.log(acceptedFiles);
+        const fileContents = {};
+        for (const file of acceptedFiles) {
+          const content = await file.arrayBuffer();
+          const base64Content = await arrayBufferToBase64(content);
+          fileContents[file.webkitRelativePath || file.path || file.name] = {
+            content: base64Content,
+          };
+        }
+        let resp
+        try{
+        resp=await uploadSangerFiles({ files: fileContents, pid: pid })
+          // console.log(resp)
+          if (resp?.data?.warnings.length>0){
+           
+              throw new Error('This file name already exists in your project.');
+        
+          }
+        dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
+        setUploadLoading(false)
+        }catch(err){
+
+        dispatch(showSnackbar(`${err}`, 'error'))
+        setUploadLoading(false)
+      }
+    }
     const dialogTheme=useTheme();
     const fullScreen = useMediaQuery(dialogTheme.breakpoints.down('md'));
     return (
@@ -368,9 +408,10 @@ const fileReader= new FileReader();
     >
     DNALC Trace Files
     </Button>
-                   <Button
-                   style={{borderRadius:6,boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
-            className="bg-primary text-base" 
+    <Button
+     loading={uploadLoading|| sangerOther.status==='pending'}
+     style={{borderRadius:6,boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
+     className="bg-primary text-base" 
       component="label"
       role={undefined}
       variant="contained"
@@ -381,23 +422,12 @@ const fileReader= new FileReader();
       <VisuallyHiddenInput 
       type="file" 
       accept=".fasta,.fa,.txt,.abi,.ab1"
-      onChange={async (event) => {
-        const acceptedFiles = event.target.files;
-        console.log(acceptedFiles);
-        const fileContents = {};
-        for (const file of acceptedFiles) {
-          const content = await file.arrayBuffer();
-          const base64Content = arrayBufferToBase64(content);
-          fileContents[file.webkitRelativePath || file.path || file.name] = {
-            content: base64Content,
-          };
-        }
-        postData("upload_sanger_files", { files: fileContents, pid: pid });
-      }}
+      onChange={handleFileChange}
       multiple
       />
     </Button>
     <Button
+    loading={sangerOther.status==='pending'}
             style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
             className="bg-primary text-base" 
    
@@ -422,8 +452,8 @@ const fileReader= new FileReader();
 
             </Flex>
 {expand &&
-            <Box >
-              <Collapse in={!!clickDisplay}>
+        <Box >
+        <Collapse in={!!clickDisplay}>
 { clickDisplay==='paste' ? 
 <PasteFiles></PasteFiles> :
 clickDisplay==='genbank' ?
@@ -478,14 +508,14 @@ open={open2}
 onClose={handleClose2}
 fullScreen={fullScreen}
 ></ImportFilesDialog>
-             {/* <BootstrapDialog onClose={handleClose2}
-             maxWidth='xl'
-             fullWidth
-             fullScreen={fullScreen}
-             aria-labelledby="customized-dialog-title"
-             open={open2}
-             className='flex-fill'
-             scroll='paper'>
+{/* <BootstrapDialog onClose={handleClose2}
+maxWidth='xl'
+fullWidth
+fullScreen={fullScreen}
+aria-labelledby="customized-dialog-title"
+open={open2}
+className='flex-fill'
+scroll='paper'>
 <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title" >
 Sequence Collection
 </DialogTitle>
@@ -510,8 +540,10 @@ sx={{
 Close
   </Button>
 </DialogActions>
-             </BootstrapDialog> */}
-        </Card>  </Fragment></ThemeProvider>
+</BootstrapDialog> */}
+        </Card>  
+        </Fragment>
+        </ThemeProvider>
     );
 };
 

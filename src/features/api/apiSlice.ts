@@ -248,6 +248,7 @@ export const selectProjectInfo=createSelector(
 )
 
 
+
 export const sequences=()=>api.endpoints.getProject.useQueryState()?.data?.sequences ||[]
 export const selectUserId=()=>api.endpoints.getProfile.useQueryState()?.data?.id ||''
 export const selectProjectId=()=>api.endpoints.getProject.useQueryState()?.data?.id ||''

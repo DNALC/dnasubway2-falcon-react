@@ -47,7 +47,8 @@ const StyledFormControlLabel = styled((props) => <FormControlLabel {...props}  /
   );
 export default function NanoImport(){
   const [radioValue, setRadioValue]=useState('directory');
-  const [folderName, setFolderName]=useState("")
+  const [folderName, setFolderName]=useState("");
+  const [loading, setLoading]=useState(false)
   const [disabled, setDisabled]=useState(false)
   const fileInputRef = useRef(null);
   const dispatch=useAppDispatch();
@@ -88,7 +89,7 @@ useEffect(()=>{
 
   const handleFileChange = async (event) => {
     const files = event.target.files;
-    
+    setLoading(true)
     if (files.length>0){
     const fileContents = {};
     for (const file of files) {
@@ -100,31 +101,40 @@ useEffect(()=>{
       let resp
       try{
         resp=await uploadFiles({files: fileContents, folder: folderName, pid: pid}).unwrap()
-        console.log(resp.data.status)
-        if (resp.data.status==='error'){
-        dispatch(showSnackbar(`Failed: ${resp?.data?.message}.`, resp.data.status))
-
-        }
+         if (resp?.data?.warnings.length>0){
+           
+              throw new Error('This file name already exists in your project.');
+        
+          }
+        setLoading(false)
         dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
         setFolderName("")
       }catch(err){
-        dispatch(showSnackbar(`Failed: ${resp?.message}`, 'error'))
+       setLoading(false)
+      
+        dispatch(showSnackbar(`${err}`, 'error'))
 
       }
         // postData("upload_nanopore_files", {files: fileContents, folder: folderName, pid: pid});
     } else {
       let resp
       try{
-        resp=await uploadDirectory({files: fileContents, pid: pid}).unwrap();
-        console.log(resp.data.status)
       
-          dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
-        
-      }catch(err){
-        console.log(resp?.message)
-        console.log(err)
-        dispatch(showSnackbar(`Failed: ${resp?.message}`, 'error'))
 
+        resp=await uploadDirectory({files: fileContents, pid: pid}).unwrap();
+            if (resp?.data?.warnings.length>0){
+           
+              throw new Error('This file name already exists in your project.');
+        
+          }
+        dispatch(showSnackbar(`Your files have been successfully uploaded.`, 'success'))
+         setLoading(false)
+      }catch(err){
+       
+
+      
+        dispatch(showSnackbar(`${err}`, 'error'))
+        setLoading(false)
      
       }
     }}
@@ -174,7 +184,7 @@ function RadioButtons(){
         </Stack>
     )
 }
-console.log(directoryOther, filesOther)
+// console.log(directoryOther, filesOther)
 
   
     return(
@@ -188,10 +198,10 @@ console.log(directoryOther, filesOther)
                 <Stack direction='column' width={'fit-content'}>
 
                     <RadioButtons></RadioButtons>
-                     <Collapse in={radioValue==='file'} timeout={600} mountOnEnter unmountOnExit>
+                    <Collapse in={radioValue==='file'} timeout={600} mountOnEnter unmountOnExit>
                   <Stack direction='column' pt={2} >
-                    <Typography variant="p" fontSize={'.85em'} fontFamily={'poppins'} color='textPrimary' paddingBottom={1} fontWeight={500}>Create a name for this file group</Typography>
-        
+                  <Typography variant="p" fontSize={'.85em'} fontFamily={'poppins'} color='textPrimary' paddingBottom={1} fontWeight={500}>Create a name for this file group</Typography>
+
        
         
         <TextField name='folder-name' autoFocus={true} size='small' sx={{height:'40px'}} value={folderName} onChange={handleTextChange}></TextField>
@@ -202,15 +212,15 @@ console.log(directoryOther, filesOther)
                 </Stack>  <Box alignContent={'end'} alignSelf={'end'}>
          <FormControl>
 
-         
+      
          <ButtonTooltip
-         
+         loading={directoryOther.status==='pending' || loading}
          onClick={handleButtonClick}
          enableConditions
          conditionTest={!disabled}
          tooltipProps={{title:'Name the file group'}}
          buttonProps={{startIcon:<DriveFolderUpload/>, sx:{height:'40px'}, loadingIndicator:'Uploading...'}}
-
+         
          >
           Upload
          

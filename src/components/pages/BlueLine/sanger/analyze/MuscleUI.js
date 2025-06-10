@@ -1,6 +1,6 @@
 //import { CheckBox, Info, InfoOutlined,  } from "@mui/icons-material";
 //import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput, useMediaQuery, useTheme, Typography, FormHelperText, Alert } from "@mui/material";
-import { Stack, Box } from "@mui/material";
+import { Stack, Box, Button } from "@mui/material";
 import React, { useEffect, useState } from "react";
 //import { FormCheck } from "react-bootstrap";
 
@@ -14,6 +14,8 @@ import Select from 'react-select';
 import InfoAlert from "../../components/InfoAlert.js";
 import { postData } from "components/pages/FetchData.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
+import { Add } from "@mui/icons-material";
+import { AddRefOverlay } from "./AddRefOverlay.js";
 
 /*const styles= ({theme})=>({
 root:{
@@ -47,9 +49,12 @@ export default function MuscleUI({projectData}){
     setOpen(false);
   };*/
    
-  const [minimumSeqs, setMinimumSeqs]=useState(false);
+   const [minimumSeqs, setMinimumSeqs]=useState(false);
    const [loading, setLoading]=useState(false);
    const [selected, setSelected]=React.useState([]);
+   const [open, setOpen]=useState(false);
+   const handleOpen=()=>setOpen(true);
+   const handleClose=()=>setOpen(false);
    const handleChange = (muscleSelect) => {
     setSelected(muscleSelect.map(item=>item.value));
      
@@ -99,6 +104,17 @@ export default function MuscleUI({projectData}){
    }, [selected, setMinimumSeqs])
  return (
   <Stack direction={'column'}>
+    <Box>
+       <Button
+       startIcon={<Add/>}
+       onClick={handleOpen}
+       >Add Reference Data</Button>
+    </Box>
+    <AddRefOverlay
+    open={open}
+    onClose={handleClose}
+    ></AddRefOverlay>
+   
     {/* <FormControl fullWidth > */}  
     <SelectLabel children={'Select at least 3 reads to align'}></SelectLabel>
     <Stack  gap={2} direction={{xs:'column', sm:'row'}} width={'100%'}>

@@ -43,7 +43,6 @@ function limitIntroText(text) {
 
 
 const BlastData = ({ currentId, handleParentModalClose }) => {
-  const { data, isError, isLoading } =useGetProjectQuery();
   
 
   
@@ -221,7 +220,6 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
                 header: 'e',
                 size:40,
                 grow:false
-
             },
             {
                 accessorKey: 'details',

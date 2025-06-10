@@ -14,7 +14,7 @@ import { ProjectDataContext } from "../../Starter.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { BlastViewGrid } from "./BlastViewGrid.js";
 import { Icon } from "components/pages/Icons.js";
-import { selectProjectId, sequences,} from "features/api/apiSlice.ts";
+import { selectNano, selectProjectId, sequences,} from "features/api/apiSlice.ts";
 import { createSelector } from "@reduxjs/toolkit";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { useBlastSequenceMutation, useGetRefsQuery } from "features/api/blueSlice.ts";
@@ -122,6 +122,8 @@ export default function BlastUI() {
     const [loading, setLoading]=useState();
 const pid=selectProjectId();
 const seqs=sequences();
+const nano=useAppSelector(selectNano)||[] ;
+// console.log(nano)
 const [blastSequence, {...other}]=useBlastSequenceMutation();
 const dispatch=useAppDispatch();
 const handleChange = (blastSelect) => {
@@ -147,7 +149,7 @@ const handleChange = (blastSelect) => {
       
       //sorts by whether or not a blast job was already done
       const blastOptions=filteredSequences ? filteredSequences?.sort(function(x, y){return !y.blast_job-!x.blast_job})?.map((item)=>({ value: item.file_id, label: item.display_name, source: item.source, blastJob:item.blast_job })) : {};
-      
+  
       
       const refOptions=blastOptions?.filter((item)=>item.source==='reference');
       const sampleOptions=blastOptions?.filter((item)=>item.source==='sample');
@@ -158,8 +160,8 @@ const handleChange = (blastSelect) => {
       const boldOptions=blastOptions?.filter((item)=>item.source==='bold');
       const pasteOptions=blastOptions?.filter((item)=>item.source==='paste');
       const genbankOptions=blastOptions?.filter((item)=>item.source==='genbank');
-      const groupedOptions=[{label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options:pasteOptions}, {label: 'Bold', options:boldOptions}, {label:'GenBank', options:genbankOptions} ]
-
+      const groupedOptions=[{label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options:pasteOptions}, {label: 'Bold', options:boldOptions}, {label:'GenBank', options:genbankOptions} ]
+    // console.log(blastOptions, nanoporeOptions)
    
       const selectedId = selected?.length === 1 ? selected[0] : undefined;
       const allSelectedRun = selected && selected?.length > 0
@@ -273,10 +275,10 @@ const handleChange = (blastSelect) => {
           </Box>
               
                 </Box>
-      </Stack>
+        </Stack>
                   
     
-      <InfoAlert>This process can take up to 60 seconds</InfoAlert>
+          <InfoAlert>This process can take up to 60 seconds</InfoAlert>
    
             
          

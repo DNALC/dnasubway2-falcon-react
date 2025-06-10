@@ -9,7 +9,7 @@ import { GridExpandMoreIcon, gridFilteredDescendantCountLookupSelector, GRID_TRE
 import { Icon } from "../Icons";
 import { CustomGridMenu } from "./CustomGridMenu";
 import { selectProjectId, selectSequencingType } from "features/api/apiSlice.ts";
-import { useRenameNanoporeFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
+import { useRenameNanoporeFileMutation, useRenameSangerFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
 import { blue, darkBlue } from "./components/Colors";
 
 
@@ -36,6 +36,7 @@ export function CustomGridCell(props){
         const [editMode, setEditMode]=useState(false)
         const [inputValue, setInputValue]=useState(value)
           const [renameNanopore, {...renameOther}]=useRenameNanoporeFileMutation();
+          const [renameSanger, {...sangerRenameOther}]=useRenameSangerFileMutation();
           const [toggleRepo, {...repoOther}]=useToggleSequenceRepoMutation();
         const handleClick = (event) => {
             if (rowNode.type !== 'group') {
@@ -68,8 +69,8 @@ export function CustomGridCell(props){
             const newName=inputValue;
 
             if (newName!==value){
-              if (seqType==='nanopore'){
-              renameNanopore( {"pid": pid, "seqName": newName, "nanoporeSeqId": id});  
+              if (seqType==='sanger'){
+              renameSanger( {"pid": pid, "seqName": newName, "sangerSeqId": id});  
 
               }
               
@@ -77,7 +78,10 @@ export function CustomGridCell(props){
             setEditMode(false);
             
         }
-       
+       const handleRename=()=>{
+        if(params.row.source!=='sample' || params.row.source!=='reference')
+        setEditMode(true)
+       }
         const editAction=[{
             title:'Edit',
             icon:<Edit/>,
@@ -152,7 +156,9 @@ export function CustomGridCell(props){
                 {
                   label:'Rename Sequence',
                   onClick:()=>setEditMode(true),
-                  icon:<DriveFileRenameOutline/>
+                  icon:<DriveFileRenameOutline/>,
+                  disabled:(params.row.source==='sample')|| (params.row.source==='reference')
+                  
                 },
                 
                 {

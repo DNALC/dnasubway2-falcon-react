@@ -22,14 +22,20 @@ return(
        
         <Tooltip
         title='Options'
+        arrow
+        placement="auto"
         >
 
         
         <IconButton
         aria-label="open-menu"
         onClick={handleClick}
+        
         >
-            <MoreVert></MoreVert>
+           
+<MoreVert sx={{border:'solid 2px #757575', borderRadius:'50px', }}/>
+            
+            
         </IconButton>
         </Tooltip>
         <Menu
@@ -38,6 +44,7 @@ return(
         open={open}
         onClose={handleClose}
         aria-label="grid-menu"
+        
         >
             {items.map((item, index)=>{
                 
@@ -46,7 +53,7 @@ return(
                   <MenuItem
                   key={index}
                   onClick={()=>handleItemClick(item.onClick)}
-                  
+                  disabled={item?.disabled || false}
                   >
                     <ListItemIcon>
                         {item.icon}

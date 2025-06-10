@@ -13,7 +13,7 @@ function OverlayContainer(props){
     return(
         <Dialog
         {...other}
-        
+        autoFocus
         onClose={onClose}
         maxWidth='lg'
         fullWidth
