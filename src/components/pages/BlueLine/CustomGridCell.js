@@ -9,8 +9,10 @@ import { GridExpandMoreIcon, gridFilteredDescendantCountLookupSelector, GRID_TRE
 import { Icon } from "../Icons";
 import { CustomGridMenu } from "./CustomGridMenu";
 import { selectProjectId, selectSequencingType } from "features/api/apiSlice.ts";
-import { useRenameNanoporeFileMutation, useRenameSangerFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
+import { useDeleteSangerFileMutation, useRenameNanoporeFileMutation, useRenameSangerFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
 import { blue, darkBlue } from "./components/Colors";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 
 
 
@@ -35,10 +37,12 @@ export function CustomGridCell(props){
         const params=apiRef.current.getCellParams(id, GRID_TREE_DATA_GROUPING_FIELD)
         const [editMode, setEditMode]=useState(false)
         const [inputValue, setInputValue]=useState(value)
+        const dispatch=useAppDispatch();
           const [renameNanopore, {...renameOther}]=useRenameNanoporeFileMutation();
           const [renameSanger, {...sangerRenameOther}]=useRenameSangerFileMutation();
           const [toggleRepo, {...repoOther}]=useToggleSequenceRepoMutation();
-        const handleClick = (event) => {
+          const [deleteSanger, {...deleteOther}]=useDeleteSangerFileMutation();        
+          const handleClick = (event) => {
             if (rowNode.type !== 'group') {
               return;
             }
@@ -56,10 +60,19 @@ export function CustomGridCell(props){
             toggleRepo({"id": id, "name":params.row.name, 'state':params.row.inRepo})
           
           }
+          const handleDelete=async ()=>{
+            // apiRef.current.updateRows([{id: id, _action: 'delete'}])
+            try{
+              let resp
+              resp=await deleteSanger({"pid": pid, "sangerSeqId": id})
+              dispatch(showSnackbar('File removed from project.', 'success')) 
+            }catch(err){
+              dispatch(showSnackbar('An error occured, please try again.','error'))
+              console.error(err)
+            }
+          }
         const handleChange=(e)=>{
             setInputValue(e.target.value);
-            
-
         }
         const handleCancel=()=>{
 
@@ -168,7 +181,7 @@ export function CustomGridCell(props){
                 },
                 {
                   label:'Delete from Project',
-                  onClick:()=>{},
+                  onClick:()=>handleDelete(),
                   icon:<RemoveCircleOutline/>
                 },
                ]}

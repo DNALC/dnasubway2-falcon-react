@@ -5,10 +5,11 @@ import { GridExpandMoreIcon, gridFilteredDescendantCountLookupSelector, GRID_TRE
 
 import { BookmarkBorder, Check, Close, DriveFileRenameOutline, Edit, RemoveCircleOutline } from "@mui/icons-material";
 import { postData } from "components/pages/FetchData";
-import { api, selectNano, selectNanoSeqs, selectProjectId } from "features/api/apiSlice.ts";
-import { useAppSelector } from "app/hooks.ts";
-import { useRenameNanoporeFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
+import { api, selectNano, selectNanoporeSeqs, selectNanoSeqs, selectProjectId } from "features/api/apiSlice.ts";
+import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { useDeleteNanoporeFileMutation, useRenameNanoporeFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
 import { CustomGridMenu } from "../CustomGridMenu";
+import { showSnackbar } from "features/api/snackbarActions";
 function getRows(seqs){
     const rows=seqs.map((item)=>({
         id:item.nanopore_sequence_id,
@@ -28,16 +29,13 @@ const StyledGrid=styled(DataGridPro)(({theme})=>({
   }))
 const useGridRows=()=>{ 
 
-const seqs=useAppSelector(selectNano)||[];
+const seqs=selectNanoporeSeqs();
 
 const [rows, setRows]=useState(getRows(seqs));
 useEffect(() => {
-  const interval = setInterval(() => {
+  
     setRows(getRows(seqs));
-  }, 2000);
-  return () => {
-    clearInterval(interval);
-  };
+ 
 }, [seqs]);
 return rows;
 }
@@ -45,13 +43,12 @@ const getTreeDataPath=(row)=>[row.setName, row.id]
 
 function CustomCell(props){
     const {id, field, rowNode} = props;
-
-
     const pid=selectProjectId()||''
     const apiRef=useGridApiContext();
     const [renameNanopore, {...renameOther}]=useRenameNanoporeFileMutation();
     const [toggleRepo, {...repoOther}]=useToggleSequenceRepoMutation();
-
+    const [deleteNanopore, {...deleteOther}]=useDeleteNanoporeFileMutation();
+    const dispatch=useAppDispatch();
      const filteredDescendantCountLookup = useGridSelector(
           apiRef,
           gridFilteredDescendantCountLookupSelector,
@@ -74,21 +71,34 @@ function CustomCell(props){
             apiRef.current.setCellFocus(id, field);
             event.stopPropagation();
           };
+        const handleDelete=async ()=>{
+          apiRef.current.updateRows([{ id: id, _action: 'delete' }]);
+          try{
+            let resp
+            resp=await deleteNanopore( {"pid": pid, "nanoporeSeqId": id}).unwrap();
+            dispatch(showSnackbar('File removed from project.', 'success'))
+          }catch(err){
+            dispatch(showSnackbar('An error has occured. Please try again.', 'error'))
+          }
+        }
         const handleChange=(e)=>{
             setInputValue(e.target.value);
-            
-
         }
         const handleCancel=()=>{
-
             setEditMode(false);
         }
         const handleConfirm=async()=>{
             const newName=inputValue;
             if (newName!==value){
-              
-              renameNanopore( {"pid": pid, "seqName": newName, "nanoporeSeqId": id});  
-              setName(newName)
+             try{
+             
+              let resp
+              resp=await renameNanopore( {"pid": pid, "seqName": newName, "nanoporeSeqId": id});  
+              setName(newName);  
+              apiRef.current.updateRows([{ id: id, name:newName }]);
+            } catch(err){
+              console.error(err)
+            }
             }
             setEditMode(false);
             
@@ -145,7 +155,7 @@ function CustomCell(props){
                 },
                 {
                   label:'Delete from Project',
-                  onClick:()=>{},
+                  onClick:()=>handleDelete(),
                   icon:<RemoveCircleOutline/>
                 },
               ]}
@@ -241,7 +251,7 @@ const initialData=useRef(data)
  }
  function CustomOverlay(){
     return(
-        <GridOverlay><Box>No Files</Box></GridOverlay>
+        <GridOverlay><Box>Add files to project</Box></GridOverlay>
     )     
 
    }

@@ -17,6 +17,7 @@ import NanoPorechop from "./NanoPorechop";
 import NanoMedaka from "./NanoMedaka";
 import { blue } from "../../components/Colors";
 import { NanoEditDataGrid } from "./NanoEditDataGrid";
+import { sequences } from "features/api/apiSlice.ts";
 
 const theme=createTheme({
     palette:{
@@ -266,20 +267,9 @@ return(
 }
 export function NanoEdit({ projectData }){
   const [selected, setSelected] = useState([]);
-  const options = projectData?.project?.nanopore_sequences;
+ 
+  const seqs=sequences()||[];
 
-  const handleChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    if (value[value.length - 1] === "all") {
-      setSelected(selected.length === options?.length ? [] : options.map((seq) => seq.nanopore_sequence_id));
-      return;
-    }
-    setSelected(
-      typeof value === 'string' ? value.split(',') : value,
-    );
-  };
     const MenuProps = {
         PaperProps: {
           style: {
@@ -298,16 +288,16 @@ export function NanoEdit({ projectData }){
   const toggleDrawer = (newOpen) => () => {
     setOpen(newOpen);
   };
-      const selectedData = projectData?.project?.sequences?.find((itm) => itm.file_id === toggle);
-      const currentSequence=projectData?.project?.sequences?.find((item)=>item.file_id===selected)
-      const reads= projectData?.project?.sequences?.map((set)=>(
+      const selectedData = seqs?.find((itm) => itm.file_id === toggle);
+      const currentSequence=seqs?.find((item)=>item.file_id===selected)
+      const reads= seqs?.map((set)=>(
                 set?.sequence
             ))
    function SequenceView(){
     {    
         const newArray=selectedData ? Array.from(selectedData?.sequence): [];
         const newTitle=selectedData ? selectedData.display_name:'';
-        const title=index ? projectData?.project?.sequences[index]?.display_name :'';
+        const title=index ? seqs[index]?.display_name :'';
     const readsArray=reads && index ? Array.from(reads[index]) : [];
    const handleDownload =() => {
     const content = `>${selectedData?.display_name}\n${selectedData?.sequence}`;
@@ -323,9 +313,7 @@ export function NanoEdit({ projectData }){
         
        
     <Stack p={1} m={1} pt={0} mt={0}>
-      {/* <Box height={'400px'}>
-          <NanoEditDataGrid projectData={projectData}/>
-      </Box> */}
+
     
       <Stack direction={'row'} justifyContent={'space-between'}>
     <Typography alignContent={'center'} color='textPrimary' textTransform={'capitalize'}>
@@ -396,13 +384,13 @@ export function NanoEdit({ projectData }){
             </Stack>
           
             <Stack sx={{px:{sm:0, md:2}}}>
-                <NanoEditDataGrid projectData={projectData}/>
+                <NanoEditDataGrid/>
             </Stack>
          
           </Card>
             </Stack>
          
-            {projectData?.project?.sequences.length !== 0 &&
+            {seqs.length !== 0 &&
                 <Card className=' justify-content-start align-content-end text-start' style={{boxShadow:'none'}}>
                     <Card.Header>
                      
@@ -418,7 +406,7 @@ export function NanoEdit({ projectData }){
     size="small"
     sx={{flexWrap:'wrap'}}
     >
-                    {projectData?.project?.sequences?.filter((seqs)=>seqs.is_reference==false).map((set, index)=>{
+                    {seqs?.filter((seqs)=>seqs.is_reference==false).map((set, index)=>{
                         
                         return(
                             <ToggleButton sx={{textTransform:'none'}} key={set.file_id} value={set.file_id}>

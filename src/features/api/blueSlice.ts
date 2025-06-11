@@ -9,7 +9,7 @@ import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 export const apiBlueLine=api.injectEndpoints({
     
     endpoints:(builder)=>({
-        
+//Fetch ref data and sample sets 
         getRefs:builder.query({
         
             query: ()=>'reference_sets'
@@ -17,6 +17,10 @@ export const apiBlueLine=api.injectEndpoints({
          getSamples:builder.query({
              query: ()=>'sample_sets'
           }),
+          getNanoSamples:builder.query({
+             query: ()=>'nanopore_sample_sets'
+          }),
+// Sanger sequencing upload types 
           importDNALC:builder.mutation({
             query:(body)=>({
                 url:'dnalc_import',
@@ -43,9 +47,7 @@ export const apiBlueLine=api.injectEndpoints({
                 }),
                 invalidatesTags:['Project']
             }),
-          getNanoSamples:builder.query({
-             query: ()=>'nanopore_sample_sets'
-          }),
+          
            uploadGenbankData: builder.mutation({
                 query:(body)=>({
                     url:'upload_genbank_data',
@@ -55,6 +57,7 @@ export const apiBlueLine=api.injectEndpoints({
                 }),
                 invalidatesTags:['Project']
             }),
+// Nanopore upload types
            uploadNanoSampleSet: builder.mutation({
                 query:(body)=>({
                     url:'upload_nanopore_sample_set',
@@ -86,6 +89,15 @@ export const apiBlueLine=api.injectEndpoints({
                
                 invalidatesTags:['Project']
             }),
+// Nanopore sequence options
+            deleteNanoporeFile:builder.mutation({
+                query:(body)=>({
+                    url:'delete_nanopore_file',
+                    method:'POST',
+                    body:body
+                }),
+                   invalidatesTags:['Project']
+            }),
             renameNanoporeFile:builder.mutation({
                 query:(body)=>({
                     url:'rename_nanopore_file',
@@ -111,42 +123,9 @@ export const apiBlueLine=api.injectEndpoints({
                     // console.log(err.error.data.error)
                     }
                 },
+                invalidatesTags:['Project']
             }),
-            deleteSangerFile:builder.mutation({
-                query:(body)=>({
-                    url:'delete_sanger_file',
-                    method:'POST',
-                    body:body
-                }),
-                   invalidatesTags:['Project']
-            }),
-            renameSangerFile:builder.mutation({
-                query:(body)=>({
-                    url:'rename_sanger_file',
-                    method:'POST',
-                    body:body,
-                }),
-                async onQueryStarted({...body}, lifecycleApi) {
-                    const getRenamePatchResults=lifecycleApi.dispatch(
-                        api.util.updateQueryData('getProject', undefined, draft=>{
-                           
-                            const seq=draft.sequences.find(seq=>seq.file_id===body.sangerSeqId)
-                            if(seq){
-                                seq.display_name=body.seqName
-                            }
-                        } )
-                    )
-                    try{
-                      
-                        await lifecycleApi.queryFulfilled
-                    }catch(err){
-                        getRenamePatchResults.undo()
-                        lifecycleApi.dispatch(showSnackbar(`Failed: Sample sets and reference data cannot be renamed.`, 'error'))
-                    // console.log(err.error.data.error)
-                    }
-                },
-            }),
-
+// Sanger sequence options
             toggleSequenceRepo:builder.mutation({
                 query:({id, name, state})=>({
                     url:'toggle_sequence_repository',
@@ -183,7 +162,46 @@ export const apiBlueLine=api.injectEndpoints({
                     // console.log(err.error.data.error)
                     }
                 },
+                  invalidatesTags:['Project']
             }),
+
+            deleteSangerFile:builder.mutation({
+                query:(body)=>({
+                    url:'delete_sanger_file',
+                    method:'POST',
+                    body:body
+                }),
+                   invalidatesTags:['Project']
+            }),
+            renameSangerFile:builder.mutation({
+                query:(body)=>({
+                    url:'rename_sanger_file',
+                    method:'POST',
+                    body:body,
+                }),
+                async onQueryStarted({...body}, lifecycleApi) {
+                    const getRenamePatchResults=lifecycleApi.dispatch(
+                        api.util.updateQueryData('getProject', undefined, draft=>{
+                           
+                            const seq=draft.sequences.find(seq=>seq.file_id===body.sangerSeqId)
+                            if(seq){
+                                seq.display_name=body.seqName
+                            }
+                        } )
+                    )
+                    try{
+                      
+                        await lifecycleApi.queryFulfilled
+                    }catch(err){
+                        getRenamePatchResults.undo()
+                        lifecycleApi.dispatch(showSnackbar(`Failed: Sample sets and reference data cannot be renamed.`, 'error'))
+                    // console.log(err.error.data.error)
+                    }
+                },
+                 invalidatesTags:['Project']
+            }),
+// Sanger edit
+    // trim
             undoTrim:builder.mutation({
                 query:(body)=>({
                     url:'undo_trim',
@@ -203,6 +221,7 @@ export const apiBlueLine=api.injectEndpoints({
                 invalidatesTags:[{type:'Project'}]
 
             }),
+    // pair
             pairSequence:builder.mutation({
                 query:(body)=>({
                     url:'consense_sequence',
@@ -275,6 +294,7 @@ export const apiBlueLine=api.injectEndpoints({
                 invalidatesTags:[{type:'Project'}]
 
              }),
+// Nanopore Edit
               runFastp:builder.mutation({
                 query:(body)=>({
                     url:'run_fastp',
@@ -304,7 +324,13 @@ export const apiBlueLine=api.injectEndpoints({
 
              }),
            
-         
+         getFastpData:builder.query({
+            query:(url)=>({
+                url:url,
+                method:'GET',
+                
+            })
+         })
     
        
          
@@ -339,7 +365,9 @@ export const {
     useRunFastpMutation,
     useRunMedakaMutation,
     useRunPorechopMutation,
-
+    useDeleteSangerFileMutation,
+    useDeleteNanoporeFileMutation,
+    useGetFastpDataQuery
     
 
 }=apiBlueLine

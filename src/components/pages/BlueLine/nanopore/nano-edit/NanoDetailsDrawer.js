@@ -61,10 +61,11 @@ async function loadIGV(medakaOutputDir) {
           "indexURL": `${fullMedakaOutputDir}/poa.fasta.fai`,
           "tracks": [
               {
+                  name:'IGV',
                   type: "alignment",
                   url: `${fullMedakaOutputDir}/subreads_to_spoa.bam`,
                   indexURL: `${fullMedakaOutputDir}/subreads_to_spoa.bam.bai`,
-                  height: 700
+                  height: 550
               }
           ]
       },
@@ -159,7 +160,7 @@ if (viewer==='porechop'){
 
 return( 
 <NanoDataGridOverlay
-
+  
    fullScreen={listView}
     onClose={onClose}
     {...other}
@@ -182,7 +183,7 @@ return(
    
       {params && viewer==='medaka' && 
       <Box sx={{overflow:'auto', height:'100%'}}>
-       <div id="igv-div" style={{overflow:'auto'}}></div> 
+       <div id="igv-div" style={{overflow:'hidden', height:'100%'}}></div> 
        </Box>
       }
       { params && viewer==='fastp' &&
@@ -216,14 +217,13 @@ return(
    {...other}
    maxWidth='lg'
    fullWidth
+   autoFocus
   sx={{height:'100%'}}
-  PaperProps={{
-    sx: {
-      fontFamily:'poppins',
+  slotProps={{paper:{
+    sx:{fontFamily:'poppins',
       height:'100%',
-      overflow:'hidden'
-    },
-  }}
+      overflow:'hidden'}
+  }}}
    >
 
     {children}

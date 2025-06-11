@@ -7,8 +7,8 @@ import { postData } from "components/pages/FetchData";
 import { Loop, NotStarted, NotStartedOutlined, OpenInNew, PlayCircleOutline, TaskAlt } from "@mui/icons-material";
 import { blue, darkBlue } from "../../components/Colors";
 import { NanoDetailsDrawer } from "./NanoDetailsDrawer";
-import { useRunFastpMutation, useRunMedakaMutation, useRunPorechopMutation } from "features/api/blueSlice.ts";
-import { api, selectNano, selectProjectId, useGetProjectQuery } from "features/api/apiSlice.ts";
+import { useGetFastpDataQuery, useRunFastpMutation, useRunMedakaMutation, useRunPorechopMutation } from "features/api/blueSlice.ts";
+import { api, selectNano, selectNanoporeSeqs, selectProjectId, sequences, useGetProjectQuery } from "features/api/apiSlice.ts";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { listenerMiddleware } from "app/listenerMiddleware.ts";
 import { store } from "app/store.ts";
@@ -62,19 +62,16 @@ const StyledGrid=styled(DataGridPro)(({theme})=>({
    }
    const useGridRows=()=>{ 
     
-     const seqs=useAppSelector(selectNano)||[];
+     const seqs=selectNanoporeSeqs();
    
      const [rows, setRows]=useState(getRows(seqs));
    useEffect(() => {
          
-        const interval = setInterval(() => {
+        
+       
      
         setRows(getRows(seqs));
-      }, 2000);
-      return () => {
-        clearInterval(interval);
-      };
-        
+    
        }, [seqs]);
    return rows;
    }
@@ -88,12 +85,14 @@ export function NanoEditDataGrid(){
     const [loading, setLoading]=useState(false);
     const pid=dispatch(selectProjectId); 
     const pidRef=useRef(pid);
-
+    const seqs=useAppSelector(selectNano)||[];
+    const seqsRef=useRef(seqs)
     const [rowSelectionModel, setRowSelectionModel] =useState([]);
     const [viewer, setViewer]=useState('');
     const [runFastp, {...fastpOther}]=useRunFastpMutation();
     const [runPorechop, {...porechopOther}]=useRunPorechopMutation();
     const [runMedaka, {...medakaOther}]=useRunMedakaMutation();
+  
     const [pollingInterval, setPollingInterval]=useState(0);
     const apitest=api.endpoints.getProject.useQueryState()?.data?.id
    const {data, refetch}=useGetProjectQuery(undefined,{pollingInterval:pollingInterval, skipPollingIfUnfocused:true})
@@ -105,11 +104,14 @@ useEffect(()=>{
     pidRef.current=pid;
 },[pid])
 
+
 useEffect(() => {
+    
     if (rows !== initRowsRef.current) {
       apiRef.current.updateRows(rows);
+      initRowsRef.current=rows
     }
-  }, [apiRef, rows]);
+  }, [apiRef, rows, initRowsRef]);
 
 useEffect(() => {
     const allLoaded=rows.every(row=>((row.fastpStatus==='done'||row.fastpStatus==='not run')&&(row.porechopStatus==='done'||row.porechopStatus==='not run')&&(row.medakaStatus==='done'||row.medakaStatus==='not run')))
@@ -142,14 +144,15 @@ useEffect(() => {
 const handleFastp=(row)=>async()=>{
 
     const projectId=pidRef.current 
-    
+
     let resp
 
     try{
     
-    resp=await runFastp({"pid": projectId, "nanopore_sequence_id":row.id });
+    resp=await runFastp({"pid": projectId, "nanopore_sequence_id":row.id }).unwrap();
    
    refetch();
+   
    setPollingInterval(2000)
     }catch(err){
     console.error(err)
@@ -171,12 +174,13 @@ const handlePorechop=(id)=>async ()=>{
 }
 const handleMedaka=(id)=>async ()=>{
      const projectId=pidRef.current
-    
+     
     try{
 
     let resp
     resp=await runMedaka({"pid": projectId, "nanopore_sequence_id":id })
     refetch(); 
+    
     setPollingInterval(10000);
     }catch(err){
         console.error(err)
@@ -259,7 +263,14 @@ const handleMedaka=(id)=>async ()=>{
                         label='View'
                         color="success"
                         icon={<Tooltip title='View Fastp'><OpenInNew/></Tooltip>} 
-                        onClick={()=>{setOverlayState({overlay:'details',viewer:'fastp', params:params})}}
+                        onClick={()=>{
+                            setOverlayState({overlay:'details',viewer:'fastp', params:params});
+                            // console.log(params.row.fastpResult)
+                            
+                          
+                            
+                        
+                        }}
                         />   
                        
                       
@@ -344,14 +355,14 @@ const handleMedaka=(id)=>async ()=>{
                 }
                 else{
                     return[
-                        
+                        <Tooltip title='View Medaka'>
                         <GridActionsCellItem
                         label='View Medaka'
                         color="success"
-                        icon={<Tooltip title='View Medaka'><OpenInNew/></Tooltip>} 
+                        icon={<OpenInNew/>} 
                         onClick={()=>{setOverlayState({overlay:'details',viewer:'medaka', params:params})}}
                         />   
-                       
+                       </Tooltip>
                       
                     ]
                 }
@@ -377,7 +388,7 @@ const handleMedaka=(id)=>async ()=>{
 
    function CustomOverlay(){
     return(
-        <GridOverlay><Box>No Samples to Edit</Box></GridOverlay>
+        <GridOverlay autoFocus><Box>No Samples to Edit</Box></GridOverlay>
     )
            
 
@@ -448,7 +459,7 @@ const handleMedaka=(id)=>async ()=>{
           
         />
         <NanoDetailsDrawer
-       
+    
         open={overlayState.overlay==='details'}
         params={overlayState.params}
         selectedId={overlayState.params?.id}

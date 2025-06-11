@@ -92,7 +92,7 @@ const dynamicURL=()=>{
 
 
 export const api = createApi({
-    tagTypes:['Project', 'Profile', 'Sequences', 'Repo','UNAUTHORIZED', 'UNKNOWN'],
+    tagTypes:['Project', 'Profile', 'Sequences','UserProjects', 'Repo','UNAUTHORIZED', 'UNKNOWN'],
     reducerPath:'api',
     refetchOnMountOrArgChange:true,
     baseQuery:fetchBaseQuery({
@@ -114,7 +114,8 @@ export const api = createApi({
             providesTags:(result, error) => [{ type: 'Profile'}],
         }),
         getUserProjects:builder.query({
-            query:()=>'user_projects'
+            query:()=>'user_projects',
+            providesTags:(result, error)=>[{type:'UserProjects'}],
         }),    
 
 
@@ -188,6 +189,13 @@ export const api = createApi({
                 
             }),
             invalidatesTags:['Project']
+        }),
+        deleteProject:builder.mutation({
+            query:(body)=>({
+                url:'/remove_project',
+                method:'POST',
+                body:body
+            })
         })
     }),
     
@@ -200,7 +208,9 @@ export const {
     useGetUserProjectsQuery, 
     useEditProjectMutation, 
     useUploadReferenceSetMutation, 
-    useGetSequenceRepoQuery}=api;
+    useGetSequenceRepoQuery,
+    
+}=api;
 
 export const selectProjectResult = api.endpoints.getProject.select()
 
@@ -253,7 +263,7 @@ export const sequences=()=>api.endpoints.getProject.useQueryState()?.data?.seque
 export const selectUserId=()=>api.endpoints.getProfile.useQueryState()?.data?.id ||''
 export const selectProjectId=()=>api.endpoints.getProject.useQueryState()?.data?.id ||''
 export const selectSequencingType=()=>api.endpoints.getProject.useQueryState()?.data?.projectInfo.sequencingType ||''
-
+export const selectNanoporeSeqs=()=>api.endpoints.getProject.useQueryState()?.data?.nanopore||[]
 export const ProjectSeqs=()=>useGetProjectQuery(undefined,{
     selectFromResult:result=>({
       ...result,

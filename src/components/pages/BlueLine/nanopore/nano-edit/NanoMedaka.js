@@ -17,10 +17,11 @@ async function loadIGV(medakaOutputDir) {
             "indexURL": `${fullMedakaOutputDir}/poa.fasta.fai`,
             "tracks": [
                 {
+                    
                     type: "alignment",
                     url: `${fullMedakaOutputDir}/subreads_to_spoa.bam`,
                     indexURL: `${fullMedakaOutputDir}/subreads_to_spoa.bam.bai`,
-                    height: 700
+                    height: 500
                 }
             ]
         },
