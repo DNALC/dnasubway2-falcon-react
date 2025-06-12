@@ -16,7 +16,7 @@ function DrawerContent(props){
                 
                 <IconButton
                 onClick={()=>{setOpen(false)}}
-                
+                aria-label="close"
                 ><Icon icon="close"/></IconButton>
             </Stack>
             <Divider></Divider>
@@ -70,7 +70,7 @@ return(
 
         
     <IconButton
-   
+   aria-label='glossary'
     onClick={()=>setOpen(true)}
     ><AutoStories fontSize="small"/></IconButton>
    </Tooltip>

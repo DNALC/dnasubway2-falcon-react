@@ -106,6 +106,7 @@ export default function NanoPorechop({projectData, selected}){
        View Porechop
      </Button>
      <Dialog
+      closeAfterTransition={false}
     maxWidth='lg'
     fullWidth
      fullScreen={fullScreen}
@@ -118,7 +119,7 @@ export default function NanoPorechop({projectData, selected}){
     <Stack direction={'row'} justifyContent={'space-between'} alignContent={'center'}>
     <Typography textAlign={'center'} variant='h5'>Porechop Results{currentSequence && " for " + currentSequence.name}  </Typography>
     <IconButton
-
+aria-label='close'
             onClick={handleClose}
             >
 <Close></Close>

@@ -15,7 +15,7 @@ import { number } from "yup";
 import NanoFastp from "./NanoFastp";
 import NanoPorechop from "./NanoPorechop";
 import NanoMedaka from "./NanoMedaka";
-import { blue } from "../../components/Colors";
+import { blue, textSecondary } from "../../components/Colors";
 import { NanoEditDataGrid } from "./NanoEditDataGrid";
 import { sequences } from "features/api/apiSlice.ts";
 
@@ -356,7 +356,7 @@ export function NanoEdit({ projectData }){
                  <Typography variant='subtitle1' fontWeight={500} > Editing Info</Typography>
                 </Stack>
                
-              <Typography variant='body2' p={1} >
+              <Typography variant='body2' p={1} sx={{color:textSecondary}}>
                 Nanopore editing consists of 3 processes that reformat nanopore data so that it can be used for analysis. 
                 These processes are listed below in the order that they must be executed and with the software tools that they utilize. 
                <span style={{fontWeight:500}}> Click on a process to learn more.</span>

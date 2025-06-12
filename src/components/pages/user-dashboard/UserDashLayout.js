@@ -17,6 +17,7 @@ import DataGridMain from "./GridUserProjects/DataGridMain";
 import { useGetProfileQuery, useGetUserProjectsQuery } from "features/api/apiSlice.ts";
 
 
+
 const panelInfo=[
     {title: 'Overview',
      description:'View recently created projects and sequences.'
@@ -121,12 +122,12 @@ CustomTabPanel.propTypes = {
   };
 
 export default function UserDashLayout(){
-    const [value, setValue]=useState(0);
+    const [value, setValue]=useState(1);
     const handleChange = (event, newValue) => {
         setValue(newValue);
       };
-      useGetProfileQuery()
-      useGetUserProjectsQuery()
+      const {data, refetch, isLoading}=useGetUserProjectsQuery();
+      console.log(data)
       return(
         <Box sx={{display:'flex', flexDirection:'column', flex:'auto'}}>
             <Box
@@ -158,7 +159,9 @@ export default function UserDashLayout(){
 
                     <div style={{display:'flex', flexDirection:'column', width:'100%',}}>
                     {value == 1 &&
+                    <div>
                       <DataGridMain/>
+                    </div>
                     }
                   
                     

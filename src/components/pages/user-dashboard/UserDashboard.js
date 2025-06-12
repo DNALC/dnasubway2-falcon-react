@@ -19,6 +19,7 @@ import AppBarMui from "../BlueLine/AppBar";
 import { getData } from "../FetchData";
 //import { UserDashDefault } from "./UserDashDefault";
 import { Outlet } from "react-router-dom";
+import { useGetUserProjectsQuery } from "features/api/apiSlice.ts";
 
 
 
@@ -77,6 +78,9 @@ export default function UserDashboard(){
     }
   
   })
+  const {data, refetch}=useGetUserProjectsQuery()
+  
+  console.log(data)
   useEffect(() => {
     const fetchData = async (data) => {
       const projects = await getData("user_projects");

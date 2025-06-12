@@ -5,7 +5,7 @@ import SampleSetDropdown from './SampleSetDropdown.js';
 import { ArrowDownward, ArrowForward, ArrowForwardIos, BorderColor, Expand, ExpandMore } from "@mui/icons-material";
 import Flex from "components/common/Flex.js";
 import SelectReactSelect from "./SelectReactSelect.js";
-import { blue } from "./Colors.js";
+import { blue, textSecondary } from "./Colors.js";
 import SelectLabel from "./SelectLabel.js";
 import InfoAlert from "./InfoAlert.js";
 import { selectSequencingType } from "features/api/apiSlice.ts";
@@ -69,7 +69,7 @@ const SelectSampleSet = () => {
             <Flex direction='column'>
             <div className='h5'>Select Sample Sets or Reference Data</div>
             
-            <Typography style={{fontSize:'.95em'}} >Select a project type to view sample sets and reference data </Typography>
+            <Typography style={{fontSize:'.95em', color:textSecondary}} >Select a project type to view sample sets and reference data </Typography>
                 
             </Flex>
             </Flex>

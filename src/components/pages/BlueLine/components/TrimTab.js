@@ -10,7 +10,7 @@ import Flex from "components/common/Flex";
 import { ArrowDownward, ArrowForward, ArrowForwardIos, AutoAwesome, Check, Close, ExpandMore } from "@mui/icons-material";
 import TrimComposite from "./TrimComposite";
 import { postData } from "../../FetchData";
-import { blue } from "./Colors";
+import { blue, textSecondary } from "./Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { ProjectDataContext } from "../Starter";
 
@@ -106,7 +106,7 @@ const TrimTab = () => {
 
        
         <Typography textAlign={'start'} fontWeight={600}>Auto Trim</Typography>
-            <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the "auto trim" button to automatically trim all untrimmed sequences.</Typography>
+            <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'}>Click the 'auto trim' button to automatically trim all untrimmed sequences.</Typography>
     
               <Box mb={2} mt={1}>
                 <ButtonTooltip
@@ -144,7 +144,7 @@ const TrimTab = () => {
                 
             <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Trim</Typography>
-             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>To begin manually trimming, select a sequence below.</Typography>
+             <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'} pb={1}>To begin manually trimming, select a sequence below.</Typography>
       
                 <SequencePicker projectData={projectData}></SequencePicker>
                 

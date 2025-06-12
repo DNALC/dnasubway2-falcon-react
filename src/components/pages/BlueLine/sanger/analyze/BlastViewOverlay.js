@@ -13,7 +13,8 @@ function OverlayContainer(props){
     return(
         <Dialog
         {...other}
-        autoFocus
+         closeAfterTransition={false}
+         aria-labelledby="dialog-title"
         onClose={onClose}
         maxWidth='lg'
         fullWidth
@@ -51,7 +52,7 @@ export function BlastViewOverlay(props){
         <OverlayContainer onClose={onClose} {...other}>
             <DrawerHeader>
                 <Stack direction={'row'} sx={{ justifyContent:'space-between', width:'100%'}}>
-                    <Typography variant="h6" >BLAST Results</Typography>
+                    <Typography variant="h6" id='dialog-title'>BLAST Results</Typography>
                     <IconButton aria-label='close' onClick={onClose}><Close/></IconButton>
                 </Stack>
 

@@ -213,7 +213,8 @@ export default function PairMRT({projectData, titleRefs}) {
         return(
               
 <Dialog open={open} onClose={handleClose}  maxWidth='md'
- 
+  closeAfterTransition={false}
+  aria-labelledby='dialog-title'
   slotProps={{
     paper:{
         sx:{
@@ -243,7 +244,7 @@ export default function PairMRT({projectData, titleRefs}) {
      
 
       >
-    <DialogTitle sx={{ pb:0, fontFamily:'poppins'}}>
+    <DialogTitle id='dialog-title' sx={{ pb:0, fontFamily:'poppins'}}>
         Pair?
     </DialogTitle>
     <DialogContent sx={{justifyContent:'start'}}>
@@ -635,6 +636,7 @@ renderTopToolbar:({table})=>{
             </ToggleButtonGroup>}
             {row.original.paired_id &&
             <IconButton 
+            aria-label='undo pair'
             loading={undoPairOther.isLoading}
             onClick={()=>
               undoPair({"pid": projectData?.project?.id, "consensus_id": row.original.consensus_id})

@@ -24,8 +24,8 @@ export function ViewSeqsOverlay(props){
                 <DrawerHeader>
                     <Stack direction={'row'} justifyContent={'space-between'} width={'100%'}>
 
-                        <Typography textOverflow={'ellipsis'} alignContent={'center'}>View Sequence</Typography>
-                        <IconButton onClick={onClose}><Close></Close></IconButton>
+                        <Typography textOverflow={'ellipsis'} alignContent={'center'} id='dialog-title'>View Sequence</Typography>
+                        <IconButton onClick={onClose} aria-label="close"><Close></Close></IconButton>
 
 
                     </Stack>
@@ -118,6 +118,8 @@ const { children, anchor, ...other } = props;
 return(
     <Dialog
     {...other}
+     closeAfterTransition={false}
+     aria-labelledby="dialog-title"
     maxWidth='lg'
     fullWidth
     slotProps={{

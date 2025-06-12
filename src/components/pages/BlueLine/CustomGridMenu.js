@@ -29,7 +29,10 @@ return(
         
         <IconButton
         aria-label="open-menu"
+        aria-haspopup="true"
+        aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
+        aria-controls="grid-menu"
         
         >
            

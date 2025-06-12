@@ -14,7 +14,7 @@ import PasteFiles from "./PasteFiles";
 import { GridCloseIcon } from "@mui/x-data-grid";
 import DNALCGrid from "./DNALCGrid";
 import SavedSequences from "./SavedSequences";
-import { blue } from "./Colors";
+import { blue, textSecondary } from "./Colors";
 import { postData } from "../../FetchData";
 
 import ImportFilesDialog from "./ImportFilesDialog";
@@ -386,7 +386,7 @@ const [uploadLoading, setUploadLoading]=useState(false)
  <Card.Header className=' pb-3'>
  <GlobalStyles styles={{p:{fontFamily:'poppins', textTransform:'none'}, button:{fontFamily:'poppins', textTransform:'none'}}}/>
             <div className='h5'>Import Sequences</div>
-            <Typography style={{fontSize:'.95em'}} >Add DNA sequences to your project from several source options</Typography>
+            <Typography style={{fontSize:'.95em', color:textSecondary}} >Add DNA sequences to your project from several source options</Typography>
                 
             
 </Card.Header>
@@ -508,39 +508,7 @@ open={open2}
 onClose={handleClose2}
 fullScreen={fullScreen}
 ></ImportFilesDialog>
-{/* <BootstrapDialog onClose={handleClose2}
-maxWidth='xl'
-fullWidth
-fullScreen={fullScreen}
-aria-labelledby="customized-dialog-title"
-open={open2}
-className='flex-fill'
-scroll='paper'>
-<DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title" >
-Sequence Collection
-</DialogTitle>
-<IconButton
-aria-label='close'
-onClick={handleClose2}
-sx={{
-  position: 'absolute',
-  right: 8,
-  top: 8,
-  color: (theme) => theme.palette.grey[500],
-}}>
-<CloseOutlined></CloseOutlined>
-</IconButton>
-<DialogContent>
-<SavedSequences projectData={projectData}></SavedSequences>
-</DialogContent>
-<DialogActions >
-  <Button onClick={handleClose2}
-  sx={{mb:2}}
-  >
-Close
-  </Button>
-</DialogActions>
-</BootstrapDialog> */}
+
         </Card>  
         </Fragment>
         </ThemeProvider>

@@ -81,6 +81,7 @@ export default function NanoFastp({projectData, selected}){
       View Fastp
     </Button>
     <Dialog
+     closeAfterTransition={false}
    maxWidth='lg'
    fullWidth
     fullScreen={fullScreen}
@@ -92,7 +93,7 @@ export default function NanoFastp({projectData, selected}){
     <Stack direction={'row'} justifyContent={'space-between'} alignContent={'center'}>
     <Typography textAlign={'center'} variant='h5'>Fastp Results{selectedData && " for " + selectedData.name}  </Typography>
     <IconButton
-
+aria-label='close'
             onClick={handleClose}
             >
 <Close></Close>

@@ -8,10 +8,11 @@ import PairMRT from "./PairMRT";
 import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
 
 import { postData } from "../../FetchData";
-import { blue } from "./Colors";
+import { blue, textSecondary } from "./Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { usePairSequenceMutation } from "features/api/blueSlice.ts";
 import { selectProjectId } from "features/api/apiSlice.ts";
+
 
 function PairIcon(props){
     return(
@@ -136,7 +137,7 @@ const allPaired=data.length <= 0
 
          
           <Typography textAlign={'start'} fontWeight={600}>Auto Pair</Typography>
-            <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'}>Click the 'auto pair' button to automatically pair all unpaired sequences.</Typography>
+            <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'}>Click the 'auto pair' button to automatically pair all unpaired sequences.</Typography>
             </Box>
             <Box mb={2} mt={1}>
               <ButtonTooltip
@@ -161,7 +162,7 @@ const allPaired=data.length <= 0
       <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
        <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Pair</Typography>
-             <Typography fontSize={'.95em'} color='textSecondary' textAlign={'start'} pb={1}>Create pairs by selecting two sequences to pair.</Typography>
+             <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'} pb={1}>Create pairs by selecting two sequences to pair.</Typography>
       
               </Stack>
               

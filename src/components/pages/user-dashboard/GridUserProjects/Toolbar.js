@@ -13,6 +13,7 @@ import { Box, iconButtonClasses, outlinedInputClasses, Typography } from "@mui/m
 import { ToolbarColumnsItem } from "./ToolbarColumnsItem";
 import { ToolbarFilterItem } from "./ToolbarFilterItem";
 import { ToolbarSortItem } from "./ToolbarSortItem";
+import { darkBlue } from "components/pages/BlueLine/components/Colors";
 
 export function Toolbar(props){
     //const { listView = false, container, handleUpload, handleDelete } = props;
@@ -66,6 +67,7 @@ export function Toolbar(props){
                     variant="outlined"
                     fontFamily='poppins'
                     size='small'
+                    color={darkBlue}
                     sx={{
                         width: '100%',
                         maxWidth: 260,

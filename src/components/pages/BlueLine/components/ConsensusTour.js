@@ -259,6 +259,7 @@ tour.addSteps([
 return(
   <Tooltip title='Help'>
     <IconButton
+    aria-label="start consensus tour"
     onClick={tour.start}
     sx={{color:blue}}
     >

@@ -1,5 +1,5 @@
 //import { Person, Preview, Public, PublicOff } from "@mui/icons-material";
-import { Cancel, Delete, Edit, Info } from "@mui/icons-material";
+import { Add, Cancel, Check, Close, Delete, Edit, Info } from "@mui/icons-material";
 //import { createTheme, CssBaseline, Stack, ThemeProvider, Typography } from "@mui/material";
 import { Link, useMediaQuery, useTheme } from "@mui/material";
 import { DataGridPro, GridActionsCellItem, gridClasses, GridRowEditStopReasons, GridRowModes, GridSaveAltIcon, useGridApiRef } from "@mui/x-data-grid-pro";
@@ -11,86 +11,19 @@ import { ProjectIcon } from "./ProjectIcon";
 import { formatDate } from "./DateFormatter";
 import { DetailsDrawer } from "./DetailsDrawer";
 //import { blue, lightGrey } from "../../BlueLine/components/Colors";
-import { medGrey } from "../../BlueLine/components/Colors";
+import { darkBlue, medGrey } from "../../BlueLine/components/Colors";
 import { ActionDrawer } from "./ActionDrawer";
 import { useLoaderData } from "react-router-dom";
+import { api, selectUserProjectData, selectUserProjects, useDeleteProjectMutation } from "features/api/apiSlice.ts";
+import { useAppSelector } from "app/hooks.ts";
+import ConfirmationModal from "components/pages/BlueLine/ConfirmationModal";
 
 
-/*const mainTheme=createTheme({
-  palette:{
-    primary:{
-      main:blue
-    }
-  },
-  typography:{
-    fontFamily:'poppins',
-    textTranform:'none',
-    button:{
-      textTransform:'none',
-      fontFamily:'poppins'
-    }
 
-  },
-  
-  components:{
-  
-    MuiInput:{
-      root:{
-        '&.Mui-disabled':{
-          opacity:'1',
-          color:'black'
-        }
-      }
-    },
-   
-    MuiTextField:{
-    
-      styleOverrides:{
-        root:{
-          '&.Mui-disabled':{
-          opacity:'1',
-            WebkitTextFillColor:'text-primary'
-          }
-          
-          
-        }
-      }
-    },
-    MuiButton:{
-      styleOverrides:{
-        root:{
-          boxShadow:'none'
+function getRows(projects){
 
 
-        },
-        contained:{
-          "&:disabled":{
-            color:'darkgrey'
-          }
-          
-        },
-        outlined:{
-          color:blue,
-           borderColor:blue,
-          '&:disabled':{
-            borderColor:'grey',
-            color:'grey'
-          }
-        },
-        disabled:{
-          
-          
-        }
-      }
-    }
-  }
-
-});*/
-
-function getRows(loader){
-
-
-const rows=loader?.projects?.map((item) => ({
+const rows=projects?.map((item) => ({
     type:
       item.project_type === "PHY"
         ? "Blue"
@@ -111,50 +44,36 @@ const rows=loader?.projects?.map((item) => ({
   return rows;
 }
 const useGridRows=()=>{ 
-  const loaderData= useLoaderData();
-  //const [rows, setRows]=useState(getRows(loaderData));
-  const rows = getRows(loaderData);
+const projects=useAppSelector(selectUserProjectData);
+ const [rows, setRows]=useState(getRows(projects));
 
+  useEffect(()=>{
+    setRows(getRows(projects))
+  }, [projects])
+console.log(rows, projects)
 return rows;
 }
 
 
-export default function DataGridMain({pagination, listView, projects}){
+export default function DataGridMain({pagination, listView}){
     //const loaderData=useLoaderData();
-
+    const projects=useAppSelector(selectUserProjectData)||[];
     const theme = useTheme();
     const isBelowMd=useMediaQuery(theme.breakpoints.down('md'));
     const isListView=isBelowMd || listView;
-
-    const apiRef= useGridApiRef();
+    const [deleteProject, {...deleteOther}]=useDeleteProjectMutation();
+    const apiRef=useGridApiRef();
     const  [loading, setLoading] = useState(false);
     const rows=useGridRows();
-
+    const [open, setOpen]=useState(false);
+    const [currentId, setCurrentId]=useState(null)
 
     //const [projectData, setProjectData] = useState([]);
+    const status=api.endpoints.getUserProjects.useQueryState().isLoading
+    console.log(status)
     const [rowModesModel, setRowModesModel]=useState({})
     useEffect(() => {
-        if (projects?.projects) {
-    
-          /*const mappedProjects = projects.projects.map((item) => ({
-            type:
-              item.project_type === "PHY"
-                ? "Blue"
-                : item.project_type === "NGS"
-                ? "Green"
-                : item.project_type === "UB"
-                ? "Purple"
-                : "Other",
-            title: item.title,
-            date: item.created_date,
-            id: item.id,
-            description: item.description,
-            seqType: item.sequencing_type,
-            public: item.public === true ?
-              'Public':
-              'Private'
-          }));*/
-          //setProjectData(mappedProjects);
+        if (projects) {
           setLoading(false);
         }
       }, [projects])
@@ -168,13 +87,11 @@ export default function DataGridMain({pagination, listView, projects}){
     setOverlayState({ overlay: null, params: null });
     };
    
-    const handleDelete = useCallback(
-        (ids) => {
-          apiRef.current.updateRows(ids.map((id) => ({ id, _action: 'delete' })));
-        },
-        [apiRef],
-        //not deleting from backend currently 
-      );
+    const handleDelete = (id) => {
+          apiRef.current.updateRows([{ id, _action: 'delete' }]);
+          deleteProject({"pid":id})
+        }
+       
       const handleRowEditStop = (params, event) => {
         if (params.reason === GridRowEditStopReasons.rowFocusOut) {
           event.defaultMuiPrevented = false;
@@ -192,6 +109,13 @@ export default function DataGridMain({pagination, listView, projects}){
       [id]: { mode: GridRowModes.View, ignoreModifications: true },
     });
      }, [rowModesModel]);
+
+  const handleModalOpen=(id)=>{
+        setCurrentId(id)
+        setOpen(true)
+       
+        
+     }; 
 
   const handleRowModesModelChange = (newRowModesModel) => {
     setRowModesModel(newRowModesModel);
@@ -213,7 +137,7 @@ export default function DataGridMain({pagination, listView, projects}){
                 headerName:'Title',
                flex:.5,
                 minWidth:128,
-                editable:true,
+               
                 hideable:false,
                 renderCell:(params)=>{
                     return(
@@ -242,7 +166,7 @@ export default function DataGridMain({pagination, listView, projects}){
             {
                 field:'description',
                 headerName:'Description',
-                editable:true,
+            
                 flex:1
                
               
@@ -269,7 +193,7 @@ export default function DataGridMain({pagination, listView, projects}){
              type:'singleSelect',
               headerName:'Status',
               valueOptions:[{value:'Public', label:'Public'}, {value:'Private', label:'Private'}],
-              editable:true
+              
             
             },
           {
@@ -284,12 +208,12 @@ export default function DataGridMain({pagination, listView, projects}){
               if (isInEditMode){
                   return[
                     <GridActionsCellItem
-                    icon={<GridSaveAltIcon/>}
+                    icon={<Check/>}
                     label='Save'
                     onClick={handleSaveClick(params.id)}
                     />,
                     <GridActionsCellItem
-                    icon={<Cancel></Cancel>}
+                    icon={<Close/>}
                     label="Cancel"
                     onClick={handleCancelClick(params.id)}
                     />
@@ -310,14 +234,14 @@ export default function DataGridMain({pagination, listView, projects}){
                 <GridActionsCellItem
                 label='Edit'
                 icon={<Edit/>}
-                onClick={handleEditClick(params.id)
-                }
+                onClick={()=>{}}
                 // showInMenu
                 />,
                 <GridActionsCellItem
+                aria-haspopup={true}
                 label="Delete"
                 icon={<Delete fontSize="small" />}
-                onClick={() => handleDelete([params.id])}
+                onClick={()=> handleModalOpen(params.id)}
                 // showInMenu
               />,
                 
@@ -325,7 +249,7 @@ export default function DataGridMain({pagination, listView, projects}){
              },
           },
         ],
-        [handleDelete, rowModesModel, handleCancelClick, handleEditClick, handleSaveClick]
+        [handleDelete,handleModalOpen, rowModesModel, handleCancelClick, handleEditClick, handleSaveClick]
     );
     const listColDef=useMemo(
         ()=>({
@@ -381,17 +305,17 @@ return(
           
             <DataGridPro
             apiRef={apiRef}
-            rows={rows}
+            rows={rows||[]}
             columns={columns}
             loading={loading}
             rowModesModel={rowModesModel}
             onRowModesModelChange={handleRowModesModelChange}
-            onRowEditStop={handleRowEditStop}
+            // onRowEditStop={handleRowEditStop}
             unstable_listView={isListView}
             unstable_listColumn={listColDef}
             slots={{toolbar:Toolbar}}
             rowSelection={false}
-            editMode="row"
+            // editMode="row"
             autoPageSize
             hideFooter
             
@@ -423,13 +347,13 @@ return(
                 
             }}
             sx={{
-              
+              color:darkBlue,
               overflow:'hidden',
               fontFamily:'poppins',
                 border: 0,
                 borderRadius: 0,
                 [`& .${gridClasses.cell}`]: { display: 'flex', alignItems: 'center', fontSize:'14px', borderBottomColor:medGrey },
-                [`& .${gridClasses.columnHeaderTitle}`]:{color:'grey', fontWeight:'500', fontSize:'14px'},
+                [`& .${gridClasses.columnHeaderTitle}`]:{color:darkBlue, fontWeight:'500', fontSize:'14px'},
                 [`&.${gridClasses['root--densityCompact']} .${gridClasses.cell}`]: {
                   py: 1,
                 },
@@ -453,8 +377,7 @@ return(
             
             </DataGridPro>
             <DetailsDrawer
-               
-        
+               apiRef={apiRef}
                open={overlayState.overlay === 'details'}
                params={overlayState.params}
                listView={isListView}
@@ -472,6 +395,20 @@ return(
             }
             onClose={handleCloseOverlay}
             ></ActionDrawer>
+      <ConfirmationModal
+            handleConfirm={()=>{
+              handleDelete(currentId);
+              setOpen(false);
+            }}
+            handleCancel={()=>setOpen(false)}
+            open={open}
+            onClose={()=>setOpen(false)}
+            message='Are you sure you want to delete this project?'
+            id={currentId}
+            api={apiRef.current}
+            >
+
+            </ConfirmationModal>
           </div> 
  
 )    

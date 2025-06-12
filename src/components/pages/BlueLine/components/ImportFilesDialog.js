@@ -34,6 +34,7 @@ function DialogContainer(props){
     return(
         <Dialog
        {...props}
+        closeAfterTransition={false}
         scroll="paper"
         fullWidth
          maxWidth='md'

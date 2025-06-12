@@ -73,6 +73,7 @@ const InvitePeople = () => {
                     variant="falcon-default"
                     icon="link"
                     onClick={handleCopy}
+                    
                   >
                     Copy Link
                   </IconButton>

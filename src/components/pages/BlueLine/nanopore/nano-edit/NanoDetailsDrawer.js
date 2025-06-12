@@ -173,11 +173,11 @@ return(
 
    
       <Stack direction={'row'} gap={1}>
-        <Typography alignContent={'center'}>{header}:  {seqName}</Typography>
+        <Typography alignContent={'center'} id='dialog-title'>{header}:  {seqName}</Typography>
         
         
       </Stack>
-      <IconButton onClick={onClose}><Close></Close></IconButton>
+      <IconButton onClick={onClose} aria-label='close'><Close></Close></IconButton>
          </Stack>
     </DrawerHeader>
    
@@ -215,9 +215,11 @@ return(
 
    <Dialog
    {...other}
+    closeAfterTransition={false}
    maxWidth='lg'
    fullWidth
    autoFocus
+   aria-labelledby="dialog-title"
   sx={{height:'100%'}}
   slotProps={{paper:{
     sx:{fontFamily:'poppins',

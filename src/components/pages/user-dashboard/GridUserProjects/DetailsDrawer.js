@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 //import { useEffect } from "react";
 import { DrawerHeader, ProjectDrawer } from "./ProjectDrawer";
 //import { IconButton, InputBase, TextField, styled } from "@mui/material";
@@ -10,6 +10,7 @@ import { Edit, Save } from "@mui/icons-material";
 import { PROJECT_TYPE_ICON } from "./ProjectIcon";
 //import SelectLabel from "../../BlueLine/components/SelectLabel";
 import { formatDate } from "./DateFormatter";
+import { useGridApiContext } from "@mui/x-data-grid-pro";
 //import { blue } from "../../BlueLine/components/Colors";
 /*const CustomInput=styled(TextField)`
 & .MuiInputBase-root-MuiInput-root.Mui-disabled {
@@ -121,9 +122,7 @@ const typeDescription=PROJECT_TYPE_ICON[params.row.type]
                 }
                   
                 </Button>
-              {/* <IconButton size="small"> 
-                <Edit/>
-              </IconButton> */}
+            
              
               </Stack>
               {editState? <Input
@@ -197,7 +196,9 @@ const typeDescription=PROJECT_TYPE_ICON[params.row.type]
 }
 
 export function DetailsDrawer(props){
-    const { params, listView, onDescriptionChange, onTitleChange, onStatusChange, onClose, ...other } = props;
+    const {apiRef, params, listView, onDescriptionChange, onTitleChange, onStatusChange, onClose, ...other } = props;
+
+
     return(
         <ProjectDrawer
             anchor={listView ? 'bottom' : 'right'}

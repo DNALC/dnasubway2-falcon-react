@@ -25,6 +25,7 @@ import "intro.js/introjs.css";
 import 'shepherd.js/dist/css/shepherd.css';
 import SuccessSnackbar from 'components/pages/SuccessSnackbar';
 import { useGetProfileQuery } from 'features/api/apiSlice.ts';
+import { blue } from '@mui/material/colors';
 
 
 const clarityID='pqb5dy597e'
@@ -118,6 +119,12 @@ const App = () => {
     
   return (
     <>
+    <GlobalStyles styles={{  
+      button:{'&.Mui-focusVisible':{
+                  borderRadius:'2px',
+                  outline:`2px solid ${blue}`, }
+                  }}}
+                ></GlobalStyles>
     <QueryClientProvider client={queryClient}>
     <SuccessSnackbar/>
       <ShepherdJourneyProvider>

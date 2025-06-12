@@ -195,7 +195,8 @@ export const api = createApi({
                 url:'/remove_project',
                 method:'POST',
                 body:body
-            })
+            }),
+            invalidatesTags:[{type:'UserProjects'}]
         })
     }),
     
@@ -209,6 +210,7 @@ export const {
     useEditProjectMutation, 
     useUploadReferenceSetMutation, 
     useGetSequenceRepoQuery,
+    useDeleteProjectMutation
     
 }=api;
 
@@ -257,6 +259,12 @@ export const selectProjectInfo=createSelector(
     (data)=>data?.projectInfo
 )
 
+export const selectUserProjects=api.endpoints.getUserProjects.select();
+export const selectUserProjectData=createSelector(
+    selectUserProjects,
+    result=>result?.data?.projects,
+    
+)
 
 
 export const sequences=()=>api.endpoints.getProject.useQueryState()?.data?.sequences ||[]

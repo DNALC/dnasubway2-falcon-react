@@ -8,7 +8,7 @@ import {ReactComponent as MusIcon} from '../../components/Icons/icon_Muscle.svg'
 import PhylipUI from "./PhylipUI";
 import BlastUI from "./BlastUI";
 import AnalyzeIcon from "../../components/Icons/AnalyzeIcon";
-import { blue } from "../../components/Colors";
+import { blue, textSecondary } from "../../components/Colors";
 import { InfoDrawer } from "components/pages/InfoDrawer";
 import { PhylipInfo } from "./PhylipInfo";
 import MuscleInfo from "./MuscleInfo";
@@ -94,7 +94,7 @@ function CustomToggle({ children, eventKey, callback }) {
                                 <BlastInfo/>
                             </InfoDrawer>
                             </Stack>
-                            <Typography style={{fontSize:'.9em'}}>
+                            <Typography style={{fontSize:'.9em'}} sx={{color:textSecondary}}>
                             (Nucleotide Basic Local Alignment Search Tool)<br/>
                             Search a local copy of BLAST databases to check for published matches in GenBank.
                             </Typography>
@@ -129,7 +129,7 @@ function CustomToggle({ children, eventKey, callback }) {
                                 <MuscleInfo/>
                             </InfoDrawer>
                             </Stack>
-                             <Typography style={{fontSize:'.9em'}}>
+                             <Typography style={{fontSize:'.9em'}} sx={{color:textSecondary}}>
                             (Multiple Sequence Comparison by Log-Expectation)<br/>
                             Select multiple project sequences to align and reveal conserved regions and potential evolutionary relationships.
                             </Typography>
@@ -170,7 +170,7 @@ function CustomToggle({ children, eventKey, callback }) {
                                 <PhylipInfo></PhylipInfo>
                             </InfoDrawer>
                              </Stack>
-                            <Typography style={{fontSize:'.9em'}}>
+                            <Typography style={{fontSize:'.9em'}} sx={{color:textSecondary}}>
                             (PHYLogeny Inference Package)<br/>
                             Use Neighbor Joining (NJ) or Maximum Likelihood (ML) method to construct phylogenetic trees with MUSCLE data.
                             </Typography>

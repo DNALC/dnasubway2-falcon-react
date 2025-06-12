@@ -336,6 +336,7 @@ function ShepherdButton(props){
   return(
     <Tooltip title='Help'>
     <IconButton
+    aria-label="start trim tour"
     onClick={tour.start}
     sx={{color:blue}}
     >

@@ -12,6 +12,7 @@ function DialogComponent(props){
 const {open, onClose, title, content, actionButtons, ...other}=props
     return(
         <Dialog
+         closeAfterTransition={false}
         open={open}
         onClose={onClose}
         aria-labelledby="warning-dialog-title"

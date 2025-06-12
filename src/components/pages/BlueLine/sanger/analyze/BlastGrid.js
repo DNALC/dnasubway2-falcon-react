@@ -103,9 +103,12 @@ size='small'
  </h6>
     {clickCount}
     </Flex>)}
- <Dialog fullWidth maxWidth='xl' onClose={handleClose} open={open}>
+ <Dialog
+  closeAfterTransition={false}
+  aria-labelledby="dialog-title"
+ fullWidth maxWidth='xl' onClose={handleClose} open={open}>
   
-  <DialogTitle>
+  <DialogTitle id='dialog-title'>
     {sequenceNames[selected]}
     </DialogTitle>
     <DialogContent>

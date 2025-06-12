@@ -35,7 +35,7 @@ export function ProjectsMain(){
             </Stack>
             <Box sx={{ backgroundColor:'white', px:3,py:1, flexGrow:1 }}>
                 <Box>
-                    <DataGridMain projects={projects} setProjects={setProjects} pagination={false}/>
+                    <DataGridMain pagination={false}/>
                 </Box>
             </Box>
         </Stack>

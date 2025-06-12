@@ -2,7 +2,7 @@ import { Box, Button, Collapse, createTheme, FormControl, FormControlLabel, Radi
 import React, { useEffect, useState, useRef } from "react";
 import PropTypes from 'prop-types';
 import { Card } from "react-bootstrap";
-import { blue } from "../components/Colors";
+import { blue, textSecondary } from "../components/Colors";
 import SelectLabel from "../components/SelectLabel";
 import { postData } from '../../FetchData'
 import { DriveFolderUpload } from "@mui/icons-material";
@@ -191,7 +191,7 @@ function RadioButtons(){
         <Card className=' justify-content-start align-content-end text-start flex-fill' style={{boxShadow:'none' }}>
               <Card.Header className='pb-3'>
               <div className='h5'>Upload Nanopore Files</div>
-              <Typography style={{fontSize:'.95em'}} fontWeight={'500'} >Add nanopore files to your project from your device</Typography>
+              <Typography style={{fontSize:'.95em'}} sx={{color:textSecondary}} >Add nanopore files to your project from your device</Typography>
               </Card.Header>
               <Card.Body style={{paddingTop:0}}>
                 <Stack direction={{xs:'column', sm:'row'}} gap={2}>

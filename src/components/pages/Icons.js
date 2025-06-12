@@ -3,6 +3,7 @@ import React from "react";
 import { Add, Assistant, AutoAwesome, Check, Close, CrisisAlert, ExpandCircleDown, ExpandLess, ExpandMore, HelpOutline, Info, InfoOutlined, KeyboardDoubleArrowDown, KeyboardDoubleArrowLeft, KeyboardDoubleArrowRight, KeyboardDoubleArrowUp, LiveHelp, Map, MoreVert, NavigateBefore, NavigateNext, OpenInNew, Remove, Route, SearchOff, TipsAndUpdates, TransitEnterexit, Visibility, WarningAmber, ZoomIn, ZoomOut } from "@mui/icons-material";
 import { SvgIcon } from "@mui/material";
 import PropTypes from 'prop-types';
+import { textSecondary } from "./BlueLine/components/Colors";
 
 const ICONS={
     help:HelpOutline,
@@ -41,9 +42,9 @@ const ICONS={
 
 
 export function Icon(props){
-    const {icon, fontSize='small', ...other}=props
+    const {icon, fontSize='small',fill={textSecondary}, ...other}=props
 return(
-    <SvgIcon component={ICONS[icon]}  fontSize={fontSize} {...other}/>
+    <SvgIcon component={ICONS[icon]}  fontSize={fontSize} sx={{fill:fill}}{...other}/>
 )
 };
 

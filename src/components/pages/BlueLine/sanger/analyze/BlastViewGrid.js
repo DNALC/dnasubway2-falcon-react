@@ -72,7 +72,7 @@ const CustomCell=(props)=>{
           {filteredDescendantCount > 0 ? (
           
 
-            <IconButton aria-label="expand" onClick={handleClick} tabIndex={-1} size="small">
+            <IconButton aria-label="expand row group" onClick={handleClick} tabIndex={-1} size="small">
                 {rowNode.childrenExpanded ?
                 <GridExpandMoreIcon/> :
                 <GridKeyboardArrowRight/>

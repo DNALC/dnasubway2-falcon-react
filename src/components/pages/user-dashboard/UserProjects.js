@@ -1,5 +1,5 @@
 //import { Add, ArrowForward, ArrowForwardIos, Cancel, Delete, Edit, KeyboardArrowRight, Save } from "@mui/icons-material";
-import { Cancel, Delete, Edit, Save } from "@mui/icons-material";
+import { Cancel, Check, Close, Delete, Edit, Save } from "@mui/icons-material";
 //import { Box, Button, ButtonBase, Chip, Fab, Grid, IconButton, Link, Paper, SpeedDial, SpeedDialAction, SpeedDialIcon, Stack, TextField, Typography } from "@mui/material";
 import { Box, ButtonBase, IconButton, TextField, Typography } from "@mui/material";
 //import { Chip, Stack } from "@mui/material";
@@ -157,26 +157,30 @@ function ProjectsTable({projects}) {
               <>
                 <IconButton
                   color="primary"
+                  aria-label='confirm renaming'
                   onClick={() => handleSaveClick(row)}
                 >
-                  <Save />
+                  <Check></Check>
                 </IconButton>
                 <IconButton
+                aria-label="cancel renaming"
                   color="default"
                   onClick={handleCancelClick}
                 >
-                  <Cancel />
+                  <Close />
                 </IconButton>
               </>
             ) : (
               <>
                 <IconButton
+                aria-label="rename project"
                   color="primary"
                   onClick={() => handleEditClick(row)}
                 >
                   <Edit />
                 </IconButton>
                 <IconButton
+                aria-label="delete project"
                   color="error"
                   onClick={() => handleDeleteClick(row)}
                 >

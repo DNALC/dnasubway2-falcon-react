@@ -107,7 +107,7 @@ export function CustomGridCell(props){
        
         <Stack direction={'row'} sx={{gap:1, alignItems:'center', ml:rowNode.depth*2, width:'100%', minHeight:'48px',}}>
                      {filteredDescendantCount > 0 && (
-            <IconButton onClick={handleClick} tabIndex={-1} size="small">
+            <IconButton onClick={handleClick} tabIndex={-1} size="small" aria-label="expand row group">
                 {rowNode.childrenExpanded ?
                 <GridExpandMoreIcon/> :
                 <GridKeyboardArrowRight/>
@@ -152,8 +152,8 @@ export function CustomGridCell(props){
           <Box sx={{alignContent:'center'}}>
             {editMode?
             <Stack direction={'row'}>
-              <IconButton onClick={handleConfirm}><Check fontSize="small" color="success"/></IconButton>
-              <IconButton onClick={handleCancel}><Close fontSize="small" color="error"/></IconButton>
+              <IconButton aria-label='confirm renaming' onClick={handleConfirm}><Check fontSize="small" color="success"/></IconButton>
+              <IconButton aria-label='cancel renaming' onClick={handleCancel}><Close fontSize="small" color="error"/></IconButton>
             </Stack>
           :
           <Stack direction={'row'}>
@@ -189,13 +189,7 @@ export function CustomGridCell(props){
                 
                </CustomGridMenu>
             
-            {/* <Tooltip
-            title='Rename'
-            >
-
-      
-           <IconButton onClick={()=>setEditMode(true)}><Edit fontSize="small"/></IconButton>
-            </Tooltip>  */}
+     
            
           </Stack>
         }

@@ -446,9 +446,11 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
                </DialogActions>
       {/* Modal */}
       <Dialog 
+       closeAfterTransition={false}
       open={open} 
       onClose={handleClose}
       maxWidth='md'
+      aria-labelledby='dialog-title'
       slotProps={{
         paper:{
             sx:{
@@ -460,7 +462,7 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
       >
         <DrawerHeader>
                 <Stack direction={'row'} sx={{ justifyContent:'space-between', width:'100%'}}>
-                    <Typography variant="h6" >BLAST Results</Typography>
+                    <Typography variant="h6" id='dialog-title'>BLAST Results</Typography>
                     <IconButton aria-label='close' onClick={handleClose}><Close/></IconButton>
                 </Stack>
 

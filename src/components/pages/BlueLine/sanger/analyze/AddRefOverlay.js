@@ -15,10 +15,12 @@ function OverlayContainer(props){
     return(
         <Dialog
         {...other}
+         closeAfterTransition={false}
         autoFocus
         onClose={onClose}
         maxWidth='sm'
         fullWidth
+        aria-labelledby="dialog-title"
         slotProps={{
             paper:{
                 sx:{
@@ -51,7 +53,7 @@ export function AddRefOverlay(props){
         <OverlayContainer {...props}>
             <DrawerHeader>
                 <Stack direction={'row'} sx={{ justifyContent:'space-between', width:'100%'}}>
-                    <Typography variant="h6">Add Reference Data</Typography>
+                    <Typography variant="h6" id='dialog-title'>Add Reference Data</Typography>
                     <IconButton aria-label='close' onClick={onClose}><Close/></IconButton>
                 </Stack>
               
@@ -129,6 +131,9 @@ function ListViewCell(params){
             <IconButton
             onClick={()=>handleAdd(params.row.id)}
             disabled={params.row.inProject}
+            aria-label= {params.row.inProject ?
+                'added to project':'add reference data to project'
+            }
             >
                 {params.row.inProject ?
                 <Check/>:<Add/>
@@ -208,7 +213,7 @@ function RefListItem(props){
         <ListItem
         key={value}>
             <ListItemButton>
-                <IconButton>
+                <IconButton aria-label='add to project'>
                     <Add/>
                 </IconButton>
                 <ListItemText>{name}</ListItemText>

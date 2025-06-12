@@ -10,5 +10,5 @@ export const brown='#914800';
 export const offWhite='#F9FAFB';
 export const medGrey='#E3E5E8';
 export const backgroundGrey='#eaedf1';
-export const textSecondary='#465862';
+export const textSecondary='#4B5768';
 // old dark blue'#0B1727'

@@ -132,13 +132,14 @@ export default function AppBarMui(){
       );*/
      getUrl()
     return(
-        <AppBar component='nav' position="sticky" sx={{backgroundColor:darkBlue, boxShadow:'none'}}>
+    
+        <AppBar component='header' role="banner" position="sticky" sx={{backgroundColor:darkBlue, boxShadow:'none'}}>
         <Container maxWidth="10000px" sx={{}}>
           <Toolbar disableGutters>
         <Box display={{xs:'none', md:'flex'}}>
             <Logo/>
         </Box>
-        <Box 
+        <Box component='nav'
              sx={{
                 mr: 2,
                 display: { xs: 'flex', md: 'none' },
@@ -152,7 +153,7 @@ export default function AppBarMui(){
                 <Logo/>
             </Box>
   
-            <Box sx={{flexGrow:0, display: { xs: 'flex', md: 'none' } }}>
+            <Box component='nav' aria-label='Main Navigation' sx={{flexGrow:0, display: { xs: 'flex', md: 'none' } }}>
               <IconButton
                 size="large"
                 aria-label="account of current user"
@@ -195,59 +196,20 @@ export default function AppBarMui(){
                 <Button
                   key={page}
                   onClick={() => handleClick(pageLinks[page])}
-                  sx={{ my: 0, mx:2, color:offWhite, display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'0.9rem' }}
+                  disableFocusRipple
+                  sx={{ my: 0, mx:2, color:offWhite, display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'0.9rem',   '&.Mui-focusVisible':{
+                                borderRadius:'2px',
+                                outline:`2px solid white`, 
+                                } }}
                 >
                   {page}
                 </Button>
               ))}   
-              {/* {!data?.username && 
-                <Button
-                key='Sign In'
-                onClick={() => navigate('/sign-in')}
-                sx={{ my: 2, mx:2, color: 'white', display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'1rem' }}
-              >
-                Sign In
-              </Button>
-             }
             
-            {data?.username &&
-            <Box sx={{  }}>
-          <Button
-                key='Profile'
-                onClick={handleOpenUserMenu}
-                sx={{ my: 2, mx:2, color: 'white', display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'1rem' }}
-              >
-               Profile
-              </Button>
-              
-              <Menu
-               container={container}
-                sx={{ mt: '45px', width :'100dvw' }}
-                id="menu-appbar"
-                anchorEl={anchorElUser}
-                anchorOrigin={{
-                  vertical: 'top',
-                  horizontal: 'right',
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: 'top',
-                  horizontal: 'right',
-                }}
-                open={Boolean(anchorElUser)}
-                onClose={handleCloseUserMenu}
-              >
-                {Object.keys(settingsLinks).map((setting) => (
-                  <MenuItem key={setting} onClick={() => handleCloseUserMenu(settingsLinks[setting])}>
-                    <Typography sx={{ textAlign: 'center' }}>{setting}</Typography>
-                  </MenuItem>
-                ))}
-              </Menu>
-            </Box>} */}
             </Box>
           </Toolbar>
         </Container>
       </AppBar>
-  
+
 )
 }
