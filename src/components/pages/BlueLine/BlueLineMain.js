@@ -54,7 +54,12 @@ export function BlueLineMain(){
                             
                           </Box> */}
                           <Button
+                          disableFocusRipple
                           onClick={()=>setOpen(true)}
+                          sx={{ '&.Mui-focusVisible':{
+                                borderRadius:'2px',
+                                outline:`2px solid ${blue}`, 
+                                }}}
                           >
 
                          

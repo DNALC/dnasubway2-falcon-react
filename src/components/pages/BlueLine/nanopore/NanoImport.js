@@ -5,12 +5,13 @@ import { Card } from "react-bootstrap";
 import { blue, textSecondary } from "../components/Colors";
 import SelectLabel from "../components/SelectLabel";
 import { postData } from '../../FetchData'
-import { DriveFolderUpload } from "@mui/icons-material";
+import { Bookmark, DriveFolderUpload } from "@mui/icons-material";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { selectProjectId } from "features/api/apiSlice.ts";
 import { useUploadNanoDirectoryMutation, useUploadNanoFilesMutation } from "features/api/blueSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
+import SampleOverlay from "../sanger/select/SelectSample";
 
 const StyledFormControlLabel = styled((props) => <FormControlLabel {...props}  />)(
     ({ theme }) => ({
@@ -170,7 +171,7 @@ function RadioButtons(){
 
     return(
         <Stack gap={1}>
-          <Typography fontSize={'.9em'} fontWeight={500} color='textPrimary'>Upload Format Options:</Typography>
+          <Typography fontSize={'.9em'} fontWeight={500} color='textPrimary'>Upload from Device:</Typography>
             <RadioGroup name='upload-options' value={radioValue} onChange={handleChange} style={{display:"flex", flexDirection:'row'}}>
                
        <Stack direction={'row'} gap={2} flexWrap={'wrap'}> 
@@ -190,11 +191,31 @@ function RadioButtons(){
     return(
         <Card className=' justify-content-start align-content-end text-start flex-fill' style={{boxShadow:'none' }}>
               <Card.Header className='pb-3'>
-              <div className='h5'>Upload Nanopore Files</div>
-              <Typography style={{fontSize:'.95em'}} sx={{color:textSecondary}} >Add nanopore files to your project from your device</Typography>
+              <div className='h5'>Import Nanopore Files</div>
+              <Typography style={{fontSize:'.95em'}} sx={{color:textSecondary}} >Add nanopore files to your project</Typography>
               </Card.Header>
               <Card.Body style={{paddingTop:0}}>
+                <Typography fontSize={'.9em'} fontWeight={500} color='textPrimary'>Import from DNA Subway:</Typography>
+                <Stack direction={'row'} flexWrap={'wrap'} gap={2} pt={1} pb={2}>
+                <SampleOverlay/>
+                <Button
+                startIcon={<Bookmark/>}
+                variant='outlined'
+                disabled={true}
+                >
+                  Sequence Collection
+                </Button>
+                   <Button
+                startIcon={<Bookmark/>}
+                variant='outlined'
+                disabled={true}
+                
+                >
+                  Upload from Device
+                </Button>
+                </Stack>
                 <Stack direction={{xs:'column', sm:'row'}} gap={2}>
+
                 <Stack direction='column' width={'fit-content'}>
 
                     <RadioButtons></RadioButtons>

@@ -20,7 +20,7 @@ import ProjectHeader from './ProjectHeader';
 import Drawer from './Drawer';
 import NanoSelect from '../nanopore/NanoSelect';
 import {NanoEdit } from '../nanopore/nano-edit/NanoEdit';
-import { blue } from './Colors';
+import { blue, darkBlue, offWhite } from './Colors';
 import { ProjectDataContext, ProjectDataContextProvider } from '../Starter';
 import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
 
@@ -83,7 +83,7 @@ styleOverrides:{
     MuiStepButton:{
         styleOverrides:{
             root:{
-                
+           
               
             }
         }
@@ -92,6 +92,29 @@ styleOverrides:{
         styleOverrides:{
             root:{
                 boxSizing:'content-box'
+            }
+        }
+    },
+    MuiButton:{
+        defaultProps:{
+            disableFocusRipple:true,
+            size:'medium',
+            disableElevation:true,
+        },
+        styleOverrides:{
+            root:{
+                borderRadius:6,
+                 '&:focus-within':{
+                            outline:`1px solid black`,
+                            backgroundColor:darkBlue,
+                            color:offWhite,
+                            textDecoration:'underline',
+                            }
+            },
+            contained:{
+                backgroundColor:blue,
+                color:offWhite,
+                
             }
         }
     }
@@ -223,12 +246,12 @@ export default function VerticalLinearStepper() {
           
             {/* <ProjectHeader projectData={projectData} /> */}
             <ThemeProvider theme={theme}>
-            <Stepper nonLinear activeStep={activeStep} orientation="vertical" className='px-0 my-1'>
+            <Stepper nonLinear role='tablist' activeStep={activeStep} orientation="vertical" className='px-0 my-1'>
                 {steps.map((step, index) => (
                     <Step key={step.label}>
 
                        
-                        <StepButton  onClick={handleStep(index)} 
+                        <StepButton aria-controls={step.label} aria-expanded={activeStep==index} onClick={handleStep(index)} 
                         sx={{'&::before':{
                             boxSizing:'content-box'
                             }, 
@@ -244,11 +267,11 @@ export default function VerticalLinearStepper() {
                                 <div className='my-1 bg-100' style={{height:'1px'}}>
 
                                 </div>
-                                <div className='h3 mx-3 my-1 text-white'>{step.label}</div>
+                                 <div className='h3 mx-3 my-1 text-white'>{step.label}</div>
                                 </div>
                         </StepButton>
                         
-                        <StepContent className=''style={{paddingRight:0}} TransitionProps={{ unmountOnExit:false }}>
+                        <StepContent id={step.label} className=''style={{paddingRight:0}} TransitionProps={{ unmountOnExit:false }}>
                             <div>{step.description}</div>
                             <Row className='mx-0 px-0 my-0 justify-content-end text-end'>
 
@@ -259,7 +282,6 @@ export default function VerticalLinearStepper() {
                                         disabled={index === 0}
                                         onClick={handleBack}
                                         className="py-2 mt-1 px-4  "
-                                        style={{ borderRadius: 6,  flexWrap:'nowrap', boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
                                         startIcon={<KeyboardArrowLeft/>}
                                     >
                                         Back
@@ -269,7 +291,6 @@ export default function VerticalLinearStepper() {
                                         variant="contained"
                                         onClick={handleNext}
                                         className="py-2 mt-1 px-4 mx-3"
-                                        style={{ borderRadius: 6, backgroundColor:blue,boxShadow:'none', fontFamily:'poppins', textTransform:'none' }}
                                         endIcon={<KeyboardArrowRight/>}
                                     >
                                         {index === steps.length - 1 ? 'Finish' : 'Continue'}

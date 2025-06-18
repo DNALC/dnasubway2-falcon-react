@@ -9,12 +9,12 @@ import Divider from "components/common/Divider";
 import { createTheme, styled, ThemeProvider, useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { Add, Bookmark, CloseOutlined, ContentPaste, ManageSearch, PostAdd, Remove, TravelExplore } from "@mui/icons-material";
+import { Add, Bookmark, CloseOutlined, ContentPaste, KeyboardArrowDown, KeyboardArrowUp, ManageSearch, PostAdd, Remove, TravelExplore } from "@mui/icons-material";
 import PasteFiles from "./PasteFiles";
 import { GridCloseIcon } from "@mui/x-data-grid";
 import DNALCGrid from "./DNALCGrid";
 import SavedSequences from "./SavedSequences";
-import { blue, textSecondary } from "./Colors";
+import { blue, darkBlue, offWhite, textSecondary } from "./Colors";
 import { postData } from "../../FetchData";
 
 import ImportFilesDialog from "./ImportFilesDialog";
@@ -22,6 +22,7 @@ import { selectProjectId } from "features/api/apiSlice.ts";
 import { useUploadBoldDataMutation, useUploadGenbankDataMutation, useUploadSangerFilesMutation } from "features/api/blueSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
+import SampleOverlay from "../sanger/select/SelectSample";
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 }));
@@ -64,16 +65,36 @@ const theme = createTheme({
   },
   components:{
     MuiButton:{
+      defaultProps:{
+        disableFocusRipple:true,
+        variant:'outlined'
+      },
       styleOverrides:{
         root:{
-          boxShadow:'none'
+          boxShadow:'none',
+          textWrap:'nowrap',
+          
 
-
+        },
+        text:{
+          '&.Mui-focusVisible':{
+              backgroundColor:`${blue} !important`,
+              color:`${offWhite}`,
+            
+              
+              },
         },
         contained:{
           "&:disabled":{
             color:'darkgrey'
-          }
+          },
+           '&.Mui-focusVisible, &:hover':{
+              backgroundColor:`${darkBlue} !important`,
+              color:`${offWhite}`,
+            
+              
+              },
+
           
         },
         outlined:{
@@ -82,7 +103,14 @@ const theme = createTheme({
           '&:disabled':{
             borderColor:'grey',
             color:'grey'
-          }
+          },
+          '&.Mui-focusVisible, &:hover':{
+              backgroundColor:`${blue} !important`,
+              color:`${offWhite}`,
+            
+              
+              },
+
         },
         disabled:{
           
@@ -104,13 +132,14 @@ function CustomToggle({ children, eventKey, callback,  }) {
   const isCurrentEventKey = activeEventKey === eventKey;
   
   return (
-    <Button style={{borderRadius:6, color:'#0039A6', margin:1, fontFamily:'poppins', textTransform:'none', marginTop:10}}
+    <Button 
+    style={{ marginTop:10}}
       className=" align-content-center my-1" 
      
       role={undefined}
       variant="text"
      
-      endIcon={expand?<Remove/>:<Add />}
+      endIcon={expand?<KeyboardArrowUp/>:<KeyboardArrowDown />}
       onClick={expandClick}>
 {expand?'Fewer Options':'More Options'}
       </Button>
@@ -124,11 +153,11 @@ function PasteToggle({   }) {
 
   return (
    <Button
-   style={{borderRadius:6, fontFamily:'poppins', textTransform:'none', boxShadow:'none', flex:'auto'}}
-      className="align-content-center bg-primary text-base " 
-     
-      role={undefined}
-      variant="contained"
+
+
+      
+      
+
     
       startIcon={<ContentPaste />} 
       onClick={()=>setClickDisplay('paste')}
@@ -142,10 +171,10 @@ function GenBankToggle() {
 
   return (
     <Button 
-    className="align-content-center bg-primary text-base " 
-    style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
-    role={undefined}
-    variant="contained"
+    className="align-content-center text-base " 
+
+   
+   
 
     startIcon={<TravelExplore />} 
     onClick={()=>setClickDisplay('genbank')}
@@ -160,11 +189,11 @@ function BOLDToggle({ }) {
 
   return (
     <Button
-    style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none'}}
-    className="align-content-center bg-primary text-base " 
+   sx={{textWrap:'nowrap'}}
+    className="align-content-center text-base " 
    
-    role={undefined}
-    variant="contained"
+
+
    
     startIcon={<TravelExplore />} 
     onClick={()=>setClickDisplay('boldsystems')}
@@ -205,8 +234,7 @@ function GenBankDisplay(){
       className="align-content-center" 
       component="label"
       role={undefined}
-      variant="outlined"
-      sx={{WebkitTextFillColor:blue, borderColor:blue}}
+      variant="contained"
       onClick={handleSubmit}
       >
       Submit
@@ -397,11 +425,12 @@ const [uploadLoading, setUploadLoading]=useState(false)
           
 
                 <ButtonGroup className='flex-wrap' style={{ gap: 8 }}>   
-                    <Button style={{borderRadius:6, boxShadow:'none',  fontFamily:'poppins', textTransform:'none', flex:'auto'}}
-            className="bg-primary text-base" 
+                  <SampleOverlay></SampleOverlay>
+                    <Button 
+            
   
       role={undefined}
-      variant="contained"
+      
   
       startIcon={<ManageSearch />} 
       onClick={handleClickOpen}
@@ -410,11 +439,11 @@ const [uploadLoading, setUploadLoading]=useState(false)
     </Button>
     <Button
      loading={uploadLoading|| sangerOther.status==='pending'}
-     style={{borderRadius:6,boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
-     className="bg-primary text-base" 
+
+     
       component="label"
       role={undefined}
-      variant="contained"
+      
       tabIndex={-1}
       startIcon={<CloudUploadIcon />}
     >
@@ -428,12 +457,6 @@ const [uploadLoading, setUploadLoading]=useState(false)
     </Button>
     <Button
     loading={sangerOther.status==='pending'}
-            style={{borderRadius:6, boxShadow:'none', fontFamily:'poppins', textTransform:'none', flex:'auto'}}
-            className="bg-primary text-base" 
-   
-      role={undefined}
-      variant="contained"
-     
       startIcon={<Bookmark />}
       onClick={handleClickOpen2}
     >
@@ -471,38 +494,37 @@ clickDisplay==='boldsystems' ?
                  </Card.Body>
                  </Accordion>
 
-             <BootstrapDialog onClose={handleClose}
-             
-             maxWidth='lg'
-             fullWidth
-             fullScreen={fullScreen}
-             aria-labelledby="customized-dialog-title"
-             open={open}
-             className='flex-fill'
-             scroll='paper'>
-<DialogTitle sx={{ fontFamily:'poppins' }} id="customized-dialog-title" >
-<Stack>
-  <div className='h5'>DNALC Trace Files</div>
-<Typography style={{fontSize:'.8em'}} >Click on a project to view trace files</Typography>
-   
-</Stack>
-             
-            
-</DialogTitle>
-<IconButton
-aria-label='close'
-onClick={handleClose}
-sx={{
-  position: 'absolute',
-  right: 8,
-  top: 8,
-  color: (theme) => theme.palette.grey[500],
-}}>
-<CloseOutlined></CloseOutlined>
-</IconButton>
-<DNALCGrid handleClose={handleClose}></DNALCGrid>
+<Dialog onClose={handleClose}
+maxWidth='lg'
+fullWidth
+fullScreen={fullScreen}
+aria-labelledby="dialog-title"
+open={open}
+className='flex-fill'
+scroll='paper'>
+    <DialogTitle sx={{ fontFamily:'poppins' }}  >
+    <Stack>
+      <div className='h5'id="dialog-title">DNALC Trace Files</div>
+    <Typography style={{fontSize:'.8em'}} >Click on a project to view trace files</Typography>
+      
+    </Stack>
+                
+                
+    </DialogTitle>
+    <IconButton
+    aria-label='close'
+    onClick={handleClose}
+    sx={{
+      position: 'absolute',
+      right: 8,
+      top: 8,
+      color: (theme) => theme.palette.grey[500],
+    }}>
+    <CloseOutlined></CloseOutlined>
+    </IconButton>
+    <DNALCGrid handleClose={handleClose}></DNALCGrid>
 
-</BootstrapDialog>
+</Dialog>
 <ImportFilesDialog
 open={open2}
 onClose={handleClose2}

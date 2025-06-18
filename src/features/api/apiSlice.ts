@@ -92,7 +92,7 @@ const dynamicURL=()=>{
 
 
 export const api = createApi({
-    tagTypes:['Project', 'Profile', 'Sequences','UserProjects', 'Repo','UNAUTHORIZED', 'UNKNOWN'],
+    tagTypes:['Project', 'Profile', 'Sequences','UserProjects', 'Repo','Reference','Sample','NanoSample', 'UNAUTHORIZED', 'UNKNOWN'],
     reducerPath:'api',
     refetchOnMountOrArgChange:true,
     baseQuery:fetchBaseQuery({
@@ -100,6 +100,7 @@ export const api = createApi({
 	    baseUrl:dynamicURL(),
       
         prepareHeaders:(headers)=>{
+           const csrf=getCookieValue('csrftoken')
             headers.set('Authorization', `Basic c3JvYmluc286ZG5hbGM=`)
             headers.set('X-CSRFToken', csrf)
          
@@ -115,6 +116,7 @@ export const api = createApi({
         }),
         getUserProjects:builder.query({
             query:()=>'user_projects',
+        
             providesTags:(result, error)=>[{type:'UserProjects'}],
         }),    
 
@@ -127,11 +129,9 @@ export const api = createApi({
                 
             }),
             transformResponse:(response, meta, arg)=>{
-                return{
-                     title: response.sequence_repository_datafiles.name,
-                     date: response.sequence_repository_datafiles.created ? new Date(response.sequence_repository_datafiles.created).toLocaleString('en-us', {year: 'numeric', month: 'short', day: 'numeric'}):undefined,
-                     id: response.sequence_repository_datafiles.datafile_id
-                    }
+                return[...response.sequence_repository_datafiles]
+                
+                
             }
         }),
           getProject:builder.query<DataFormat, void>({
@@ -197,7 +197,16 @@ export const api = createApi({
                 body:body
             }),
             invalidatesTags:[{type:'UserProjects'}]
-        })
+        }),
+        createProject:builder.mutation({
+            query:(body)=>({
+                url:'/project',
+                method:'POST',
+                body:body
+            }),
+            invalidatesTags:[{type:'UserProjects'}]
+        }),
+
     }),
     
 })
@@ -210,7 +219,8 @@ export const {
     useEditProjectMutation, 
     useUploadReferenceSetMutation, 
     useGetSequenceRepoQuery,
-    useDeleteProjectMutation
+    useDeleteProjectMutation,
+    useCreateProjectMutation,
     
 }=api;
 
@@ -243,7 +253,11 @@ export const selectFromProject=createSelector(
     (id)=>api.endpoints.getProject.select(),
     id=>id
 )
-type GetSequencesSelectFrom=TypedUseQueryStateResult<DataFormat,any,any>
+
+export const selectSeqType=createSelector(
+    selectProjectResult,
+    data=>data?.data?.projectInfo?.sequencingType
+)
 export const selectSequences=createSelector(
     (result)=>result?.data,
     (data)=>data?.sequences

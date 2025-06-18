@@ -11,6 +11,7 @@ import { MotionConfig } from 'framer-motion';
 import { Provider } from 'react-redux'
 import { store } from 'app/store.ts';
 const container = document.getElementById('main');
+
 const root = createRoot(container);
 // container.style.backgroundColor='#F9FAFB';
 //const inputGlobalStyles=<GlobalStyles styles={{'.MuiButton':{boxShadow:'none', textTransform:'none'}}}></GlobalStyles>;

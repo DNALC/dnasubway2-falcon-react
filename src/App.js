@@ -119,12 +119,7 @@ const App = () => {
     
   return (
     <>
-    <GlobalStyles styles={{  
-      button:{'&.Mui-focusVisible':{
-                  borderRadius:'2px',
-                  outline:`2px solid ${blue}`, }
-                  }}}
-                ></GlobalStyles>
+   
     <QueryClientProvider client={queryClient}>
     <SuccessSnackbar/>
       <ShepherdJourneyProvider>

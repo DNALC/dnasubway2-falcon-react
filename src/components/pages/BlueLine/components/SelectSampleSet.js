@@ -1,6 +1,6 @@
-import { FormControl, Select, FormHelperText, Typography, ThemeProvider, createTheme } from "@mui/material";
+import { FormControl, Select, FormHelperText, Typography, ThemeProvider, createTheme, Box, Button } from "@mui/material";
 import React, { useState, useContext, useMemo } from "react"
-import { Card, Row, Col, Button, ButtonGroup, ToggleButton, ToggleButtonGroup,  useAccordionButton, AccordionContext, AccordionButton, AccordionCollapse, Accordion } from "react-bootstrap"
+import { Card, Row, Col,  ButtonGroup, ToggleButton, ToggleButtonGroup,  useAccordionButton, AccordionContext, AccordionButton, AccordionCollapse, Accordion } from "react-bootstrap"
 import SampleSetDropdown from './SampleSetDropdown.js';
 import { ArrowDownward, ArrowForward, ArrowForwardIos, BorderColor, Expand, ExpandMore } from "@mui/icons-material";
 import Flex from "components/common/Flex.js";
@@ -9,6 +9,8 @@ import { blue, textSecondary } from "./Colors.js";
 import SelectLabel from "./SelectLabel.js";
 import InfoAlert from "./InfoAlert.js";
 import { selectSequencingType } from "features/api/apiSlice.ts";
+import SelectSample from "../sanger/select/SelectSample.js";
+import SampleOverlay from "../sanger/select/SelectSample.js";
 
 const theme = createTheme({
     palette:{
@@ -27,9 +29,10 @@ const theme = createTheme({
     }
     
   })
-const SelectSampleSet = () => {
+function SelectSampleSet(){
     const [radioValue, setRadioValue] = useState('1');
-    const [transform, setTransform] = useState('rotate(0deg)')
+    const [transform, setTransform] = useState('rotate(0deg)');
+  
     const type=selectSequencingType()||''
     function CustomToggle({ children, eventKey, callback }) {
  
@@ -76,9 +79,16 @@ const SelectSampleSet = () => {
             </Card.Header>
            
             <Card.Body className='pt-0 mt-0'>
-            
-            
-              <SelectReactSelect ></SelectReactSelect>
+            {/* <Box>
+            <Button
+            onClick={handleOpen}
+            >
+                Add Sample Sets
+            </Button>
+            </Box> */}
+            <SampleOverlay/>
+          
+              <SelectReactSelect></SelectReactSelect>
             
             {type==='nanopore' &&
             <InfoAlert>Reference data will only be available in the Analyze step</InfoAlert>

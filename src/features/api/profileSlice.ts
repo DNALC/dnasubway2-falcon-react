@@ -10,7 +10,7 @@ export const profileAPI=api.injectEndpoints({
         logout:builder.mutation({
             query:()=>({
                 url:'logout',
-                method:'GET'
+                method:'POST'
             }),
             invalidatesTags:[{type:'Profile'}]
 

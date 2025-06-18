@@ -82,9 +82,9 @@ function DrawerContent(props){
                     >
                         <Stack direction={'row'} p={1} flexWrap={'wrap'} gap={2}>
                             
-                    {params && Object.entries(params.row.metadata).map((item)=>{
+                    {params && Object.entries(params.row.metadata).map((item, index)=>{
                         return(
-                          <Stack direction={'column'} width={'200px'} flex={'auto'} flexGrow={0}>
+                          <Stack key={index} direction={'column'} width={'200px'} flex={'auto'} flexGrow={0}>
                             <Typography fontWeight={500} textTransform={'capitalize'}>{item[0].replace(/_/g, " ")}</Typography>
                             <Typography flexWrap={'wrap'} sx={{wordBreak:'break-all'}}>{item[1]||'none'}</Typography>
                           </Stack>

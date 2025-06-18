@@ -7,14 +7,14 @@ import React, { useEffect, useState } from "react";
 //import { MdCheckBox } from "react-icons/md";
 //import TrimButton from "../../components/TrimButton.js";
 //import { blue } from "../../components/Colors.js";
-import { darkBlue, medGrey } from "../../components/Colors.js";
+import { blue, darkBlue, medGrey, offWhite } from "../../components/Colors.js";
 import MuscleViewer from "./MuscleViewer.js";
 import SelectLabel from "../../components/SelectLabel.js";
 import Select from 'react-select';
 import InfoAlert from "../../components/InfoAlert.js";
 import { postData } from "components/pages/FetchData.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
-import { Add } from "@mui/icons-material";
+import { Add, FormatListBulleted } from "@mui/icons-material";
 import { AddRefOverlay } from "./AddRefOverlay.js";
 
 /*const styles= ({theme})=>({
@@ -104,13 +104,23 @@ export default function MuscleUI({projectData}){
    }, [selected, setMinimumSeqs])
  return (
   <Stack direction={'column'}>
-    <Box>
-       <Button
-       startIcon={<Add/>}
+    <Box pb={2}>
+       <Button 
+       startIcon={<FormatListBulleted/>}
        onClick={handleOpen}
+       variant='outlined'
+       sx={{
+        '&.Mui-focusVisible, &:hover':{
+                      backgroundColor:`${blue} !important`,
+                      color:`${offWhite}`,
+                    
+                      
+                      },
+       }}
        >Add Reference Data</Button>
     </Box>
     <AddRefOverlay
+   
     open={open}
     onClose={handleClose}
     ></AddRefOverlay>

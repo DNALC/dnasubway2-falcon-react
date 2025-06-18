@@ -163,9 +163,9 @@ export default function MuscleViewer({ projectData }) {
   const conservations = data?.conservations.slice();
   const variations = data?.variations.slice();
   const consensus = data?.consensus.split("");
+  const start = trimStart > -1 ? trimStart : 0;
+  const end = trimEnd > -1 ? consensus?.length - trimEnd : consensus?.length;
   if (trimStart > -1 || trimEnd > -1) {
-    const start = trimStart > -1 ? trimStart : 0;
-    const end = trimEnd > -1 ? consensus?.length - trimEnd : consensus?.length;
     consensus?.splice(end);
     consensus?.splice(0, start);
     conservations?.splice(end);
@@ -195,6 +195,42 @@ export default function MuscleViewer({ projectData }) {
   else if (!data) {
     return '';
   }
+  function joinWithAnd(arr) {
+    if (arr.length === 1) return arr[0];
+    if (arr.length === 2) return `${arr[0]} and ${arr[1]}`;
+    return `${arr.slice(0, -1).join(", ")}, and ${arr[arr.length - 1]}`;
+  }
+
+  function describeSeqValue(seqValue, names, conservation) {
+    const count = names.length;
+    const joined = joinWithAnd(names);
+    switch (seqValue) {
+      case "":
+        return null;
+      case "-":
+        return `No read${count === 1 ? "" : "s"} for ${joined}`;
+      default:
+        return `${joined} ${count === 1 ? "is" : "are"} ${seqValue}`;
+    }
+  }
+  const positionDescriptions = consensus.map((consensusLetter, i) => {
+    const seqValues = {};
+
+    for (let j = 0; j < sequenceReads.length; j++) {
+      const base = sequenceReads[j][i];
+      (seqValues[base] ??= []).push(sequenceNames[j]);
+    }
+
+    const parts = [];
+    for (const seqValue of ["", "-", "A", "C", "T", "G", "N"]) {
+      const names = seqValues[seqValue];
+      if (!names) continue;
+      const desc = describeSeqValue(seqValue, names, conservations[i]);
+      if (desc) parts.push(desc);
+    }
+
+    return parts.length > 0 ? (parts.join("; ") + ".") : "";
+  });
   
   return (
     <Box display={'inline-block'} className="w-100">
@@ -243,8 +279,8 @@ export default function MuscleViewer({ projectData }) {
       </Tooltip>
        </Stack>
       <Box className='muscle'>
-          <div className="viewport">
-              <div id="labels" className='text-start' sx={{}}>
+          <div role="img" aria-label="MUSCLE Viewer" aria-describedby="muscleDesc" className="viewport">
+              <div id="labels" className='text-start' aria-hidden="true">
                   <div className="labels row-m" >&nbsp;</div>
                   <div className="labels row-m">Sequence Conservation</div>
                   <div className="labels row-m">Sequence Variation</div>
@@ -253,7 +289,7 @@ export default function MuscleViewer({ projectData }) {
                   <div key={i} className="labels row-m" style={{overflow:'hidden', textOverflow:'ellipsis'}}>{i + 1}. {sequence}</div>
                   ))}
               </div>
-              <Box id="alignment" sx={{}} overflow={'auto'}>
+              <Box id="alignment" overflow={'auto'} aria-hidden="true">
               
                   <div className="row_1">
                       <div className="row-m">
@@ -297,7 +333,39 @@ export default function MuscleViewer({ projectData }) {
               
               </Box>
           </div>
-   
+          <table
+            id="muscleDesc"
+            style={{
+              position: 'absolute',
+              width: '1px',
+              height: '1px',
+              margin: '-1px',
+              padding: '0',
+              border: '0',
+              overflow: 'hidden',
+              clip: 'rect(0, 0, 0, 0)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <thead>
+              <tr>
+                <th scope="col">Position</th>
+                <th scope="col">Consensus</th>
+                <th scope="col">Conservation %</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {positionDescriptions.map((desc, i) => (
+                <tr key={i}>
+                  <td>{i + 1}</td>
+                  <td>{consensus[i]}</td>
+                  <td>{conservations[i]}</td>
+                  <td>{desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
     <Box>
       <Stack direction='row' gap={1} pt={1} justifyContent={'space-between'}>
 
@@ -380,26 +448,26 @@ export default function MuscleViewer({ projectData }) {
               <thead className='bg-100'style={{}}>
                   <tr>
                       <td>&nbsp;</td>
-                      <td>C</td>
+                      <td aria-label="Consensus">C</td>
                       {sequenceNames.map((sequence, i) => (
-                      <td key={i}>{i+1}</td>
+                      <td aria-label={sequence} key={i}>{i+1}</td>
                       ))}
                   </tr>
               </thead>
               <tbody>
                   <tr>
-                      <td className='bg-100'>C</td>
-                      <td>{similarity["consensus"]["consensus"]}</td>
+                      <td aria-label="Consensus" className='bg-100'>C</td>
+                      <td aria-label="Consensus similarity to self">{similarity["consensus"]["consensus"]}</td>
                       {sequenceNames.map((sequence, i) => (
-                      <td key={i}>{similarity["consensus"][sequence]}</td>
+                      <td key={i} aria-label={`${sequence} percent similarity to consensus`}>{similarity["consensus"][sequence]}</td>
                       ))}
                   </tr>
                   {sequenceNames.map((sequence, i) => (
                   <tr key={i}>
-                      <td className='bg-100'>{i + 1}</td>
-                      <td>{similarity[sequence]["consensus"]}</td>
+                      <td aria-label={sequence} className='bg-100'>{i + 1}</td>
+                      <td aria-label={`${sequence} percent similarity to consensus`}>{similarity[sequence]["consensus"]}</td>
                       {sequenceNames.map((sequence2, j) => (
-                      <td key={j}>{similarity[sequence][sequence2]}</td>
+                      <td key={j} aria-label={`${sequence} percent similarity to ${sequence2}`}>{similarity[sequence][sequence2]}</td>
                       ))}
                   </tr>
                   ))}

@@ -11,6 +11,7 @@ import { TabsContext } from "../UserDashTabsContext";
 import UserDashCreateIconButton from "../UserDashCreateProj";
 import OverviewStats from "./OverviewStats";
 import { ProjectIcon } from "../GridUserProjects/ProjectIcon";
+import { api, useGetProfileQuery, useGetSequenceRepoQuery } from "features/api/apiSlice.ts";
 
 
 
@@ -87,12 +88,15 @@ function createRepeatedArray(times, type){
 function RecentMain(props){
     //const {type, ...other}=props
     const { type } = props;
-    const user=useLoaderData();
+    const user=useGetProfileQuery()||[];
+    const sequences=api.endpoints.getSequenceRepo.useQueryState().data
+    const projects=api.endpoints.getUserProjects.useQueryState().data?.projects
+    // console.log(projects)
     const smallDown=useMediaQuery((theme)=>theme.breakpoints.down('lg'));
     const largeUp=useMediaQuery((theme)=>theme.breakpoints.up('xl'));
     const filledArray=createRepeatedArray(5, type);
     const minLength=smallDown?3:largeUp?5:4;
-    const recentProjects=user?.projects?.slice(0,5).map((item)=>{
+    const recentProjects=projects?.slice(0,5).map((item)=>{
         const href=`../pages/starter${item.id ? "?pid=" + item.id : ""}`
         const labels={
                         "PHY": 'Blue',
@@ -119,7 +123,7 @@ function RecentMain(props){
                 </RecentCard>
         )
     });
-    const recentSeqs=user.sequences.slice(0,5).map((item)=>{
+    const recentSeqs=sequences?.slice(0,5)?.map((item)=>{
                 
         return(
             <RecentCard key={item.datafile_id}>
@@ -138,7 +142,7 @@ function RecentMain(props){
         )
     });
     const cardElements=type==='projects'?recentProjects:recentSeqs;
-    const combined=cardElements.concat(filledArray).slice(0,minLength)
+    const combined=cardElements?.concat(filledArray)?.slice(0,minLength)
     
     return(
         <Stack 
@@ -147,7 +151,7 @@ function RecentMain(props){
          useFlexGap
          sx={{flexWrap:'wrap', width:'100%'}}
          >
-            {combined.map((item)=>(item))}
+            {combined?.map((item)=>(item))}
 
          </Stack>
     )

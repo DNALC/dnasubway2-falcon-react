@@ -12,13 +12,16 @@ export const apiBlueLine=api.injectEndpoints({
 //Fetch ref data and sample sets 
         getRefs:builder.query({
         
-            query: ()=>'reference_sets'
+            query: ()=>'reference_sets',
+             providesTags:(result, error)=>[{type:'Reference'}],
          }),
          getSamples:builder.query({
-             query: ()=>'sample_sets'
+             query: ()=>'sample_sets',
+              providesTags:(result, error)=>[{type:'Sample'}],
           }),
           getNanoSamples:builder.query({
-             query: ()=>'nanopore_sample_sets'
+             query: ()=>'nanopore_sample_sets',
+            providesTags:(result, error)=>[{type:'NanoSample'}],
           }),
 // Sanger sequencing upload types 
           importDNALC:builder.mutation({

@@ -19,7 +19,7 @@ import AppBarMui from "../BlueLine/AppBar";
 import { getData } from "../FetchData";
 //import { UserDashDefault } from "./UserDashDefault";
 import { Outlet } from "react-router-dom";
-import { useGetUserProjectsQuery } from "features/api/apiSlice.ts";
+import { useGetSequenceRepoQuery, useGetUserProjectsQuery } from "features/api/apiSlice.ts";
 
 
 
@@ -79,27 +79,10 @@ export default function UserDashboard(){
   
   })
   const {data, refetch}=useGetUserProjectsQuery()
+  useGetSequenceRepoQuery()
   
   console.log(data)
-  useEffect(() => {
-    const fetchData = async (data) => {
-      const projects = await getData("user_projects");
-      setProjects(projects);
-      setLoading(false); 
-    };
-    fetchData();
-  },[]);
-  useEffect(() => {
-    const fetchData = async () => {
-      const profile = await getData("profile");
-      setProfile(profile);
-      // console.log(profile);
-      const data = await getData("get_sequence_repository_datafiles", {"user_id": 3});
-      setPublicData(data);
-      setLoading(false); 
-    };
-    fetchData();
-  },[]);
+  
 
     return(
       <div style={{minHeight:'100dvh', backgroundColor:medGrey,  display:'inline-flex', flexDirection:'column', width:'100%'}}>
@@ -108,7 +91,7 @@ export default function UserDashboard(){
       
        <ThemeProvider theme={mainTheme}>
         
-       <Outlet context={[projects, setProjects, publicData, setPublicData, loading, setLoading, profile, setProfile]}  />
+       <Outlet />
        {/* outlet leads to UserDashDefault.js and projects-page/ProjectsMain.js */}
 
         {/* <UserDashDefault projects={projects} publicData={publicData} profile={profile} mainTheme={mainTheme}/>

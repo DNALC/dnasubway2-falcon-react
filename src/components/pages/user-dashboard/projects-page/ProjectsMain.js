@@ -9,8 +9,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { Add } from "@mui/icons-material";
 
 export function ProjectsMain(){
-  //const [projects, setProjects, publicData, setPublicData]=useOutletContext(); 
-  const [projects, setProjects]=useOutletContext(); 
+ 
   const navigate = useNavigate(); 
   
     return(

@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { Accordion, AccordionBody, AccordionHeader, AccordionItem, Button, Card, Col, Form, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
@@ -13,44 +13,40 @@ import ViewTransition from './components/ViewTransition';
 import { ViewSeqsDataGrid } from './sanger/select/ViewSeqsDataGrid';
 import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
 import { api, selectSequencingType } from 'features/api/apiSlice.ts';
+import { useAppDispatch } from 'app/hooks.ts';
 
+function usePrefetch({endpoint, arg, options}){
+  const dispatch = useAppDispatch()
+  useEffect(() => {
+    dispatch(api.util.prefetch(endpoint, arg, options))
+  }, [])
+}
 
-const Select = () => {
+function Select(){
   
-  useGetRefsQuery();
-  useGetSamplesQuery();
-  useGetNanoSamplesQuery();
+  const refs=useGetRefsQuery().data||[];
+  const samples=useGetSamplesQuery().data||[];
+  const nanoSamples=useGetNanoSamplesQuery().data||[];
   const type=selectSequencingType()||"Type"
-
-  function Return(){
-
-  
-  if  (type==='nanopore'){
-    return(
-    <NanoSelect></NanoSelect>
-    );
-  }
-  else{
-    return (
-      <Stack gap={2} py={2}>
+  return(
+  type==='nanopore'?
+    <NanoSelect></NanoSelect>:
+   <Stack gap={2} py={2}>
 
               
               <Card style={{boxShadow:'none' }}>
 
             
                 <ImportFiles></ImportFiles>
-                <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
+                {/* <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
 
-                <SelectSampleSet></SelectSampleSet>
+                <SelectSampleSet></SelectSampleSet> */}
                      </Card>
                     <ViewSeqsDataGrid></ViewSeqsDataGrid>
                     {/* <ViewTransition projectData={projectData}></ViewTransition> */}
             
 
         </Stack>
-    );}}
-   return(
-    <Return></Return>
-   )
+)
 };
 export default Select

@@ -1,4 +1,4 @@
-import { Box, Button, FormControl, FormControlLabel, FormLabel, Menu, MenuItem, Stack, styled, SvgIcon, Switch, ToggleButton, Tooltip, Typography } from "@mui/material";
+import { Box, Button, ButtonGroup, FormControl, FormControlLabel, FormLabel, Menu, MenuItem, Stack, styled, SvgIcon, Switch, ToggleButton, Tooltip, Typography } from "@mui/material";
 //import { Alert, FormControl, FormHelperText, InputLabel, Typography } from "@mui/material";
 import React, { useRef, useEffect, useState } from "react";
 //import { useLayoutEffect } from "react";
@@ -18,6 +18,143 @@ import {ReactComponent as DragIcon} from '../../components/Icons/drag-pan.svg';
 import { useAppDispatch } from "app/hooks.ts";
 import { selection, zoom, zoomIdentity } from "d3";
 import { Icon } from "components/pages/Icons";
+
+function summarizeNewickForScreenReader(newickStr, type) {
+  let connectionCounter = 0;
+
+  function parseNewick(str) {
+    let index = 0;
+
+    function parseNode() {
+      let node = {};
+      if (str[index] === "(") {
+        index++; // skip '('
+        node.children = [];
+        while (true) {
+          node.children.push(parseNode());
+          if (str[index] === ",") {
+            index++;
+          } else if (str[index] === ")") {
+            index++;
+            break;
+          }
+        }
+      }
+
+      // parse name
+      let name = "";
+      while (index < str.length && ![":", ",", ")", ";"].includes(str[index])) {
+        name += str[index++];
+      }
+      if (name) node.name = name;
+
+      // parse branch length
+      if (str[index] === ":") {
+        index++;
+        let len = "";
+        while (index < str.length && "0123456789.eE-+".includes(str[index])) {
+          len += str[index++];
+        }
+        node.branchLength = parseFloat(len);
+      }
+
+      return node;
+    }
+
+    return parseNode();
+  }
+
+  const summaries = [];
+  const connectionNames = new WeakMap();
+
+  function traverse(node) {
+    if (node.name && node.branchLength !== undefined) {
+      summaries.push(
+        `The leaf ${node.name} has a ${type === "ml" ? 'branch distance' : 'bootstrap value' } of ${node.branchLength}.`
+      );
+    }
+
+    if (node.children && node.children.length > 0) {
+      const childLabels = node.children.map((child) => traverse(child));
+
+      const label = `Connection ${String.fromCharCode(
+        65 + connectionCounter++
+      )}`;
+      connectionNames.set(node, label);
+
+      if (node.branchLength !== undefined) {
+        summaries.push(
+          `There is a connection from ${childLabels.join(
+            " to "
+          )} which has a ${type === "ml" ? 'branch distance' : 'bootstrap value' } of ${
+            node.branchLength
+          }. This will be ${label}.`
+        );
+      } else {
+        summaries.push(`${childLabels.join(" and ")} form a connection.`);
+      }
+
+      return label;
+    }
+
+    return `leaf ${node.name}`;
+  }
+
+  const tree = parseNewick(newickStr);
+  traverse(tree);
+  return summaries;
+}
+
+function attachAriaSummaryToSVG(svgElement, narrationArray) {
+  // Remove old title/desc if any
+  svgElement.querySelectorAll('title, desc').forEach(el => el.remove());
+
+  // Create <title> and <desc> elements
+  const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+  title.textContent = 'Phylogenetic Tree';
+
+  const desc = document.createElementNS('http://www.w3.org/2000/svg', 'desc');
+  desc.textContent = narrationArray.join('\n'); // Combine all into one long string
+
+  // Set ARIA attributes
+  svgElement.setAttribute('tabindex', '0');
+  svgElement.setAttribute('role', 'application');
+  svgElement.setAttribute('aria-labelledby', 'tree-title tree-desc');
+  title.setAttribute('id', 'tree-title');
+  desc.setAttribute('id', 'tree-desc');
+
+  // Prepend to SVG
+  svgElement.prepend(desc);
+  svgElement.prepend(title);
+  const simulateMouseEvent = (type, deltaX = 0, deltaY = 0, deltaZ = 0) => {
+    const evt = new WheelEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      deltaX,
+      deltaY,
+      deltaZ
+    });
+    svgElement.dispatchEvent(evt);
+  };
+
+  svgElement.addEventListener('keydown', (e) => {
+    if (document.activeElement !== svgElement) return;
+
+    const zoomAmount = 100;
+
+    switch (e.key) {
+      case '+':
+      case '=': // For '+' without shift
+        simulateMouseEvent('wheel', 0, -zoomAmount);
+        e.preventDefault();
+        break;
+      case '-':
+        simulateMouseEvent('wheel', 0, zoomAmount);
+        e.preventDefault();
+        break;
+    }
+  });
+}
 
 const CustomToggle=styled(ToggleButton)(({theme})=>({
   color:blue,
@@ -51,7 +188,7 @@ const CustomSwitch=styled(Switch)(({theme})=>({
 
 }))
 const TidyTreeChart = (props) => {
-  const { newick, totalSequences, defaultType, sampleRoot, phylipId, setLoading}=props;
+  const { newick, totalSequences, sampleRoot, phylipId, setLoading, type}=props;
   const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
   const [zoomState, setZoomState]=useState(false);
   const [branchDistance, setBranchDistance]=useState(false)
@@ -121,9 +258,11 @@ const TidyTreeChart = (props) => {
       try {
         if (newick) {
           // window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: branchDistance, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: defaultType, hStretch: 0.8, animation:0 });
+          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: branchDistance, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: 'weighted', hStretch: 0.8, animation:0 });
           stripTouchActionFromTree();
           tidyTreeInstance = treeContainerRef.current;
+          const narration = summarizeNewickForScreenReader(newick, type);
+          attachAriaSummaryToSVG(tidyTreeInstance.firstElementChild, narration);
           {!zoomState &&
             window.d3.selectAll('.phylip-tree > svg').call(window.d3.zoom().filter(()=>zoomState))
           }
@@ -157,7 +296,7 @@ const TidyTreeChart = (props) => {
         
       }
     };
-  }, [newick, vw, defaultType, sampleRoot, zoomState, branchDistance]);
+  }, [newick, vw, type, sampleRoot, zoomState, branchDistance]);
 
   const downloadSVG = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
@@ -277,14 +416,14 @@ return (
     <div>  
       <Stack direction={'column'} justifyContent={'space-between'} gap={1}>
         <SelectLabel>Current outgroup: {sampleRoot}</SelectLabel>
-        <Stack direction={'row'} gap={2} flexWrap={'wrap'} sx={{justifyContent:'end' }}>
+        <Stack direction={'row'} gap={2} flexWrap={'wrap'} sx={{justifyContent:'space-between' }}>
           <Stack direction={'row'} gap={2} sx={{justifyContent:'space-between'}}>
           <FormControl>
             <FormLabel component="legend"> Tree Options</FormLabel>
          
           <FormControlLabel
           sx={{m:0,}}
-          label={<Typography color="textPrimary" variant="body2" fontWeight={500}>Branch Distance</Typography>}
+          label={<Typography color="textPrimary" variant="body2" fontWeight={500}>{type === 'nj' ? 'Bootstrap Value' : 'Branch Distance'}</Typography>}
           control={<CustomSwitch
           checked={branchDistance}
         
@@ -323,7 +462,9 @@ return (
         </Stack>
         <Stack direction={'row'} gap={2}>
             
-          
+         <Box>
+
+        
         <Button
         id='download-button'
         variant='outlined'
@@ -336,7 +477,7 @@ return (
         sx={{textWrap:'nowrap'}}
         >
           Download File
-        </Button>
+        </Button> </Box>
         <Menu
         id='download-menu'
         anchorEl={anchorEl}
@@ -353,7 +494,9 @@ return (
         
        
 
-      
+      <Box>
+
+     
         <Button
         size="small"
         variant='outlined'
@@ -367,6 +510,7 @@ return (
         >
             Open TidyTree
           </Button>
+         </Box>
            </Stack>
         </Stack>
       </Stack>
@@ -630,7 +774,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
   <TidyTreeChart 
   newick={phylipNJData} 
   totalSequences={Object.keys(muscleData?.sequences)?.length} 
-  defaultType={'weighted'} 
+  type='nj'
   sampleRoot={phylipNJOutgroup} 
   setLoading={setNjLoading}
   phylipId={`nj/${projectData?.project?.phylip_nj_data_id}/`}
@@ -715,9 +859,9 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
         true && 
         <TidyTreeChart 
         newick={phylipMLData} 
+        type='ml'
         totalSequences={Object.keys(muscleData?.sequences)?.length} 
         sampleRoot={phylipMLOutgroup}
-        defaultType={'weighted'} 
         setLoading={setMlLoading}
         phylipId={`ml/${projectData?.project?.phylip_ml_data_id}/`}
         />}

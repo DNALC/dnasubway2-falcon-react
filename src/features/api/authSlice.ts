@@ -6,12 +6,17 @@ import { client } from "../../api/client.js"
 
 type AuthState={
     token: string | null
+    refreshToken: string | null
+    usedToken: string | null
     username: string |null 
+
 
 }
 
 const initialState: AuthState={
-    token:null,
+    token: localStorage.getItem("token"),
+    refreshToken: localStorage.getItem("refreshToken"),
+    usedToken: localStorage.getItem("token"),
     username:null
 
 }

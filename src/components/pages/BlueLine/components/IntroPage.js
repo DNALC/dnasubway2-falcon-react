@@ -8,6 +8,8 @@ import { blue, darkBlue, medGrey, offWhite } from './Colors';
 import { getData, postData } from "../../FetchData";
 import SelectLabel from './SelectLabel';
 import { Icon } from 'components/pages/Icons';
+import { useCreateProjectMutation } from 'features/api/apiSlice.ts';
+import { useNavigate } from 'react-router-dom';
 const theme = createTheme({
     components:{
       MuiButton:{
@@ -104,6 +106,7 @@ const theme = createTheme({
           "description": description,
           "sequencing_type": sequencing_type
       };
+      
       const response = await postData('project', data);
       if (response && "error" in response) {
           alert(response["error"]);
@@ -150,10 +153,31 @@ function TypeRadio(){
         </RadioGroup>
     </FormControl>)
 }
-const IntroPage = ({matches}) => {
- 
-    
-  
+const IntroPage = () => {
+ const navigate=useNavigate()
+    const [create, {...createOther}]=useCreateProjectMutation();
+  const handleCreate=async ()=>{
+       const title = document.getElementById("title")?.value;
+      const description = document.getElementById("description")?.value;
+      const sequencing_type = document.querySelector('input[name="sequencing-type-group"]:checked')?.value;
+      const data = {
+          "title": title,
+          "description": description,
+          "sequencing_type": sequencing_type
+      };
+      let resp
+      try{
+        resp=await create(data).unwrap();
+        navigate(resp.redirect);
+        
+        console.log(resp)
+
+        
+      }catch(err){
+        console.error(err)
+      }
+
+  }
 return(
   <div style={{margin:'auto', height:{sm:'100%', md:''}}}>
 <Stack direction='column' bgcolor={medGrey}  color={darkBlue} gap={2}  textAlign={{md:'left', sm:'center', xs:'center'}}> 
@@ -171,39 +195,7 @@ return(
         <TextField multiline minRows={2} id='description' name='description' label='Description (optional)'></TextField>
        
         </ThemeProvider>
-        {/* <SelectLabel>Project Title</SelectLabel>
        
-       <Input
-       id="title"
-       sx={{
-       py:1,
-        px:1,
-        background:offWhite,
-        
-
-       }}
-       autoFocus
-       size='small'
-       ></Input>
-      
-       </Stack>
-       <Stack gap={.5}>
-        <SelectLabel>Description (optional)</SelectLabel>
-       
-       <Input
-       multiline
-       rows={2}
-       id="description"
-       sx={{
-       py:1,
-        px:1,
-        background:offWhite,
-        
-
-       }}
-       
-       size='small'
-       ></Input> */}
        </Stack>
         {/* <TextField id="title" required label="Project Title" variant="filled" sx={{backgroundColor:'white', borderRadius:1, fontFamily:'poppins'}}></TextField> */}
         <TypeRadio></TypeRadio>
@@ -217,7 +209,7 @@ return(
  size='medium' 
  variant='contained'
  sx={{mb:2, backgroundColor:darkBlue,boxShadow:'none', color:offWhite, textTransform:'none',  fontFamily:'poppins'}} 
- onClick={createProject}>Start Project</Button>
+ onClick={()=>handleCreate()}>Start Project</Button>
         </Box>   
         </div>
 );  

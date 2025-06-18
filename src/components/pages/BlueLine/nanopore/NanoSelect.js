@@ -7,7 +7,7 @@ import { Card } from "react-bootstrap";
 import MyDropzone from "../components/Dropzone";
 import { getData, postData } from "../../FetchData";
 import Select from 'react-select';
-import { blue } from "../components/Colors";
+import { blue, offWhite } from "../components/Colors";
 import SelectSampleSet from "../components/SelectSampleSet";
 import { Add, AddOutlined, FileDownloadDone, FileDownloadDoneOutlined, Remove } from "@mui/icons-material";
 import NanoImport from "./NanoImport";
@@ -35,6 +35,54 @@ const theme = createTheme({
   
     },
     components:{
+     
+          MuiButton:{
+            defaultProps:{
+              disableFocusRipple:true,
+              variant:'outlined'
+            },
+            styleOverrides:{
+              root:{
+                boxShadow:'none',
+                textWrap:'nowrap',
+                
+      
+              },
+              text:{
+                '&.Mui-focusVisible':{
+                    backgroundColor:`${blue} !important`,
+                    color:`${offWhite}`,
+                  
+                    
+                    },
+              },
+              contained:{
+                "&:disabled":{
+                  color:'darkgrey'
+                }
+                
+              },
+              outlined:{
+                color:blue,
+                 borderColor:blue,
+                '&:disabled':{
+                  borderColor:'grey',
+                  color:'grey'
+                },
+                '&.Mui-focusVisible, &:hover':{
+                    backgroundColor:`${blue} !important`,
+                    color:`${offWhite}`,
+                  
+                    
+                    },
+      
+              },
+              disabled:{
+                
+                
+              }
+            }
+          },
       '&.Mui-selected':{
      
                  backgroundColor:blue,
@@ -116,8 +164,8 @@ export default function NanoSelect(){
 
      
       <NanoImport></NanoImport>
-      <Divider>OR</Divider>
-      <SelectSampleSet />
+      {/* <Divider>OR</Divider>
+      <SelectSampleSet /> */}
        </Card>
       <Card className='my-2 justify-content-start align-content-center text-start flex-fill' style={{boxShadow:'none' }}>
               <Card.Header className='flex-fill pb-0'>

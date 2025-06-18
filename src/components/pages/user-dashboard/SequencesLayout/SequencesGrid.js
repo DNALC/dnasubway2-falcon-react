@@ -7,14 +7,18 @@ import SequencesGridList from "./SequencesGridList";
 import { DataGridPro, GridActionsCellItem } from "@mui/x-data-grid-pro";
 import SequenceDetailsDrawer from "./SequenceDetailsDrawer";
 import { Info } from "@mui/icons-material";
+import { api } from "features/api/apiSlice.ts";
 
 
 
 
 export default function SequencesGrid(){
-    const loader=useLoaderData();
+    
     // console.log(loader.sequences);
-    const data=loader.sequences.map((item)=>({
+   
+    const sequences=api.endpoints.getSequenceRepo.useQueryState().data
+    
+    const data=sequences.map((item)=>({
         id:item.datafile_id,
         name: item.name, 
         owner: item.username,

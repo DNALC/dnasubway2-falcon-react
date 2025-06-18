@@ -3,7 +3,7 @@ import { Box, Button, Chip, Dialog, DialogContent, IconButton, List, ListItem, L
 import React, { Fragment, useMemo, useState } from "react";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import { Add, Check, Close } from "@mui/icons-material";
-import {  useGetRefsQuery } from "features/api/blueSlice.ts";
+import {  apiBlueLine, useGetRefsQuery } from "features/api/blueSlice.ts";
 import { DataGridPro, useGridApiContext, useGridApiRef } from "@mui/x-data-grid-pro";
 import { selectProjectId, sequences, useUploadReferenceSetMutation } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
@@ -16,7 +16,7 @@ function OverlayContainer(props){
         <Dialog
         {...other}
          closeAfterTransition={false}
-        autoFocus
+     
         onClose={onClose}
         maxWidth='sm'
         fullWidth
@@ -64,22 +64,19 @@ export function AddRefOverlay(props){
         </OverlayContainer>
     )
 }
-function getUniqueValues(arr){
+export function getUniqueValues(arr){
     return [...new Set(arr)];
 }
 function RefGrid(){
   const apiRef=useGridApiRef();
-    const {data, refetch}=useGetRefsQuery();
+    const data=apiBlueLine.endpoints.getRefs.useQueryState().data;
     const seqs=sequences();
     const pid=selectProjectId();
     const typeList=Object.entries(data).map(([key, value])=>{
-
         const child=value.map((value)=>({...value, type:key}))
         return(
-        child
-        
-       
-    )});
+        child  
+    )}).flat();
     const [uploadReferenceSet, {isLoading, error, isSuccess, isError}]=useUploadReferenceSetMutation();
     const dispatch=useAppDispatch()
     const handleAdd=async (id)=>{
@@ -92,8 +89,8 @@ function RefGrid(){
             console.error(err)
         }
     }
-    const fullList=typeList[0].concat(typeList[1])
-    const finalList=fullList.map((item)=>{
+  
+    const finalList=typeList.map((item)=>{
         const inProject=seqs.some((seq)=>seq.source==='reference'&&seq.source_origin===item.id)
         return(
             {
@@ -126,7 +123,7 @@ function RefGrid(){
 )
 function ListViewCell(params){
     return(
-        <Stack direction={'row'} sx={{alignItems:'center', height:'100%'}}>
+        <Stack direction={'row'} sx={{alignItems:'center', height:'100%'}} gap={1}>
             
             <IconButton
             onClick={()=>handleAdd(params.row.id)}
@@ -155,20 +152,6 @@ const listColDef={
 }
     return(
        <Stack gap={1}>
-        {/* <ToggleButtonGroup
-        value={type}
-        exclusive
-        onChange={handleChange}
-        aria-label="project type"
-
-        >
-        <ToggleButton value='all'>All Types</ToggleButton>
-        <ToggleButton value='COI'>COI (Animals)</ToggleButton>
-        <ToggleButton value='rbcL'>rbcL (Plants)</ToggleButton>
-        </ToggleButtonGroup>
-        <List>
-{fullList.map((item, index)=><ListItemButton key={item.id}>{item.name}</ListItemButton>)}
-        </List> */}
             <Stack direction={'row'}>
                 <ToggleButtonGroup
                 exclusive
@@ -187,7 +170,7 @@ const listColDef={
                         </ToggleButton>
                     );
                 })}
-</ToggleButtonGroup>
+                </ToggleButtonGroup>
             </Stack>
         <div style={{width:'100%', display:'flex', flexDirection:'column', height:'400px'}}>
 

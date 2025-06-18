@@ -50,7 +50,7 @@ const projects=useAppSelector(selectUserProjectData);
   useEffect(()=>{
     setRows(getRows(projects))
   }, [projects])
-console.log(rows, projects)
+// console.log(rows, projects)
 return rows;
 }
 
@@ -70,7 +70,7 @@ export default function DataGridMain({pagination, listView}){
 
     //const [projectData, setProjectData] = useState([]);
     const status=api.endpoints.getUserProjects.useQueryState().isLoading
-    console.log(status)
+   
     const [rowModesModel, setRowModesModel]=useState({})
     useEffect(() => {
         if (projects) {

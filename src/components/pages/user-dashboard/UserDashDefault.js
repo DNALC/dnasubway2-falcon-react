@@ -14,8 +14,7 @@ import { useGetProfileQuery, useGetUserProjectsQuery } from "features/api/apiSli
 
 export function UserDashDefault(){
 
-    //const [projects, setProjects, publicData, setPublicData]=useOutletContext(); 
-   //const navigate = useNavigate(); 
+   
       const {profile}=useGetProfileQuery()
       const {userProjectsData}=useGetUserProjectsQuery()
       console.log(userProjectsData)

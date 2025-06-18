@@ -85,45 +85,7 @@ return(
 
 }
 export function Starter() {
-  // const searchParams = new URLSearchParams(document.location.search);
-  // const pid = searchParams.get("pid");
-  // const [data, setData] = useState(null);
-  // const [loading, setLoading] = useState(true);
-  // const fetchDataTimeoutId = useRef(null);
-  // const latestData = useRef(data);
-  // useEffect(() => {
-  //   latestData.current = data;
-  // }, [data]);
-  // const fetchData = async () => {
-  //   const result = await getData("project_info", { pid: pid });
-  //   if (((!result.error && result.status !== "error") || !latestData.current) && !isEqual(result, latestData.current)) {
-  //     setData(result);
-  //   }
-  //   setLoading(false);
-  //   fetchDataTimeoutId.current = setTimeout(fetchData, 2000);
-  // };
-  // useEffect(() => {
-  //     if (pid) {
-  //       // Fetch data initially
-  //       fetchData();
 
-  //       // Cleanup timeout on component unmount
-  //       return () => clearTimeout(fetchDataTimeoutId.current);
-  //     }
-  // }, []);
-  // if (loading) {
-  //   return (
-    
-  //   <div style={{alignContent:'center', width:'100%', height:'100dvh'}}>
-  //     <LoadingBox/>
-  //     </div>);
-  // }
-  // if (data && data.error) {
-  //   return <div>Error: {data.error}</div>;
-  // }
-  // if (data && "status" in data && data.status === "error") {
-  //   return <div>Error: {"message" in data ? data.message : "unknown error"}</div>;
-  // }
   const data=useGetProjectQuery();
   return (
     <div style={{minHeight:'100dvh', backgroundColor:medGrey}}>

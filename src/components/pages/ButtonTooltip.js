@@ -1,8 +1,8 @@
 import { Button, createTheme, ThemeProvider, Tooltip } from "@mui/material";
 //import { Box, styled, useThemeProps } from "@mui/material";
-import React, { forwardRef, useEffect, useState } from "react";
+import React, { forwardRef, useEffect, useRef, useState } from "react";
 import PropTypes from 'prop-types';
-import { blue } from "./BlueLine/components/Colors";
+import { blue, darkBlue } from "./BlueLine/components/Colors";
 //import { Edit } from "@mui/icons-material";
 
 
@@ -37,7 +37,19 @@ const theme=createTheme({
                 variant:'contained',
                 size:'medium',
                 disableElevation:true,
+                disableFocusRipple:true
 
+            },
+            styleOverrides:{
+                root:{
+                    '&:focus-within':{
+                         outline:`2px solid black`,
+                         backgroundColor:darkBlue
+                    }
+                   ,
+              
+                }
+                
             }
         },
         MuiTooltip:{
@@ -47,7 +59,8 @@ const theme=createTheme({
                 disableFocusListener:true,
                 disableTouchListener:true,
                 describeChild:true
-            }
+            },
+          
         }
     }
 })
@@ -80,16 +93,18 @@ const CustomTooltip=forwardRef((props, ref)=>{
 const CustomButton=forwardRef((props, ref)=>{
     //const {children, sx, onClick, loading, label, ...other}=props
     const { children, sx, onClick, loading, label } = props;
+    const actionRef=useRef();
     return(
         <Button 
+        action={actionRef}
         onClick={onClick}
         loading={loading}
         aria-label={label}
         sx={sx}
         {...props}
         ref={ref}>
-            {children}
-            </Button>
+          {children}
+        </Button>
     )
 
 });

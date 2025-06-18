@@ -19,8 +19,13 @@ function CustomToggle({ children, eventKey, callback }) {
         style={{ backgroundColor: isCurrentEventKey ? '' : '', color:'#0039A6' }}
         className='my-2 mx-0 px-0 flex-fill align-items-center justify-content-left text-start'
         onClick={decoratedOnClick}
-        
+        disableTouchRipple
+         focusVisibleClassName="process-focused"
         size="large"
+        sx={{'&.Mui-focusVisible':{
+            
+              outline:`2px solid ${blue}`, 
+              }}}
     >
         {children}
         </ButtonBase>

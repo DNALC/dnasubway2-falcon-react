@@ -14,11 +14,15 @@ import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 //import AdbIcon from '@mui/icons-material/Adb';
 //import { Divider, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getData, postData } from "../FetchData";
 import { darkBlue, offWhite } from "./components/Colors.js";
 import { api, useGetProfileQuery } from "features/api/apiSlice.ts";
 import { useGuestLoginMutation, useLogoutMutation } from "features/api/profileSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { Drawer, Stack } from "@mui/material";
+import { Close } from "@mui/icons-material";
+import { NavLink } from "react-router-dom";
 //const pages = ['Projects', 'About', 'Resources'];
 //const container=document.querySelector('main')
 //const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
@@ -46,7 +50,7 @@ export default function AppBarMui(){
   const [guestLogin, {...guestOther}]=useGuestLoginMutation();
   const [logout, {...logoutOther}]=useLogoutMutation();
   //const [loading, setLoading] = useState(true);
-
+  const navigate = useNavigate();
   useEffect(() => {
     (async () => {
         const result = await getData("profile");
@@ -55,27 +59,44 @@ export default function AppBarMui(){
     })();
   }, []);
   const profileState=api.endpoints.getProfile.useQueryState().isError
- 
+ const dispatch=useAppDispatch();
+ const handleLogout=()=>{
+  logout().unwrap()
+  .then((payload)=>dispatch(api.util.resetApiState()))
+  .then(navigate('/'))
+  .catch((err)=>console.error(err))
+ }
+  const handleGuestLogin=()=>{
+
+  guestLogin()
+    .unwrap()
+    .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
+    .then(navigate('/dashboard'))
+    .catch((error)=>console.error(error))
+    
+ }
   const pageLinks = useMemo(() => (
     profileState
-      ? {
+      ? [
         
-        'Continue as Guest': guestLogin,
-        'Create Account': '/create-account',
-        'Sign In': '/sign-in',
-      }
-      : {
-        
-        'Dashboard': '/dashboard',
-        'Create Project': '/create/blue',
-        'Sign Out': logout,
-      }
+       <ActionButton key='1' action={handleGuestLogin} page='Continue as Guest'/>,
+       <NavButton key='2' link='/create-account' page='Create Account'/>,
+       <NavButton key='3' link='/sign-in' page='Sign In'/>,
+      ]
+      : [
+        <NavButton key='4' link='/dashboard' page='Dashboard'/>,
+        <NavButton key='5'link='/create/blue' page='Create Project'/>,
+        <ActionButton key='6' action={handleLogout} page='Sign Out'/>
+       
+    ]
     ), [profileState, logout, guestLogin]);
-    const navigate = useNavigate();
+    const [open, setOpen]=useState(false)
     const [anchorElNav, setAnchorElNav] = React.useState(null);
+    
     //const [anchorElUser, setAnchorElUser] = React.useState(null);
-    const handleOpenNavMenu = (event) => {
-        setAnchorElNav(event.currentTarget);
+    const handleOpenNavMenu = () => {
+       
+        setOpen(true)
       };
       /*const handleOpenUserMenu = (event) => {
         //setAnchorElUser(event.currentTarget);
@@ -130,7 +151,10 @@ export default function AppBarMui(){
           </List>
         </Box>
       );*/
+     
      getUrl()
+
+     
     return(
     
         <AppBar component='header' role="banner" position="sticky" sx={{backgroundColor:darkBlue, boxShadow:'none'}}>
@@ -139,7 +163,7 @@ export default function AppBarMui(){
         <Box display={{xs:'none', md:'flex'}}>
             <Logo/>
         </Box>
-        <Box component='nav'
+        <Box 
              sx={{
                 mr: 2,
                 display: { xs: 'flex', md: 'none' },
@@ -156,60 +180,155 @@ export default function AppBarMui(){
             <Box component='nav' aria-label='Main Navigation' sx={{flexGrow:0, display: { xs: 'flex', md: 'none' } }}>
               <IconButton
                 size="large"
-                aria-label="account of current user"
-                aria-controls="menu-appbar"
-                aria-haspopup="true"
+                aria-label="open nav drawer"
+                aria-controls="nav-drawer"
+                disableFocusRipple
                 onClick={handleOpenNavMenu}
                 color="inherit"
+                sx={{ 
+                  '&.Mui-focusVisible':{
+                    borderRadius:'50px',
+                    outline:`2px solid white`, 
+                    }
+        
+                  }}
               >
                 <MenuIcon />
               </IconButton>
-              <Menu
-              // container={container}
-              disableRestoreFocus
-                id="menu-appbar"
-                anchorEl={anchorElNav}
-                anchorOrigin={{
-                  vertical: 'bottom',
-                  horizontal: 'left',
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: 'top',
-                  horizontal: 'left',
-                }}
-                open={Boolean(anchorElNav)}
-                onClose={handleCloseNavMenu}
-                sx={{ display: { xs: 'block', md: 'none' },width:'100dvw'}}
-              >
-                {Object.keys(pageLinks).map((page) => (
-                  <MenuItem key={page} onClick={() => handleClick(pageLinks[page])}>
-                    <Typography sx={{ textAlign: 'center' }}>{page}</Typography>
-                  </MenuItem>
-                ))}
-              </Menu>
+             
             </Box>
             
            
             <Box sx={{ flexGrow: 1, mr:3,  display: { xs: 'none', md: 'flex' }, justifyContent:'right' }}>
-              {Object.keys(pageLinks).map((page) => (
+              {pageLinks}
+            
+            
+            </Box>
+          </Toolbar>
+          <Drawer
+          id='nav-drawer'
+          anchor="right"
+           closeAfterTransition={false}
+          onClose={()=>setOpen(false)}
+          open={open}
+          sx={{width:'100dvw' ,
+            display: { xs: 'block', md: 'none' },
+            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: '80%' },
+          }}
+          
+          >
+            <Stack sx={{backgroundColor:darkBlue, width:'100%', height:'100%'}}>
+             <Stack sx={{height:'56px', px:2, justifyContent:'center'}}>
+              <Box sx={{justifyContent:'end', alignSelf:'end'}}>
+              <IconButton
+            size='large'
+              onClick={()=>setOpen(false)}
+              disableFocusRipple
+              sx={{fill:offWhite, color:offWhite,
+
+                 '&.Mui-focusVisible, &:hover':{
+                    borderRadius:'50px',
+                    outline:`2px solid white`, 
+                    },
+                    
+              }}
+              >
+                <Close/>
+              </IconButton>
+              </Box>
+           
+              </Stack>
+              <Stack
+              gap={2}
+              sx={{justifyContent:'center', alignContent:'center', flex:1}}
+              >
+              
+                {pageLinks}
+              
+              
+                 {/* {Object.keys(pageLinks).map((page) => (
                 <Button
                   key={page}
                   onClick={() => handleClick(pageLinks[page])}
                   disableFocusRipple
-                  sx={{ my: 0, mx:2, color:offWhite, display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'0.9rem',   '&.Mui-focusVisible':{
+                  sx={{ my: 0, mx:2, color:offWhite, display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'0.9rem',  
+                     '&.Mui-focusVisible':{
                                 borderRadius:'2px',
                                 outline:`2px solid white`, 
-                                } }}
+                                }
+                    
+                              }}
                 >
                   {page}
                 </Button>
-              ))}   
-            
-            </Box>
-          </Toolbar>
+              ))}    */}
+              </Stack>
+              <Stack sx={{flex:1}}>
+
+              </Stack>
+            </Stack>
+          </Drawer>
         </Container>
       </AppBar>
 
 )
+}
+
+function NavButton(props){
+  const {link, page}=props;
+  return(
+     <Button
+        component={NavLink}
+        to={link}
+        key={page}
+          // onClick={() => handleClick(pageLinks[page])}
+        disableFocusRipple
+        sx={{ my: 0, mx:2, color:offWhite,
+           display: 'block', 
+           textTransform:'none', 
+           fontFamily:'poppins', 
+           fontSize:'0.9rem',  
+           textAlign:'center',
+              '&.Mui-focusVisible':{
+                        backgroundColor:`${darkBlue} !important`,
+                        borderRadius:'2px',
+                        outline:`2px solid white`,
+                        color:`${offWhite} !important`, 
+                        },
+              '&.active':{
+                backgroundColor:offWhite,
+                color:darkBlue
+              },
+              '&:hover':{
+               
+                borderRadius:'2px',
+                outline:`2px solid white`, 
+              }
+            
+                      }}
+        >
+          {page}
+      </Button>
+  )
+
+}
+function ActionButton(props){
+    const {action, page}=props;
+    
+  return(
+     <Button
+          onClick={action}
+           key={page}
+        disableFocusRipple
+        sx={{ my: 0, mx:2, color:offWhite, display: 'block', textTransform:'none', fontFamily:'poppins', fontSize:'0.9rem',  
+              '&.Mui-focusVisible, &:hover':{
+                        backgroundColor:`${darkBlue} !important`,
+                        borderRadius:'2px',
+                        outline:`2px solid white`, 
+                        },
+                      }}
+        >
+          {page}
+      </Button>
+  )
 }
