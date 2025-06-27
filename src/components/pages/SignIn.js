@@ -4,8 +4,11 @@ import Logo from "components/common/Logo";
 import { motion } from "framer-motion";
 import { darkBlue, offWhite } from "./BlueLine/components/Colors";
 import { postData } from './FetchData';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import paths from 'routes/paths';
+import { useSignInMutation } from "features/api/profileSlice.ts";
+import { api } from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
 const theme=createTheme({
     components:{
         MuiButton:{
@@ -93,7 +96,9 @@ const theme=createTheme({
 })
 
 export default function SignIn(){
-
+const [signIn, {...other}]=useSignInMutation()
+const navigate=useNavigate();
+const dispatch=useAppDispatch()
     const handleSubmit = (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
@@ -102,7 +107,12 @@ export default function SignIn(){
           e.target.reportValidity();
           return;
       }
-      postData("login", formDataObj);
+      signIn(formDataObj)
+      .unwrap()
+        .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
+        .then(navigate('/dashboard'))
+        .catch((err)=>console.error(err));
+      // postData("login", formDataObj);
       
       
     }
@@ -131,7 +141,7 @@ export default function SignIn(){
                       <Stack gap={2} component={'form'} noValidate onSubmit={handleSubmit} sx={{width:'100%', maxWidth:'600px', margin:'auto'}}>
                         <Box>
                         <Typography fontFamily={'poppins'} textAlign={'left'} fontWeight={'600'} variant="h5" >
-                       Sign in
+                       Sign In
                     </Typography>
                     <Typography variant='p'>
                       Welcome back! Sign in with your email to get started.

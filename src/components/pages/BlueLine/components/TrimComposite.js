@@ -7,15 +7,20 @@ import { postData } from "../../FetchData";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { size } from "@floating-ui/react";
 import { Icon } from "components/pages/Icons.js";
+import { useSuggestTrimMutation, useTrimSequenceMutation, useUndoTrimMutation } from "features/api/blueSlice.ts";
+import { api, selectProjectId } from "features/api/apiSlice.ts";
 
 export default function TrimComposite(props){
-  const {projectData, selectedData}=props
+  const { selectedData}=props
   const composite = useCompositeStore({ focusLoop: true });
   const [leftTrim, setLeftTrim] = useState(0);
   const [rightTrim, setRightTrim] = useState(0);
   const [lastUpdated, setLastUpdated] = useState(null);
   const sequenceArray = selectedData ? Array.from(selectedData?.sequence) : [];
-
+  const [undoTrim, {...undoOther}]=useUndoTrimMutation();
+  const [suggestTrim, {...suggestOther}]=useSuggestTrimMutation();
+  const [trimSequence, {...trimOther}]=useTrimSequenceMutation();
+  const pid=api.endpoints.getProject.useQueryState().data.id;
   const baseRefs = useRef(sequenceArray.map(() => createRef()));
   const baseColors = {
     A: 'green',
@@ -90,17 +95,75 @@ export default function TrimComposite(props){
     setNoSuggestion(false)
   } 
   
-    useEffect(() => {
-          const timeout = setTimeout(() => {
-            setNoSuggestion(false)
-          }, 5000);
-          return () => clearTimeout(timeout);
-        });
+    // useEffect(() => {
+    //       const timeout = setTimeout(() => {
+    //         setNoSuggestion(false)
+    //       }, 5000);
+    //       return () => clearTimeout(timeout);
+    //     });
 
-const handleRevertOriginal=()=>{
+const handleRevertOriginal=async()=>{
    resetTrims();
-   postData("undo_trim", {"pid": projectData?.project?.id, "file_id": selectedData?.file_id})
+   let resp
+   try{
+    resp=await undoTrim({"pid": pid, "file_id": selectedData?.file_id}).unwrap()
+   }catch(err){
+    console.error(err)
+   }
 
+}
+const handleSuggest=useCallback((event)=>{
+ const resp= suggestTrim({
+            pid: pid,
+            file_id: selectedData?.file_id
+          })
+          .unwrap()
+          // .then((resp)=>{
+          //    if (resp?.status === "success") {
+          //     if (resp.left > 0) {
+            
+          //       console.log('left>0')
+          //       baseRefs.current[resp.left - 1].current.click();
+          //     }
+          //     if (resp.right) {
+          //       console.log('right exists')
+                 
+          //         baseRefs.current[sequenceArray.length - resp.right].current.click();
+          //     }
+          //     if (resp.left<=0 && resp.right<=0){
+                 
+          //       console.log('left<0 right<0')
+          //       setNoSuggestion(true);
+              
+          //     }
+          // }
+          // }
+        // );
+         
+// let resp
+// try{
+//   resp=await 
+//           
+
+// }catch(err){
+//   console.error(err)
+// }
+    //
+    return resp;
+},[sequenceArray.length])
+const handleTrimSequence=async()=>{
+  try{
+let resp
+resp=await trimSequence({
+      pid:pid,
+      file_id: selectedData?.file_id,
+      left_trim: leftTrim,
+      right_trim: rightTrim
+    })
+
+  }catch(err){
+    console.error(err)
+  }
 }
   const theme=createTheme({
        
@@ -201,12 +264,13 @@ const handleRevertOriginal=()=>{
     enableConditions
     loading={false}
     conditionTest={!selectedData?.trim_start && !selectedData?.trim_end}
-    onClick={async () => {
-          const trimSuggestion = await postData("suggest_trim", {
-            pid: projectData?.project?.id,
+     onClick={async () => {
+     const trimSuggestion = await postData("suggest_trim", {
+            pid: pid,
             file_id: selectedData?.file_id
           });
-          if (trimSuggestion?.status === "success") {
+          console.log(trimSuggestion, baseRefs.current[trimSuggestion.left - 1].current)
+          if (trimSuggestion?.status === "success" && baseRefs.current[trimSuggestion.left - 1].current) {
               if (trimSuggestion.left > 0) {
                 baseRefs.current[trimSuggestion.left - 1].current.click();
               }
@@ -257,16 +321,7 @@ const handleRevertOriginal=()=>{
      </ButtonTooltip>
          
        
-         {/* <Button
-          className="trim-tour-undo"
-            size="small"
-            disabled={leftTrim || rightTrim}
-            sx={{flex:'0 1 130px' , fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
-            variant="text"
-            onClick={() => postData("undo_trim", {"pid": projectData?.project?.id, "file_id": selectedData?.file_id})}
-          >
-            Revert to Original
-          </Button> */}
+    
           <ButtonTooltip
      enableConditions
      loading={false}
@@ -290,12 +345,7 @@ const handleRevertOriginal=()=>{
      enableConditions
      loading={false}
      conditionTest={(leftTrim>0 || rightTrim>0)}
-     onClick={() => postData("trim_sequence", {
-      pid: projectData?.project?.id,
-      file_id: selectedData?.file_id,
-      left_trim: leftTrim,
-      right_trim: rightTrim
-    })}
+     onClick={handleTrimSequence}
      tooltipProps={{
        title:'Select bases to trim.'
      }}
@@ -309,30 +359,9 @@ const handleRevertOriginal=()=>{
      >
        Save Trim
      </ButtonTooltip>
-        {/* <Button className="trim-tour-clear" 
-        disabled={!leftTrim && !rightTrim} 
-        variant="outlined" 
-        onClick={resetTrims}   
-        style={{fontFamily:'poppins', textTransform:'none', flex:'0 1 130px',}}>
-          Clear Selection
-          </Button> */}
-
-        {/* <Button
-          size="small"
-          className="trim-tour-save"
-          disabled={!leftTrim && !rightTrim}
-          sx={{flex:'0 1 130px', backgroundColor: blue,  fontFamily:'poppins', textTransform:'none', boxShadow:'none'}}
-          variant="contained"
-          onClick={() => postData("trim_sequence", {
-            pid: projectData?.project?.id,
-            file_id: selectedData?.file_id,
-            left_trim: leftTrim,
-            right_trim: rightTrim
-          })}
-        >
-          Save Trim
-        </Button> */}
-      </Stack></Stack>
+      
+      </Stack>
+      </Stack>
       } </Stack>
     </span>
   )

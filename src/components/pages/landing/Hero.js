@@ -21,7 +21,8 @@ import { useGuestLoginMutation, useLogoutMutation } from 'features/api/profileSl
 
 
 const Buttons=(props)=>{
-  const {signedIn, data, setData, id, itemVariants, loading, navigate}=props
+  const {id, itemVariants}=props
+   const navigate = useNavigate();
   const profileState=api.endpoints.getProfile.useQueryState().isError
     const [guestLogin, {...guestOther}]=useGuestLoginMutation();
   const [logout, {...logoutOther}]=useLogoutMutation();
@@ -40,8 +41,7 @@ const Buttons=(props)=>{
             onClick={logout}
             size='medium'
             sx={{textTransform:'capitalize',textDecoration:'underline', fontFamily:'poppins'}}
-           
-
+            
             >
             Sign Out
           </Button>
@@ -49,7 +49,14 @@ const Buttons=(props)=>{
 
     const noProfileButtons=<Fragment>  
       <Button
-      onClick={guestLogin}
+      onClick={()=>{
+        guestLogin()
+        .unwrap()
+        .then(
+          navigate('/dashboard')
+        )
+
+      }}
       
       size='medium'
       sx={{textTransform:'capitalize', fontFamily:'poppins', textDecoration:'underline'}}
@@ -109,30 +116,18 @@ const Buttons=(props)=>{
   )
 }*/
 export function Hero(){
- const theme=useTheme();
- const smallScreen=useMediaQuery(theme.breakpoints.down('sm'))
- const navigate = useNavigate(); 
+  const theme=useTheme();
+  const smallScreen=useMediaQuery(theme.breakpoints.down('sm'))
+  const navigate = useNavigate(); 
+  const profileInfo=api.endpoints.getProfile.useQueryState().data
 
+  console.log(profileInfo)
   const [data, setData] = useState(null);
   const [signedIn, setSignedIn]=useState(false)
 
-  const [loading, setLoading] = useState(true);
+  
 
-  useEffect(() => {
-    (async () => {
-        const result = await getData("profile");
-        setData(result);
-        setLoading(false);
-      
-    })();
-  }, []);
-  useEffect(()=>{
-    if (data?.username){
-      setSignedIn(true)
-    }else{
-      setSignedIn(false)
-    }
-  }, [data])
+  
   /*const [anchorEl, setAnchorEl] = React.useState(null);
 
   const handleClick = (event) => {
@@ -144,7 +139,7 @@ export function Hero(){
   };
   const container=document.querySelector('main')*/
   //const open = Boolean(anchorEl);
-  const profile=api.endpoints.getProfile.useQueryState()
+  const loading=api.endpoints.getProfile.useQueryState().isLoading
   const open = null;
   const id = open ? 'create-popover' : undefined;
   const visible = { opacity: 1, y: 0, transition: { duration: 1 } };
@@ -176,7 +171,6 @@ const itemVariants = {
         >
 {!loading &&
 
-
        <Stack
         component={motion.div}
         initial="hidden"
@@ -185,9 +179,6 @@ const itemVariants = {
         variants={{ visible: { transition: { staggerChildren: 0.5, delay:0.3 } } }}
         sx={{fontFamily:'poppins', gap:3, maxWidth:'860px'}}
        >
-        
-       
-        
         <Box
         component={motion.div}
         variants={itemVariants}
@@ -206,7 +197,7 @@ const itemVariants = {
       </Box>
      
       
-	  <Buttons signedIn={signedIn} navigate={navigate} data={data} setData={setData} id={id} itemVariants={itemVariants} loading={loading}></Buttons>
+	  <Buttons id={id} itemVariants={itemVariants}></Buttons>
          
        </Stack>
        }

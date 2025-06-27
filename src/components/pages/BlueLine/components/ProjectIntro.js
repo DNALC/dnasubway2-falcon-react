@@ -59,10 +59,10 @@ function PageContent(){
           </Box>
           <Stack sx={{height:'100%', width:'100%', alignItems:'center'}}>
             
-       <Stack direction={{sm:'column', md:'row'}} maxWidth={'1300px'}>
+       <Stack direction={{sm:'column', md:'row'}} maxWidth={'1300px'} width={'100%'}>
        
           
-        <Stack direction={'column'} p={matches ? 2 :4} margin={{sm:'2',md:'auto'}} sx={{width:{sm:'100%',md:'60%'}}}> 
+        <Stack direction={'column'} p={matches ? 2 :4} margin={{sm:'2',md:'auto'}} sx={{flex:1, width:{sm:'100%',md:'60%'}}}> 
      
         <Stack direction={'column'} gap={.5} mb={3} textAlign={{md:'left', sm:'center', xs:'center'}}>
             <Typography variant={matches?'h6':'h5'}sx={{ fontWeight:'bold', fontFamily:'poppins', color:blue}}>Blue Line:</Typography>
@@ -71,7 +71,7 @@ function PageContent(){
         
         <IntroComponent/> 
         </Stack>
-       <Stack sx={{backgroundColor:medGrey, maxWidth:{lg:'800px'}, p:matches ? 2 :4, maxHeight:'100%', m:{sm:0, md:'auto'}, borderRadius:{sm:0, md:4}, height:matches?'100%':'unset'}}>
+       <Stack sx={{flex:1, backgroundColor:medGrey, maxWidth:{lg:'800px'}, p:matches ? 2 :4, maxHeight:'100%', m:{sm:0, md:'auto'}, borderRadius:{sm:0, md:4}, height:matches?'100%':'unset', flex:1}}>
         <IntroPage matches={matches}></IntroPage>
         
        </Stack>

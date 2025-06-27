@@ -21,16 +21,8 @@ function usePrefetch({endpoint, arg, options}){
     dispatch(api.util.prefetch(endpoint, arg, options))
   }, [])
 }
-
-function Select(){
-  
-  const refs=useGetRefsQuery().data||[];
-  const samples=useGetSamplesQuery().data||[];
-  const nanoSamples=useGetNanoSamplesQuery().data||[];
-  const type=selectSequencingType()||"Type"
-  return(
-  type==='nanopore'?
-    <NanoSelect></NanoSelect>:
+function SangerSelect(){
+return(
    <Stack gap={2} py={2}>
 
               
@@ -47,6 +39,24 @@ function Select(){
             
 
         </Stack>
+)
+}
+const selectDisplay={
+  nanopore:<NanoSelect/>,
+  sanger:<SangerSelect/>
+
+}
+
+function Select(){
+  
+  const refs=useGetRefsQuery().data||[];
+  const samples=useGetSamplesQuery().data||[];
+  const nanoSamples=useGetNanoSamplesQuery().data||[];
+  const type=api.endpoints.getProject.useQueryState().data.projectInfo.sequencingType
+  
+  return(
+  selectDisplay[type]
+  
 )
 };
 export default Select

@@ -1,4 +1,4 @@
-import React, { Fragment, useContext, useState } from "react";
+import React, { Fragment, useContext, useEffect, useState } from "react";
 import { ProjectDataContext, ProjectDataContextProvider } from "./Starter";
 import AppBarMui from "./AppBar";
 import VerticalLinearStepper from "./components/VertStepper";
@@ -8,6 +8,7 @@ import { ProjectIcon } from "../user-dashboard/GridUserProjects/ProjectIcon";
 import { Info, InfoOutlined } from "@mui/icons-material";
 import { ProjectInfoDrawer } from "./ProjectInfoDrawer";
 import { Icon } from "../Icons";
+import { api, useGetProjectQuery } from "features/api/apiSlice.ts";
 
 
 export function LoadingBox(){
@@ -25,23 +26,32 @@ export function LoadingBox(){
  
 }
 export function BlueLineMain(){
-    const {projectData, loading}=useContext(ProjectDataContext);
     const [open, setOpen]=useState(false);
-    
+  const [loading, setLoading]=useState(false);
+//   const data=api.endpoints.getProject.useQueryState().data
+//   const isLoading=api.endpoints.getProject.useQueryState().isLoading
+//   const isError=api.endpoints.getProject.useQueryState().isError
+//  const error=api.endpoints.getProject.useQueryState().error
+  // console.log(data)
+    const project=useGetProjectQuery();
+    const data=project.data
+    const isLoading=project.isLoading
+    const isError=project.isError
+    const error=project.error
     return(
       
         <Stack sx={{  height:'100%', minHeight:'90dvh'}}>
         
-        {loading ?
+        {isLoading ?
         <div style={{alignContent:'center', width:'100%', height:'100%', margin:'auto', }}>
           <LoadingBox></LoadingBox>
               </div>
              : 
-             projectData && projectData.error ?
-             <div>Error: {projectData.error}</div>
+             data && isError ?
+             <div>Error: {error}</div>
               :
-              projectData && "status" in projectData && projectData.status === "error" ?
-         <div>Error: {"message" in projectData ? projectData.message : "unknown error"}</div>
+              data && "status" in data && data.status === "error" ?
+         <div>Error: {"message" in data ? data.message : "unknown error"}</div>
                 :
                 <div>
                   
@@ -50,7 +60,6 @@ export function BlueLineMain(){
                       <Stack direction='row' sx={{justifyContent:'center'}}>
                         <Stack gap={1} direction={'row'}>
                           {/* <Box width={'36px'} height={'36px'}> 
-                        <ProjectIcon type={'Blue'} seqType={projectData?.project?.sequencing_type}></ProjectIcon>
                             
                           </Box> */}
                           <Button
@@ -63,12 +72,11 @@ export function BlueLineMain(){
                           >
 
                          
-                        <Typography variant="h5" fontWeight={500} lineHeight={1.5}>{projectData?.project?.title}</Typography>
+                        <Typography variant="h5" fontWeight={500} lineHeight={1.5}>{data?.projectInfo?.title}</Typography>
                             </Button> 
                         
                         </Stack>
                       <Box>
-                        {/* <ProjectIcon type={'Blue'} seqType={projectData?.project?.sequencing_type}></ProjectIcon> */}
                       </Box>
                       </Stack>
                     </Stack>

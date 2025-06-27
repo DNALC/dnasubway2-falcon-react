@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo } from "react";
+import React, { createContext, useContext, useState, useMemo, Fragment } from "react";
 import { AccordionCollapse, AccordionContext, Card, Col, Form, Row, useAccordionButton } from "react-bootstrap";
 import ReactTextareaAutosize from "react-textarea-autosize";
 import SequencePicker from "./SequencePicker";
@@ -13,6 +13,9 @@ import { postData } from "../../FetchData";
 import { blue, textSecondary } from "./Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { ProjectDataContext } from "../Starter";
+import { InfoBody, InfoDrawer, InfoHeader } from "components/pages/InfoDrawer";
+import { selectProjectId, sequences } from "features/api/apiSlice.ts";
+import { useTrimAllMutation } from "features/api/blueSlice.ts";
 
 
 function TrimIcon(props){
@@ -24,7 +27,10 @@ function TrimIcon(props){
     }
 const TrimTab = () => {
     const {projectData}=useContext(ProjectDataContext);
-   
+   const seqs=sequences();
+   const pid=selectProjectId();
+   const [trimAll, {...other}]=useTrimAllMutation();
+  
   const [transform, setTransform] = useState('rotate(0deg)');
 // function CustomToggle({ children, eventKey, callback }) {
    
@@ -55,10 +61,10 @@ const TrimTab = () => {
 
   
   const projectSequences = useMemo(() => {
-      return projectData?.project?.sequences?.filter(
+      return seqs?.filter(
           (seq) => (seq.read_type === "F" || seq.read_type === "R") /*&& !seq.paired_id*/
       );
-  }, [projectData?.project?.sequences]);
+  }, [seqs]);
   const hasSeqs=projectSequences.length>0;
   const allTrimmed = projectSequences.every(
       (seq) => (seq.trim_start !== 0 || seq.trim_end !== 0)
@@ -68,8 +74,14 @@ const TrimTab = () => {
       (seq) => (seq.trim_start === 0 && seq.trim_end === 0)
   );
  
-  const handleClick=()=>{
-   postData("project_trim_sequences", {pid: projectData?.project?.id})
+  const handleClick=async()=>{
+let resp
+try{
+resp=await trimAll({pid: pid})
+}catch(err){
+console.error(err)
+}
+   
 
   }
 
@@ -102,12 +114,11 @@ const TrimTab = () => {
         </AccordionSummary>
         <AccordionDetails sx={{px:0}}>
                <Box className=' mx-0 align-content-start' textAlign={'start'}>
-        <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
-
-       
+        <Stack direction={'row'} flexWrap={'wrap'} sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}, justifyContent:'space-between'}}>
+        <Box  className=' mx-0 align-content-start' textAlign={'start'}>
         <Typography textAlign={'start'} fontWeight={600}>Auto Trim</Typography>
             <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'}>Click the 'auto trim' button to automatically trim all untrimmed sequences.</Typography>
-    
+             </Box>
               <Box mb={2} mt={1}>
                 <ButtonTooltip
                 enableConditions
@@ -137,13 +148,19 @@ const TrimTab = () => {
                         {noneTrimmed ? 'Auto Trim All' : allTrimmed?'All Trimming Completed':'Auto Trim Untrimmed'}
                     </Button> */}
                 </Box> 
-                </Box>
+                </Stack>
                 <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
                 <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
 
                 
             <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
+            <Stack direction={'row'} sx={{justifyContent:'space-between'}}>
+                
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Trim</Typography>
+             <InfoDrawer title='Trimming'>
+                    <TrimmingInfo/>
+             </InfoDrawer>
+             </Stack>
              <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'} pb={1}>To begin manually trimming, select a sequence below.</Typography>
       
                 <SequencePicker projectData={projectData}></SequencePicker>
@@ -157,5 +174,20 @@ const TrimTab = () => {
       
     );
 };
+
+function TrimmingInfo(){
+    return(
+        <Fragment>
+            <Stack gap={2}>
+                <InfoHeader>
+                    Trimming
+                </InfoHeader>
+                <InfoBody>
+                    Description
+                </InfoBody>
+            </Stack>
+        </Fragment>
+    )
+}
 
 export default TrimTab

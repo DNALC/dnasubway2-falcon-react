@@ -19,6 +19,7 @@ import introJs from "intro.js";
 import { Steps } from "intro.js-react";
 import { useShepherd } from "react-shepherd";
 import { offset } from "@floating-ui/react";
+import { sequences } from "features/api/apiSlice.ts";
 
 const steps=[
   {
@@ -348,8 +349,8 @@ function ShepherdButton(props){
 export default function TrimVisual({projectData}){
 
  const [selectedSeq, setSelectedSeq] = useState("");
-
- const selectedData = projectData?.project?.sequences?.find((itm) => itm.file_id === selectedSeq);
+const seqs=sequences();
+ const selectedData = seqs?.find((itm) => itm.file_id === selectedSeq);
   
  const [hovered, setHovered] = useState(false);
         const [key, setKey] =useState();
@@ -391,7 +392,7 @@ const scrollRef=useRef();
   }
   {/* not sure how to phrase that */}
               <div>
-                  <TrimComposite projectData={projectData} selectedData={selectedData}></TrimComposite> 
+                  <TrimComposite selectedData={selectedData}></TrimComposite> 
                </div>
                </Stack>
 
@@ -404,7 +405,9 @@ const trimOptions=filteredSequences.map((item) => ({ value: item.file_id, label:
 const refOptions=trimOptions?.filter((item)=>item.source==='reference');
 const sampleOptions=trimOptions?.filter((item)=>item.source==='sample');
 const importOptions=trimOptions?.filter((item)=>item.source==='import');
-const groupedOptions=[{label: 'Imported', options:importOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions} ]
+const uploadOptions=trimOptions?.filter((item)=>item.source==='upload');
+
+const groupedOptions=[{label: 'Imported', options:importOptions},{label: 'Uploaded', options:uploadOptions}, {label: 'Sample', options:sampleOptions} ]
 
 
 function TrimPicker({projectData}){

@@ -1,4 +1,4 @@
-import { Box, Button, Collapse, createTheme, FormControl, FormControlLabel, Radio, RadioGroup, Stack, styled, TextField, Typography, useRadioGroup } from "@mui/material";
+import { Box, Button, Collapse, createTheme, FormControl, FormControlLabel, Menu, MenuItem, Radio, RadioGroup, Stack, styled, TextField, Typography, useRadioGroup } from "@mui/material";
 import React, { useEffect, useState, useRef } from "react";
 import PropTypes from 'prop-types';
 import { Card } from "react-bootstrap";
@@ -98,6 +98,7 @@ useEffect(()=>{
         const base64Content = arrayBufferToBase64(content);
         fileContents[file.webkitRelativePath || file.path || file.name] = base64Content;
     }
+   
     if (radioValue === "file") {
       let resp
       try{
@@ -214,6 +215,10 @@ function RadioButtons(){
                   Upload from Device
                 </Button>
                 </Stack>
+                {/* <Menu>
+                  <MenuItem>Upload nested folders (fastq_pass)</MenuItem>
+                  <MenuItem>Upload Multiple Files</MenuItem>
+                </Menu> */}
                 <Stack direction={{xs:'column', sm:'row'}} gap={2}>
 
                 <Stack direction='column' width={'fit-content'}>

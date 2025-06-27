@@ -160,7 +160,7 @@ const handleChange = (blastSelect) => {
       const boldOptions=blastOptions?.filter((item)=>item.source==='bold');
       const pasteOptions=blastOptions?.filter((item)=>item.source==='paste');
       const genbankOptions=blastOptions?.filter((item)=>item.source==='genbank');
-      const groupedOptions=[{label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options:pasteOptions}, {label: 'Bold', options:boldOptions}, {label:'GenBank', options:genbankOptions} ]
+      const groupedOptions=[{label: 'Consensus', options:consensusOptions}, {label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options:pasteOptions}, {label: 'Bold', options:boldOptions}, {label:'GenBank', options:genbankOptions} ]
     // console.log(blastOptions, nanoporeOptions)
    
       const selectedId = selected?.length === 1 ? selected[0] : undefined;

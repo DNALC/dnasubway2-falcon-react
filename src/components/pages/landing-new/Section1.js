@@ -18,9 +18,12 @@ import { Box, Button, createTheme, Divider, Popover, Stack, ThemeProvider, Typog
 import { blue, darkBlue, grey, medGrey, offWhite } from '../BlueLine/components/Colors.js';
 import { AddCircleOutline, Login, Logout } from '@mui/icons-material';
 import { motion } from "framer-motion";
+import { useGuestLoginMutation, useLogoutMutation } from 'features/api/profileSlice';
 
 const Buttons=(props)=>{
   const navigate = useNavigate(); 
+  const [guestLogin, {...loginOther}]=useGuestLoginMutation();
+  const [logOut, {...logoutOther}]=useLogoutMutation();
   const {signedIn, data, setData, id, itemVariants, loading}=props
   if (!loading){
   if (signedIn){
@@ -30,7 +33,13 @@ const Buttons=(props)=>{
       // variants={itemVariants}
       direction={'row'} sx={{flexWrap:'wrap', py:2, gap:2, justifyContent:'center'}}>
              <Button
-            onClick={() => { postData("logout"); setData(null); }}
+            onClick={() => { 
+              logOut().unwrap()
+              .then(setData(null))
+              .catch((err)=>console.error(err))
+              // postData("logout"); 
+              // setData(null); 
+            }}
             size='medium'
             variant='outlined'
             sx={{textTransform:'capitalize', backgroundColor:'white', color:'#0B1727', fontFamily:'poppins'}}

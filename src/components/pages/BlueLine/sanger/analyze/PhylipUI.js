@@ -297,29 +297,54 @@ const TidyTreeChart = (props) => {
       }
     };
   }, [newick, vw, type, sampleRoot, zoomState, branchDistance]);
-
-  const downloadSVG = () => {
+	
+  const cloneSVGToBlobURL = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
+    if (!svgElement) return;
+
+    // Clone the SVG
+    const clone = svgElement.cloneNode(true);
+
+    // Ensure width/height/viewBox are set for full rendering
+    const bbox = svgElement.getBBox();
+    clone.setAttribute("width", "100%");
+    clone.setAttribute("height", bbox.height);
+    clone.setAttribute("viewBox", `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
     // Serialize the SVG to a string
     const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgElement);
+    const svgString = serializer.serializeToString(clone);
+    // Add XML namespace if missing
+    const svgWithNamespace = svgString.includes("xmlns")
+      ? svgString
+      : svgString.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
 
     // Create a Blob from the SVG string
     const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    return url;
+  }
+
+  const downloadSVG = () => {
+    const blobURL = cloneSVGToBlobURL();
+    if (!blobURL) return;
 
     // Create a temporary download link
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
+    link.href = blobURL;
     link.download = "tree.svg";
 
     // Trigger the download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(blobURL);
   }
 
   const downloadPNG = () => {
     const scale = 1;
+    const blobURL = cloneSVGToBlobURL();
+    if (!blobURL) return;
+
     const svgElement = treeContainerRef.current.firstElementChild;
 
     // Get the bounding box of the SVG
@@ -330,19 +355,8 @@ const TidyTreeChart = (props) => {
       return;
     }
 
-    // Serialize the SVG to a string
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgElement);
-
-    // Add XML namespace if missing
-    const svgWithNamespace = svgString.includes("xmlns")
-      ? svgString
-      : svgString.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-
     // Create an image and a blob
     const img = new Image();
-    const svgBlob = new Blob([svgWithNamespace], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
 
     img.onload = function () {
       // Create a canvas element
@@ -373,17 +387,17 @@ const TidyTreeChart = (props) => {
       document.body.removeChild(link);
 
       // Clean up the object URL
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(blobURL);
     };
 
     // Handle errors
     img.onerror = function () {
       console.error("Error loading SVG as image.");
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(blobURL);
     };
 
     // Set the image source to the SVG Blob
-    img.src = url;
+    img.src = blobURL;
   }
 
   const downloadNewick = () => {

@@ -8,15 +8,16 @@ import { getData } from "../FetchData";
 
 import AppBarMui from "./AppBar";
 //import { CircularProgress, Stack, Typography } from "@mui/material";
-import { createTheme, ThemeProvider } from "@mui/material";
+import { Button, createTheme, Stack, ThemeProvider, Typography } from "@mui/material";
 import { blue, medGrey } from "./components/Colors";
 //import AlertSnackbar from "./components/AlertSnackbar";
 //import { LoadingBox } from "./BlueLineMain";
-import { BlueLineMain } from "./BlueLineMain";
+import { BlueLineMain, LoadingBox } from "./BlueLineMain";
 import { useAppDispatch } from "app/hooks.ts";
 import { fetchRef } from "features/api/refSlice.ts";
-import { useGetProjectQuery,} from "features/api/apiSlice.ts";
+import { api, useGetProjectQuery,} from "features/api/apiSlice.ts";
 import FooterContainer from "./Footer";
+import { useNavigate } from "react-router-dom";
 
 //import { useLoaderData } from "react-router-dom";
 
@@ -84,15 +85,56 @@ return(
 )
 
 }
-export function Starter() {
+export function SignedOutMessage(){
+  const navigate=useNavigate();
 
+  return(
+    <Stack sx={{backgroundColor:'white',margin:'auto', p:2, borderRadius:2, height:'200px', width:'60%', minWidth:'300px', justifyContent:'center', my:2}}>
+          <Stack gap={2} sx={{justifyContent:'center', alignItems:'center'}}>
+          <Typography variant='h6' textAlign='center'>
+            You have been signed out due to inactivity. 
+          </Typography>
+          <Button
+          variant='contained'
+          onClick={()=>navigate('/')}
+          >Return to Home Page</Button>
+          </Stack>
+    </Stack>
+
+  )
+}
+export function Starter() {
+  const dispatch=useAppDispatch();
+  const navigate=useNavigate();
+useEffect(()=>{
+dispatch(api.util.prefetch('getProject',undefined, {force:true}))
+},[])
   const data=useGetProjectQuery();
+  // useEffect(()=>{
+  //   if (data.isError){
+  //     navigate('/')
+  //   }
+  // },[data])
+
   return (
     <div style={{minHeight:'100dvh', backgroundColor:medGrey}}>
-      <ThemeProvider theme={theme}>
+     
         <ProjectDataContextProvider> 
         <AppBarMui/>
-          <BlueLineMain/>
+        {data.data ?
+        <BlueLineMain/>
+        
+        :
+        data.isError?
+            <div style={{alignContent:'center', width:'100%', height:'90dvh', margin:'auto', }}>
+        <SignedOutMessage></SignedOutMessage>
+          </div>
+        :
+            <div style={{alignContent:'center', width:'100%', height:'90dvh', margin:'auto', }}>
+                  <LoadingBox></LoadingBox>
+                      </div>
+        }
+          
           <FooterContainer/>
          {/*  
       <AppBarMui/>  
@@ -102,7 +144,7 @@ export function Starter() {
     </div > 
         </div>*/}
         </ProjectDataContextProvider> 
-        </ThemeProvider>
+        
 </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { Fragment } from "react";
-import { blue, green, purple } from "../../BlueLine/components/Colors";
+import { blue, green, offWhite, purple } from "../../BlueLine/components/Colors";
 import { Avatar, Badge } from "@mui/material";
 export const PROJECT_TYPE_ICON ={
     'Blue':{
@@ -34,7 +34,11 @@ export function ProjectIcon(props){
         overlap='rectangular'
         badgeContent='N'
         invisible={seqType==='sanger'}
-        color='info'
+        color='primary'
+        sx={{
+            fill:offWhite,
+            color:offWhite
+        }}
         >
         <Avatar
          aria-label={iconProps.label} 

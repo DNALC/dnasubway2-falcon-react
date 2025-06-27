@@ -4,13 +4,12 @@ import React, { Fragment } from "react";
 
 
 export default function ConfirmationModal(props){
-const {message,open, onClose,handleCancel, handleConfirm,id, ...other}=props;
+const {message,open, onClose,handleCancel, handleConfirm,id,confirmLabel='Confirm', ...other}=props;
 
 
     return(
         <Fragment>
         <Dialog
-        
         closeAfterTransition={false}
         open={open}
         aria-labelledby="dialog-message"
@@ -22,7 +21,7 @@ const {message,open, onClose,handleCancel, handleConfirm,id, ...other}=props;
            </DialogContent>
            <DialogActions>
             <Button onClick={handleCancel}>Cancel</Button>
-            <Button onClick={handleConfirm}>Confirm</Button>
+            <Button variant='contained' onClick={handleConfirm}>{confirmLabel}</Button>
            </DialogActions>
             
         </Dialog>

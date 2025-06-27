@@ -24,6 +24,23 @@ export const apiBlueLine=api.injectEndpoints({
             providesTags:(result, error)=>[{type:'NanoSample'}],
           }),
 // Sanger sequencing upload types 
+   pasteFile:builder.mutation({
+            query:(body)=>({
+                url:"upload_fasta_content",
+                method:'POST',
+                body:body
+            }),
+            invalidatesTags:['Project']
+          }),
+
+        uploadFromCollection:builder.mutation({
+            query:(body)=>({
+                url:"duplicate_datafiles",
+                method:'POST',
+                body:body
+            }),
+            invalidatesTags:['Project']
+          }),
           importDNALC:builder.mutation({
             query:(body)=>({
                 url:'dnalc_import',
@@ -204,6 +221,17 @@ export const apiBlueLine=api.injectEndpoints({
                  invalidatesTags:['Project']
             }),
 // Sanger edit
+    //ABI
+            abiData:builder.mutation({
+                query:(body)=>({
+                    url:"abi_data",
+                    method:'POST',
+                    body:body
+
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+            }),
     // trim
             undoTrim:builder.mutation({
                 query:(body)=>({
@@ -224,10 +252,37 @@ export const apiBlueLine=api.injectEndpoints({
                 invalidatesTags:[{type:'Project'}]
 
             }),
+            trimAll:builder.mutation({
+                query:(body)=>({
+                    url:'project_trim_sequences',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+            }),
+             suggestTrim:builder.mutation({
+                query:(body)=>({
+                    url:'suggest_trim',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+            }),
     // pair
             pairSequence:builder.mutation({
                 query:(body)=>({
                     url:'consense_sequence',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+                
+            }),
+            autoPairSequences:builder.mutation({
+                query:(body)=>({
+                    url:'auto_pair_sequences',
                     method:'POST',
                     body:body
                 }),
@@ -273,6 +328,15 @@ export const apiBlueLine=api.injectEndpoints({
              blastSequence:builder.mutation({
                 query:(body)=>({
                     url:'blast_sequence',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:[{type:'Project'}]
+
+             }),
+             runMuscle:builder.mutation({
+                query:(body)=>({
+                    url:'muscle_sequence',
                     method:'POST',
                     body:body
                 }),
@@ -350,6 +414,7 @@ export const {
     useUndoTrimMutation, 
     useTrimSequenceMutation, 
     usePairSequenceMutation,
+    useAutoPairSequencesMutation,
     useUndoPairMutation,
     usePhylipMLMutation,
     usePhylipNJMutation,
@@ -370,7 +435,13 @@ export const {
     useRunPorechopMutation,
     useDeleteSangerFileMutation,
     useDeleteNanoporeFileMutation,
-    useGetFastpDataQuery
+    useGetFastpDataQuery,
+    useRunMuscleMutation,
+    useTrimAllMutation,
+    useSuggestTrimMutation,
+    useAbiDataMutation,
+    useUploadFromCollectionMutation,
+    usePasteFileMutation,
     
 
 }=apiBlueLine

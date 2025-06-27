@@ -25,7 +25,7 @@ import "intro.js/introjs.css";
 import 'shepherd.js/dist/css/shepherd.css';
 import SuccessSnackbar from 'components/pages/SuccessSnackbar';
 import { useGetProfileQuery } from 'features/api/apiSlice.ts';
-import { blue } from '@mui/material/colors';
+
 
 
 const clarityID='pqb5dy597e'
@@ -65,24 +65,93 @@ const App = () => {
   }, [navbarPosition]);
   const inputGlobalStyles=<GlobalStyles styles={{button:{boxShadow:'none', textTransform:'none'}, p:{fontFamily:'poppins'}}}></GlobalStyles>;
   
-  const mainTheme=createTheme({
+  let mainTheme=createTheme({
       palette:{
+        contrastThreshold:4.5,
         primary:{
-          main:darkBlue
+          main:'#212E3F'
         }
       },
       typography:{
         fontFamily:'poppins',
-        textTranform:'none',
+        textTransform:'none',
         button:{
           textTransform:'none',
           fontFamily:'poppins'
         }
     
       },
-      
+      customColor:{
+        dark:'#212E3F',
+        blue:"#0039A6",
+        purple:'#B933AD',
+        green:'#00933C',
+        offWhite:'#F9FAFB',
+
+
+      },
+     
       components:{
-        
+        MuiRadio:{
+          defaultProps:{
+            disableFocusRipple:true
+          }
+        },
+         MuiTextField:{
+            defaultProps:{
+                fullWidth:true, 
+                variant:'outlined',
+               
+                slotProps:{
+                  select:{
+                    MenuProps:{
+                      sx:{
+                        maxHeight:'50vh'
+                      }
+                    }
+                  },
+                    inputLabel:{
+                        variant:'filled',
+                        shrink:true,
+                        sx:{
+                            fontFamily:'poppins',
+                            fontSize:'18px',
+                            color:darkBlue,
+                           
+                           
+                            mb:'2px'
+                        }
+                    },
+                    htmlInput:{
+                        sx:{
+                          paddingTop:'26px',
+                          paddingBottom:'8px',
+                          className:'form-control',
+                          fontSize:'16px'
+                        }
+                    },
+                    input:{
+                        label:'',
+                      
+                        sx:{
+                            fontFamily:'poppins',
+                            fontSize:'16px'
+                        }
+                    },
+                    formHelperText:{
+                        sx:{
+                            mx:'2px',
+                          
+                        }
+                    }
+                }
+            },
+            styleOverrides:{
+                root:{
+                    
+                }
+            }
+        },
         MuiButton:{
           styleOverrides:{
             root:{
@@ -113,7 +182,29 @@ const App = () => {
       }
     
     })
-   
+   mainTheme=createTheme(mainTheme,{
+    palette:{
+      blue:mainTheme.palette.augmentColor({
+        color:{
+          main:"#0039A6",
+        },
+        name:'blue',
+      }),
+      purple:mainTheme.palette.augmentColor({
+        color:{
+          main:'#512da8',
+        },
+        name:'purple',
+      }),
+      green:mainTheme.palette.augmentColor({
+        color:{
+          main:'#00933C',
+        },
+        name:'green',
+      }),
+      
+    }
+   } )
  useGetProfileQuery(); 
 
     

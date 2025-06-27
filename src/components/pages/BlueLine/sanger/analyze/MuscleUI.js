@@ -16,6 +16,8 @@ import { postData } from "components/pages/FetchData.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { Add, FormatListBulleted } from "@mui/icons-material";
 import { AddRefOverlay } from "./AddRefOverlay.js";
+import { api, selectProjectId, sequences, useGetProjectQuery } from "features/api/apiSlice.ts";
+import { useRunMuscleMutation } from "features/api/blueSlice.ts";
 
 /*const styles= ({theme})=>({
 root:{
@@ -28,7 +30,7 @@ root:{
 //id of sequence is the same as the source origin of the matching blast hit
 // 19147
 
-export default function MuscleUI({projectData}){
+export default function MuscleUI(){
   /*const MenuProps = {
     PaperProps: {
       style: {
@@ -36,9 +38,21 @@ export default function MuscleUI({projectData}){
         
       },
     },
-  };*/
-  const muscle_data = projectData?.project?.muscle_data ?? undefined;
-  const muscle_job = projectData?.project?.muscle_job ?? undefined;
+  };*/   
+   const [pollingInterval, setPollingInterval]=useState(0);
+   const [minimumSeqs, setMinimumSeqs]=useState(false);
+   const [loading, setLoading]=useState(false);
+   const [selected, setSelected]=React.useState([]);
+   const [open, setOpen]=useState(false);
+  const seqs=sequences();
+  const pid=selectProjectId();
+  const { projectData, isError, isLoading, refetch }=useGetProjectQuery(undefined,{pollingInterval:pollingInterval, skipPollingIfUnfocused:true});
+  
+  const data=api.endpoints.getProject.useQueryState().data
+  const analysis=data.analysis
+  const muscle_data = analysis?.muscleData ?? undefined;
+  const muscle_job = analysis?.muscleJob ?? undefined;
+  const [runMuscle, {...other}]=useRunMuscleMutation();
   //const theme=useTheme();
   //const [open, setOpen] = useState(false);
   //const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
@@ -48,25 +62,28 @@ export default function MuscleUI({projectData}){
   const handleClose = () => {
     setOpen(false);
   };*/
-   
-   const [minimumSeqs, setMinimumSeqs]=useState(false);
-   const [loading, setLoading]=useState(false);
-   const [selected, setSelected]=React.useState([]);
-   const [open, setOpen]=useState(false);
+
    const handleOpen=()=>setOpen(true);
    const handleClose=()=>setOpen(false);
    const handleChange = (muscleSelect) => {
     setSelected(muscleSelect.map(item=>item.value));
      
    };
-   const handleClick=()=>{
-    postData("muscle_sequence", {"pid": projectData.project.id, "file_ids": selected})
-    setLoading(true);
+   const handleClick=async ()=>{
+    let resp
+    try{
+      resp=await runMuscle({"pid": pid, "file_ids": selected});
+      setLoading(true);
+      setPollingInterval(7000);
+    }catch(err){
+      console.error(err)
+    }
+   
     
    }
-   const filteredSequences = projectData?.project?.sequences?.filter((seq) => !seq.consensus_id && seq.sequence);
+   const filteredSequences = seqs?.filter((seq) => !seq.consensus_id && seq.sequence);
    const allOptions=filteredSequences?filteredSequences.map((item)=>({value: item.file_id, label: item.display_name, source:item.source})):{};
-   const blastHitOptions=allOptions.filter((item)=>item.source==='hit');
+   const blastHitOptions=allOptions?.filter((item)=>item.source==='hit');
   //  const muscleOptions=filteredSequences ? filteredSequences.filter((item)=>item.source!=='hit').map((item)=>({ value: item.file_id, label: item.display_name })) : {};
    const refOptions=allOptions?.filter((item)=>item.source==='reference');
    const sampleOptions=allOptions?.filter((item)=>item.source==='sample');
@@ -79,12 +96,16 @@ export default function MuscleUI({projectData}){
     
    
    const groupedOptions=[{label:'Blast Hits', options:blastHitOptions}, {label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options: pasteOptions}, {label: 'Bold', options:boldOptions}]
- useEffect(()=>{
+
+   useEffect(()=>{
   if(muscle_job && !muscle_data){
-    setLoading(true)
+    setLoading(true);
+    setPollingInterval(7000);
 
   }else{
+    setPollingInterval(0);
     setLoading(false)
+
   }
   const timeout = setTimeout(() => {
     setLoading(false)
@@ -244,7 +265,7 @@ export default function MuscleUI({projectData}){
     
      <Box my={1} sx={{containerType: 'inline-size', minWidth:0, }}>
 
-<MuscleViewer projectData={projectData}></MuscleViewer>
+      <MuscleViewer projectData={data}></MuscleViewer>
 
      </Box>
      }

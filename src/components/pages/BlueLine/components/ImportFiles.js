@@ -439,11 +439,8 @@ const [uploadLoading, setUploadLoading]=useState(false)
     </Button>
     <Button
      loading={uploadLoading|| sangerOther.status==='pending'}
-
-     
       component="label"
       role={undefined}
-      
       tabIndex={-1}
       startIcon={<CloudUploadIcon />}
     >

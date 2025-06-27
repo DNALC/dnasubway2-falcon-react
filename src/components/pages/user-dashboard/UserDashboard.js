@@ -88,8 +88,7 @@ export default function UserDashboard(){
       <div style={{minHeight:'100dvh', backgroundColor:medGrey,  display:'inline-flex', flexDirection:'column', width:'100%'}}>
        
         <AppBarMui/>
-      
-       <ThemeProvider theme={mainTheme}>
+     
         
        <Outlet />
        {/* outlet leads to UserDashDefault.js and projects-page/ProjectsMain.js */}
@@ -97,7 +96,7 @@ export default function UserDashboard(){
         {/* <UserDashDefault projects={projects} publicData={publicData} profile={profile} mainTheme={mainTheme}/>
        */}
          
-       </ThemeProvider>
+   
         
 {/* 
      <Stack direction='column' gap={{xs:2, sm:2, md:3}} px={{xs:1, sm:2, md:3}} justifyContent={'center'} >

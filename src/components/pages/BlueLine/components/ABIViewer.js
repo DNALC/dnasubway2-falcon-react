@@ -1,382 +1,420 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState, useRef, useLayoutEffect } from 'react';
 import { postData } from '../../FetchData';
-import { Box, createTheme, CssBaseline, ThemeProvider, Typography } from '@mui/material';
+import { Box, Button, CssBaseline, ThemeProvider, Typography, createTheme, Stack, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+
+const theme = createTheme({
+  components:{
+    MuiCssBaseline: {
+      styleOverrides: `
+        div::-webkit-scrollbar{
+          padding-top: 4px;
+          width: 12px;
+          height:8px;
+        },
+        div::-webkit-scrollbar-thumb {
+          border-radius: 4px;
+          background-color: rgba(0,0,0,.5);
+          -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5); 
+        }
+      `,
+    },
+  }  
+});
+
+function complement(base) {
+  const complements = { A: 'T', T: 'A', G: 'C', C: 'G' };
+  return complements[base] || base;
+}
+
+function TraceTable({ sequence, qualityScores, base_locations, trace_values, pos, usedFid }) {
+  const traceOffset = pos > 3 && base_locations.length ? base_locations[0] : 0;
+  const currentPos = pos > 3 ? 3 : pos;
+
+  return (
+    <Table
+      id={`trace-table-${usedFid}`}
+      size="small"
+      sx={{
+        position: 'absolute',
+        width: '1px',
+        height: '1px',
+        margin: '-1px',
+        padding: 0,
+        border: 0,
+        overflow: 'hidden',
+        clip: 'rect(0, 0, 0, 0)',
+        whiteSpace: 'nowrap'
+      }}
+    >
+      <TableHead>
+        <TableRow>
+          <TableCell>Position</TableCell>
+          <TableCell>Base</TableCell>
+          <TableCell>Quality<br /><small>(Phred Score)</small></TableCell>
+          <TableCell>A<br /><small>(Trace %)</small></TableCell>
+          <TableCell>T<br /><small>(Trace %)</small></TableCell>
+          <TableCell>C<br /><small>(Trace %)</small></TableCell>
+          <TableCell>G<br /><small>(Trace %)</small></TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {sequence.split("").map((base, i) => {
+          const position = base_locations[i];
+          const quality = qualityScores[i];
+          const aVal = trace_values['A'][position - traceOffset] ?? '';
+          const tVal = trace_values['T'][position - traceOffset] ?? '';
+          const cVal = trace_values['C'][position - traceOffset] ?? '';
+          const gVal = trace_values['G'][position - traceOffset] ?? '';
+          const posIndex = pos ? `${Math.max(pos - 3, 0) + i + 1}${currentPos === i ? ' (current)' : ''}` : i + 1;
+
+          return (
+            <TableRow key={i}>
+              <TableCell>{posIndex}</TableCell>
+              <TableCell>{base}</TableCell>
+              <TableCell>{quality}</TableCell>
+              <TableCell>{aVal}</TableCell>
+              <TableCell>{tVal}</TableCell>
+              <TableCell>{cVal}</TableCell>
+              <TableCell>{gVal}</TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}
+
+function TitleWithBackground({ text, x, y, padding = 2, fontSize = "14px", svgRef }) {
+  const textRef = useRef(null);
+  const [bbox, setBbox] = useState(null);
+
+  useLayoutEffect(() => {
+    if (textRef.current) {
+      const bb = textRef.current.getBBox();
+      setBbox(bb);
+    }
+  }, [text]);
+
+  // Resize SVG width if necessary
+  useLayoutEffect(() => {
+    if (bbox && svgRef?.current) {
+      const currentWidth = parseFloat(svgRef.current.getAttribute("width") || "0");
+      const neededWidth = bbox.x + bbox.width + padding * 2;
+      if (neededWidth > currentWidth) {
+        svgRef.current.setAttribute("width", neededWidth.toString());
+      }
+    }
+  }, [bbox, svgRef]);
+
+  return (
+    <>
+      {bbox && (
+        <rect
+          x={bbox.x - padding}
+          y={bbox.y}
+          width={bbox.width + padding * 2}
+          height={bbox.height}
+          fill="rgba(0, 0, 0, 0.1)"
+          aria-hidden="true"
+        />
+      )}
+      <text
+        ref={textRef}
+        x={x}
+        y={y}
+        fontSize={fontSize}
+      >
+        {text}
+      </text>
+    </>
+  );
+}
+
+function TraceSVG({ data, xZoom, yZoom, reverse, pos, offset, usedFid, className }) {
+  const svgRef = useRef(null);
+  if (!data) return null;
+
+  const padding = 5;
+  const height = 200;
+  const baseCallYPos = 30;
+  const qualScoreYPos = baseCallYPos + 30;
+  const baseLocationYPos = 70;
+  const nucleotideWidth = 6.5;
+  const fontSize = '14px';
+
+  let {
+    seq_display_id: title,
+    sequence,
+    qualityScores,
+    trace_values,
+    base_locations: baseLocations,
+  } = data;
+
+  // Calculate offset inserts immutably
+  const paddedBaseLocations = offset > 0
+    ? [
+        ...Array(offset).fill(0).map((_, i) =>
+          baseLocations.length
+            ? baseLocations[0] - (offset - i) * 15
+            : 0
+        ),
+        ...baseLocations
+      ]
+    : baseLocations;
+
+  const paddedQualityScores = offset > 0
+    ? [...Array(offset).fill(0), ...qualityScores]
+    : qualityScores;
+
+  const paddedSequence = offset > 0
+    ? ' '.repeat(offset) + sequence
+    : sequence;
+
+  const baseLocationsPositions = paddedBaseLocations.map(bl => bl - paddedBaseLocations[0]);
+  const lastBase = Math.max(...baseLocationsPositions);
+  const svgWidth = lastBase * xZoom + 15;
+
+  const traceColors = reverse
+    ? { A: "red", T: "green", C: "black", G: "blue" }
+    : { A: "green", T: "red", C: "blue", G: "black" };
+
+  const baseLabels = {
+    A: "Adenine",
+    T: "Thymine",
+    C: "Cytosine",
+    G: "Guanine"
+  };
+
+  const tracePaths = Object.entries(trace_values).map(([base, values]) => {
+    const d = values.reduce((acc, val, i) => {
+      const y = Math.max(height - padding - val * yZoom, 80);
+      const x = padding + i * xZoom + offset * 15;
+      return acc + ` L${x},${y}`;
+    }, `M${padding + offset * 15},${height - padding}`);
+
+    return (
+      <path
+        key={base}
+        d={d}
+        stroke={traceColors[base]}
+        fill="none"
+        aria-label={`Signal Intensity of ${baseLabels[base]}`}
+      />
+    );
+  });
+
+  const baseText = baseLocationsPositions.map((bl, i) => {
+    const base = paddedSequence.charAt(i);
+    const fill =
+      base === 'A' ? 'green' :
+      base === 'T' ? 'red' :
+      base === 'C' ? 'blue' : 'black';
+
+    return (
+      <text
+        key={`base-${i}`}
+        x={padding + bl * xZoom}
+        y={baseCallYPos}
+        fill={fill}
+        fontSize="16px"
+        fontFamily='"Courier", monospace'
+      >
+        {base}
+      </text>
+    );
+  });
+
+  const baseNumbers = pos !== undefined
+    ? baseLocationsPositions.map((bl, i) =>
+        (i + 1) % 10 === 0 ? (
+          <text
+            key={`pos-${i}`}
+            x={padding + bl * xZoom}
+            y={baseLocationYPos}
+            fill="black"
+            fontSize={fontSize}
+          >
+            {i + 1}
+          </text>
+        ) : null
+      )
+    : null;
+
+    const qualityRects = paddedQualityScores.length
+      ? baseLocationsPositions.map((bl, i) => (
+          <rect
+            key={`qual-${i}`}
+            x={padding + bl * xZoom}
+            y={qualScoreYPos - paddedQualityScores[i] / 4}
+            width={nucleotideWidth}
+            height={paddedQualityScores[i] / 4}
+            fill="rgba(0, 0, 200, 0.5)"
+            aria-label={`Quality score for position ${i + 1}: ${paddedQualityScores[i]}`}
+          />
+        ))
+      : [
+          <text key="no-quality-warning" x={50} y={43} fontSize={fontSize}>
+            Alert: No quality scores for this trace file
+          </text>,
+        ];
+
+  const currentLines = pos !== undefined ? (() => {
+    const linePos = reverse && pos > 3 ? paddedSequence.length - 4 : 3;
+    const xPos = baseLocationsPositions[linePos];
+    return (
+      <>
+        <rect
+          x={xPos + 3}
+          y={baseCallYPos - 10}
+          width={0.5}
+          height={185}
+          fill="#666666"
+        />
+        <rect
+          x={xPos + 13}
+          y={baseCallYPos - 10}
+          width={0.5}
+          height={185}
+          fill="#666666"
+        />
+      </>
+    );
+  })() : null;
+
+  return (
+    <svg aria-label="Trace Viewer" aria-describedby={`trace-table-${usedFid}`} className={className} id={`svg${usedFid}`} ref={svgRef} width={svgWidth} height={height}>
+      <TitleWithBackground text={title} x={padding} y={15} svgRef={svgRef} />
+      <TitleWithBackground text="Quality" x={padding} y={43} svgRef={svgRef} />
+      <TitleWithBackground text="Trace" x={padding} y={83} svgRef={svgRef} />
+
+      <line
+        x1={padding}
+        y1={qualScoreYPos - 5.5}
+        x2={svgWidth - padding}
+        y2={qualScoreYPos - 5.5}
+        stroke="#33CCFF"
+      />
+
+      {tracePaths}
+      {baseText}
+      {baseNumbers}
+      {qualityRects}
+      {currentLines}
+    </svg>
+  );
+}
+
 
 export default function ABIViewer({ selectedData, show_trimmed = false, pos = undefined, reverse = false }) {
-  function complement(a) {
-    const complements = { A: 'T', T: 'A', G: 'C', C: 'G' };
-    return complements[a] || a;
-  }
   const usedFid = selectedData ? selectedData.file_id : undefined;
   const start = selectedData ? selectedData.trim_start : 0;
   const end = selectedData ? selectedData.trim_end : 0;
   const offset = pos < 3 ? 3 - pos : 0;
   const [dat, setDat] = useState(null);
   const [loading, setLoading] = useState(true);
-  interface TraceValues {
-    [key: string]: number[];
-  }
-  interface SuccessData {
-    seq_display_id: string;
-    sequence: string;
-    qualityScores: number[];
-    trace_values: TraceValues;
-    base_locations: number[];
-    file_id: number;
-  }
-  let xZoom = 1;
-  let yZoom = 1;
-  const yLimit = 80;
+  const [xZoom, setXZoom] = useState(1);
+  const [yZoom, setYZoom] = useState(1);
 
-  const traceZoomReset = (resetButton: HTMLButtonElement, fid: number) => {
-    if (resetButton) resetButton.disabled = true;
-    yZoom = xZoom = 1;
-    if (dat && dat["file_id"] !== fid) {
-      traceZoomReset(dat["file_id"]);
-      dat["file_id"] = fid;
-    }
-    prepareDraw();
-    if (resetButton) resetButton.disabled = false;
-  };
+  const preparedData = useMemo(() => {
+    if (!dat) return null;
 
-  const traceZoomIn = (zoomInButton: HTMLButtonElement, axis: string, fid: number) => {
-    if (dat && dat["file_id"] !== fid) {
-      traceZoomReset(dat["file_id"]);
-      dat["file_id"] = fid;
-    }
-    if (zoomInButton) zoomInButton.disabled = true;
-    const zVar = axis === "x" ? "xZoom" : "yZoom";
-    traceUpdateZoom(zVar, true);
-    if (zoomInButton) zoomInButton.disabled = false;
-  };
+    let sequence = dat.sequence || "";
+    let qualityScores = dat.qualityScores || [];
+    let baseLocations = dat.base_locations || [];
 
-  const traceZoomOut = (zoomOutButton: HTMLButtonElement, axis: string, fid: number) => {
-    if (dat && dat["file_id"] !== fid) {
-      traceZoomReset(dat["file_id"]);
-      dat["file_id"] = fid;
-    }
-    if (zoomOutButton) zoomOutButton.disabled = true;
-    const zVar = axis === "x" ? "xZoom" : "yZoom";
-    traceUpdateZoom(zVar, false);
-    if (zoomOutButton) zoomOutButton.disabled = false;
-  };
+    const rawTraceValues = dat.trace_values || {};
+    const file_id = dat.file_id || 1;
+    const displayId = dat.seq_display_id?.replace(".abi", "") || "unnamed";
 
-  const traceUpdateZoom = (axis: string, increase: boolean) => {
-    const zoomValue = axis === "xZoom" ? xZoom : yZoom;
-    const factor = 1.3;
-    if (axis === "xZoom") {
-      xZoom = increase ? xZoom * factor : xZoom / factor;
-    } else {
-      yZoom = increase ? yZoom * factor : yZoom / factor;
-    }
-    prepareDraw();
-  };
-
-  const prepareDraw = () => {
-    if (!dat) return;
-
-    // Get the data
-    let sequence = dat["sequence"] || "";
-    let qualityScores = dat["qualityScores"] || [];
-    let baseLocations = dat["base_locations"] || [];
-    
-    const trace_values = dat["trace_values"] || {};
-    const file_id = dat["file_id"] || 1;
-    const display_id = dat["seq_display_id"].replace(".abi", "") || "unnamed";
     const begin = pos ? Math.max(0, pos - 3) : 0;
     const stop = Math.min(pos + 3, sequence.length - 1);
+
+    const traceValues = {
+      A: [...(rawTraceValues.A || [])],
+      T: [...(rawTraceValues.T || [])],
+      C: [...(rawTraceValues.C || [])],
+      G: [...(rawTraceValues.G || [])],
+    };
+
+
     if (reverse) {
-        //qualityScores.reverse();
-        sequence = sequence.split('').map(complement).join('');
-        //if (trace_values["G"]) trace_values["G"].reverse();
-        //if (trace_values["C"]) trace_values["C"].reverse();
-        //if (trace_values["A"]) trace_values["A"].reverse();
-        //if (trace_values["T"]) trace_values["T"].reverse();
-    }
-    if (pos !== undefined) {
-        const startPositionLocation = begin ? baseLocations[begin] : 0;
-        const endIndex = stop + 1 < baseLocations.length ? Math.ceil((baseLocations[stop + 1] + baseLocations[stop]) / 2) + 1 : Number.MAX_SAFE_INTEGER;
-        const endPositionLocation = pos + 3 >= sequence.length ? Number.MAX_SAFE_INTEGER : endIndex;
-        sequence = sequence.substring(begin, stop + 1);
-        baseLocations = baseLocations.splice(begin, 7 - offset);
-        qualityScores = qualityScores.splice(begin, 7 - offset);
-        trace_values["G"] = trace_values["G"].splice(startPositionLocation, endPositionLocation - startPositionLocation);
-        trace_values["A"] = trace_values["A"].splice(startPositionLocation, endPositionLocation - startPositionLocation);
-        trace_values["T"] = trace_values["T"].splice(startPositionLocation, endPositionLocation - startPositionLocation);
-        trace_values["C"] = trace_values["C"].splice(startPositionLocation, endPositionLocation - startPositionLocation);
-        if (reverse) {
-            qualityScores.reverse();
-            trace_values["G"] = [...trace_values["G"]].reverse();
-            trace_values["C"] = [...trace_values["C"]].reverse();
-            trace_values["A"] = [...trace_values["A"]].reverse();
-            trace_values["T"] = [...trace_values["T"]].reverse();
-            sequence = sequence.split("").reverse().join("");
-        }
+      sequence = sequence.split('').map(complement).join('');
     }
 
-    // Extract trace values for each nucleotide base
-    const traces: Record<string, number[]> = {};
-    ["A", "T", "C", "G"].forEach((base) => {
-      traces[base] = trace_values[base] || [];
+    if (pos !== undefined) {
+      const startPositionLocation = begin ? baseLocations[begin] : 0;
+      const endIndex = stop + 1 < baseLocations.length
+        ? Math.ceil((baseLocations[stop + 1] + baseLocations[stop]) / 2) + 1
+        : Number.MAX_SAFE_INTEGER;
+      const endPositionLocation = pos + 3 >= sequence.length ? Number.MAX_SAFE_INTEGER : endIndex;
+
+      sequence = sequence.substring(begin, stop + 1);
+      baseLocations = baseLocations.slice(begin, begin + (7 - offset));
+      qualityScores = qualityScores.slice(begin, begin + (7 - offset));
+
+      ["G", "A", "T", "C"].forEach(nuc => {
+        traceValues[nuc] = traceValues[nuc].slice(startPositionLocation, endPositionLocation);
+      });
+
+      if (reverse) {
+        qualityScores.reverse();
+        ["G", "C", "A", "T"].forEach(nuc => {
+          traceValues[nuc] = [...traceValues[nuc]].reverse();
+        });
+        sequence = sequence.split('').reverse().join('');
+      }
+    }
+
+    const traces = {};
+    ["A", "T", "C", "G"].forEach(base => {
+      traces[base] = traceValues[base] || [];
     });
 
     if (show_trimmed && pos === undefined) {
       sequence = sequence.substring(start, end);
       baseLocations = baseLocations.slice(start, end);
       qualityScores = qualityScores.slice(start, end);
-      ["A", "T", "C", "G"].forEach((base) => {
+      ["A", "T", "C", "G"].forEach(base => {
         traces[base] = traces[base].slice(
           baseLocations[0],
-          baseLocations[baseLocations.length - 1],
+          baseLocations[baseLocations.length - 1]
         );
       });
     }
 
-    const preparedData = {
-      seq_display_id: display_id,
+    return {
+      seq_display_id: displayId,
       sequence: sequence,
-      qualityScores: qualityScores,
-      trace_values: traces,
-      base_locations: baseLocations,
-      file_id: 0,
-    };
-    const svgs = document.querySelectorAll("#svg" + file_id);
-    svgs.forEach((svg) => draw(preparedData, svg));
-  };
-
-  const draw = (dat: SuccessData, svg: HTMLElement) => {
-    if (!svg) return;
-    const padding = 5;
-    const height = 200;
-    const baseCallYPos = 30;
-    const qualScoreSectionHeight = 30;
-    const qualScoreYPos = baseCallYPos + qualScoreSectionHeight;
-    const baseLocationYPos = 70;
-    const fontSize = "14px";
-    while (svg.firstChild) {
-      svg.removeChild(svg.firstChild);
-    }
-
-    const {
-      seq_display_id: title,
-      sequence,
       qualityScores,
-      trace_values,
       base_locations: baseLocations,
-    } = dat;
-
-    let updatedSequence = sequence;
-    if (offset !== 0) {
-      const startingPoint = baseLocations[0];
-      for (let i = 1; i <= offset; i++) {
-        baseLocations.splice(i - 1, 0, startingPoint - (offset - i + 1) * 15);
-        qualityScores.splice(0, 0, 0);
-        updatedSequence = " " + updatedSequence;
-      }
-    }
-
-    const baseLocationsPositions = baseLocations.map(
-      (bl) => bl - baseLocations[0],
-    );
-
-    const lastBase = Math.max(...baseLocationsPositions);
-
-    // Create a temporary text element to measure the title width
-    const tempText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    tempText.setAttribute("x", -9999);
-    tempText.setAttribute("y", -9999);
-    tempText.textContent = title;
-    svg.appendChild(tempText);
-    const titleWidth = tempText.getBBox().width;
-    svg.removeChild(tempText);
-
-    const svgWidth = lastBase * xZoom + 15;
-    svg.setAttribute("width", svgWidth);
-    svg.setAttribute("height", height);
-
-    const drawTrace = (n: number[], color: string) => {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      const colorLabels = {
-        green: "Adenine",
-        red: "Thymine",
-        blue: "Cytosine",
-        black: "Guanine"
-      };
-      path.ariaLabel = `Signal Intensity of ${colorLabels[color] || ""}`;
-      let d = `M${padding + offset * 15},${height - padding}`;
-      n.forEach((x, i) => {
-        let y = height - padding - x * yZoom;
-        if (y < yLimit) y = yLimit;
-        d += ` L${padding + i * xZoom + offset * 15},${y}`;
-      });
-      path.setAttribute("d", d);
-      path.setAttribute("stroke", color);
-      path.setAttribute("fill", "none");
-      svg.appendChild(path);
+      trace_values: traces,
+      file_id: 0
     };
+  }, [dat, pos, reverse, show_trimmed, start, end, offset]);
 
-    if (reverse) {
-        drawTrace(trace_values["A"], "red");
-        drawTrace(trace_values["T"], "green");
-        drawTrace(trace_values["C"], "black");
-        drawTrace(trace_values["G"], "blue");
+  const traceZoomReset = () => {
+    setXZoom(1);
+    setYZoom(1);
+  };
+
+  const traceZoomIn = (axis: "x" | "y") => {
+    const factor = 1.3;
+    if (axis === "x") {
+      setXZoom(prev => prev * factor);
     } else {
-        drawTrace(trace_values["A"], "green");
-        drawTrace(trace_values["T"], "red");
-        drawTrace(trace_values["C"], "blue");
-        drawTrace(trace_values["G"], "black");
-    }
-
-    const addTextWithBackground = (text, x, y) => {
-      const textElem = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      textElem.setAttribute("x", x);
-      textElem.setAttribute("y", y);
-      textElem.setAttribute("font-size", fontSize);
-      textElem.textContent = text;
-      //textElem.ariaLabel = text !== "Quality" && text !== "Trace" ? "Sequence Name" : text;
-      svg.appendChild(textElem);
-      svg.setAttribute("width", Math.max(svg.getAttribute("width"), textElem.getBBox().width + 19));
-      const resizeWatcher = new ResizeObserver(entries => {
-        for (const entry of entries) {
-          const svg = entry.target;
-          if (entry.contentRect.width !== 0) {
-            const existingRect = document.getElementById("abi_rect_" + text);
-            if (existingRect) {
-              existingRect.remove();
-            }
-            const bbox = textElem.getBBox();
-            const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-            rect.setAttribute("x", bbox.x - 2);
-            rect.setAttribute("y", bbox.y);
-            rect.setAttribute("width", bbox.width + 4);
-            rect.setAttribute("height", bbox.height);
-            rect.setAttribute("fill", "rgba(0, 0, 0, 0.1)");
-            rect.id = "abi_rect_" + text;
-            rect.ariaHidden = "true";
-            svg.appendChild(rect);
-          }
-        }
-      });
-
-      resizeWatcher.observe(svg);
-    };
-
-    // Draw The Labels
-    addTextWithBackground(title, padding, 15);
-    addTextWithBackground("Quality", padding, 43);
-    addTextWithBackground("Trace", padding, 83);
-
-    // Draw the 'Quality Score = 20' line (99% accuracy line)
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    //line.ariaLabel = "Quality Score = 20 (99% accuracy line)";
-    line.setAttribute("x1", padding);
-    line.setAttribute("y1", qualScoreYPos - 5.5);
-    line.setAttribute("x2", svgWidth - padding);
-    line.setAttribute("y2", qualScoreYPos - 5.5);
-    line.setAttribute("stroke", "#33CCFF");
-    svg.appendChild(line);
-
-    // Draw The Base Calls at the appropriate base locations
-    baseLocationsPositions.forEach((bl, i) => {
-      const base = updatedSequence.charAt(i);
-      const baseText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      baseText.setAttribute("x", padding + bl * xZoom);
-      baseText.setAttribute("y", baseCallYPos);
-      baseText.setAttribute("fill", base === "A" ? "green" : base === "T" ? "red" : base === "C" ? "blue" : "black");
-      baseText.setAttribute("font-size", '16px');
-      baseText.setAttribute("font-family", '"Courier", monospace');
-
-      baseText.textContent = base;
-      //baseText.ariaLabel = "Nucleotide base at position " + (i + 1);
-      svg.appendChild(baseText);
-      if (pos !== undefined && (i + 1) % 10 === 0) {
-        const numText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        numText.setAttribute("x", padding + bl * xZoom);
-        numText.setAttribute("y", baseLocationYPos);
-        numText.setAttribute("fill", "black");
-        numText.setAttribute("font-size", fontSize);
-        numText.textContent = String(i + 1);
-        numText.ariaHidden = "true";
-        //numText.ariaLabel = "Label for position " + (i + 1);
-        svg.appendChild(numText);
-      }
-    });
-
-    // Draw The Quality Score Bars
-    /*const nucleotideWidth =
-      ctx.measureText(updatedSequence).width / updatedSequence.length;*/
-    const nucleotideWidth = 6.5;
-
-    if (qualityScores.length) {
-      baseLocationsPositions.forEach((bl, i) => {
-        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        rect.setAttribute("x", padding + bl * xZoom);
-        rect.setAttribute("y", qualScoreYPos - qualityScores[i] / 4);
-        rect.setAttribute("width", nucleotideWidth);
-        rect.setAttribute("height", qualityScores[i] / 4);
-        rect.setAttribute("fill", "rgba(0, 0, 200, 0.5)");
-        rect.ariaLabel = "Quality score for position " + (i + 1) + ": " + qualityScores[i];
-        svg.appendChild(rect);
-      });
-    } else {
-      const alertText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      alertText.setAttribute("x", 50);
-      alertText.setAttribute("y", 43);
-      alertText.setAttribute("font-size", fontSize);
-      alertText.textContent = "Alert: No quality scores for this trace file";
-      svg.appendChild(alertText);
-    }
-
-    // Draw lines surrounding base in question (for consensus only)
-    if (pos !== undefined) {
-      const line1 = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      line1.setAttribute("x", baseLocationsPositions[3] + 3);
-      line1.setAttribute("y", baseCallYPos - 10);
-      line1.setAttribute("width", 0.5);  // width of the line
-      line1.setAttribute("height", 185); // height of the line
-      line1.setAttribute("fill", "#666666");
-      svg.appendChild(line1);
-
-      const line2 = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      line2.setAttribute("x", baseLocationsPositions[3] + 13);
-      line2.setAttribute("y", baseCallYPos - 10);
-      line2.setAttribute("width", 0.5);
-      line2.setAttribute("height", 185);
-      line2.setAttribute("fill", "#666666");
-      svg.appendChild(line2);
-      /*ctx.fillStyle = "#666666";
-      ctx.fillRect(baseLocationsPositions[3] + 3, baseCallYPos - 10, 0.5, 185);
-      ctx.fillRect(baseLocationsPositions[3] + 13, baseCallYPos - 10, 0.5, 185);*/
+      setYZoom(prev => prev * factor);
     }
   };
-  const theme=createTheme({
-       
-    components:{
-       
-        MuiCssBaseline:{
-          styleOverrides:
-            `
-           div::-webkit-scrollbar{
-              padding-top: 4px;
-              
-                width: 12px;
-                height:8px;
-              },
-              
-           div::-webkit-scrollbar-thumb{
-                border-radius: 4px;
-                background-color: rgba(0,0,0,.5);
-                -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5);
-              
-            }
-            }`
-          
-        },
-        
-          }
-        
-    
-})
+
+  const traceZoomOut = (axis: "x" | "y") => {
+    const factor = 1.3;
+    if (axis === "x") {
+      setXZoom(prev => prev / factor);
+    } else {
+      setYZoom(prev => prev / factor);
+    }
+  };
+
   useEffect(() => {
     async function fetchABIData() {
       const dat = await postData("abi_data", {file_id: usedFid});
@@ -387,11 +425,6 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
       fetchABIData();
     }
   }, []);
-  useEffect(() => {
-    if (dat && "seq_display_id" in dat) {
-        prepareDraw();
-    }
-  }, [dat]);
   if (!usedFid) {
     return "";
   }
@@ -404,76 +437,63 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
   }
 
   return (
-    <span className=" flex-fill">
+    <span className="flex-fill">
       {pos !== undefined && (
-      <span
-        className="mt-3 mb-4 ms-2 overflow-auto"
-      >
-        <svg className="" id={"svg" + usedFid} height="200"></svg>
-      </span>
+        <span className="mt-3 mb-4 ms-2 overflow-auto">
+          {preparedData && (
+            <TraceSVG
+              data={preparedData}
+              xZoom={xZoom}
+              yZoom={yZoom}
+              reverse={reverse}
+              pos={pos}
+              offset={offset}
+              usedFid={usedFid}
+              className=""
+            />
+          )}
+        </span>
       )}
       {pos === undefined && (
-      <>
-      <ThemeProvider theme={theme}>
-        <CssBaseline/>
-      <div
-        className="pb-1 mt-3 mb-4 ms-2 overflow-auto"
-        
-      >
-        <svg className="border border-dark" id={"svg" + usedFid} height="200"></svg>
-      </div>
-      </ThemeProvider>
-      <div className="float-start text-center pt-1" style={{ minWidth: "120px" }}>
-        <span>X: </span>
-        <button
-          style={{ background: "#C2DBF3" }}
-          id="x_zoom_in"
-          className="me-2"
-          type="button"
-          onClick={(el) => traceZoomIn(el, "x", usedFid)}
-        >
-          &nbsp;+&nbsp;
-        </button>
-        <button
-          style={{ background: "#C2DBF3" }}
-          id="x_zoom_out"
-          type="button"
-          onClick={(el) => traceZoomOut(el, "x", usedFid)}
-        >
-          &nbsp;-&nbsp;
-        </button>
-      </div>
-      <div className="float-start text-right pt-1 ps-1">
-        <span>Y: </span>
-        <button
-          style={{ background: "#C2DBF3" }}
-          className="me-2"
-          id="y_zoom_in"
-          type="button"
-          onClick={(el) => traceZoomIn(el, "y", usedFid)}
-        >
-          &nbsp;+&nbsp;
-        </button>
-        <button
-          style={{ background: "#C2DBF3" }}
-          id="y_zoom_out"
-          type="button"
-          onClick={(el) => traceZoomOut(el, "y", usedFid)}
-        >
-          &nbsp;-&nbsp;
-        </button>
-      </div>
-      <div className="float-start pt-1 ps-2" style={{ width: "100px" }}>
-        <button
-          style={{ background: "#C2DBF3" }}
-          id="zoom_reset"
-          onClick={(el) => traceZoomReset(el, usedFid)}
-          type="button"
-        >
-          &nbsp;Reset&nbsp;
-        </button>
-      </div>
-      </>
+        <>
+          <ThemeProvider theme={theme}>
+            <CssBaseline/>
+            <div className="pb-1 mt-3 mb-4 ms-2 overflow-auto">
+              {preparedData && (
+                <TraceSVG
+                  data={preparedData}
+                  xZoom={xZoom}
+                  yZoom={yZoom}
+                  reverse={reverse}
+                  pos={pos}
+                  offset={offset}
+                  usedFid={usedFid}
+                  className="border border-dark"
+                />
+              )}
+            </div>
+          </ThemeProvider>
+          <Stack direction="row" spacing={3} alignItems="center">
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>X:</Typography>
+              <Button variant="outlined" color="primary" size="small" onClick={() => traceZoomIn("x")} sx={{ minWidth: 0 }}>+</Button>
+              <Button variant="outlined" color="primary" size="small" onClick={() => traceZoomOut("x")} sx={{ minWidth: 0 }}>-</Button>
+            </Stack>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>Y:</Typography>
+              <Button variant="outlined" color="primary" size="small" onClick={() => traceZoomIn("y")} sx={{ minWidth: 0 }}>+</Button>
+              <Button variant="outlined" color="primary" size="small" onClick={() => traceZoomOut("y")} sx={{ minWidth: 0 }}>-</Button>
+            </Stack>
+            <Button variant="outlined" color="primary" size="small" onClick={traceZoomReset}>Reset</Button>
+          </Stack>
+        </>
+      )}
+      {preparedData && (
+        <TraceTable
+          {...preparedData}
+          pos={pos}
+          usedFid={usedFid}
+        />
       )}
     </span>
   );

@@ -1,4 +1,4 @@
-import { Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem } from "@mui/material";
+import { Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem, useMediaQuery, DialogContent, Dialog, DialogTitle } from "@mui/material";
 //import { FormControl, InputLabel, OutlinedInput, FormHelperText, InputBase, Input } from "@mui/material";
 import React, {useRef, useState} from "react";
 
@@ -10,9 +10,25 @@ import { postData } from '../FetchData';
 //import Logo from "components/common/Logo";
 import country from "i18n-iso-countries";
 import enLocale from 'i18n-iso-countries/langs/en.json'
-import { darkBlue } from "../BlueLine/components/Colors.js";
+import { blue, darkBlue } from "../BlueLine/components/Colors.js";
+import { ArrowBackIos, NavigateNext } from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
+import Logo from "components/common/Logo";
+import { Icon } from "../Icons";
+import { useCreateAccountMutation } from "features/api/profileSlice.ts";
+import { api } from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
 
 const theme=createTheme({
+   typography:{
+        fontFamily:'poppins',
+        textTransform:'none',
+        button:{
+          textTransform:'none',
+          fontFamily:'poppins'
+        }
+    
+      },
     components:{
         MuiButton:{
             defaultProps:{
@@ -21,6 +37,9 @@ const theme=createTheme({
             styleOverrides:{
               contained:{
                 backgroundColor:darkBlue,
+              },
+              text:{
+                color:darkBlue
               },
               outlined:{
                 borderColor:darkBlue,
@@ -97,6 +116,8 @@ const theme=createTheme({
         }
     }
 })
+
+
 const atLeastMinimumLength = (password) => new RegExp(/(?=.{8,})/).test(password);
 const atLeastOneUppercaseLetter = (password) => new RegExp(/(?=.*?[A-Z])/).test(password);
 const atLeastOneLowercaseLetter = (password) => new RegExp(/(?=.*?[a-z])/).test(password);
@@ -217,8 +238,47 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     return "Passwords do not match";
     return false
   }*/
+
+  function Completed(){
+    let navigate=useNavigate();
+    return(
+      <DialogContent>
+      <Stack gap={2}>
+        <Typography variant='h6'>
+          Account created! 
+        </Typography>
+     <Typography variant='body1'>
+      Select a page to get started:
+     </Typography>
+        <Button
+        onClick={()=>navigate('/dashboard')}
+        endIcon={<Icon icon='next'></Icon>}
+        >
+          View Dashboard
+        </Button>
+        <Button
+        onClick={()=>navigate('/create/blue')}
+        endIcon={<Icon icon='next'></Icon>}
+
+        >
+          Create Project
+        </Button>
+      </Stack>
+      </DialogContent>
+    )
+  }
   function Form2({setCurrent, current}){
     const [multiple, setMultiple]=useState([]);
+    const [open, setOpen]=useState(false)
+    const [createAccount, {...other}]=useCreateAccountMutation();
+    const dispatch=useAppDispatch();
+    let navigate=useNavigate();
+    const handleOpen=()=>{
+      setOpen(true)
+    }
+    const handleClose=()=>{
+      setOpen(false)
+    }
     const handleMultiple=(e)=>{
       const{
         target:{value},
@@ -246,9 +306,15 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
           e.target.reportValidity();
           return;
       }
+      createAccount(combinedData)
+      .unwrap()
+      .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
+      .then(handleOpen)
+      .catch((error)=>console.error(error))
+      ;
 
       // Send the combined data with postData function
-      postData("register", combinedData);
+      // postData("register", combinedData);
     };
     return(
        <Stack sx={{display: current !== 'form2' ? 'none' : 'flex'}} direction={'column'} width={'100%'} maxWidth={600} margin={'auto'} gap={2} component={'form'} id='form2' noValidate onSubmit={handleSubmit}>
@@ -295,23 +361,42 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
               <MenuItem key={i} value={item}>{races[item]}</MenuItem>
               )}
             </TextField>
-          
-            <Box textAlign={'end'} pt={2} display={'flex'} flexDirection={'row'} gap={2}>
+            <Stack direction='row' sx={{justifyContent:'space-between'}}>
+             <Box textAlign={'end'} pt={2}  >
             <Button
             fullWidth
-            variant="outlined"
-            onClick={()=>setCurrent('form1')}>
+            variant="text"
+            size="large"
+            onClick={()=>setCurrent('form1')}
+             startIcon={<Icon icon='before'></Icon>}
+             >
                 Back
             </Button>
+            </Box>
+             <Box textAlign={'end'} pt={2} >
+
             <Button
+            size="large"
             variant="contained"
             fullWidth
             type="submit"
+            endIcon={<Icon icon='next'></Icon>}
             >
-              Create Account
+              Finish
 
             </Button>
             </Box>
+            </Stack>
+            <Dialog
+            closeAfterTransition={false}
+            maxWidth='sm'
+            open={open}
+            onClose={handleClose}
+            
+            >
+
+              <Completed></Completed>
+            </Dialog>
         </Stack>
     )
   }
@@ -338,6 +423,9 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
         //   alert("Form is invalid! Please check the fields...");
         // }
       };
+       let navigate=useNavigate();
+        const matches=useMediaQuery(theme.breakpoints.down('md'));
+  
       return(
         <Stack sx={{display: current !== 'form1' ? 'none' : 'flex'}} direction={'column'} width={'100%'} maxWidth={600} margin={'auto'} gap={2} component={'form'} id='form1' noValidate onSubmit={handleSubmit}>
          <Typography variant='p'>
@@ -413,6 +501,22 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
         />
         
     </Stack>
+    <Stack direction='row' sx={{justifyContent:'space-between'}}>
+      <Box textAlign={'end'} pt={2}  >
+
+      <Button
+      sx={{
+        display:matches?'':'none'
+      }}
+       fullWidth
+       variant='text'
+       size="large"
+       onClick={()=>navigate('/')}
+       startIcon={<Icon icon='before'></Icon>}
+        >
+            Back
+        </Button>
+    </Box>
     <Box textAlign={'end'} pt={2}  >
 
         <Button
@@ -420,23 +524,45 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
        variant='contained'
        size="large"
        type="submit"
+       endIcon={<NavigateNext/>}
         >
             Continue
         </Button>
     </Box>
+        </Stack>
     </Stack>
       )
     
 }
 export default function CreateAccountForm(){
 const [current, setCurrent]=useState('form1')
+const matches=useMediaQuery(theme.breakpoints.down('md'));
+ 
 //const [isVisible, setVisible]=useState([true, false]);
    
     return(
         <ThemeProvider theme={theme}> 
-                
+             
                 <Stack direction={'column'} width={'100%'} maxWidth={600} marginX={'auto'} maxHeight={'100dvh'}  justifyContent={'center'}>
 
+
+{/* <Button
+          startIcon={<ArrowBackIos/>}
+          size='small'
+          variant='text'
+          sx={{
+            m:{xs:2, sm:4},
+            color:blue,
+            textTransform:'none',
+            fontFamily:'poppins',
+            display:matches?'':'none',
+            fontWeight:'500',
+           
+
+          }}
+        onClick={()=>navigate('/')} >
+          Back 
+        </Button> */}
 <Typography fontFamily={'poppins'} textAlign={{sm:'center', md:'left'}} fontWeight={'600'} variant="h5" >
   Set up your account
 </Typography>

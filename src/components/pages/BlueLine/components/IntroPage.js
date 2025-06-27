@@ -8,10 +8,28 @@ import { blue, darkBlue, medGrey, offWhite } from './Colors';
 import { getData, postData } from "../../FetchData";
 import SelectLabel from './SelectLabel';
 import { Icon } from 'components/pages/Icons';
-import { useCreateProjectMutation } from 'features/api/apiSlice.ts';
+import { api, useCreateProjectMutation, useGetUserProjectsQuery } from 'features/api/apiSlice.ts';
 import { useNavigate } from 'react-router-dom';
-const theme = createTheme({
+import { ButtonTooltip } from 'components/pages/ButtonTooltip';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import ToggleButton, { toggleButtonClasses } from '@mui/material/ToggleButton';
+import { responsiveFontSizes, styled } from '@mui/material/styles';
+import { useAppDispatch } from 'app/hooks.ts';
+import { showSnackbar } from 'features/api/snackbarActions';
+let theme = createTheme({
+  typography:{
+        fontFamily:'poppins',
+        textTranform:'none',
+    
+        button:{
+          textTransform:'none',
+          fontFamily:'poppins',
+          
+        }
+    
+      },
     components:{
+      
       MuiButton:{
         defaultProps:{
             variant:'contained'
@@ -97,6 +115,38 @@ const theme = createTheme({
     }
 
     }})
+theme=responsiveFontSizes(theme);
+  const StyledFormControlLabel=styled((props)=><FormControlLabel {...props}/>)(
+    ({theme})=>({
+      borderRadius:'4px',
+      paddingRight:'16px',
+      marginLeft:0,
+      // border:`solid 2px ${blue}`,
+      backgroundColor:offWhite,
+     color:darkBlue,
+      '.Mui-checked':{
+         color:blue
+
+      },
+      ':focus-within':{
+          // backgroundColor:blue,
+          // color:offWhite,
+          outline:`solid 2px ${blue}`
+      },
+       variants: [
+              {
+                props: { checked: true },
+                
+                style: {
+                  
+                  color: blue,
+                 
+                },
+              },
+            ],
+
+    })
+  )
     async function createProject() {
       const title = document.getElementById("title")?.value;
       const description = document.getElementById("description")?.value;
@@ -126,6 +176,7 @@ function TypeRadio(){
     };
     return(
     <FormControl>
+      <FormLabel id='sequencing-type-label' sx={{color:darkBlue, '&.Mui-focused':{color:darkBlue}}}>Sequencing Type</FormLabel>
         <RadioGroup
         row
         id='seqType'
@@ -134,28 +185,57 @@ function TypeRadio(){
         value={value}
         onChange={handleChange}
         sx={{
-          justifyContent:'space-around'
+        justifyContent:{ md:'start', sm:'center',xs:'center'}
+
+         
         }}
         >
-        <FormControlLabel label={<Typography fontFamily={'poppins'}>Sanger Sequencing</Typography>} value='sanger' control={<Radio sx={{
+        <StyledFormControlLabel checked={value==='sanger'} label={<Typography fontWeight={500} fontFamily={'poppins'}>Sanger</Typography>} value='sanger' control={<Radio disableFocusRipple={true} disableRipple={true} sx={{
           
           paddingY:0,
           
           '&.Mui-checked': {
-            
-          },}}/>}  ></FormControlLabel>
-        <FormControlLabel label={<Typography fontFamily={'poppins'}>Nanopore Sequencing</Typography>} value='nanopore' control={<Radio sx={{
+            color:blue
+          },}}/>}  ></StyledFormControlLabel>
+        <StyledFormControlLabel checked={value==='nanopore'} label={<Typography fontWeight={500} fontFamily={'poppins'}>Nanopore</Typography>} value='nanopore' control={<Radio disableFocusRipple={true} disableRipple={true} sx={{
       
    
           '&.Mui-checked': {
+            color:blue
      
-          },}}/>}></FormControlLabel>    
+          },}}/>}></StyledFormControlLabel>    
         </RadioGroup>
     </FormControl>)
 }
 const IntroPage = () => {
  const navigate=useNavigate()
     const [create, {...createOther}]=useCreateProjectMutation();
+    const [error, setError]=useState(false); 
+    const [formData, setFormData]=useState({
+      title:'',
+      description:'',
+      type:''
+    })
+  const projectsResponse=useGetUserProjectsQuery()
+  const projectNames=projectsResponse?.data?.projects?.map((item)=>item.title)||[];
+  const handleChange=(e)=>{
+    setFormData({
+      ...formData,
+      [e.target.name]:e.target.value,
+    });
+  };
+  const handleToggle=(e, newType)=>{
+    setFormData({
+      ...formData,
+      type:newType,
+    })
+  };
+  useEffect(()=>{
+    const match=projectNames.includes(formData.title);
+    setError(match)
+  
+}, [formData.title])
+const dispatch=useAppDispatch()
   const handleCreate=async ()=>{
        const title = document.getElementById("title")?.value;
       const description = document.getElementById("description")?.value;
@@ -169,17 +249,15 @@ const IntroPage = () => {
       try{
         resp=await create(data).unwrap();
         navigate(resp.redirect);
-        
         console.log(resp)
-
-        
       }catch(err){
+        dispatch(showSnackbar(err.data.error, 'error'))
         console.error(err)
       }
 
   }
-return(
-  <div style={{margin:'auto', height:{sm:'100%', md:''}}}>
+return( <ThemeProvider theme={theme}>
+  <div style={{ height:{sm:'100%', md:''}}}>
 <Stack direction='column' bgcolor={medGrey}  color={darkBlue} gap={2}  textAlign={{md:'left', sm:'center', xs:'center'}}> 
 
   
@@ -189,14 +267,24 @@ return(
     <Typography  fontFamily='poppins'  variant={'h6'} sx={{ py:1}}>
        Start a new project</Typography> */}
        <Stack gap={2}>
-        <Typography variant='h6'>Create Project</Typography>
-        <ThemeProvider theme={theme}>
-        <TextField autoFocus id='title' name='title' label='Project Title' ></TextField>
-        <TextField multiline minRows={2} id='description' name='description' label='Description (optional)'></TextField>
+        <Typography variant='h5'>Create Project</Typography>
        
-        </ThemeProvider>
+        <TextField 
+        autoFocus 
+        id='title' 
+        value={formData.title} 
+        onChange={handleChange} 
+        name='title' 
+        label='Project Title' 
+        error={error}
+        helperText={error?"A project with this title already exists.":undefined}
+        ></TextField>
+        <TextField multiline minRows={2} id='description' value={formData.description} onChange={handleChange} name='description' label='Description (optional)'></TextField>
+       
+       
        
        </Stack>
+
         {/* <TextField id="title" required label="Project Title" variant="filled" sx={{backgroundColor:'white', borderRadius:1, fontFamily:'poppins'}}></TextField> */}
         <TypeRadio></TypeRadio>
        
@@ -204,14 +292,34 @@ return(
    
 </Stack>
  <Box mt={2}>
- <Button endIcon={<Icon icon='next'/>}
+  <ButtonTooltip
+  enableConditions
+  onClick={handleCreate}
+  loading={false}
+  conditionTest={!error}
+  tooltipProps={{
+    title:'Invalid Project Title'
+  }}
+  buttonProps={{
+    size:'medium',
+     endIcon:<Icon icon='next'/>,
+     sx:{
+      width:'100%',
+    
+     }
+  }}
+  >
+    Create Project 
+  </ButtonTooltip>
+ {/* <Button endIcon={<Icon icon='next'/>}
  fullWidth
  size='medium' 
  variant='contained'
  sx={{mb:2, backgroundColor:darkBlue,boxShadow:'none', color:offWhite, textTransform:'none',  fontFamily:'poppins'}} 
- onClick={()=>handleCreate()}>Start Project</Button>
+ onClick={()=>handleCreate()}>Start Project</Button> */}
         </Box>   
-        </div>
+        </div> 
+    </ThemeProvider>
 );  
 }
 

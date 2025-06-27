@@ -1,4 +1,4 @@
-import React, { useContext, useState, useMemo, useRef } from "react";
+import React, { useContext, useState, useMemo, useRef, Fragment } from "react";
 import {  AccordionCollapse, AccordionContext, Card, Col, Nav, Row, Tab, TabContainer, useAccordionButton } from "react-bootstrap";
 
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonBase, createTheme, Divider, Stack, ThemeProvider, Typography } from "@mui/material";
@@ -10,8 +10,9 @@ import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
 import { postData } from "../../FetchData";
 import { blue, textSecondary } from "./Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import { usePairSequenceMutation } from "features/api/blueSlice.ts";
+import { useAutoPairSequencesMutation } from "features/api/blueSlice.ts";
 import { selectProjectId } from "features/api/apiSlice.ts";
+import { InfoBody, InfoDrawer, InfoHeader } from "components/pages/InfoDrawer";
 
 
 function PairIcon(props){
@@ -28,7 +29,7 @@ const PairTab = ({projectData}) => {
   const checkboxesRefs = useRef({});
   const anchorRefs = useRef({});
   const [completed, setCompleted]=useState(false);
-  const [pairSequence, {...pairOther}]=usePairSequenceMutation();
+  const [autoPairSequences, {...autoPairOther}]=useAutoPairSequencesMutation();
   const pid=selectProjectId();
   const data = useMemo(() => {
     return projectData?.project?.sequences?.filter(
@@ -41,43 +42,7 @@ const PairTab = ({projectData}) => {
     );
   }, [projectData?.project?.sequences]);
   const autoPair = () => {
-    let pairCount = 0;
-
-    for (let k = 0; k < data.length - 1; k++) {
-      const currentText = data[k].display_name;
-      const nextText = data[k + 1].display_name;
-
-      // Find the shorter string between currentText and nextText
-      const shortest = currentText.length > nextText.length ? nextText : currentText;
-      const lshortest = shortest.length;
-
-      let mismatch = '';
-      let i = 0;
-      for (; i < lshortest; i++) {
-        if (currentText.charAt(i) !== nextText.charAt(i)) {
-          mismatch = currentText.charAt(i) + nextText.charAt(i);
-          break;
-        }
-      }
-
-      // Check mismatch condition and validate the pattern
-      if (i > lshortest / 2 && mismatch !== '' && /^[RF]/i.test(mismatch)) {
-        // console.log("MATCH");
-        // console.log(currentText);
-        // console.log(nextText);
-        const file1_read_type = mismatch.charAt(0) === 'R' || mismatch.charAt(0) === 'r' ? "R" : "F";
-        const file2_read_type = mismatch.charAt(1) === 'R' || mismatch.charAt(1) === 'r' ? "R" : "F";
-        const file1_id = data[k].file_id;
-        const file2_id = data[k + 1].file_id;
-        if (data[k].sequence && data[k + 1].sequence) {
-            // postData("consense_sequence", {"pid": projectData?.project?.id, "file1_id": file1_id, "file2_id": file2_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type});
-            pairSequence({"pid": projectData?.project?.id, "file1_id": file1_id, "file2_id": file2_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type})
-          }
-        k++;
-      }
-    }
-  
-    return pairCount;
+     autoPairSequences({"pid": projectData?.project?.id});
   };
     
   const [transform, setTransform] = useState('rotate(0deg)')
@@ -149,6 +114,9 @@ const allPaired=data.length <= 0
                   loadingIndicator:'Pairing...'
 
               }}
+              tooltipProps={{
+                    title:'All pairing is completed'
+                }}
 
               >
               {allPaired ? 'All Pairs Complete': nonePaired? 'Auto Pair All':'Auto Pair Unpaired'}
@@ -161,7 +129,14 @@ const allPaired=data.length <= 0
        <Divider sx={{fontFamily:'poppins'}}>OR</Divider>
       <Box sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}}}>
        <Stack style={{ flexWrap: 'wrap', display:'flex' }}>
+        <Stack direction={'row'} sx={{justifyContent:'space-between'}}>
              <Typography textAlign={'start'} fontWeight={600} pt={1}>Manual Pair</Typography>
+
+          <InfoDrawer title='Pairing'>
+              <PairingInfo/>
+          </InfoDrawer>
+        </Stack>
+
              <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'} pb={1}>Create pairs by selecting two sequences to pair.</Typography>
       
               </Stack>
@@ -179,5 +154,15 @@ const allPaired=data.length <= 0
         
     );
 };
-
+function PairingInfo(){
+  return(
+  <Fragment>
+    <Stack gap={2}>
+      <InfoHeader>Pairing</InfoHeader>
+      <InfoBody>
+        Description
+      </InfoBody>
+    </Stack>
+  </Fragment>)
+}
 export default PairTab

@@ -22,6 +22,24 @@ export const profileAPI=api.injectEndpoints({
             }),
             invalidatesTags:[{type:'Profile'}]
 
+        }),
+        createAccount:builder.mutation({
+            query:(body)=>({
+                url:'register',
+                method:'POST',
+                body:body,
+            }),
+            invalidatesTags:[{type:'Profile'}]
+
+        }),
+            signIn:builder.mutation({
+            query:(body)=>({
+                url:'login',
+                method:'POST',
+                body:body,
+            }),
+            invalidatesTags:[{type:'Profile'}]
+
         })
     
     })
@@ -31,5 +49,7 @@ export const {
     useGetLogoutQuery,
     useGuestLoginMutation,
     useLogoutMutation,
+    useCreateAccountMutation,
+    useSignInMutation,
 
 }=profileAPI

@@ -23,6 +23,7 @@ import { useAppDispatch } from "app/hooks.ts";
 import { Drawer, Stack } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { NavLink } from "react-router-dom";
+import ConfirmationModal from "./ConfirmationModal";
 //const pages = ['Projects', 'About', 'Resources'];
 //const container=document.querySelector('main')
 //const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
@@ -49,15 +50,10 @@ export default function AppBarMui(){
   const [data, setData] = useState(null);
   const [guestLogin, {...guestOther}]=useGuestLoginMutation();
   const [logout, {...logoutOther}]=useLogoutMutation();
+  const [confirmOpen, setConfirmOpen]=useState(false);
   //const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  useEffect(() => {
-    (async () => {
-        const result = await getData("profile");
-        setData(result);
-        //setLoading(false);
-    })();
-  }, []);
+
   const profileState=api.endpoints.getProfile.useQueryState().isError
  const dispatch=useAppDispatch();
  const handleLogout=()=>{
@@ -66,6 +62,9 @@ export default function AppBarMui(){
   .then(navigate('/'))
   .catch((err)=>console.error(err))
  }
+const handleConfirmOpen=()=>{
+  setConfirmOpen(true)
+}
   const handleGuestLogin=()=>{
 
   guestLogin()
@@ -86,7 +85,7 @@ export default function AppBarMui(){
       : [
         <NavButton key='4' link='/dashboard' page='Dashboard'/>,
         <NavButton key='5'link='/create/blue' page='Create Project'/>,
-        <ActionButton key='6' action={handleLogout} page='Sign Out'/>
+        <ActionButton key='6' action={handleConfirmOpen} page='Sign Out'/>
        
     ]
     ), [profileState, logout, guestLogin]);
@@ -269,6 +268,17 @@ export default function AppBarMui(){
             </Stack>
           </Drawer>
         </Container>
+        <ConfirmationModal
+        handleCancel={()=>setConfirmOpen(false)}
+        handleConfirm={()=>{
+          handleLogout();
+          setConfirmOpen(false);
+        }}
+        open={confirmOpen}
+        
+        message={`Are you sure you want to sign out?`}
+        onClose={()=>setConfirmOpen(false)}
+        ></ConfirmationModal>
       </AppBar>
 
 )
