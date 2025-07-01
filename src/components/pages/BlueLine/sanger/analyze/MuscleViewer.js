@@ -337,6 +337,7 @@ export default function MuscleViewer({ projectData }) {
             id="muscleDesc"
             style={{
               position: 'absolute',
+              display: 'inline',
               width: '1px',
               height: '1px',
               margin: '-1px',

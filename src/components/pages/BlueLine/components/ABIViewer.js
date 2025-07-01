@@ -36,6 +36,7 @@ function TraceTable({ sequence, qualityScores, base_locations, trace_values, pos
       size="small"
       sx={{
         position: 'absolute',
+        display: 'inline',
         width: '1px',
         height: '1px',
         margin: '-1px',
