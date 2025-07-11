@@ -92,10 +92,11 @@ export default function MuscleUI(){
    const consensusOptions=allOptions?.filter((item)=>item.source==='consensus');
    const uploadOptions=allOptions?.filter((item)=>item.source==='upload');
    const boldOptions=allOptions?.filter((item)=>item.source==='bold');
+   const genbankOptions=allOptions?.filter((item)=>item.source==='genbank');
    const pasteOptions=allOptions?.filter((item)=>item.source==='paste');
     
    
-   const groupedOptions=[{label:'Blast Hits', options:blastHitOptions}, {label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options: pasteOptions}, {label: 'Bold', options:boldOptions}]
+   const groupedOptions=[{label:'Blast Hits', options:blastHitOptions}, {label: 'Imported', options:importOptions}, {label: 'Nanopore', options:nanoporeOptions}, {label: 'Consensus', options:consensusOptions},{label: 'Reference', options:refOptions}, {label: 'Sample', options:sampleOptions}, {label: 'Uploaded', options:uploadOptions}, {label: 'Paste', options: pasteOptions}, {label: 'Bold', options:boldOptions}, {label: 'GenBank', options:genbankOptions}]
 
    useEffect(()=>{
   if(muscle_job && !muscle_data){
