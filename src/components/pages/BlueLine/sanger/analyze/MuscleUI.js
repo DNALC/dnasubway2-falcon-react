@@ -12,7 +12,6 @@ import MuscleViewer from "./MuscleViewer.js";
 import SelectLabel from "../../components/SelectLabel.js";
 import Select from 'react-select';
 import InfoAlert from "../../components/InfoAlert.js";
-import { postData } from "components/pages/FetchData.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { Add, FormatListBulleted } from "@mui/icons-material";
 import { AddRefOverlay } from "./AddRefOverlay.js";

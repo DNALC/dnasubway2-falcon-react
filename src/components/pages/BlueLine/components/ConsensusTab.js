@@ -17,7 +17,7 @@ function ConsensusIcon(props){
     );
     }
 
-const ConsensusTab = ({ projectData }) => {
+const ConsensusTab = () => {
     const [transform, setTransform] = useState('rotate(0deg)')
     // function CustomToggle({ children, eventKey, callback }) {
 
@@ -62,7 +62,7 @@ const ConsensusTab = ({ projectData }) => {
      </Stack>
         </AccordionSummary>
         <AccordionDetails>
-        <ConsensusPicker projectData={projectData} />
+        <ConsensusPicker />
         </AccordionDetails>
     </Accordion>
        

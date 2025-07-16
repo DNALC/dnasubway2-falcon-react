@@ -4,7 +4,6 @@ import React, { useRef, useEffect, useState } from "react";
 //import { useLayoutEffect } from "react";
 //import { phylotree } from 'phylotree';
 import { blue, darkBlue, offWhite } from "../../components/Colors";
-import { postData } from "components/pages/FetchData.js";
 import "../../../../../../node_modules/phylotree/dist/phylotree.css";
 import Select from 'react-select';
 import SelectLabel from "../../components/SelectLabel";
@@ -18,6 +17,7 @@ import {ReactComponent as DragIcon} from '../../components/Icons/drag-pan.svg';
 import { useAppDispatch } from "app/hooks.ts";
 import { selection, zoom, zoomIdentity } from "d3";
 import { Icon } from "components/pages/Icons";
+import { api, selectProjectId } from "features/api/apiSlice.ts";
 
 function summarizeNewickForScreenReader(newickStr, type) {
   let connectionCounter = 0;
@@ -547,7 +547,9 @@ export default function PhylipUI({projectData}) {
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
   const [mlLoading, setMlLoading]=useState(false);
   const [njLoading, setNjLoading]=useState(false);
-  
+    const { data, refetch } = api.endpoints.getProject.useQuery();
+    const analysis=data?.analysis;
+    const pid=selectProjectId();
   useEffect(() => {
     const loadScripts = async () => {
       // Check if D3.js is already loaded
@@ -602,13 +604,13 @@ export default function PhylipUI({projectData}) {
   //const NJTreeContainer = useRef(null);
   //const MLTreeContainer = useRef(null);
     
-  const muscleData = projectData?.project?.muscle_data;
-  const phylipNJJob = projectData?.project?.phylip_nj_job;
-  const phylipNJData = projectData?.project?.phylip_nj_data;
-  const phylipNJOutgroup = projectData?.project?.phylip_nj_outgroup;
-  const phylipMLJob = projectData?.project?.phylip_ml_job;
-  const phylipMLData = projectData?.project?.phylip_ml_data;
-  const phylipMLOutgroup = projectData?.project?.phylip_ml_outgroup;
+  const muscleData = analysis?.muscleData;
+  const phylipNJJob = analysis?.phylipNjJob;
+  const phylipNJData = analysis?.phylipNjData;
+  const phylipNJOutgroup = analysis?.phylipNjOutgroup;
+  const phylipMLJob = analysis?.phylipMlJob;
+  const phylipMLData = analysis?.phylipMlData;
+  const phylipMLOutgroup = analysis?.phylipMlOutgroup;
 
   /*useLayoutEffect(() => {
         if (phylipNJData && NJTreeContainer.current) {
@@ -642,23 +644,42 @@ export default function PhylipUI({projectData}) {
   }, [phylipNJData, phylipMLData]);*/
   const [sequenceNameNJ, setSequenceNameNJ] = React.useState(phylipNJOutgroup);   
   const [sequenceNameML, setSequenceNameML] = React.useState(phylipMLOutgroup);
-  const phylipOptions = Object.keys(projectData?.project?.muscle_data?.sequences || {}).map((item) => ({ 
+  const phylipOptions = Object.keys(analysis?.muscleData?.sequences || {}).map((item) => ({ 
     value: item, 
     label: item 
   }));
   const handleChangeNJ = (selected) => {
     
       setSequenceNameNJ(selected.value)
-      // postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": value})
   };
   const handleChangeML = (selected) => {
      
       setSequenceNameML(selected.value)
-      // postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": value})
   };
  
  const [phylipNJ, {...NJother}]=usePhylipNJMutation();
  const [phylipML, {...MLother}]=usePhylipMLMutation();
+  // Poll PHYLIP NJ status if job is running but data not yet available
+  useEffect(() => {
+    if (phylipNJJob && !phylipNJData) {
+      const interval = setInterval(() => {
+        refetch();
+      }, 2000); // poll every 2 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [phylipNJJob, phylipNJData]);
+
+  // Poll PHYLIP ML status if job is running but data not yet available
+  useEffect(() => {
+    if (phylipMLJob && !phylipMLData) {
+      const interval = setInterval(() => {
+        refetch();
+      }, 2000);
+
+      return () => clearInterval(interval);
+    }
+  }, [phylipMLJob, phylipMLData]);
 
 
 
@@ -673,28 +694,6 @@ export default function PhylipUI({projectData}) {
  
 
        <Stack direction={'row'} gap={2} pt={1}>
-{/*!phylipNJJob &&
-<Button
-variant='contained'
-sx={{backgroundColor:blue}}
-disabled={!muscleData || phylipNJJob}
-onClick={() => postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id})}
->
-{phylipNJJob && !phylipNJData && "RUNNING PHYLIP NJ..."}
-{!phylipNJJob && "PHYLIP NJ"}
-</Button>
-*/}
-{/*!phylipMLJob &&
-<Button
-variant='contained'
-sx={{backgroundColor:blue}}
-disabled={!muscleData || phylipMLJob}
-onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id})}
->
-{phylipMLJob && !phylipMLData && "RUNNING PHYLIP ML..."}
-{!phylipMLJob && "PHYLIP ML"}
-</Button>
-*/}
 
        </Stack>
 {muscleData && (
@@ -754,36 +753,21 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
 
       
        <ButtonTooltip
-        loading={njLoading || !scriptsLoaded}
-        onClick={()=> phylipNJ({"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})}
+        loading={njLoading || !scriptsLoaded || (phylipNJJob && !phylipNJData)}
+        onClick={()=> phylipNJ({"pid": pid, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})}
         buttonProps={{
           sx:{mx:2, minWidth:'85px'}
         }}
        >
         Submit
        </ButtonTooltip> 
-      
-        {/* <Button
-        variant='contained'
-        sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none'}} 
-        loading={njLoading || !scriptsLoaded}
-        size='small'
-        disabled={phylipNJJob && !phylipNJData}
-        onClick={()=> postData("phylip_nj_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})
-      }>
-      {(!phylipNJJob || phylipNJData) &&
-          'Submit'}
-        </Button> */}
         </Stack> 
         </Stack>
         {/* </FormControl> */}
         
 	{scriptsLoaded && 
   true && 
-  <Stack pt={2} >
-    <Box paddingLeft={1}>
-
-    </Box>
+  <Stack pt={2}>
   <Box>
   <TidyTreeChart 
   newick={phylipNJData} 
@@ -791,11 +775,11 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
   type='nj'
   sampleRoot={phylipNJOutgroup} 
   setLoading={setNjLoading}
-  phylipId={`nj/${projectData?.project?.phylip_nj_data_id}/`}
+  phylipId={`nj/${analysis?.phylipNjId}/`}
   
   /></Box>
   </Stack>}
-	{scriptsLoaded &&  false && <div id="NJTreeContainer" />}
+	{scriptsLoaded &&  false && <div id="NJTreeContainer"><Typography>Loading...</Typography></div>}
         </Stack>
         <Stack width='100%'>
         <div className="h5 py-2">PHYLIP ML</div>
@@ -848,25 +832,14 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
 
         </Select>
         <ButtonTooltip
-          onClick={()=> phylipML({"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})}
-          loading={mlLoading || !scriptsLoaded}
+          onClick={()=> phylipML({"pid": pid, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})}
+          loading={mlLoading || !scriptsLoaded || (phylipMLJob && !phylipMLData)}
           buttonProps={{
             sx:{mx:2, minWidth:'85px'}
           }}
         >
           Submit
         </ButtonTooltip>
-        {/* <Button
-        variant='contained'
-        sx={{bgcolor:blue, mx:1, minWidth:'85px', boxShadow:'none'}} 
-        size='small'
-        disabled={phylipMLJob && !phylipMLData}
-        onClick={()=> postData("phylip_ml_sequence", {"pid": projectData.project.id, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})
-      }>
-          {phylipMLJob && !phylipMLData && "Loading..."}
-      {(!phylipMLJob || phylipMLData) &&
-          'Submit'}
-        </Button> */}
         </Stack>
         {/* </FormControl> */}
         {scriptsLoaded && 
@@ -877,7 +850,7 @@ onClick={() => postData("phylip_ml_sequence", {"pid": projectData.project.id, "m
         totalSequences={Object.keys(muscleData?.sequences)?.length} 
         sampleRoot={phylipMLOutgroup}
         setLoading={setMlLoading}
-        phylipId={`ml/${projectData?.project?.phylip_ml_data_id}/`}
+        phylipId={`ml/${analysis?.phylipMlId}/`}
         />}
 	      {scriptsLoaded && false && <div id="MLTreeContainer" />}
         </Stack>

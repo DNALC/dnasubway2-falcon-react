@@ -15,7 +15,6 @@ import MenuItem from '@mui/material/MenuItem';
 //import AdbIcon from '@mui/icons-material/Adb';
 //import { Divider, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getData, postData } from "../FetchData";
 import { darkBlue, offWhite } from "./components/Colors.js";
 import { api, useGetProfileQuery } from "features/api/apiSlice.ts";
 import { useGuestLoginMutation, useLogoutMutation } from "features/api/profileSlice.ts";
@@ -59,7 +58,7 @@ export default function AppBarMui(){
  const handleLogout=()=>{
   logout().unwrap()
   .then((payload)=>dispatch(api.util.resetApiState()))
-  .then(navigate('/'))
+  .then(()=>navigate('/'))
   .catch((err)=>console.error(err))
  }
 const handleConfirmOpen=()=>{
@@ -70,7 +69,7 @@ const handleConfirmOpen=()=>{
   guestLogin()
     .unwrap()
     .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
-    .then(navigate('/dashboard'))
+    .then(()=>navigate('/dashboard'))
     .catch((error)=>console.error(error))
     
  }
@@ -116,16 +115,6 @@ const handleConfirmOpen=()=>{
 	}
         setAnchorElNav(null);
     }
-      /*const handleCloseUserMenu = (link) => {
-        //setAnchorElUser(null);
-        if (link?.startsWith("/backend/")) {
-          postData(link.replace("/backend/", ""));
-          document.location.reload();
-        }
-	else if (link) {
-          navigate(link);
-        }
-      };*/
      
       //const [mobileOpen, setMobileOpen] = React.useState(false);
     

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 function NewDropzone() {
     const [file, setFile] = useState()
@@ -14,7 +14,7 @@ function NewDropzone() {
         <div>
             <form>
                 <h1>React File Upload</h1>
-                <input type="file" onCHange={handleChange} />
+                <input type="file" onChange={handleMultipleChange} />
                 <button type="button">Upload Files</button>
             </form>
         </div>

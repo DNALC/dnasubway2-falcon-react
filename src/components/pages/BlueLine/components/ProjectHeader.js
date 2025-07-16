@@ -2,7 +2,6 @@ import { ExpandMore, InfoOutlined } from "@mui/icons-material";
 import { Box, Button, ButtonBase, Typography } from "@mui/material";
 import React, { useContext, useEffect, useState } from "react";
 import { Accordion, AccordionCollapse, AccordionContext, Card, useAccordionButton } from "react-bootstrap";
-import { getData, postData } from "../../FetchData";
 import { blue } from "./Colors.js";
 
 function CustomToggle({ children, eventKey, callback }) {

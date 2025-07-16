@@ -1,6 +1,5 @@
 import { BaseQueryFn, createApi, fetchBaseQuery, TypedUseQueryStateResult } from '@reduxjs/toolkit/query/react'
 import { RootState } from '../../app/store'
-import {  getCSRF, getData } from 'components/pages/FetchData'
 import { getCookieValue } from 'helpers/utils'
 import { createEntityAdapter, createSelector } from '@reduxjs/toolkit'
 
@@ -206,6 +205,14 @@ export const api = createApi({
             }),
             invalidatesTags:[{type:'UserProjects'}]
         }),
+        duplicateFile:builder.mutation({
+            query:(body)=>({
+                url:'duplicate_datafiles',
+                method:'POST',
+                body:body
+            }),
+            invalidatesTags:[{type:'Project'}]
+        }),
 
     }),
     
@@ -221,6 +228,7 @@ export const {
     useGetSequenceRepoQuery,
     useDeleteProjectMutation,
     useCreateProjectMutation,
+    useDuplicateFileMutation,
     
 }=api;
 
@@ -269,6 +277,7 @@ export const selectSequences=createSelector(
   )
 
 export const selectProjectInfo=createSelector(
+     selectProjectResult,
     (result)=>result?.data,
     (data)=>data?.projectInfo
 )

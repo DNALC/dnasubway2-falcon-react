@@ -16,9 +16,8 @@ import InfoAlert from "./InfoAlert";
 import { ConsensusTour } from "./ConsensusTour";
 import { useAppSelector } from "app/hooks.ts";
 import { selectSequenceById, sequences } from "features/api/apiSlice.ts";
-function ConsensusSelector({ projectData }){
+function ConsensusSelector(){
     const [value, setValue]=useState('');
-    const [unsavedTrim, setUnsavedTrim]=useState(false);
     const seqs=sequences();
   
     const handleChange=(selected)=>{
@@ -49,7 +48,7 @@ function ConsensusSelector({ projectData }){
               </Box>
              
               </Stack>
-             <ConsensusComposite projectData={projectData} selectedSeq={selectedSeq} setUnsavedTrim={setUnsavedTrim}></ConsensusComposite>
+             <ConsensusComposite selectedSeq={selectedSeq}></ConsensusComposite>
             </Box>
         )
         }
@@ -111,12 +110,12 @@ function ConsensusSelector({ projectData }){
     </Box>
     );
 }
-export default function ConsensusPicker({ projectData }) {
+export default function ConsensusPicker() {
     //const [selectedSeq, setSelectedSeq] = useState(null);
     return (
                 
   <Flex className="mx-0 px-0 justify-content-start align-items-start" direction='column' style={{textAlign:'start'}}>
-  <ConsensusSelector projectData={projectData} />
+  <ConsensusSelector  />
         
 
         </Flex >

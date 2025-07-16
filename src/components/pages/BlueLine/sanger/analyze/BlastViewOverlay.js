@@ -3,7 +3,6 @@ import { Close } from "@mui/icons-material";
 import { Dialog, IconButton, Stack, Typography } from "@mui/material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import React, { useContext } from "react";
-import { ProjectDataContext } from "../../Starter";
 import BlastData from "./BlastData";
 
 
@@ -21,7 +20,8 @@ function OverlayContainer(props){
         slotProps={{
             paper:{
                 sx:{
-                    fontFamily:'poppins',
+                maxHeight:'100dvh',
+                fontFamily:'poppins',
                 minHeight:'500px',
                 overflow:'hidden'
                 }

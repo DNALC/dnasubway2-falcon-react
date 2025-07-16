@@ -1,10 +1,14 @@
-import { Box, Button, Chip, Dialog, DialogContent, FormControl, FormControlLabel, FormLabel, IconButton, Radio, RadioGroup, Stack, styled, TextField, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, CircularProgress, Dialog, DialogContent, FormControl, FormControlLabel, FormLabel, IconButton, Radio, RadioGroup, Stack, styled, TextField, Typography } from "@mui/material";
 import React, { Children, Fragment, useState } from "react";
 import { DrawerHeader } from "../user-dashboard/GridUserProjects/ProjectDrawer";
 import SelectLabel from "../BlueLine/components/SelectLabel";
 import Select from 'react-select';
 import { blue, darkBlue, medGrey, offWhite } from "../BlueLine/components/Colors";
-import { Close, CloudUpload } from "@mui/icons-material";
+import { Close, CloudUpload, ExpandMore, Upload, UploadFile } from "@mui/icons-material";
+import FalconDropzone from "components/common/FalconDropzone";
+import BaseCallGrid from "./BaseCallGrid";
+import { useDropzone } from "react-dropzone";
+
 
 const kitOptions=[
   "EXP-NBD103", "EXP-NBD104", "EXP-NBD114", "EXP-NBD114-24", "EXP-NBD196", "EXP-PBC001",
@@ -37,18 +41,23 @@ const VisuallyHiddenInput = styled('input')({
     };
 
 function FileDisplay(props){
-   const {file=[{name:'Automatic'}],handleDelete, ...other}=props
+
+   const {title, file, handleDelete, ...other}=props
    
     return(
+      file &&
+     
         <Box>
-            <Typography variant='body1' sx={{color:darkBlue}}>Reference Sequence (.fasta):</Typography>
-            <Chip variant='outlined' size='medium' label={file[0].name} onDelete={file[0].name==='Automatic'?undefined:handleDelete}></Chip>
+            <Typography variant='body1' sx={{color:darkBlue}}>{title}</Typography>
+            <Chip variant='outlined' size='medium' label={file[0]?.name} onDelete={file[0]?.name==='Automatic'?undefined:handleDelete}></Chip>
 
         </Box>
-       
+        
     )
 
 }
+
+
 const StyledFormControlLabel=styled((props)=><FormControlLabel {...props}/>)(
     ({theme})=>({
       borderRadius:'4px',
@@ -64,7 +73,7 @@ const StyledFormControlLabel=styled((props)=><FormControlLabel {...props}/>)(
       ':focus-within':{
           // backgroundColor:blue,
           // color:offWhite,
-          outline:`solid 2px ${blue}`
+          outline:`solid 2px ${darkBlue}`
       },
        variants: [
               {
@@ -86,8 +95,17 @@ const [open, setOpen]=useState(false);
     return(
         <Fragment>
             <Box>
-
+              <Stack gap={2}>
+            <AccordionBase></AccordionBase>
+            <Stack>
+              <Typography px={1} variant={"h6"}>
+                Basecall Results
+              </Typography>
+              <BaseCallGrid></BaseCallGrid>
+            </Stack>
             
+            </Stack>
+
         <Button
         onClick={()=>setOpen(true)}
         >
@@ -103,15 +121,111 @@ const [open, setOpen]=useState(false);
         </Fragment>
     )
 }
+function AccordionBase(){
+    const [expanded, setExpanded]=useState(false); 
+    const [loading, setLoading]=useState(false);
+      setTimeout(() => {
+    if (loading){
+      setLoading(false)
+    }
+   }, 5000);
+    return(
+        <Box>
+        <Accordion 
+        elevation={0}
+        sx={{
+          border:`solid 1px ${darkBlue}`,
+          borderRadius:2
+        }}
+        >
+            <AccordionSummary
+             expandIcon={<ExpandMore />}
+             aria-controls="basecalling-content"
+              id="basecalling-header"
+            >
+                Basecalling
+            </AccordionSummary>
+            <AccordionDetails>
+              {loading ? 
+              
+            <Loading>
+
+            </Loading> :
+                <BasecallingContent loading={loading} setLoading={setLoading}></BasecallingContent>
+            
+            }
+            </AccordionDetails>
+        </Accordion>
+        </Box>
+    )
+    
+}
+function Dropzone(props){
+  const {handleFileChange, baseFile, setBaseFile}=props
+  const { getRootProps, getInputProps} = useDropzone({
+    maxFiles:100,
+    
+    onDrop:acceptedFiles=>{
+      setBaseFile([
+        ...baseFile,
+        ...acceptedFiles
+      ])
+
+    }
+  });
+  const removeFile=(file)=>{
+    const newFiles=[...baseFile]
+    newFiles.splice(newFiles.indexOf(file), 1)
+    setBaseFile(newFiles)
+
+  }
+  const files = baseFile.map(file => (
+    <Box key={file.path}>
+            <Chip  variant='outlined' size='medium' label={file?.name} onDelete={()=>removeFile(file)}></Chip>
+   </Box>
+    // <li key={file.path}>
+    //   {file.name} 
+    //   {/* - {file.size} bytes */}
+    // </li>
+
+  ));
+// console.log(baseFile, getRootProps, getInputProps)
+return(
+   <Stack className="" gap={2}>
+     
+      <Stack {...getRootProps({className: 'dropzone-area'})} sx={{alignItems:'center', borderColor:darkBlue}}>
+          <VisuallyHiddenInput
+            type="file"
+            multiple
+         
+            
+            {...getInputProps()}
+            ></VisuallyHiddenInput>  
+        {/* <input {...getInputProps()} /> */}
+        <CloudUpload/>
+        <Typography variant="body1">Upload .pod5 files</Typography>
+      </Stack>
+      <Stack gap={1}>
+        {/* <Typography variant='body1'>Files</Typography> */}
+        <Stack gap={1} direction='row' flexWrap={'wrap'}>{files}</Stack>
+      </Stack>
+    </Stack>
+)
+}
 
 function BasecallingContent(props){
-    const {onClose, ...other}=props;
+  const {loading=false, setLoading=()=>{}}=props
     const [speed, setSpeed]=useState('hac')
     const [kit, setKit]=useState('')
     const [refSeq, setRefSeq]=useState();
-    const [baseFile, setBaseFile]=useState();
+    const [baseFile, setBaseFile]=useState([]);
+      const reader = new FileReader();
     
-   
+   setTimeout(() => {
+    if (loading){
+      setLoading(false)
+    }
+   }, 5000);
     const handleSpeedChange=(e)=>{
         setSpeed(e.target.value)
     }
@@ -125,44 +239,57 @@ function BasecallingContent(props){
     }
     const handleFileChange=async (e)=>{
         const file=e.target.files
+          console.log(file)
         setBaseFile(file)
        
     }
     const handleDelete=()=>{
         setRefSeq(undefined)
     }
+    const handleBaseFile=(e)=>{
+      const file=e.target.files;
+      
     
+      setBaseFile(file)
+    }
+    const handleBaseFileDelete=()=>{
+        setBaseFile(undefined)
+    }
+    const handleClick=(e)=>{
+      
+    }
+  
     return(
 
     
     <Stack maxWidth={500} gap={2}>
-    <DrawerHeader>
-         <Stack direction={'row'} sx={{ justifyContent:'space-between', width:'100%'}}>
-            <Typography variant="h6" id='dialog-title'>Basecalling</Typography>
-            <IconButton aria-label='close' onClick={onClose}><Close/></IconButton>
-        </Stack>
-      
-    </DrawerHeader>
+  
     <Stack gap={2}>
-
-        <TextField type='text' id='output' name='output' label='Output File Name'></TextField>
-        
+      <Dropzone handleFileChange={handleFileChange} baseFile={baseFile} setBaseFile={setBaseFile}></Dropzone>
+         {/* <Box>
          <Button
       component="label"
       role={undefined}
       tabIndex={-1}
-      startIcon={<CloudUpload />}
+      startIcon={<Upload/>}
       variant='outlined'
     
     >
         Upload File
             <VisuallyHiddenInput
             type="file"
+            directory="" 
+            webkitdirectory=""
             onChange={handleFileChange}
+            multiple
             ></VisuallyHiddenInput>
         </Button>
-        <FormControl sx={{ml:1.5}}>
-            <FormLabel id='speed-label'>Speed & Accuracy</FormLabel>
+        </Box> */}
+        {/* <FileDisplay file={baseFile} handleDelete={handleBaseFileDelete} title={'Basecall file:'}/> */}
+        <TextField type='text' id='output' name='output' label='Output Name'></TextField>
+        
+        <FormControl sx={{ml:1}}>
+            <FormLabel id='speed-label'>Model Type</FormLabel>
             <RadioGroup
             aria-labelledby='speed-label'
             name="speed-level"
@@ -175,12 +302,16 @@ function BasecallingContent(props){
               <StyledFormControlLabel sx={{mb:0 }} control={<Radio/>} value='sup' label='Super Accurate'></StyledFormControlLabel>
             </RadioGroup>
         </FormControl>
-        <Stack>
+       
+       
 
-        
+        <Stack>
         <SelectLabel>Select Sequencing Kit Type</SelectLabel>
         <Select
+           menuPortalTarget={document.body}
          styles={{
+                menuPortal: (base) => ({
+                  ...base, zIndex: 9999 }),
                 container:(base)=>({
                   ...base,
                   fontFamily:'poppins',
@@ -239,11 +370,11 @@ function BasecallingContent(props){
       component="label"
       role={undefined}
       tabIndex={-1}
-      startIcon={<CloudUpload />}
-      variant='outlined'
+      variant='text'
+      color={darkBlue}
     
     >
-        Upload Custom Reference
+        Include Custom Barcode
             <VisuallyHiddenInput
             type="file"
             accept=".fasta"
@@ -253,11 +384,12 @@ function BasecallingContent(props){
         
        
     </Box>
-<FileDisplay file={refSeq} handleDelete={handleDelete}/>
-    <Box>    
+<FileDisplay file={refSeq} handleDelete={handleDelete} title={'Reference Sequence (.fasta):'}/>
+    <Box sx={{alignSelf:'flex-end'}}>    
         <Button 
         variant="contained"
         color='primary'
+        onClick={()=>setLoading(true)}
         >
             Run Basecaller
         </Button>
@@ -271,12 +403,37 @@ function BasecallingContent(props){
 function DialogContainer(props){
 const {onClose, ...other}=props
     return(
-        <Dialog {...props}>
+        <Dialog 
+        {...props}
+        maxWidth={'md'}
+        sx={{
+            minWidth:'30dvw'
+        }}
+        aria-labelledby='dialog-title'
+        >
+            <Stack sx={{minWidth:'40dvw'}}>
+                
+              <DrawerHeader>
+         <Stack direction={'row'} sx={{ justifyContent:'space-between', width:'100%'}}>
+            <Typography variant="h6" id='dialog-title'>Basecalling</Typography>
+            <IconButton aria-label='close' onClick={onClose}><Close/></IconButton>
+        </Stack>
+      
+    </DrawerHeader>
             <DialogContent>
-                <BasecallingContent onClose={onClose}></BasecallingContent>
+                <BasecallingContent></BasecallingContent>
             </DialogContent>
+            </Stack>
         </Dialog>
     )
 };
 
+function Loading(){
+  return(
+    <Stack>
+      <CircularProgress disableShrink></CircularProgress>
+      <Typography>Executing Basecall...</Typography>
+    </Stack>
+  )
+}
 

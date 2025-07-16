@@ -1,9 +1,10 @@
 import { Drawer, Stack, ThemeProvider, Typography, useMediaQuery } from "@mui/material";
 import React, { Fragment, useContext } from "react";
 import { DrawerHeader } from "../user-dashboard/GridUserProjects/ProjectDrawer";
-import { ProjectDataContext, theme } from "./Starter";
 import { formatDate } from "../user-dashboard/GridUserProjects/DateFormatter";
 import { PROJECT_TYPE_ICON } from "../user-dashboard/GridUserProjects/ProjectIcon";
+import { selectProjectInfo, selectProjectResult } from "features/api/apiSlice.ts";
+import { useAppSelector } from "app/hooks.ts";
 
 function InfoFormat(props){
     const {label, value, ...other}=props;
@@ -30,15 +31,19 @@ function InfoFormat(props){
     )
 }
 
-function DrawerContentProjects(props){
-    const {project}=props;
+function DrawerContentProjects(){
+    
+    const {title, description, createdDate, projectType, sequencingType}=useAppSelector(selectProjectResult).data.projectInfo;
+    const {username}=useAppSelector(selectProjectResult).data.user;
+    
+    
    const projectTypes={
     "PHY":"Blue",
     "NGS":"Green",
     "UB":"Purple"
 };
-const typeMessage=PROJECT_TYPE_ICON[projectTypes[project.project_type]]
-const typeValue=`${projectTypes[project.project_type]} Line: ${typeMessage.description}`
+const typeMessage=PROJECT_TYPE_ICON[projectTypes[projectType]]
+const typeValue=`${projectTypes[projectType]} Line: ${typeMessage.description}`
 
     return(
         <Fragment>
@@ -48,12 +53,12 @@ const typeValue=`${projectTypes[project.project_type]} Line: ${typeMessage.descr
                 </Typography>
             </DrawerHeader>
             <Stack gap={2} sx={{p:2}}>
-              <InfoFormat label='Title' value={project.title}></InfoFormat>
-              <InfoFormat label='Description' value={project.description}></InfoFormat>
-              <InfoFormat label='Date' value={formatDate(project.created_date)}></InfoFormat>
-              <InfoFormat label='Owner' value={project.username}></InfoFormat>
+              <InfoFormat label='Title' value={title}></InfoFormat>
+              <InfoFormat label='Description' value={description}></InfoFormat>
+              <InfoFormat label='Date' value={formatDate(createdDate)}></InfoFormat>
+              <InfoFormat label='Owner' value={username}></InfoFormat>
               <InfoFormat label='Project Type' value={typeValue}></InfoFormat>
-              <InfoFormat label='Sequencing Type' value={project.sequencing_type} textTransform='capitalize'></InfoFormat>
+              <InfoFormat label='Sequencing Type' value={sequencingType} textTransform='capitalize'></InfoFormat>
              
             </Stack>
         </Fragment>
@@ -63,7 +68,7 @@ const typeValue=`${projectTypes[project.project_type]} Line: ${typeMessage.descr
 
 export function ProjectInfoDrawer(props){
     const {open, setOpen}=props
-    const {projectData}=useContext(ProjectDataContext)
+   
     const wideScreen = useMediaQuery((theme) => theme.breakpoints.up('sm'));
     return(
         
@@ -82,7 +87,7 @@ export function ProjectInfoDrawer(props){
         }}
 
         >
-            <DrawerContentProjects project={projectData?.project}/>
+            <DrawerContentProjects />
         </Drawer>
       
     )

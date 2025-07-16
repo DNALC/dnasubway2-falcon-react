@@ -46,7 +46,7 @@ return(
 );
 }
 
-function Analyze( {projectData}) {
+function Analyze() {
 const [transform, setTransform] = useState({});
 
   
@@ -102,7 +102,7 @@ function CustomToggle({ children, eventKey, callback }) {
                     </Card.Header>
 
                             <Card.Body className="pt-0 px-3" >
-                                <BlastUI projectData={projectData}></BlastUI>
+                                <BlastUI ></BlastUI>
 
                             </Card.Body>
                        
@@ -137,7 +137,7 @@ function CustomToggle({ children, eventKey, callback }) {
                             
                             </Card.Header>
                             <Card.Body className="pt-0 px-3 pb-3">
-                                <MuscleUI projectData={projectData}></MuscleUI>
+                                <MuscleUI ></MuscleUI>
                             </Card.Body>
                             {/* </CustomToggle> */}
                         
@@ -178,7 +178,7 @@ function CustomToggle({ children, eventKey, callback }) {
                             </Stack>  
                               </Card.Header>
                               <Card.Body className="pt-0 px-3 pb-3">
-                            <PhylipUI projectData={projectData}></PhylipUI>
+                            <PhylipUI></PhylipUI>
                             </Card.Body>
                            
                        

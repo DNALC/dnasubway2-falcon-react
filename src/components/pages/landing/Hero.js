@@ -3,7 +3,6 @@ import React, { useState, useEffect, Fragment } from 'react';
 import whiteSubwayMap from 'assets/img/white-subway-map.jpeg'
 import studentNanopore from 'assets/img/student-nanopore.png'
 import gloveNanopore from 'assets/img/nanopore-glove.webp'
-import { getData, postData } from "../FetchData";
 
 import { useNavigate } from 'react-router-dom';
 //import { Link, useRoutes } from 'react-router-dom';
@@ -52,7 +51,7 @@ const Buttons=(props)=>{
       onClick={()=>{
         guestLogin()
         .unwrap()
-        .then(
+        .then(()=>
           navigate('/dashboard')
         )
 

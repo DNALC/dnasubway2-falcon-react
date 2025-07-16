@@ -21,9 +21,9 @@ return(
     <span>
        
         <Tooltip
-        title='Options'
+        title='Actions'
         arrow
-        placement="auto"
+        placement='left'
         >
 
         

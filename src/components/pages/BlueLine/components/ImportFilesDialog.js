@@ -5,8 +5,10 @@ import React, {  useState } from "react";
 import SavedSequences from "./SavedSequences";
 import { useLoaderData } from "react-router-dom";
 import { Close } from "@mui/icons-material";
-import { postData } from "components/pages/FetchData";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { selectProjectId, selectProjectResult, useDuplicateFileMutation } from "features/api/apiSlice.ts";
+import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 
 export default function ImportFilesDialog(props){
 
@@ -19,14 +21,27 @@ export default function ImportFilesDialog(props){
 function DialogContainer(props){
     //const {onClose, open, ...other}=props
     const { onClose } = props;
-    const loaderData=useLoaderData();
-    const pid=loaderData.project.id
-    const uid=loaderData.project.uid
+    const pid=selectProjectId();
+    const uid=useAppSelector(selectProjectResult).data.user.uid
+    const [duplicate, {...other}]=useDuplicateFileMutation();
+    const dispatch=useAppDispatch();
+
+    
     
     //const [selectionModel, setSelecteionModel]=useState([]);
     const [selectedIds, setSelectedIds]=useState([]);
-      const handleDuplicateSequences = () => {
-          postData("duplicate_datafiles", {"datafile_id": selectedIds, "pid": pid});
+
+      const handleDuplicateSequences = async() => {
+        try{
+            let resp
+            resp=await duplicate({"datafile_id": selectedIds, "pid": pid}).unwrap();
+            dispatch(showSnackbar('Saved sequence successfully added to project.', 'success'))
+
+        }catch(err){
+            console.error(err.data.error)
+            dispatch(showSnackbar(err.data.error, 'error'))
+            
+        }
         };
     
    
@@ -62,7 +77,6 @@ function DialogContainer(props){
             <DialogContentBox
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
-            projectData={loaderData}
             pid={pid}
             uid={uid}
             ></DialogContentBox>

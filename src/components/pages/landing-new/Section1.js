@@ -35,10 +35,8 @@ const Buttons=(props)=>{
              <Button
             onClick={() => { 
               logOut().unwrap()
-              .then(setData(null))
+              .then(()=>setData(null))
               .catch((err)=>console.error(err))
-              // postData("logout"); 
-              // setData(null); 
             }}
             size='medium'
             variant='outlined'

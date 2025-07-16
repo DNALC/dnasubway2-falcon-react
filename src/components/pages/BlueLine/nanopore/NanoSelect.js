@@ -11,7 +11,6 @@ import { blue, offWhite } from "../components/Colors";
 import SelectSampleSet from "../components/SelectSampleSet";
 import { Add, AddOutlined, FileDownloadDone, FileDownloadDoneOutlined, Remove } from "@mui/icons-material";
 import NanoImport from "./NanoImport";
-import { NanoEditDataGrid } from "./nano-edit/NanoEditDataGrid";
 import { NanoViewGrid } from "./NanoViewGrid";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { api, selectProjectId } from "features/api/apiSlice.ts";
@@ -185,7 +184,6 @@ export default function NanoSelect(){
           
 </Card.Body>
 </Card>
-{/* <NanoEditDataGrid projectData={projectData}/>  */}
         </Stack></ThemeProvider>
     )
 }

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useRef } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { postData } from "../../FetchData";
 
 import {
     getIsRowSelected,
@@ -23,6 +22,7 @@ import { Delete } from '@mui/icons-material';
 import SelectLabel from './SelectLabel';
 import { Icon } from 'components/pages/Icons';
 import { usePairSequenceMutation, useUndoPairMutation } from 'features/api/blueSlice.ts';
+import { selectProjectId, sequences } from 'features/api/apiSlice.ts';
 const DialogContext= createContext(null)
 export const SelectedContext= createContext(null)
 const data =TrimData();
@@ -174,16 +174,19 @@ Label Your Pair (optional):
 const confirmedPairs = {
 
     }
-export default function PairMRT({projectData, titleRefs}) {
+export default function PairMRT({ titleRefs}) {
     const theme = useTheme();
     const largeScreen = useMediaQuery(theme.breakpoints.up('md'))
+      const seqs=sequences()||[];
+      const pid=selectProjectId();
+    
     const [pairSequence, {...pairOther}]=usePairSequenceMutation();
     const [undoPair, {...undoPairOther}]=useUndoPairMutation();
     const data = useMemo(() => {
-        return projectData?.project?.sequences?.filter(
+        return seqs?.filter(
             (seq) => (seq.read_type === "F" || seq.read_type === "R") /*&& !seq.paired_id*/
         );
-    }, [projectData?.project?.sequences]);
+    }, [seqs]);
     //const data = useMemo(()=>projectData?.project?.sequences?.filter((seq) => ((seq.read_type === "F" || seq.read_type === "R") && !seq.paired_id)))
 
     const [open, setOpen] = React.useState(false);
@@ -233,9 +236,8 @@ export default function PairMRT({projectData, titleRefs}) {
         
           const file1_read_type = directions[selectedRows[0]?.original.file_id] || 'F';
           const file2_read_type = directions[selectedRows[1]?.original.file_id] || 'R';
-          // postData("consense_sequence", {"pid": projectData?.project?.id, "file1_id": allPairs.sequence1.file_id, "file2_id": allPairs.sequence2.file_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type, "pairLabel": allPairs.pairLabel});
           pairSequence(
-            {"pid": projectData?.project?.id, "file1_id": allPairs.sequence1.file_id, "file2_id": allPairs.sequence2.file_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type, "pairLabel": allPairs.pairLabel}
+            {"pid": pid, "file1_id": allPairs.sequence1.file_id, "file2_id": allPairs.sequence2.file_id, "file1_read_type": file1_read_type, "file2_read_type": file2_read_type, "pairLabel": allPairs.pairLabel}
           )
      
     },
@@ -293,7 +295,7 @@ Cancel
 </Dialog>
         );
     }
-    const pairData=projectData?.project?.sequences?.map((seq) => seq)
+    // const pairData=projectData?.project?.sequences?.map((seq) => seq)
     const [directions, setDirections] = useState({}) 
     useEffect(() => {
       // Create a new directions object based on the current `data`
@@ -639,8 +641,7 @@ renderTopToolbar:({table})=>{
             aria-label='undo pair'
             loading={undoPairOther.isLoading}
             onClick={()=>
-              undoPair({"pid": projectData?.project?.id, "consensus_id": row.original.consensus_id})
-              // () => postData("undo_consensus", {"pid": projectData?.project?.id, "consensus_id": row.original.consensus_id})
+              undoPair({"pid": pid, "consensus_id": row.original.consensus_id})
             }
               ><Delete></Delete></IconButton>
             }
@@ -702,7 +703,7 @@ renderTopToolbar:({table})=>{
        
         //fetch data based on row selection state
       }, [table.getState().rowSelection] ); 
-       const pairsSelected= projectData?.project?.sequences?.filter((seq)=> (seq.paired_id))
+      //  const pairsSelected= projectData?.project?.sequences?.filter((seq)=> (seq.paired_id))
       
 
      //console.log(pairsSelected)

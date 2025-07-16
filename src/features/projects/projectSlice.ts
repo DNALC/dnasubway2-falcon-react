@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit"
 import { client } from "../../api/client.ts"
-import { getData } from "components/pages/FetchData"
 import { api, Project, Original } from "../api/apiSlice.ts"
 
 

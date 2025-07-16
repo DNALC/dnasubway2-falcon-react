@@ -1,5 +1,5 @@
 
-import { Box, Button, Chip, Dialog, DialogContent, IconButton, List, ListItem, ListItemButton, ListItemText, ListSubheader, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Box, Button, Chip, CircularProgress, Dialog, DialogContent, IconButton, List, ListItem, ListItemButton, ListItemText, ListSubheader, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import React, { Fragment, useMemo, useState } from "react";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import { Add, Check, Close } from "@mui/icons-material";
@@ -80,11 +80,13 @@ function RefGrid(){
     const [uploadReferenceSet, {isLoading, error, isSuccess, isError}]=useUploadReferenceSetMutation();
     const dispatch=useAppDispatch()
     const handleAdd=async (id)=>{
+        
         let resp
         try{
+            apiRef.current?.updateRows([{ id: id, inProject: true }]);
             resp=await uploadReferenceSet({pid:pid, reference_id:id}).unwrap();
             dispatch(showSnackbar('Reference data added to project.', 'success'))
-        
+            
         }catch(err){
             console.error(err)
         }
@@ -128,6 +130,8 @@ function ListViewCell(params){
             <IconButton
             onClick={()=>handleAdd(params.row.id)}
             disabled={params.row.inProject}
+            // loading={isLoading}
+            // loadingIndicator={<CircularProgress disableShrink size={16}></CircularProgress>}
             aria-label= {params.row.inProject ?
                 'added to project':'add reference data to project'
             }

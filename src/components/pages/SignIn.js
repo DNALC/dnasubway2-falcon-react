@@ -3,12 +3,13 @@ import { Box, Button, createTheme, Stack, TextField, ThemeProvider, Typography }
 import Logo from "components/common/Logo";
 import { motion } from "framer-motion";
 import { darkBlue, offWhite } from "./BlueLine/components/Colors";
-import { postData } from './FetchData';
 import { Link, useNavigate } from "react-router-dom";
 import paths from 'routes/paths';
 import { useSignInMutation } from "features/api/profileSlice.ts";
 import { api } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
+
 const theme=createTheme({
     components:{
         MuiButton:{
@@ -110,11 +111,8 @@ const dispatch=useAppDispatch()
       signIn(formDataObj)
       .unwrap()
         .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
-        .then(navigate('/dashboard'))
-        .catch((err)=>console.error(err));
-      // postData("login", formDataObj);
-      
-      
+        .then(() => navigate('/dashboard'))
+        .catch((error)=>dispatch(showSnackbar(error?.data?.error||'An unknown error has occurred.', 'error')))
     }
     return(
         <Stack direction="row" width={'100%'}  height={'100dvh'} margin='auto' bgcolor={darkBlue}>
@@ -147,10 +145,10 @@ const dispatch=useAppDispatch()
                       Welcome back! Sign in with your email to get started.
                     </Typography>
                     </Box>
-                        <TextField type='email' id='email' name='email' label='Email' />
+                        <TextField type='email' id='email' name='email' required label='Email' />
 
                  
-                        <TextField id='password' type='password' name='password' label='Password' />
+                        <TextField id='password' type='password' name='password' required label='Password' />
                         <Button variant={'contained'} type="submit">
                           Sign In
                         </Button>

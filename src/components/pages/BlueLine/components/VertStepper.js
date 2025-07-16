@@ -21,8 +21,8 @@ import Drawer from './Drawer';
 import NanoSelect from '../nanopore/NanoSelect';
 import {NanoEdit } from '../nanopore/nano-edit/NanoEdit';
 import { blue, darkBlue, offWhite } from './Colors';
-import { ProjectDataContext, ProjectDataContextProvider } from '../Starter';
 import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
+import { selectSequencingType } from 'features/api/apiSlice.ts';
 
 const theme = createTheme({
     palette:{
@@ -171,11 +171,12 @@ const sangerSteps=[
 //         </FormControl>)
 //     }
 export default function VerticalLinearStepper() {
-    const {projectData} =React.useContext(ProjectDataContext)
      useGetRefsQuery();
      useGetSamplesQuery();
      useGetNanoSamplesQuery();
-    const type = projectData?.project?.sequencing_type || "Type";
+    
+    const type = selectSequencingType() || "Type";
+   
     if (type==='nanopore'){
         const description = nanoSteps
     }else if (type==='sanger'){
@@ -184,38 +185,38 @@ export default function VerticalLinearStepper() {
     
     
 
- const steps = projectData?.project?.sequencing_type === "sanger" ? 
+ const steps = type === "sanger" ? 
 [
     {
         label: 'Select',
-        description: <Select projectData={projectData} />,
+        description: <Select />,
         icon:icons[0]
     },
     {
         label: 'Edit',
-        description: <Edit projectData={projectData} />,
+        description: <Edit  />,
         icon:icons[1]
     },
     {
         label: 'Analyze',
-        description: <Analyze projectData={projectData} />,
+        description: <Analyze />,
         icon:icons[2]
     },
 ] :
 [
     {
         label: 'Select',
-        description: <NanoSelect projectData={projectData} />,
+        description: <NanoSelect />,
         icon:icons[0]
     },
     {
         label: 'Edit',
-        description: <NanoEdit projectData={projectData} />,
+        description: <NanoEdit />,
         icon:icons[1]
     },
     {
         label: 'Analyze',
-        description: <Analyze projectData={projectData} />,
+        description: <Analyze/>,
         icon:icons[2]
     },
 ];
@@ -293,7 +294,7 @@ export default function VerticalLinearStepper() {
                                         className="py-2 mt-1 px-4 mx-3"
                                         endIcon={<KeyboardArrowRight/>}
                                     >
-                                        {index === steps.length - 1 ? 'Finish' : 'Continue'}
+                                        {index === steps.length - 1 ? 'Finish' : `Next Step`}
                                     </Button>
 
                                 </ButtonGroup>

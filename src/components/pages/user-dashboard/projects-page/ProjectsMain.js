@@ -1,7 +1,6 @@
 import React from "react";
 //import { Fragment, Suspense, useEffect, useState } from "react";
 import DataGridMain from "../GridUserProjects/DataGridMain";
-//import { getData } from "../../FetchData";
 import { Box, Button, Stack } from "@mui/material";
 //import { Typography } from "@mui/material";
 //import { useLoaderData } from "react-router-dom";

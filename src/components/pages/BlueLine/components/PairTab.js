@@ -7,12 +7,12 @@ import { SvgIcon } from "@mui/material";
 import PairMRT from "./PairMRT";
 import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
 
-import { postData } from "../../FetchData";
 import { blue, textSecondary } from "./Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { useAutoPairSequencesMutation } from "features/api/blueSlice.ts";
-import { selectProjectId } from "features/api/apiSlice.ts";
+import { selectProjectId, sequences } from "features/api/apiSlice.ts";
 import { InfoBody, InfoDrawer, InfoHeader } from "components/pages/InfoDrawer";
+import { PairDataGrid } from "./PairDataGrid";
 
 
 function PairIcon(props){
@@ -24,25 +24,26 @@ function PairIcon(props){
     }
 
 
-const PairTab = ({projectData}) => {
+const PairTab = () => {
   const titleRefs = useRef({});
   const checkboxesRefs = useRef({});
   const anchorRefs = useRef({});
   const [completed, setCompleted]=useState(false);
   const [autoPairSequences, {...autoPairOther}]=useAutoPairSequencesMutation();
   const pid=selectProjectId();
+  const seqs=sequences()||[];
   const data = useMemo(() => {
-    return projectData?.project?.sequences?.filter(
+    return seqs?.filter(
       (seq) => ((seq.read_type === "F" || seq.read_type === "R") && !seq.consensus_id)
     );
-  }, [projectData?.project?.sequences]);
+  }, [seqs]);
   const allData = useMemo(() => {
-    return projectData?.project?.sequences?.filter(
+    return seqs?.filter(
       (seq) => (seq.read_type === "F" || seq.read_type === "R")
     );
-  }, [projectData?.project?.sequences]);
+  }, [seqs]);
   const autoPair = () => {
-     autoPairSequences({"pid": projectData?.project?.id});
+     autoPairSequences({"pid": pid});
   };
     
   const [transform, setTransform] = useState('rotate(0deg)')
@@ -97,21 +98,23 @@ const allPaired=data.length <= 0
         </AccordionSummary>
         <AccordionDetails sx={{px:0}}>
           
-          <Stack direction={'row'} flexWrap={'wrap'} sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}, justifyContent:'space-between'}}>
-          <Box  className=' mx-0 align-content-start' textAlign={'start'}>
+          <Stack direction={{md:'row', lg:'row', xl:'row'}} flexWrap={'nowrap'} sx={{ px:{xs:2,sm:2, md:3, lg:3, xl:3}, justifyContent:'space-between'}}>
+          <Box  className=' mx-0 align-content-start' textAlign={'start'} >
 
-         
           <Typography textAlign={'start'} fontWeight={600}>Auto Pair</Typography>
             <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'}>Click the 'auto pair' button to automatically pair all unpaired sequences.</Typography>
             </Box>
-            <Box mb={2} mt={1}>
+            <Box mb={2} mt={1} sx={{alignSelf:{xs:'start', sm:'start'}}}>
               <ButtonTooltip
               enableConditions
               conditionTest={!allPaired}
               onClick={autoPair}
               buttonProps={{
                   startIcon:allPaired?<Check/>:<AutoAwesome/>,
-                  loadingIndicator:'Pairing...'
+                  loadingIndicator:'Pairing...',
+                  sx:{
+                    textWrap:'nowrap'
+                  }
 
               }}
               tooltipProps={{
@@ -145,7 +148,8 @@ const allPaired=data.length <= 0
         
         
             {/* <PairsFinalMRT projectData={projectData}></PairsFinalMRT> */}
-          <PairMRT projectData={projectData} titleRefs={titleRefs}></PairMRT> 
+          <PairMRT titleRefs={titleRefs}></PairMRT> 
+         {/* <PairDataGrid/> */}
           </Box> 
         </AccordionDetails>
         </Accordion>

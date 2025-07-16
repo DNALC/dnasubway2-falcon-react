@@ -51,18 +51,18 @@ const theme = createTheme({
         }
       }
   }) 
-const Edit = ({ projectData }) => {
+const Edit = () => {
     return (
            <Stack py={2} gap={1}>
        
           <ThemeProvider theme={theme}>
      
-               <TrimTab projectData={projectData}></TrimTab>
+               <TrimTab ></TrimTab>
           
-                <PairTab projectData={projectData}></PairTab>
+                <PairTab></PairTab>
            
            
-                <ConsensusTab projectData={projectData} />
+                <ConsensusTab />
            </ThemeProvider>
         </Stack >
 

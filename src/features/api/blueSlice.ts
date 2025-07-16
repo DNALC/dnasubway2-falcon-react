@@ -193,6 +193,14 @@ export const apiBlueLine=api.injectEndpoints({
                 }),
                    invalidatesTags:['Project']
             }),
+            toggleSequenceReadType:builder.mutation({
+                query:(body)=>({
+                    url:'toggle_sequence_read_type',
+                    method:'POST',
+                    body:body
+                }),
+                invalidatesTags:['Project']
+            }),
             renameSangerFile:builder.mutation({
                 query:(body)=>({
                     url:'rename_sanger_file',
@@ -222,15 +230,18 @@ export const apiBlueLine=api.injectEndpoints({
             }),
 // Sanger edit
     //ABI
-            abiData:builder.mutation({
-                query:(body)=>({
-                    url:"abi_data",
-                    method:'POST',
-                    body:body
-
+            getAbiData: builder.query({
+                query: (body) => ({
+                    url: "abi_data",
+                    method: 'POST',
+                    body: body
                 }),
-                invalidatesTags:[{type:'Project'}]
-
+            }),
+            getAbiFile: builder.query<Blob, string>({
+              query: (filePath) => ({
+                url: filePath,
+                responseHandler: (response) => response.blob(),
+              }),
             }),
     // trim
             undoTrim:builder.mutation({
@@ -434,12 +445,14 @@ export const {
     useRunMedakaMutation,
     useRunPorechopMutation,
     useDeleteSangerFileMutation,
+    useToggleSequenceReadTypeMutation,
     useDeleteNanoporeFileMutation,
     useGetFastpDataQuery,
     useRunMuscleMutation,
     useTrimAllMutation,
     useSuggestTrimMutation,
-    useAbiDataMutation,
+    useGetAbiDataQuery,
+    useLazyGetAbiFileQuery,
     useUploadFromCollectionMutation,
     usePasteFileMutation,
     

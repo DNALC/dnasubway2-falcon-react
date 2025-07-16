@@ -9,10 +9,8 @@ import { SvgIcon } from "@mui/material";
 import Flex from "components/common/Flex";
 import { ArrowDownward, ArrowForward, ArrowForwardIos, AutoAwesome, Check, Close, ExpandMore } from "@mui/icons-material";
 import TrimComposite from "./TrimComposite";
-import { postData } from "../../FetchData";
 import { blue, textSecondary } from "./Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import { ProjectDataContext } from "../Starter";
 import { InfoBody, InfoDrawer, InfoHeader } from "components/pages/InfoDrawer";
 import { selectProjectId, sequences } from "features/api/apiSlice.ts";
 import { useTrimAllMutation } from "features/api/blueSlice.ts";
@@ -26,7 +24,6 @@ function TrimIcon(props){
     );
     }
 const TrimTab = () => {
-    const {projectData}=useContext(ProjectDataContext);
    const seqs=sequences();
    const pid=selectProjectId();
    const [trimAll, {...other}]=useTrimAllMutation();
@@ -113,13 +110,14 @@ console.error(err)
      </Stack>
         </AccordionSummary>
         <AccordionDetails sx={{px:0}}>
-               <Box className=' mx-0 align-content-start' textAlign={'start'}>
-        <Stack direction={'row'} flexWrap={'wrap'} sx={{px:{xs:2,sm:2, md:3, lg:3, xl:3}, justifyContent:'space-between'}}>
-        <Box  className=' mx-0 align-content-start' textAlign={'start'}>
-        <Typography textAlign={'start'} fontWeight={600}>Auto Trim</Typography>
+               
+        <Stack direction={{md:'row', lg:'row', xl:'row'}} flexWrap={'nowrap'} sx={{ px:{xs:2,sm:2, md:3, lg:3, xl:3}, justifyContent:'space-between'}}>
+        <Box  className=' mx-0 align-content-start' textAlign={'start'} >
+       
+       <Typography textAlign={'start'} fontWeight={600}>Auto Trim</Typography>
             <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'}>Click the 'auto trim' button to automatically trim all untrimmed sequences.</Typography>
              </Box>
-              <Box mb={2} mt={1}>
+              <Box mb={2} mt={1} sx={{alignSelf:{xs:'start', sm:'start'}}}>
                 <ButtonTooltip
                 enableConditions
                 conditionTest={(!allTrimmed)}
@@ -143,7 +141,6 @@ console.error(err)
                         disabled={allTrimmed}
                        style={{fontFamily:'poppins', textTransform:'none',borderRadius:4, color:allTrimmed ?blue :'white', boxShadow:'none'}}
                         variant={'contained'}
-                        onClick={() => postData("project_trim_sequences", {pid: projectData?.project?.id})}
                     >
                         {noneTrimmed ? 'Auto Trim All' : allTrimmed?'All Trimming Completed':'Auto Trim Untrimmed'}
                     </Button> */}
@@ -163,12 +160,12 @@ console.error(err)
              </Stack>
              <Typography fontSize={'.95em'} sx={{color:textSecondary}} textAlign={'start'} pb={1}>To begin manually trimming, select a sequence below.</Typography>
       
-                <SequencePicker projectData={projectData}></SequencePicker>
+                <SequencePicker seqs={seqs}></SequencePicker>
                 
             </Stack>
             </Box>
         
-        </Box>
+
         </AccordionDetails>
     </Accordion>
       

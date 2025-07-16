@@ -15,7 +15,6 @@ import { GridCloseIcon } from "@mui/x-data-grid";
 import DNALCGrid from "./DNALCGrid";
 import SavedSequences from "./SavedSequences";
 import { blue, darkBlue, offWhite, textSecondary } from "./Colors";
-import { postData } from "../../FetchData";
 
 import ImportFilesDialog from "./ImportFilesDialog";
 import { selectProjectId } from "features/api/apiSlice.ts";
@@ -213,7 +212,6 @@ function GenBankDisplay(){
   // Handle the button click
   const handleSubmit = () => {
     uploadGenbankData({"pid": pid, "accessions": accessionNumber});
-    // postData("upload_genbank_data", {"pid": pid, "accessions": accessionNumber});
   };
   return(
     <Stack direction='row' pt={2} gap={1}>
@@ -257,7 +255,6 @@ function BoldDisplay(){
   const handleSubmit = () => {
     uploadBoldData({"pid": pid, "processids": processId});
    
-    // postData("upload_bold_data", {"pid": pid, "processids": processId});
   };
  
   return(
@@ -491,8 +488,10 @@ clickDisplay==='boldsystems' ?
                  </Card.Body>
                  </Accordion>
 
-<Dialog onClose={handleClose}
-maxWidth='lg'
+<Dialog 
+closeAfterTransition={false}
+onClose={handleClose}
+maxWidth='md'
 fullWidth
 fullScreen={fullScreen}
 aria-labelledby="dialog-title"

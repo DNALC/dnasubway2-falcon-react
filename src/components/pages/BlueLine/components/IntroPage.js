@@ -5,7 +5,6 @@ import React, { useEffect, useState } from 'react';
 import {  ButtonGroup, Card, Col, Form, Nav, NavItem, Row, Tab, TabContainer, Tabs } from 'react-bootstrap';
 import img from 'assets/img/illustrations/authentication-corner.png';
 import { blue, darkBlue, medGrey, offWhite } from './Colors';
-import { getData, postData } from "../../FetchData";
 import SelectLabel from './SelectLabel';
 import { Icon } from 'components/pages/Icons';
 import { api, useCreateProjectMutation, useGetUserProjectsQuery } from 'features/api/apiSlice.ts';
@@ -147,27 +146,6 @@ theme=responsiveFontSizes(theme);
 
     })
   )
-    async function createProject() {
-      const title = document.getElementById("title")?.value;
-      const description = document.getElementById("description")?.value;
-      const sequencing_type = document.querySelector('input[name="sequencing-type-group"]:checked')?.value;
-      const data = {
-          "title": title,
-          "description": description,
-          "sequencing_type": sequencing_type
-      };
-      
-      const response = await postData('project', data);
-      if (response && "error" in response) {
-          alert(response["error"]);
-          return;
-      }
-      if (response && "status" in response && response["status"] === "error") {
-          alert(`Error: ${"message" in data ? data.message : "unknown error"}`)
-          return;
-      }
-      console.log(response);
-  }
 function TypeRadio(){
     const [value, setValue] = React.useState('sanger');
 

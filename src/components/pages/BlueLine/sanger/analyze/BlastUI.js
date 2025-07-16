@@ -9,8 +9,6 @@ import { Close, InfoOutlined } from "@mui/icons-material";
 import BlastData from "./BlastData";
 import SelectLabel from "../../components/SelectLabel.js";
 import InfoAlert from "../../components/InfoAlert.js";
-import { postData } from "components/pages/FetchData.js";
-import { ProjectDataContext } from "../../Starter.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { BlastViewGrid } from "./BlastViewGrid.js";
 import { Icon } from "components/pages/Icons.js";
@@ -142,7 +140,6 @@ const handleChange = (blastSelect) => {
     }catch(err){
       dispatch(showSnackbar('Failed: An error occured.'))
     }
-    // postData("blast_sequence", {"pid": projectData.project.id, "file_id": selected});
     setLoading(true)
   }
       const filteredSequences = seqs?.filter((seq) => !seq.consensus_id && seq.sequence);

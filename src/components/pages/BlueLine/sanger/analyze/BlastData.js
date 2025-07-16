@@ -16,7 +16,6 @@ import React from 'react';
 import { Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ImageList, ImageListItem, Link, Modal, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { blue } from '../../components/Colors.js';
-import { postData } from '../../../FetchData.js';
 import { DrawerHeader } from 'components/pages/user-dashboard/GridUserProjects/ProjectDrawer.js';
 import { Close } from '@mui/icons-material';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -28,7 +27,8 @@ import BlastInfo from './BlastInfo.js';
 import { useUploadBlastMutation } from 'features/api/blueSlice.ts';
 import { showSnackbar } from 'features/api/snackbarActions.js';
 import { ButtonTooltip } from 'components/pages/ButtonTooltip.js';
-import { googleApi, useGetSearchQuery } from 'features/api/externalSlice.ts';
+import { externalApi, useGetSearchQuery } from 'features/api/externalSlice.ts';
+import BlastOverlayGrid from './BlastOverlayGrid.js';
 
 
 
@@ -53,7 +53,9 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
   const dispatch=useAppDispatch();
   const seqs=sequences()
   const [uploadBlast, {...blastOther}]=useUploadBlastMutation();
-  const [trigger, {queryData}]=googleApi.endpoints.getSearch.useLazyQuery();
+  const [googleData, {googleOther}]=externalApi.endpoints.getSearch.useLazyQuery();
+  const [wikiData, {wikiOther}]=externalApi.endpoints.getWiki.useLazyQuery();
+  const [eolData, {eolOther}]=externalApi.endpoints.getEOL.useLazyQuery();
   const existingAccessions=blastSeqs?.map((seq)=>seq?.name?.split("|"));
   // console.log(blastSeqs?.map((seq)=>seq?.name?.split("|")))
   const pid=selectProjectId()
@@ -61,13 +63,14 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
     console.log(blastDescription)
 
     const wikiSearchTerm = parseTerm(blastDescription);
-    const query=encodeURIComponent(wikiSearchTerm)
-    trigger(query)
+  
     if (wikiSearchTerm) {
-      
-      fetchWikipediaIntro(wikiSearchTerm);
+    const query=encodeURIComponent(wikiSearchTerm)
+
+        
+      getWikipediaIntro(wikiSearchTerm);
       getEOLData(wikiSearchTerm);
-      fetchGoogleImages(wikiSearchTerm); 
+      getGoogleImages(wikiSearchTerm); 
       //  // Fetch Google search images
     }
     setModalContent((prevContent) => ({
@@ -87,9 +90,8 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
   async function getEOLData(taxon) {
     const eolApiUrl = `https://eol.org/api/search/1.0.json?q=${encodeURIComponent(taxon)}&page=1&per_page=10`;
     try {
-      const response = await fetch(eolApiUrl);
-      const data = await response.json();
-
+      let data
+      data=await eolData(taxon).unwrap()
       if (data && data.results && data.results.length > 0) {
         const result = data.results.map((item) => ({
           link: item.link,
@@ -102,10 +104,10 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
     }
   }
 
-  function fetchWikipediaIntro(term) {
+  function getWikipediaIntro(term) {
     const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(term)}&prop=extracts&format=json&exintro=&explaintext=&redirects=true&origin=*`;
-    fetch(url)
-      .then((response) => response.json())
+    wikiData(term)
+      .unwrap()
       .then((data) => {
         const pages = data.query.pages;
         const pageId = Object.keys(pages)[0];
@@ -156,21 +158,28 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
     }
     return null;
   }
-  function fetchGoogleImages(searchQuery) {
+  async function getGoogleImages(searchQuery) {
     // Fetch the data from your API (adjust the URL as needed)
     const query=encodeURIComponent(searchQuery)
-    
+    try {
+      let resp
+      resp=await googleData(searchQuery).unwrap();
+      resp.items && setSearchData(resp);
+      // console.log(resp)
+    } catch (error) {
+      console.error(error)
+    }
    
-    fetch(`https://www.googleapis.com/customsearch/v1?q=${encodeURIComponent(searchQuery)}&key=AIzaSyAPBaSI8KMJog1cue5RJlk6__VuuA3n2EU&cx=018435877264904384749:ir52msyfye4&searchType=image&num=10&safe=high`)
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.items) {
-          setSearchData(data);
-        }
-      })
-      .catch((error) => {
-        console.error("Error fetching search results:", error);
-      });
+    // fetch(`https://www.googleapis.com/customsearch/v1?q=${encodeURIComponent(searchQuery)}&key=AIzaSyAPBaSI8KMJog1cue5RJlk6__VuuA3n2EU&cx=018435877264904384749:ir52msyfye4&searchType=image&num=10&safe=high`)
+    //   .then((response) => response.json())
+    //   .then((data) => {
+    //     if (data.items) {
+    //       setSearchData(data);
+    //     }
+    //   })
+    //   .catch((error) => {
+    //     console.error("Error fetching search results:", error);
+    //   });
   }
   const renderImages = () => {
     if (!searchData) return null;
@@ -371,15 +380,16 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
     
       setRowSelection({})
   }
-       
+
     return (
     <Fragment>
-      <DialogContent sx={{py:0}}>
+      
+        <BlastOverlayGrid handleOpen={handleOpen} blastResults={blastResults}></BlastOverlayGrid>
 
-
+{/* <DialogContent sx={{py:0}}> */}
      
-      <MaterialReactTable table={table} />
-      </DialogContent>
+      {/* <MaterialReactTable table={table} /> */}
+      {/* </DialogContent>
        
       <DialogActions>
       <Stack direction={'row'} justifyContent={'right'} display={'flex'} maxHeight={'100%'} gap={2} sx={{p:2}}>
@@ -399,7 +409,7 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
             }}
             >
               Add to Project
-            </ButtonTooltip>
+            </ButtonTooltip> */}
                 {/* <Button
                 sx={{
                    
@@ -424,7 +434,7 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
                 >
                     Add to project
                 </Button> */}
-              </Box>
+              {/* </Box>
               <Box>
                 
                 <Button
@@ -443,7 +453,7 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
             
           
             </Stack>
-               </DialogActions>
+               </DialogActions> */}
       {/* Modal */}
       <Dialog 
        closeAfterTransition={false}
@@ -455,8 +465,9 @@ const BlastData = ({ currentId, handleParentModalClose }) => {
         paper:{
             sx:{
                 fontFamily:'poppins',
-            height:'100%',
-            overflow:'hidden'
+              overflow:'hidden',
+              maxHeight:'100dvh'
+            
             }
         }}}
       >

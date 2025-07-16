@@ -16,7 +16,6 @@ import { darkBlue, medGrey } from "../BlueLine/components/Colors";
 import AppBarMui from "../BlueLine/AppBar";
 //import DataGridMain from "./GridUserProjects/DataGridMain";
 //import { DataGridMainSeq } from "./GridUserSequences/DataGridMainSeq";
-import { getData } from "../FetchData";
 //import { UserDashDefault } from "./UserDashDefault";
 import { Outlet } from "react-router-dom";
 import { useGetSequenceRepoQuery, useGetUserProjectsQuery } from "features/api/apiSlice.ts";

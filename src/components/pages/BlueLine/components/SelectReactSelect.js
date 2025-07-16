@@ -2,7 +2,6 @@ import { Box, Button, FormHelperText, GlobalStyles, Stack, Typography } from "@m
 import React, { useRef, useState, useEffect, forwardRef, useContext, useMemo } from "react";
 import Select from 'react-select';
 import { blue, darkBlue, lightGrey, medGrey } from "./Colors";
-import { getData, postData } from "../../FetchData";
 import SelectLabel from "./SelectLabel";
 import AlertSnackbar from "./AlertSnackbar";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
@@ -10,7 +9,6 @@ import { PlaylistAdd } from "@mui/icons-material";
 import { api, useUploadReferenceSetMutation, useGetProjectQuery, selectSequencingType, selectProjectId } from "features/api/apiSlice.ts";
 import { apiBlueLine, useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery, useUploadNanoSampleSetMutation } from "features/api/blueSlice.ts";
 import { useSelector } from "react-redux";
-import { ProjectDataContext } from "../Starter";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
@@ -245,7 +243,6 @@ const typeOptions = allTypes.map(item => ({ value: item, label: item }));
     let resp;
   
     if (selectedNano.length > 0) {
-        // resp = await postData("upload_nanopore_sample_set",  {pid: pid, set_id: selectedNano});
         try{
          resp= await uploadNanoSampleSet({pid: pid, set_id: selectedNano});
         
@@ -262,7 +259,6 @@ const typeOptions = allTypes.map(item => ({ value: item, label: item }));
         }
       }
     if (selectedRefs.length > 0 || selectedSamples.length > 0) {
-        // resp = await postData("upload_reference_sets", {pid: pid, reference_id: selectedRefs, sample_id: selectedSamples});
       try{
         resp=await uploadReferenceSet({pid: pid, reference_id: selectedRefs, sample_id: selectedSamples}).unwrap()
         !resp?.status ?
@@ -291,14 +287,6 @@ const typeOptions = allTypes.map(item => ({ value: item, label: item }));
   
   }
   
-// const nanoClick=async () => {
-//   const resp = await postData("upload_nanopore_sample_set",  {pid: projectData?.project?.id, set_id: selectedNano});
-//   if (resp && !resp.error && resp.status !== "error") {
-//     handleOpen()
-//     setSeverity('success')
-//     setChildren('Reference and/or sample data successfully added.');
-//   }
-// }
   const handleTypeChange = (selected) => {
     setSelectedType(selected.value);
   };

@@ -2,33 +2,12 @@ import { Box, Button, Container, Grid, Paper, RadioGroup, Stack, TextField, Them
 import Flex from "components/common/Flex";
 import React, { useEffect, useState } from "react";
 import IntroPage from "./IntroPage";
-import { getData, postData } from "../../FetchData";
+import { api } from 'features/api/apiSlice.ts';
 import IntroComponent from "./IntroComponent";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import { blue, medGrey, offWhite } from "./Colors";
 import { useNavigate } from "react-router-dom";
 import AppBarMui from "../AppBar";
-
-async function createProject() {
-    const title = document.getElementById("title")?.value;
-    const description = document.getElementById("description")?.value;
-    const sequencing_type = document.querySelector('input[name="sequencing-type-group"]:checked')?.value;
-    const data = {
-        "title": title,
-        "description": description,
-        "sequencing_type": sequencing_type
-    };
-    const response = await postData('project', data);
-    if (response && "error" in response) {
-        alert(response["error"]);
-        return;
-    }
-    if (response && "status" in response && response["status"] === "error") {
-        alert(`Error: ${"message" in data ? data.message : "unknown error"}`)
-        return;
-    }
-    console.log(response);
-}
 
 function PageContent(){
   let navigate=useNavigate();
@@ -86,31 +65,16 @@ function PageContent(){
     );
 }
 export default function ProjectIntro(){
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const profileState=api.endpoints.getProfile.useQueryState().isError
+  const navigate = useNavigate();
 
   useEffect(() => {
-    (async () => {
-        const result = await getData("profile");
-        setData(result);
-        setLoading(false);
-    })();
-  }, []);
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-  if (data && data.error) {
-    if (data.error === "User not authenticated") {
-        document.location.href = "/";
+    if (profileState) {
+      navigate('/sign-in');
     }
-    return <div>Error: {data.error}</div>;
-  }
-  if (data && "status" in data && data.status === "error") {
-    return <div>Error: {"message" in data ? data.message : "unknown error"}</div>;
-  }
+  }, [profileState]);
   return(
      <div style={{display:'inline-flex', flexDirection:'column', minHeight:'100dvh', width:'100%'}}>
-	  {false && <p>{data.username}</p>}
      <PageContent></PageContent>
      </div>
   );

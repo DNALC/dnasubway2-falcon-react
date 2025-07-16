@@ -55,7 +55,7 @@ function CustomToolBar(){
 }
 export default function SavedSequences(props){
   
-  const {projectData, uid, pid, selectedIds, setSelectedIds, ...other}=props
+  const { uid, pid, selectedIds, setSelectedIds, ...other}=props
   const [sequenceRepositoryFiles, setSequenceRepositoryFiles] = useState(null);
   const [selectedDataFiles, setSelectedDataFiles] = useState([]);
   const apiRef=useGridApiRef()

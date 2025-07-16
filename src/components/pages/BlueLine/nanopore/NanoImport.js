@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import { Card } from "react-bootstrap";
 import { blue, textSecondary } from "../components/Colors";
 import SelectLabel from "../components/SelectLabel";
-import { postData } from '../../FetchData'
 import { Bookmark, DriveFolderUpload } from "@mui/icons-material";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { selectProjectId } from "features/api/apiSlice.ts";
@@ -117,7 +116,6 @@ useEffect(()=>{
         dispatch(showSnackbar(`${err}`, 'error'))
 
       }
-        // postData("upload_nanopore_files", {files: fileContents, folder: folderName, pid: pid});
     } else {
       let resp
       try{
@@ -140,7 +138,6 @@ useEffect(()=>{
      
       }
     }}
-        // postData("upload_nanopore_directory", {files: fileContents, pid: pid});
     
   };
 

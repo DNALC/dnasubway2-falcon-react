@@ -265,7 +265,7 @@ return(
   </Stack>
 );
 }
-export function NanoEdit({ projectData }){
+export function NanoEdit(){
   const [selected, setSelected] = useState([]);
  
   const seqs=sequences()||[];

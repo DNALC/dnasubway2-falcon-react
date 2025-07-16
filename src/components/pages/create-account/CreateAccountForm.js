@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "framer-motion";
 
 //import { ArrowForward, ArrowForwardIos, ArrowRight } from "@mui/icons-material";
 
-import { postData } from '../FetchData';
 //import Logo from "components/common/Logo";
 import country from "i18n-iso-countries";
 import enLocale from 'i18n-iso-countries/langs/en.json'
@@ -18,6 +17,7 @@ import { Icon } from "../Icons";
 import { useCreateAccountMutation } from "features/api/profileSlice.ts";
 import { api } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 
 const theme=createTheme({
    typography:{
@@ -192,6 +192,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             maxLength: maxLength || "",
           }
         }}
+        required={true}
         value={value}
         id={id}
         name={id}
@@ -214,6 +215,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
   };
   const usernameValidator = value => {
     if (value.length<1) return "Enter username";
+    if (value.startsWith('guest_')) return "Usernames that start with 'guest_' are reserved for guest accounts";
     if (!/^[\w.@+-]+$/.test(value)) return "Username can only contain alphanumeric, _, @, +, . and - characters";
     return false;
   };
@@ -309,35 +311,33 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
       createAccount(combinedData)
       .unwrap()
       .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
-      .then(handleOpen)
-      .catch((error)=>console.error(error))
+      .then(()=>handleOpen())
+      .catch((error)=>dispatch(showSnackbar(error?.data?.error||'An unknown error has occurred.', 'error')))
       ;
 
-      // Send the combined data with postData function
-      // postData("register", combinedData);
     };
     return(
        <Stack sx={{display: current !== 'form2' ? 'none' : 'flex'}} direction={'column'} width={'100%'} maxWidth={600} margin={'auto'} gap={2} component={'form'} id='form2' noValidate onSubmit={handleSubmit}>
               <Typography variant='p'>
   Just one more thing! Tell us about yourself to complete your account.
 </Typography>
-            <TextField id='hear-about' name='source' label='How did you hear about us?' select defaultValue="">
+            <TextField id='hear-about' name='source' label='How did you hear about us?' select required defaultValue="">
               {Object.keys(hearAboutUs).map((item, i)=>
               <MenuItem key={i} value={item}>{hearAboutUs[item]}</MenuItem>
               )}
             </TextField>  
-            <TextField  id='select-status' name='occupation' label='Status/Occupation' select defaultValue=""> 
+            <TextField  id='select-status' name='occupation' label='Status/Occupation' select required defaultValue="">
             {Object.keys(statuses).map((item, i)=>
               <MenuItem key={i} value={item}>{statuses[item]}</MenuItem>
               )}
 
             </TextField>
-            <TextField id="select-country" name='country' label="Country" select defaultValue="">
+            <TextField id="select-country" name='country' label="Country" select required defaultValue="">
               {Object.keys(countryOptions).map((item, i)=>
               <MenuItem key={i} value={item}>{countryOptions[item]}</MenuItem>
               )}
             </TextField>
-            <TextField  id='zip-code' name='zip' label='Zip Code' slotProps={{htmlInput: { maxLength: '12' }}}>
+            <TextField  id='zip-code' name='zip' label='Zip Code' required slotProps={{htmlInput: { maxLength: '12' }}}>
 
             </TextField>
             <TextField id="select-gender" name='gender' label="Gender" select defaultValue="-" hidden>

@@ -14,7 +14,7 @@ import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
 export default function ConsensusComposite(props){
-    const {selectedSeq, projectData, setUnsavedTrim}=props;
+    const {selectedSeq}=props;
     const seqs=sequences();
     const [leftTrim, setLeftTrim] = useState(0);
     const [rightTrim, setRightTrim] = useState(0);
@@ -29,26 +29,36 @@ export default function ConsensusComposite(props){
       
     // }, [leftTrim, rightTrim]);
   
-  const forwardArray = useMemo(() => {
-    let arr = selectedSeq?.forward_align.split('');
-    if (selectedSeq?.trim_start > 0) {
-        arr.splice(0, selectedSeq.trim_start);
-    }
-    if (selectedSeq?.trim_end > 0) {
-        arr.splice(selectedSeq.trim_end - selectedSeq.trim_start);
-    }
-    return arr;
+  const [forwardArray, forwardOffset] = useMemo(() => {
+    if (!selectedSeq?.forward_align) return [[], 0];
+
+    const arr = selectedSeq.forward_align.split('');
+    const trimStart = selectedSeq.trim_start || 0;
+    const trimEnd = selectedSeq.trim_end || 0;
+
+    const trimmed = arr.slice(trimStart, trimEnd || arr.length);
+    const offset = arr.slice(0, trimStart).filter((c) => c !== '-').length;
+
+    return [trimmed, offset];
   }, [selectedSeq?.forward_align, selectedSeq?.trim_start, selectedSeq?.trim_end]);
 
-  const reverseArray = useMemo(() => {
-    let arr = selectedSeq?.reverse_align.split('');
-    if (selectedSeq?.trim_start > 0) {
-        arr.splice(0, selectedSeq.trim_start);
+  const [reverseArray, reverseOffset] = useMemo(() => {
+    if (!selectedSeq?.reverse_align) return [[], 0];
+
+    const arr = selectedSeq.reverse_align.split('');
+    if (selectedSeq.trim_start > 0) {
+      arr.splice(0, selectedSeq.trim_start);
     }
-    if (selectedSeq?.trim_end > 0) {
-        arr.splice(selectedSeq.trim_end - selectedSeq.trim_start);
+    if (selectedSeq.trim_end > 0) {
+      arr.splice(selectedSeq.trim_end - selectedSeq.trim_start);
     }
-    return arr;
+    const offset = selectedSeq.trim_end
+      ? selectedSeq.reverse_align
+          .split('')
+          .slice(selectedSeq.trim_end)
+          .filter((c) => c !== '-').length
+      : 0;
+    return [arr, offset];
   }, [selectedSeq?.reverse_align, selectedSeq?.trim_start, selectedSeq?.trim_end]);
 
   const consensusArray = useMemo(() => selectedSeq?.sequence?.split(''), [selectedSeq?.sequence]);
@@ -58,7 +68,7 @@ export default function ConsensusComposite(props){
 
   const pid=selectProjectId();
   const composite= useCompositeStore({focusLoop:true})
-  const state=useStoreState(composite)
+  //const state=useStoreState(composite)
   const baseRefs = useRef(consensusArray?.map(() => createRef()));
   const baseColors = {
         A: 'green',
@@ -257,7 +267,7 @@ export default function ConsensusComposite(props){
         let lowQuality = false;
         if (forwardSeq && forwardSeq.trace_file_path) {
             const currentPosition = forwardArray.slice(0, id + 1).join("").replaceAll("-", "").length;
-            const forwardPosition = currentPosition === 0 ? forwardSeq.trim_start + currentPosition : forwardSeq.trim_start + currentPosition - 1;
+            const forwardPosition = currentPosition === 0 ? forwardSeq.trim_start + forwardOffset + currentPosition : forwardSeq.trim_start + forwardOffset + currentPosition - 1;
             lowQuality = (forwardSeq.quality_scores[forwardPosition] < 20 && base !== "-") || base === "N";
         }
         return (
@@ -278,7 +288,7 @@ export default function ConsensusComposite(props){
        let lowQuality = false;
        if (reverseSeq && reverseSeq.trace_file_path) {
            const currentPosition = reverseArray.slice(id).join("").replaceAll("-", "").length;
-           const reversePosition = currentPosition === 0 ? reverseSeq.trim_start + currentPosition : reverseSeq.trim_start + currentPosition - 1;
+           const reversePosition = currentPosition === 0 ? reverseSeq.trim_start + reverseOffset + currentPosition : reverseSeq.trim_start + reverseOffset + currentPosition - 1;
            lowQuality = (reverseSeq.quality_scores[reversePosition] < 20 && base !== "-") || base === "N";
        }
        return (

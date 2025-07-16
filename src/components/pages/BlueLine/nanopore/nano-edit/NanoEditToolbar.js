@@ -2,7 +2,6 @@ import { Check, FilterAlt } from "@mui/icons-material";
 import { Box, Button, buttonClasses, iconButtonClasses, outlinedInputClasses, Stack, Tooltip, Typography } from "@mui/material";
 
 import { GridToolbarContainer, GridToolbarQuickFilter, selectedGridRowsCountSelector, selectedGridRowsSelector, useGridApiContext, useGridSelector } from "@mui/x-data-grid-pro";
-import { postData } from "components/pages/FetchData";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import AlertSnackbar from "../../components/AlertSnackbar";
 import { NanoToolbarFilter } from "./NanoToolbarFilter";

@@ -3,11 +3,11 @@ import { Box, Dialog, IconButton, Stack, styled, ToggleButtonGroup, ToggleButton
 //import { toggleButtonGroupClasses } from "@mui/material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import React, { Fragment, useContext, useState } from "react";
-import { ProjectDataContext } from "../../Starter";
 import ABIViewer from "../../components/ABIViewer";
 import { blue } from "../../components/Colors";
 import { Icon } from "components/pages/Icons";
 import { sequences } from "features/api/apiSlice.ts";
+import { useLazyGetAbiFileQuery } from "features/api/blueSlice.ts";
 
 
 export function ViewSeqsOverlay(props){
@@ -98,9 +98,89 @@ function OverlayContent(props){
     )
    
 }
+
+async function writeClipboardText(text) {
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+    }
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+function downloadFASTA(displayName, text) {
+  displayName ||= "";
+  const fastaContent = `>${displayName}\n${text}`;
+  const blob = new Blob([fastaContent], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${displayName}.fasta`;
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+
+function AbiDownloader({ filePath, downloadName }) {
+  const [trigger] = useLazyGetAbiFileQuery();
+
+  const handleDownload = async () => {
+    try {
+      const blob = await trigger(filePath).unwrap();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${downloadName}.abi`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (error) {
+      console.error('Failed to download ABI:', error);
+    }
+  };
+
+  return (
+    <Button variant="outlined" size="small" onClick={(e) => {
+      handleDownload();
+      e.currentTarget.blur();
+    }}>
+      Download ABI
+    </Button>
+  );
+}
+
 function TextViewer(props){
     const {selectedData, newArray}=props
     return(
+      <Box>
+        {selectedData && (
+          <Box mb={1} display="flex" gap={1}>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={(e) => {
+                writeClipboardText(newArray.join(""));
+                e.currentTarget.blur();
+              }}
+            >
+              Copy to Clipboard
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={(e) => {
+                downloadFASTA(selectedData?.display_name, newArray.join(""));
+                e.currentTarget.blur();
+	      }}
+            >
+              Download FASTA
+            </Button>
+            {selectedData?.trace_file_path && (
+              <AbiDownloader filePath={selectedData?.trace_file_path} downloadName={selectedData?.display_name} />
+            )}
+          </Box>
+        )}
         <Box display='flex' flexWrap={'wrap'} overflow={'auto'} >
            
              { selectedData ? newArray.map((element, id)=>
@@ -109,6 +189,7 @@ function TextViewer(props){
               </Typography>
              ):[]}
           </Box>
+      </Box>
     )
 }
 function ViewSeqsOverlayContainer(props){

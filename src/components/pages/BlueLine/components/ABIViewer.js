@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState, useRef, useLayoutEffect } from 'react';
-import { postData } from '../../FetchData';
+import React, { useMemo, useState, useRef, useLayoutEffect } from 'react';
+import { useGetAbiDataQuery } from "features/api/blueSlice.ts";
 import { Box, Button, CssBaseline, ThemeProvider, Typography, createTheme, Stack, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 
 const theme = createTheme({
@@ -225,7 +225,7 @@ function TraceSVG({ data, xZoom, yZoom, reverse, pos, offset, usedFid, className
     );
   });
 
-  const baseNumbers = pos !== undefined
+  const baseNumbers = pos === undefined
     ? baseLocationsPositions.map((bl, i) =>
         (i + 1) % 10 === 0 ? (
           <text
@@ -233,7 +233,7 @@ function TraceSVG({ data, xZoom, yZoom, reverse, pos, offset, usedFid, className
             x={padding + bl * xZoom}
             y={baseLocationYPos}
             fill="black"
-            fontSize={fontSize}
+            fontSize="12px"
           >
             {i + 1}
           </text>
@@ -311,21 +311,20 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
   const start = selectedData ? selectedData.trim_start : 0;
   const end = selectedData ? selectedData.trim_end : 0;
   const offset = pos < 3 ? 3 - pos : 0;
-  const [dat, setDat] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [xZoom, setXZoom] = useState(1);
   const [yZoom, setYZoom] = useState(1);
+  const { data, isLoading, error } = useGetAbiDataQuery({ file_id: usedFid }, { skip: !usedFid });
 
   const preparedData = useMemo(() => {
-    if (!dat) return null;
+    if (!data) return null;
 
-    let sequence = dat.sequence || "";
-    let qualityScores = dat.qualityScores || [];
-    let baseLocations = dat.base_locations || [];
+    let sequence = data.sequence || "";
+    let qualityScores = data.qualityScores || [];
+    let baseLocations = data.base_locations || [];
 
-    const rawTraceValues = dat.trace_values || {};
-    const file_id = dat.file_id || 1;
-    const displayId = dat.seq_display_id?.replace(".abi", "") || "unnamed";
+    const rawTraceValues = data.trace_values || {};
+    const file_id = data.file_id || 1;
+    const displayId = data.seq_display_id?.replace(".abi", "") || "unnamed";
 
     const begin = pos ? Math.max(0, pos - 3) : 0;
     const stop = Math.min(pos + 3, sequence.length - 1);
@@ -391,7 +390,7 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
       trace_values: traces,
       file_id: 0
     };
-  }, [dat, pos, reverse, show_trimmed, start, end, offset]);
+  }, [data, pos, reverse, show_trimmed, start, end, offset]);
 
   const traceZoomReset = () => {
     setXZoom(1);
@@ -416,24 +415,14 @@ export default function ABIViewer({ selectedData, show_trimmed = false, pos = un
     }
   };
 
-  useEffect(() => {
-    async function fetchABIData() {
-      const dat = await postData("abi_data", {file_id: usedFid});
-      setDat(dat);
-      setLoading(false);
-    }
-    if (usedFid) {
-      fetchABIData();
-    }
-  }, []);
   if (!usedFid) {
     return "";
   }
-  if (loading) {
+  if (isLoading) {
     return <div style={{minHeight:'240px', minWidth:'100px'}}><Typography variant='caption'>Loading..</Typography></div>;
   }
 
-  if (!dat || !("seq_display_id" in dat)) {
+  if (error || !data?.seq_display_id) {
     return <div>Error: No such sequence</div>;
   }
 

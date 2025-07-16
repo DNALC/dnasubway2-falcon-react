@@ -7,7 +7,6 @@ import { Box, Button, IconButton, Grid, SvgIcon, Typography, Tooltip, Stack, Col
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 //import UndoIcon from '@mui/icons-material/Undo';
 import { blue } from "../../components/Colors";
-import { postData } from "components/pages/FetchData.js";
 //import { TableChart, TableChartOutlined, Undo } from '@mui/icons-material';
 import { Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
 import { Icon } from 'components/pages/Icons';

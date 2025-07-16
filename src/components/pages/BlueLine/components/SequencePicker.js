@@ -346,10 +346,10 @@ function ShepherdButton(props){
     </Tooltip>
   )
 }
-export default function TrimVisual({projectData}){
+export default function TrimVisual(){
 
  const [selectedSeq, setSelectedSeq] = useState("");
-const seqs=sequences();
+const seqs=sequences()||[];
  const selectedData = seqs?.find((itm) => itm.file_id === selectedSeq);
   
  const [hovered, setHovered] = useState(false);
@@ -368,8 +368,8 @@ const seqs=sequences();
       
 
 
-function SequencePicker({projectData}) {
-   
+function SequencePicker(props) {
+
 
 const scrollRef=useRef();
 
@@ -400,8 +400,8 @@ const scrollRef=useRef();
     );
     
 }
-const filteredSequences=projectData?.project?.sequences?.filter((seq) => seq.read_type === "F" || seq.read_type === "R");
-const trimOptions=filteredSequences.map((item) => ({ value: item.file_id, label: item.display_name, source: item.source, lowQuality:item.low_quality}));
+const filteredSequences=seqs?.filter((seq) => seq.read_type === "F" || seq.read_type === "R");
+const trimOptions=filteredSequences?.map((item) => ({ value: item.file_id, label: item.display_name, source: item.source, lowQuality:item.low_quality}));
 const refOptions=trimOptions?.filter((item)=>item.source==='reference');
 const sampleOptions=trimOptions?.filter((item)=>item.source==='sample');
 const importOptions=trimOptions?.filter((item)=>item.source==='import');
@@ -410,7 +410,7 @@ const uploadOptions=trimOptions?.filter((item)=>item.source==='upload');
 const groupedOptions=[{label: 'Imported', options:importOptions},{label: 'Uploaded', options:uploadOptions}, {label: 'Sample', options:sampleOptions} ]
 
 
-function TrimPicker({projectData}){
+function TrimPicker(){
     return(
         <Stack textAlign={'start'}>
         <SelectLabel children='Select a sequence to trim'></SelectLabel>
@@ -486,8 +486,8 @@ function TrimPicker({projectData}){
 }
      return(
   <>
-  <TrimPicker projectData={projectData}></TrimPicker>
-  <SequencePicker projectData={projectData}></SequencePicker>
+  <TrimPicker></TrimPicker>
+  <SequencePicker></SequencePicker>
 
   
   </>

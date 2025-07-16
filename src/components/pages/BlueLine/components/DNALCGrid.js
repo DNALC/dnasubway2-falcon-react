@@ -1,4 +1,4 @@
-import React, { Fragment, useContext, useEffect, useState } from "react";
+import React, { Fragment, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   DataGridPro,
   GridToolbar,
@@ -14,6 +14,7 @@ import {
   useGridApiRef,
   useGridSelector,
   selectedGridRowsSelector,
+  gridPageSelector,
 } from '@mui/x-data-grid-pro';
 import { getAzentaData, getAzentaFiles, getData } from "../../FetchData";
 import {
@@ -25,20 +26,39 @@ import {
   DialogContent,
   FormControlLabel,
   GlobalStyles,
+  IconButton,
   Pagination as MuiPagination,
   Stack,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
-import { ArrowBackIos, WarningAmber } from "@mui/icons-material";
+import { ArrowBackIos, KeyboardArrowRight, WarningAmber } from "@mui/icons-material";
 import { blue } from "./Colors.js";
 
 import { useImportDNALCMutation } from "features/api/blueSlice.ts";
 import { selectProjectId } from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
+
+const formatDate=(dateString)=>{
+  const date=new Date(dateString);
+  return date.toLocaleDateString('en-us',{
+    month:'short',
+    day:'2-digit',
+    year:'numeric'
+  })
+}
 
 const columns=[
     {field:'number', headerName:'Tracking #', minWidth:'130', cellClassName:'link-format'},
-    {field: 'date', headerName:'Date'},
+    {field: 'date', headerName:'Date', valueFormatter: (value) => {
+              if (value == null) {
+                return '';
+              }
+              return formatDate(value);
+            },},
     {field:'name', headerName:'Name', minWidth:'156'},
     {field:'institution', headerName:'Institution', minWidth:'234'}
 ]
@@ -46,12 +66,12 @@ const columns=[
 
 function CustomToolBar(){
     return (
-        <GridToolbarContainer sx={{justifyContent:'end', flexWrap:'nowrap'}}> 
+        <GridToolbarContainer sx={{justifyContent:'start', flexWrap:'nowrap'}}> 
              <GridToolbarQuickFilter />
-             <Stack direction={'row'} gap={1}>
+             {/* <Stack direction={'row'} gap={1}>
              <GridToolbarFilterButton/>
             <GridToolbarColumnsButton/>
-           </Stack>
+           </Stack> */}
         </GridToolbarContainer>
     )
 }
@@ -106,7 +126,7 @@ function DetailPage(props) {
     <Stack direction={'column'} sx={{fontFamily:'poppins', height:'100%'}}> 
    
     <Box sx={{}}>
-    <Button style={{fontFamily:'poppins', textTransform:'none', color:blue}} startIcon={<ArrowBackIos></ArrowBackIos>} onClick={backClick}>Back</Button>
+    <Button variant='text' startIcon={<ArrowBackIos></ArrowBackIos>} onClick={backClick}>Back</Button>
     </Box>
       <Stack direction='row'>
      
@@ -138,13 +158,22 @@ function DetailPage(props) {
       <Stack py={1} gap={1}>
      
       <Box>
-      <Button onClick={handleSelectAll} sx={{fontFamily:'poppins', textTransform:'none', color:blue}}>
+      {/* <Button onClick={handleSelectAll} sx={{fontFamily:'poppins', textTransform:'none', color:blue}}>
         {selectedFiles.length === fileKeys.length ? "Deselect All" : "Select All"}
-      </Button>
+      </Button> */}
       </Box>
-      </Stack>
-      <Box sx={{display:'flex', flexFlow:'row wrap', overflowY:'auto'}}>
-      
+      </Stack> 
+       <FormControlLabel
+      label='Select All'
+      control={<Checkbox
+      checked={(selectedFiles.length === fileKeys.length)}
+      onChange={handleSelectAll}
+      ></Checkbox>}
+      >
+
+      </FormControlLabel>
+      <Stack gap={1} sx={{display:'flex', flexFlow:'row wrap', overflowY:'auto'}}>
+    
         {Object.entries(files).map(([id, fileName]) => (
           <div key={id} style={{width:'260px', paddingRight:1}} >
             <FormControlLabel
@@ -170,21 +199,95 @@ function DetailPage(props) {
             />
           </div>
 	))}
-      </Box>
+      </Stack>
       
     </Stack>
   )
 }
+function ListViewCell(params){
+const {handleClick, ...other}=params
+  const date=formatDate(params.row.date)
+  const apiRef=useGridApiContext();
+   const currentPage=useGridSelector(apiRef, gridPageSelector)
+   
+  //  useEffect(()=>{
+  //     const first=document.getElementsByClassName('MuiDataGrid-row--firstVisible');
+  //   const element=first[0]? first[0]?.getElementsByClassName('MuiDataGrid-cell--textLeft'):[];
+  //    if (element[0]){
+  //     element[0].setAttribute('tabIndex', 0)
+  //   }
+  //  }, [currentPage])
+  return(
+    <Stack direction='row' sx={{flexWrap:'nowrap', width:'inherit'}}>
+      <Box sx={{flex:1, justifyContent:'center', display:"inline-block", maxWidth:'90%'}}>
+      <Stack direction={'row'} gap={1}>
+      <Typography variant='body2' className="link-format">{params.row.number}</Typography>
+      <Typography variant="body2">-</Typography>
+      <Typography variant="body2" fontWeight={500} textOverflow={'ellipsis'}>{params.row.name}</Typography>
+      </Stack>
+      
+      
+      <Typography noWrap variant="body2" textOverflow={'ellipsis'} sx={{textTransform:'capitalize'}}>{params.row.institution}</Typography>
+      <Typography variant="body2">{date}</Typography>
+    
+    </Box>
+    <Box>
+       <IconButton
+        aria-label="More options"
+        onClick={(event) => {
+          event.stopPropagation();
+          handleClick(params)
+        }}
+        sx={{ mr: -0.75 }}
+      >
+      <KeyboardArrowRight/>
+      </IconButton>
+    </Box>
+    
+   </Stack>
+  )
+  
+}
 
-
+ 
 export default function DNALCGrid(props) {
     const {handleClose}=props
+    const theme=useTheme();
+    const largeScreen=useMediaQuery(theme.breakpoints.up('md'))
     const [rowParams, setRowParams] = React.useState(null);
     const [selectedFiles, setSelectedFiles] = React.useState([]);
     const [files, setFiles] = React.useState(null);
     const [fileQuality, setFileQuality] = React.useState({});
     const [anySelected, setAnySelected]= useState(false);
-    const apiRef =useGridApiRef();
+    const dispatch=useAppDispatch();
+      const apiRef=useGridApiRef();
+    const first=document.getElementsByClassName('MuiDataGrid-row--firstVisible');
+    const element=first[0]? first[0]?.getElementsByClassName('MuiDataGrid-cell--textLeft'):[];
+ const handleDialogClose=()=>{
+  setRowParams(null)
+  handleClose()
+ }
+    //  const currentPage=useGridSelector(apiRef, gridPageSelector)
+  //  console.log(currentPage)
+// console.log(element)
+//    useEffect(()=>{
+//     if (element[0]){
+//       element[0].setAttribute('tabIndex', 0)
+//     }
+//    },[element])
+
+      
+    const handleRowClick= (params) => {
+        setRowParams(params.row)
+    }
+   
+    const listColDef = useMemo(
+  ()=>({
+  field: 'listCell',
+  headerName:'DNALC Files',
+  renderCell: (params)=><ListViewCell {...params} handleClick={handleRowClick}/>,
+}),[]);
+
     useEffect(()=>{
         if (selectedFiles.length>0){
           setAnySelected(true)
@@ -226,66 +329,91 @@ export default function DNALCGrid(props) {
     };
     const [importDNALC, {...dnalcOther}]=useImportDNALCMutation();
     const pid=selectProjectId();
-    const handleRowClick= (params) => {
-        setRowParams(params.row)
-    }
-    const addToProject = () => {
-      
-      if (anySelected) {
-        importDNALC({"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid})
+
+    const addToProject = async() => {
+      try {
+        let resp
+        if (anySelected) {
+        resp= await importDNALC({"o": rowParams.id.toString(), "f": selectedFiles, "pid": pid})
+      dispatch(showSnackbar('DNALC files added to project.', 'success'));
+     
       }else{
-        importDNALC({"o": rowParams.id.toString(), "f": Object.keys(files), "pid": pid})
+        resp= await importDNALC({"o": rowParams.id.toString(), "f": Object.keys(files), "pid": pid})
+      dispatch(showSnackbar('DNALC files added to project.', 'success'));
+     
       }
+      } catch (error) {
+        
+      }
+      
     }
-    const addHighQuality=()=>{
+    const addHighQuality=async()=>{
      const filteredObj=Object.fromEntries(
       Object.entries(fileQuality).filter(([key, value])=>value==false)
      );
-
-     importDNALC({"o": rowParams.id.toString(), "f": Object.keys(filteredObj), "pid": pid});
+     try{
+      let resp
+      resp=await importDNALC({"o": rowParams.id.toString(), "f": Object.keys(filteredObj), "pid": pid});
+      dispatch(showSnackbar('DNALC files added to project.', 'success'));
+     }catch(err){
+      console.error(err)
+     }
      
     
     }
-    const [data, setData] = React.useState(null);
+    const [data, setData] = React.useState();
     React.useEffect(() => {
       (async () => {
         const result = await getAzentaData();
         setData(result);
       })();
     }, []);
-    if (!data) {
-      return (
-        <Box sx={{ display: 'flex', minHeight:'200px' }}>
-          <CircularProgress sx={{ margin: '0 auto' }} />
-        </Box>
-      );
-    }
+    // if (!data) {
+    //   return (
+    //     <Box sx={{ display: 'flex', minHeight:'200px' }}>
+    //       <CircularProgress sx={{ margin: '0 auto' }} />
+    //     </Box>
+    //   );
+    // }
     
     return(
       <Fragment>
 <DialogContent sx={{py:0, height:'100%', overflowY:'hidden', maxHeight:'900px', minHeight:'200px'}}>
 <Box sx={{ 
-  height:'70dvh',
+
   
   '& .link-format':{
     textDecoration:'underline',
-    fontWeight:500
+    fontWeight:500,
+    
   }
   }}>
     <DataGridPro
-      rows={data}
+    loading={!data}
+  rowHeight={100}
+  disableVirtualization
+      rows={data||[]}
       columns={columns}
       apiRef={apiRef}
       autoPageSize
       pagination
       disableColumnMenu
       density="compact"
+      hideFooterSelectedRowCount
       disableDensitySelector
+      unstable_listColumn={listColDef}
       onRowClick={handleRowClick}
+      
+      unstable_listView={true}
+    
       slots={{ toolbar: CustomToolBar,
         
        }}
       slotProps={{
+          loadingOverlay: {
+          variant: 'skeleton',
+         noRowsVariant: 'skeleton',
+      },
         toolbar: {
           showQuickFilter: true,
         },}}
@@ -314,9 +442,10 @@ export default function DNALCGrid(props) {
     }
 </Box>
 </DialogContent>
-<DialogActions sx={{pb:4}}>
+<DialogActions sx={{pb:2}}>
+  <Stack gap={1} alignItems={'end'}>
   {rowParams &&
-  <Stack sx={{pr:2}} gap={1} direction={'row'}>
+  <Stack sx={{pr:1}} gap={1} direction={'row'}>
     <Button
     size="small"
     onClick={addHighQuality}
@@ -337,18 +466,16 @@ export default function DNALCGrid(props) {
 
   </Stack>
   }
+  <Box>
   <Button 
   onClick={handleClose} 
   size="small" 
-  variant="outlined" 
-  sx={{
-    fontFamily:'poppins', 
-    textTransform:'none', 
-    color:blue, mx:4
-  }}>
+  variant="text"
+>
     Close
   </Button>
-
+  </Box>
+</Stack>
  
     
 </DialogActions>
