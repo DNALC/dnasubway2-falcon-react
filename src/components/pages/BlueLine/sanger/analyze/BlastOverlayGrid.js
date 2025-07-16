@@ -1,6 +1,6 @@
 import { Box, ButtonBase, DialogActions, DialogContent, Stack, styled, Typography } from "@mui/material";
 import { blue } from "@mui/material/colors";
-import { DataGridPro, GRID_CHECKBOX_SELECTION_FIELD, GridCheckIcon, gridClasses, GridToolbarContainer, useGridApiRef } from "@mui/x-data-grid-pro";
+import { DataGridPro, GRID_CHECKBOX_SELECTION_FIELD, GridCheckIcon, gridClasses, GridToolbarContainer, useGridApiRef, GridToolbarColumnsButton } from "@mui/x-data-grid-pro";
 import { useAppDispatch } from "app/hooks.ts";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { selectProjectId, sequences } from "features/api/apiSlice.ts";
@@ -146,7 +146,7 @@ const allDisabled=document.querySelectorAll('.MuiDataGrid-checkboxInput.Mui-disa
         columns={columns}
         checkboxSelection
         disableColumnMenu
-        disableColumnSorting
+        //disableColumnSorting
          onRowSelectionModelChange={(newRowSelectionModel) => {
           setRowSelectionModel(newRowSelectionModel);
         }}
@@ -211,13 +211,14 @@ const allDisabled=document.querySelectorAll('.MuiDataGrid-checkboxInput.Mui-disa
 }
 function CustomToolbar(){
     return(
-        <GridToolbarContainer>
-            <Stack sx={{alignItems:'end', width:'100%'}}>
-            <InfoDrawer title='BLAST'>
-                <BlastInfo></BlastInfo>
-            </InfoDrawer>
-            </Stack>
-        </GridToolbarContainer>
+    <GridToolbarContainer sx={{ justifyContent: 'space-between' }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ width: '100%' }}>
+        <GridToolbarColumnsButton />
+        <InfoDrawer title="BLAST">
+          <BlastInfo />
+        </InfoDrawer>
+      </Stack>
+    </GridToolbarContainer>
     )
 }
 function ListCell(params){
