@@ -1,15 +1,51 @@
-import { Box, ButtonBase, DialogActions, DialogContent, Stack, Typography } from "@mui/material";
+import { Box, ButtonBase, DialogActions, DialogContent, Stack, styled, Typography } from "@mui/material";
 import { blue } from "@mui/material/colors";
-import { DataGridPro, GridToolbarContainer, useGridApiRef } from "@mui/x-data-grid-pro";
+import { DataGridPro, GRID_CHECKBOX_SELECTION_FIELD, GridCheckIcon, gridClasses, GridToolbarContainer, useGridApiRef } from "@mui/x-data-grid-pro";
 import { useAppDispatch } from "app/hooks.ts";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { selectProjectId, sequences } from "features/api/apiSlice.ts";
 import { useUploadBlastMutation } from "features/api/blueSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
-import React, { Fragment, useMemo, useState } from "react";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 import BlastInfo from "./BlastInfo";
 import { InfoDrawer } from "components/pages/InfoDrawer";
+import { CheckBox } from "@mui/icons-material";
+
+const StyledGrid=styled(DataGridPro)(({theme})=>({
+     '& .MuiTablePagination-displayedRows':{
+    margin:0
+  },
+   [`& .${gridClasses.row}.even:not(.Mui-selected)`]:{
+    backgroundColor:'rgba(0,0,0,0.04)',
+    '&:hover':{
+        backgroundColor:'rgba(0,0,0,0.10)',
+        
+    }
+    },
+    [`& .${gridClasses.row}.even`]:{
+        '&.Mui-selected':{
+        backgroundColor:'rgba(0, 57, 166, 0.12)',
+        '&:hover':{
+        backgroundColor:'rgba(0, 57, 166, 0.16)',
+
+        }
+    }
+    },
+    [`& .${gridClasses.row}:not(.Mui-selected)`]:{
+        '&:hover':{
+        backgroundColor:'rgba(0,0,0,0.06)'
+    }
+    },
+    [`&.${gridClasses.cellCheckbox} span.Mui-disabled`]:{
+        
+             visibility:'hidden'
+
+        
+
+    }
+    
+  }))
 
 export default function BlastOverlayGrid(props){
     const {handleOpen, blastResults, ...other}=props;
@@ -22,6 +58,7 @@ export default function BlastOverlayGrid(props){
     const inProject=seqs?.filter(seq=>seq.source==='hit').map((seq)=>(seq.display_name))
     const [rowSelectionModel, setRowSelectionModel]=useState([])
     const isSelectable=(params)=>{
+      
         // console.log(params.row.accession)
        const matches= inProject.map((name)=>{
          return(name.includes(params.row.accession))
@@ -33,6 +70,20 @@ export default function BlastOverlayGrid(props){
         return true
        
     }
+const allDisabled=document.querySelectorAll('.MuiDataGrid-checkboxInput.Mui-disabled svg');
+// console.log(allDisabled, 'console')
+// console.log(CheckBox)
+// useEffect(()=>{
+//     if (allDisabled){
+
+//         allDisabled.forEach((item)=>{
+//     item.replaceWith(GridCheckIcon)
+// })
+//     }
+// },
+// [allDisabled]
+// )
+
  const handleAdd=async()=>{
     console.log(rowSelectionModel)
     let resp
@@ -83,14 +134,14 @@ export default function BlastOverlayGrid(props){
 
      <DialogContent sx={{
         paddingX:2,
-        paddingY:2
+        paddingY:1,
      }}>
 
      
-        <Stack sx={{maxHeight:'80dvh', height:'100%'}}>
+        <Stack sx={{maxHeight:'100dvh', height:'inherit', minHeight:'60dvh'}}>
 
         
-        <DataGridPro
+        <StyledGrid
         rows={blastResults||[]}
         columns={columns}
         checkboxSelection
@@ -105,25 +156,40 @@ export default function BlastOverlayGrid(props){
         apiRef={apiRef}
         pagination
         autoPageSize
+           getRowClassName={(params)=>
+            params.indexRelativeToCurrentPage % 2 === 0 ? 'even':'odd'}
         // pageSizeOptions={[10]}
-        // initialState={{
-        //       pagination:{
-        //             paginationModel:{pageSize:10, page:0}
-        // },
-        // }}
+        initialState={{
+             pinnedColumns:{
+                left:[GRID_CHECKBOX_SELECTION_FIELD]
+             }
+        }}
         sx={{
-            border:'none'
+            border:'none',
+           
+        }}
+         slotProps={{
+            pagination:{
+                showFirstButton:true,
+                showLastButton:true,
+            },
+           
         }}
         slots={{
             toolbar:CustomToolbar
         }}
         >
 
-        </DataGridPro>
+        </StyledGrid>
        
         </Stack>
         </DialogContent>
-        <DialogActions>
+        <DialogActions
+        sx={{
+            px:2,
+            pb:2
+        }}
+        >
              <ButtonTooltip
       
             enableConditions={true}
