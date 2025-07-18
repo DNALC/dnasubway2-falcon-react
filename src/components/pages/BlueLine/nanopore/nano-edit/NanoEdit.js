@@ -10,7 +10,7 @@ import {ReactComponent as PoreIcon} from '../../components/Icons/icon_Remove-ada
 
 
 import {ReactComponent as ConsIcon} from "../../components/Icons/icon_Consensus.svg";
-import { ArrowForward, ArrowForwardIos, FilterAlt, FilterAltOutlined, InfoOutlined, SaveAlt, Visibility, VisibilityOutlined } from "@mui/icons-material";
+import { ArrowForward, ArrowForwardIos, FilterAlt, FilterAltOutlined, InfoOutlined, SaveAlt, Visibility, VisibilityOutlined, ContentCopy } from "@mui/icons-material";
 import { number } from "yup";
 import { blue, textSecondary } from "../../components/Colors";
 import { NanoEditDataGrid } from "./NanoEditDataGrid";
@@ -290,6 +290,16 @@ export function NanoEdit(){
       const reads= seqs?.map((set)=>(
                 set?.sequence
             ))
+
+   async function writeClipboardText(text) {
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+        }
+      } catch (error) {
+        console.error(error.message);
+      }
+   }
    function SequenceView(){
     {    
         const newArray=selectedData ? Array.from(selectedData?.sequence): [];
@@ -302,7 +312,7 @@ export function NanoEdit(){
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${selectedData?.display_name.replace(/[^\w.-]/g, '_')}.txt`;
+    a.download = `${selectedData?.display_name.replace(/[^\w.-]/g, '_')}.fasta`;
     a.click();
     URL.revokeObjectURL(url);
     }
@@ -316,7 +326,18 @@ export function NanoEdit(){
     <Typography alignContent={'center'} color='textPrimary' textTransform={'capitalize'}>
       {newTitle}
      
-      </Typography> 
+    </Typography>
+    <Stack direction={'row'} spacing={1}>
+      <Button
+        size="small"
+        startIcon={<ContentCopy/>}
+        onClick={(e) => {
+          writeClipboardText(newArray.join(""));
+          e.currentTarget.blur();
+        }}
+      >
+        Copy to Clipboard
+      </Button>
       <Button  
       startIcon={<SaveAlt/>} 
       size='small'
@@ -324,6 +345,7 @@ export function NanoEdit(){
       >
          Download File
       </Button>
+      </Stack>
       </Stack>
         <Box display='flex' flexWrap={'wrap'} overflow={'auto'} maxHeight={'25dvh'} >
          
