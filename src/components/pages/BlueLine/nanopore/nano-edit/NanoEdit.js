@@ -12,9 +12,6 @@ import {ReactComponent as PoreIcon} from '../../components/Icons/icon_Remove-ada
 import {ReactComponent as ConsIcon} from "../../components/Icons/icon_Consensus.svg";
 import { ArrowForward, ArrowForwardIos, FilterAlt, FilterAltOutlined, InfoOutlined, SaveAlt, Visibility, VisibilityOutlined } from "@mui/icons-material";
 import { number } from "yup";
-import NanoFastp from "./NanoFastp";
-import NanoPorechop from "./NanoPorechop";
-import NanoMedaka from "./NanoMedaka";
 import { blue, textSecondary } from "../../components/Colors";
 import { NanoEditDataGrid } from "./NanoEditDataGrid";
 import { sequences } from "features/api/apiSlice.ts";
@@ -300,12 +297,12 @@ export function NanoEdit(){
         const title=index ? seqs[index]?.display_name :'';
     const readsArray=reads && index ? Array.from(reads[index]) : [];
    const handleDownload =() => {
-    const content = `>${selectedData?.display_name}\n${selectedData?.sequence}`;
+    const content = `>${selectedData?.display_name.replace(/[^\w.-]/g, '_')}\n${selectedData?.sequence}`;
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${selectedData?.display_name}.fasta`;
+    a.download = `${selectedData?.display_name.replace(/[^\w.-]/g, '_')}.txt`;
     a.click();
     URL.revokeObjectURL(url);
     }
@@ -330,8 +327,8 @@ export function NanoEdit(){
       </Stack>
         <Box display='flex' flexWrap={'wrap'} overflow={'auto'} maxHeight={'25dvh'} >
          
-           { selectedData ? newArray.map((element)=>
-           <Typography px={0.25} fontFamily={'"Courier", monospace'} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'grey'}>
+           { selectedData ? newArray.map((element, idx)=>
+           <Typography key={idx} px={0.25} fontFamily={'"Courier", monospace'} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'grey'}>
             {element}
             </Typography>
            ):[]}
