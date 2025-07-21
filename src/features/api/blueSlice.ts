@@ -243,6 +243,13 @@ export const apiBlueLine=api.injectEndpoints({
                 responseHandler: (response) => response.blob(),
               }),
             }),
+            getAzentaFileQuality: builder.query({
+                query: ({ o, f }) => ({
+                    url: "azenta_file_quality",
+                    method: 'GET',
+                    params: { o, f },
+                }),
+            }),
     // trim
             undoTrim:builder.mutation({
                 query:(body)=>({
@@ -278,7 +285,6 @@ export const apiBlueLine=api.injectEndpoints({
                     method:'POST',
                     body:body
                 }),
-                invalidatesTags:[{type:'Project'}]
 
             }),
     // pair
@@ -453,6 +459,7 @@ export const {
     useSuggestTrimMutation,
     useGetAbiDataQuery,
     useLazyGetAbiFileQuery,
+    useLazyGetAzentaFileQualityQuery,
     useUploadFromCollectionMutation,
     usePasteFileMutation,
     

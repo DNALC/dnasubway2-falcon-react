@@ -135,10 +135,13 @@ const allDisabled=document.querySelectorAll('.MuiDataGrid-checkboxInput.Mui-disa
      <DialogContent sx={{
         paddingX:2,
         paddingY:1,
+        display:'flex',
+        flex: '1 1 auto',
+        minHeight:'70dvh'
      }}>
 
      
-        <Stack sx={{maxHeight:'100dvh', height:'inherit', minHeight:'60dvh'}}>
+        <Stack sx={{display:'flex', width:'100%', flex:'1 1 auto', }}>
 
         
         <StyledGrid

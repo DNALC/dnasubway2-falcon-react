@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 import Logo from "components/common/Logo";
 import { Icon } from "../Icons";
 import { useCreateAccountMutation } from "features/api/profileSlice.ts";
-import { api } from "features/api/apiSlice.ts";
+import { api, useLazyValidateAccountQuery } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
@@ -273,6 +273,23 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     const [multiple, setMultiple]=useState([]);
     const [open, setOpen]=useState(false)
     const [createAccount, {...other}]=useCreateAccountMutation();
+    const [trigger, result, lastPromiseInfo] = useLazyValidateAccountQuery({});
+    const [errorMessage, setErrorMessage]=useState('')
+    const handleValidateUsername=async(e)=>{
+      const username=e.target.value;
+      if (username.length<6) return;
+      await trigger({'username':username}).unwrap()
+      .then((data)=>{
+        if (data.registered){
+          setErrorMessage('This username is already taken.');
+        } else {
+          setErrorMessage('');
+        }
+      })
+      .catch((error)=>{
+        console.error(error);
+      });
+    }
     const dispatch=useAppDispatch();
     let navigate=useNavigate();
     const handleOpen=()=>{

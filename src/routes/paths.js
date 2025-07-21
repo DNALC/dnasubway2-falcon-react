@@ -38,7 +38,8 @@ export const rootPaths = {
   dashboardRoot:'dashboard',
   landingRoot:'landing',
   createRoot:'create',
-  createAccountRoot:'create-account'
+  createAccountRoot:'create-account',
+  resetRoot:'reset',
 };
 
 const allPaths = {
@@ -47,6 +48,7 @@ const allPaths = {
   home:'/user-dash',
   signIn:'/sign-in',
   forgot:'/forgot',
+ 
   verifyEmail:`/${rootPaths.createAccountRoot}/verify`,
   verifyCompleted:`/${rootPaths.createAccountRoot}/verify-completed`,
   createBlue:`/${rootPaths.createRoot}/blue`,
@@ -103,6 +105,7 @@ const allPaths = {
   activityLog: `/${rootPaths.socialRoot}/activity-log`,
   notifications: `/${rootPaths.socialRoot}/notifications`,
   followers: `/${rootPaths.socialRoot}/followers`,
+  reset: resetToken=> `/${rootPaths.resetRoot}/${resetToken ? resetToken : ''}`,
   addProduct: `/${rootPaths.eCommerceRoot}/${rootPaths.productRoot}/add-product`,
   products: productLayout =>
     `/${rootPaths.eCommerceRoot}/${rootPaths.productRoot}${

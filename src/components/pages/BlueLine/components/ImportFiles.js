@@ -13,7 +13,6 @@ import { Add, Bookmark, CloseOutlined, ContentPaste, KeyboardArrowDown, Keyboard
 import PasteFiles from "./PasteFiles";
 import { GridCloseIcon } from "@mui/x-data-grid";
 import DNALCGrid from "./DNALCGrid";
-import SavedSequences from "./SavedSequences";
 import { blue, darkBlue, offWhite, textSecondary } from "./Colors";
 
 import ImportFilesDialog from "./ImportFilesDialog";

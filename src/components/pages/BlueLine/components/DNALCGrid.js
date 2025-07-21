@@ -16,7 +16,8 @@ import {
   selectedGridRowsSelector,
   gridPageSelector,
 } from '@mui/x-data-grid-pro';
-import { getAzentaData, getAzentaFiles, getData } from "../../FetchData";
+import { useLazyGetAzentaFileQualityQuery } from "features/api/blueSlice.ts";
+import { useGetAzentaDataQuery, useGetAzentaFilesQuery } from "features/api/externalSlice.ts";
 import {
   Box,
   Button,
@@ -83,16 +84,16 @@ function DetailPage(props) {
      setSelectedFiles, 
      handleClearSelection,
      files, 
-     setFiles,
      fileQuality, 
-     setFileQuality 
+     setFileQuality,
+     isFilesLoading
     }=props
   const [checked, setChecked] = React.useState();
 
   
   
 
-  if (!rowParams || !files) {
+  if (!rowParams || isFilesLoading) {
     return (
       <Box sx={{ display: 'flex' }}>
         <CircularProgress sx={{ margin: '0 auto' }} />
@@ -256,7 +257,6 @@ export default function DNALCGrid(props) {
     const largeScreen=useMediaQuery(theme.breakpoints.up('md'))
     const [rowParams, setRowParams] = React.useState(null);
     const [selectedFiles, setSelectedFiles] = React.useState([]);
-    const [files, setFiles] = React.useState(null);
     const [fileQuality, setFileQuality] = React.useState({});
     const [anySelected, setAnySelected]= useState(false);
     const dispatch=useAppDispatch();
@@ -296,22 +296,17 @@ export default function DNALCGrid(props) {
         }
     }, [selectedFiles])
   
-    React.useEffect(() => {
-      
-      const fetchData = async () => {
-        const result = await getAzentaFiles(rowParams?.id);
-        setFiles(result);
-      };
-      fetchData();
-    }, [rowParams]);
-    React.useEffect(() => {
+    const { data: files, isLoading: isFilesLoading } = useGetAzentaFilesQuery(rowParams?.id);
+    const [getQuality, { fileData, error, isLoading }] = useLazyGetAzentaFileQualityQuery();
+    useEffect(() => {
       const fetchQualityData = async () => {
-        if (files) {
+        if (files && Object.keys(files).length && rowParams?.id) {
           try {
-            const result = await getData("azenta_file_quality", {
-              o: rowParams?.id.toString(),
+            const result = await getQuality({
+              o: rowParams?.id?.toString(),
               f: Object.keys(files),
-            });
+            }).unwrap();
+
             if (result.success && result.quality_map) {
               setFileQuality(result.quality_map);
             }
@@ -320,7 +315,6 @@ export default function DNALCGrid(props) {
           }
         }
       };
-  
       fetchQualityData();
     }, [files, rowParams]);
     const handleClearSelection = () => {
@@ -361,13 +355,14 @@ export default function DNALCGrid(props) {
      
     
     }
-    const [data, setData] = React.useState();
-    React.useEffect(() => {
+    /*const [data, setData] = React.useState();
+    useEffect(() => {
       (async () => {
         const result = await getAzentaData();
         setData(result);
       })();
-    }, []);
+    }, []);*/
+    const { data, isLoading: isDataLoading } = useGetAzentaDataQuery();
     // if (!data) {
     //   return (
     //     <Box sx={{ display: 'flex', minHeight:'200px' }}>
@@ -389,7 +384,7 @@ export default function DNALCGrid(props) {
   }
   }}>
     <DataGridPro
-    loading={!data}
+    loading={isDataLoading}
   rowHeight={100}
   disableVirtualization
       rows={data||[]}
@@ -434,10 +429,10 @@ export default function DNALCGrid(props) {
       selectedFiles={selectedFiles} 
       setSelectedFiles={setSelectedFiles} 
       handleClearSelection={handleClearSelection}
-      setFiles={setFiles}
       files={files}
       fileQuality={fileQuality}
       setFileQuality={setFileQuality}
+      isFilesLoading={isFilesLoading}
       />
     }
 </Box>

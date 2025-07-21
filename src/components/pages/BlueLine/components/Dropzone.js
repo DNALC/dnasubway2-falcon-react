@@ -2,13 +2,15 @@ import Flex from 'components/common/Flex'
 import React, { useCallback } from 'react'
 import { Row } from 'react-bootstrap'
 import { useDropzone } from 'react-dropzone'
-import { postData } from '../../FetchData'
+import { useUploadNanoFilesMutation, useUploadNanoDirectoryMutation } from "features/api/blueSlice.ts";
 import cloudUpload from 'assets/img/icons/cloud-upload.svg'
 import { TextField, Box, FormHelperText, Button, Stack } from "@mui/material";
 import { CloudUpload, DriveFolderUpload, UploadFile } from '@mui/icons-material'
 import SelectLabel from './SelectLabel.js'
 
 function MyDropzone({directory = false, projectData}) {
+  const [uploadFiles, {...uploadFilesOther}] = useUploadNanoFilesMutation();
+  const [uploadDirectory, {...uploadDirectoryOther}] = useUploadNanoFilesMutation();
     function arrayBufferToBase64(buffer) {
       let binary = '';
       const bytes = new Uint8Array(buffer);
@@ -31,7 +33,7 @@ function MyDropzone({directory = false, projectData}) {
             fileContents[file.webkitRelativePath || file.path] = base64Content;
         }
         if (directory) {
-            postData("upload_nanopore_directory", {files: fileContents, pid: projectData?.project?.id});
+            uploadDirectory({files: fileContents, pid: projectData?.project?.id});
         } else {
             const folderName = document.getElementById("folder-name")?.value;
             if (!folderName) {
@@ -40,7 +42,7 @@ function MyDropzone({directory = false, projectData}) {
                 );
                 return;
             }
-            postData("upload_nanopore_files", {files: fileContents, folder: folderName, pid: projectData?.project?.id});
+            uploadFiles({files: fileContents, folder: folderName, pid: projectData?.project?.id});
             console.log(folderName);
             console.log(fileContents);
         }

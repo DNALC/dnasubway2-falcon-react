@@ -116,7 +116,7 @@ const theme=createTheme({
               
            div::-webkit-scrollbar-thumb{
                 border-radius: 4px;
-                background-color: rgba(0,0,0,.5);
+                background-color: rgba(0,0,0,.8);
                 -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5);
               
             }
@@ -134,7 +134,7 @@ const theme=createTheme({
               },
               '&::-webkit-scrollbar-thumb':{
                 borderRadius: '4px',
-                backgroundColor: 'rgba(0,0,0,.5)',
+                backgroundColor: 'rgba(0,0,0,.8)',
                 WebkitBoxShadow: '0 0 1px rgba(255,255,255,.5)'
               }
             }

@@ -1,9 +1,8 @@
-import React, { useCallback, useState, useEffect, useRef, createRef } from "react";
+import React, { useCallback, useMemo, useState, useEffect, useRef, createRef } from "react";
 import { Composite, CompositeItem, useCompositeStore, CompositeProvider } from "@ariakit/react"
 import { Button, Box, Stack, useTheme, Typography, Tooltip, IconButton, ThemeProvider, CssBaseline, createTheme } from "@mui/material";
 import { blue, darkBlue } from "./Colors.js";
 import ABIViewer from "./ABIViewer";
-import { postData } from "../../FetchData";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { size } from "@floating-ui/react";
 import { Icon } from "components/pages/Icons.js";
@@ -21,7 +20,7 @@ export default function TrimComposite(props){
   const [suggestTrim, {...suggestOther}]=useSuggestTrimMutation();
   const [trimSequence, {...trimOther}]=useTrimSequenceMutation();
   const pid=api.endpoints.getProject.useQueryState().data.id;
-  const baseRefs = useRef(sequenceArray.map(() => createRef()));
+  const baseRefs = useMemo(() => sequenceArray.map(() => createRef()), [sequenceArray.length]);
   const baseColors = {
     A: 'green',
     T: 'red',
@@ -34,47 +33,50 @@ export default function TrimComposite(props){
     setLeftTrim(0);
     setRightTrim(0);
 
-    baseRefs.current.forEach(ref => {
+    baseRefs.forEach(ref => {
       if (ref.current) {
-        ref.current.style.textDecorationLine = ref.current.style.textDecorationLine.replace("line-through", "");
+        ref.current.style.textDecorationLine = ref.current.style.textDecorationLine = "";
       }
     });
   }, []);
 
+const applyTrimById = useCallback((id) => {
+  const midpoint = Math.floor((sequenceArray.length - 1) / 2);
+  const isLeft = id <= midpoint;
+
+  const updateDomStyles = () => {
+    baseRefs.forEach((ref, index) => {
+      if (ref.current) {
+        const shouldStrike =
+          isLeft ? index <= id : index >= id;
+        const withinAffectedRange =
+          isLeft ? index <= midpoint : index > midpoint;
+
+        if (shouldStrike) {
+          ref.current.style.textDecorationLine = 'line-through';
+        } else if (withinAffectedRange) {
+          ref.current.style.textDecorationLine = '';
+        }
+      }
+    });
+  };
+
+  if (isLeft) {
+    setLeftTrim(id + 1);
+    setLastUpdated('left');
+  } else {
+    setRightTrim(sequenceArray.length - id);
+    setLastUpdated('right');
+  }
+
+  // Set styles immediately
+  updateDomStyles();
+}, [baseRefs, sequenceArray.length]);
+
   const handleTrim = useCallback((event) => {
     const id = parseInt(event.currentTarget.id);
-    const midpoint = Math.floor((sequenceArray.length - 1) / 2);
-    const isLeft = id <= midpoint;
-
-    if (isLeft) {
-      setLeftTrim(id + 1);
-      setLastUpdated('left');
-
-      baseRefs.current.forEach((ref, index) => {
-        if (ref.current) {
-          if (index <= id) {
-           
-            ref.current.style.textDecorationLine = (ref.current.style.textDecorationLine + 'line-through').replace("none", "");
-          } else if (index <= midpoint) {
-            ref.current.style.textDecorationLine = ref.current.style.textDecorationLine.replace("line-through", "");
-          }
-        }
-      });
-    } else {
-      setRightTrim(sequenceArray.length - id);
-      setLastUpdated('right');
-
-      baseRefs.current.forEach((ref, index) => {
-        if (ref.current) {
-          if (index >= id) {
-            ref.current.style.textDecorationLine = (ref.current.style.textDecorationLine + 'line-through').replace("none", "");
-          } else if (index > midpoint) {
-            ref.current.style.textDecorationLine = ref.current.style.textDecorationLine.replace("line-through", "");
-          }
-        }
-      });
-    }
-  }, [sequenceArray.length]);
+    applyTrimById(id);
+  }, []);
 
   const getPosition = () => {
     if (!selectedData) return null;
@@ -94,13 +96,6 @@ export default function TrimComposite(props){
   const handleTooltipClose=()=>{
     setNoSuggestion(false)
   } 
-  
-    // useEffect(() => {
-    //       const timeout = setTimeout(() => {
-    //         setNoSuggestion(false)
-    //       }, 5000);
-    //       return () => clearTimeout(timeout);
-    //     });
 
 const handleRevertOriginal=async()=>{
    resetTrims();
@@ -112,45 +107,27 @@ const handleRevertOriginal=async()=>{
    }
 
 }
-const handleSuggest=useCallback((event)=>{
- const resp= suggestTrim({
-            pid: pid,
-            file_id: selectedData?.file_id
-          })
-          .unwrap()
-          // .then((resp)=>{
-          //    if (resp?.status === "success") {
-          //     if (resp.left > 0) {
-            
-          //       console.log('left>0')
-          //       baseRefs.current[resp.left - 1].current.click();
-          //     }
-          //     if (resp.right) {
-          //       console.log('right exists')
-                 
-          //         baseRefs.current[sequenceArray.length - resp.right].current.click();
-          //     }
-          //     if (resp.left<=0 && resp.right<=0){
-                 
-          //       console.log('left<0 right<0')
-          //       setNoSuggestion(true);
-              
-          //     }
-          // }
-          // }
-        // );
-         
-// let resp
-// try{
-//   resp=await 
-//           
 
-// }catch(err){
-//   console.error(err)
-// }
-    //
-    return resp;
-},[sequenceArray.length])
+const handleSuggest = useCallback(async () => {
+  try {
+    const resp = await suggestTrim({
+      pid: pid,
+      file_id: selectedData?.file_id,
+    }).unwrap();
+
+    if (resp?.status === "success") {
+      const leftIndex = resp.left > 0 ? resp.left - 1 : null;
+      const rightIndex = resp.right > 0 ? sequenceArray.length - resp.right : null;
+
+      if (leftIndex !== null) applyTrimById(leftIndex);
+      if (rightIndex !== null) applyTrimById(rightIndex);
+
+      if (!leftIndex && !rightIndex) setNoSuggestion(true);
+    }
+  } catch (err) {
+    console.error("Failed to suggest trim:", err);
+  }
+}, [pid, selectedData?.file_id, sequenceArray.length]);
 const handleTrimSequence=async()=>{
   try{
 let resp
@@ -211,7 +188,7 @@ resp=await trimSequence({
                   className={id<=3?`${base} trim-tour-item-${id} trim-tour-selector`:base}
                   style={{ color:baseColors[base],fontWeight:lowQuality?700:500, textTransform:lowQuality?'lowercase':'capitalize', textDecorationColor:darkBlue}}
                   onClick={handleTrim}
-                  render={<span style={{ fontFamily:'"Courier", monospace', fontSize:'18px', textWrap:'nowrap'}} ref={baseRefs.current[id]}>&nbsp;{base}</span>}
+                  render={<span ref={baseRefs[id]} style={{ fontFamily:'"Courier", monospace', fontSize:'18px', textWrap:'nowrap'}}>&nbsp;{base}</span>}
                 >
                 
                 
@@ -264,25 +241,7 @@ resp=await trimSequence({
     enableConditions
     loading={false}
     conditionTest={!selectedData?.trim_start && !selectedData?.trim_end}
-     onClick={async () => {
-     const trimSuggestion = await postData("suggest_trim", {
-            pid: pid,
-            file_id: selectedData?.file_id
-          });
-          console.log(trimSuggestion, baseRefs.current[trimSuggestion.left - 1].current)
-          if (trimSuggestion?.status === "success" && baseRefs.current[trimSuggestion.left - 1].current) {
-              if (trimSuggestion.left > 0) {
-                baseRefs.current[trimSuggestion.left - 1].current.click();
-              }
-              if (trimSuggestion.right) {
-                  baseRefs.current[sequenceArray.length - trimSuggestion.right].current.click();
-              }
-              if (trimSuggestion.left<=0 && trimSuggestion.right<=0){
-                setNoSuggestion(true);
-              
-              }
-          }
-        }}
+    onClick={async () => await handleSuggest()}
     tooltipProps={{
       title:'The sequence must be reverted to original to view suggested trim.'
     }}

@@ -262,7 +262,7 @@ function BasecallingContent(props){
     return(
 
     
-    <Stack maxWidth={500} gap={2}>
+    <Stack maxWidth={500} gap={2} sx={{marginX:'auto'}}>
   
     <Stack gap={2}>
       <Dropzone handleFileChange={handleFileChange} baseFile={baseFile} setBaseFile={setBaseFile}></Dropzone>
@@ -372,6 +372,7 @@ function BasecallingContent(props){
       tabIndex={-1}
       variant='text'
       color={darkBlue}
+      sx={{textDecoration:'underline'}}
     
     >
         Include Custom Barcode

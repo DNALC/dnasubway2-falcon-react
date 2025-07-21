@@ -8,8 +8,9 @@ function DrawerContent(props){
     const {children, title, setOpen, ...other}=props;
     return(
         <Fragment>
-            <Stack gap={1} my={2}>
-            <Stack direction={'row'} sx={{justifyContent:'space-between', alignItems:'center', mx:2}}>
+            <Stack pt={1} sx={{overflowY:'auto'}}>
+                <Stack sx={{position:'sticky', }}>
+            <Stack direction={'row'} sx={{pb:1, justifyContent:'space-between', alignItems:'center', mx:2, overflow:'hidden'}}>
                 <Typography variant='subtitle1' fontWeight={500}>
                    Further Information: {title} 
                 </Typography>
@@ -20,7 +21,8 @@ function DrawerContent(props){
                 ><Icon icon="close"/></IconButton>
             </Stack>
             <Divider></Divider>
-            <Stack sx={{m:2}}>
+            </Stack>
+            <Stack sx={{p:1,pb:2, overflowY:'auto'}}>
                 {children}
             </Stack>
             
@@ -79,14 +81,18 @@ return(
     open={open}
     onClose={()=>setOpen(false)}
     sx={{zIndex:3000}}
-    PaperProps={{
-        sx:{
-            minWidth:'330px',
+    slotProps={{
+        paper:{
+            sx:{
+                overflowY:"visible",
+                minWidth:'330px',
             maxWidth:wideScreen?'500px':'100%',
             minHeight:'50%',
-         
+            }
+                
         }
-    }}
+        
+    }}  
     >
         <DrawerContent open={open} setOpen={setOpen} {...props}>
 

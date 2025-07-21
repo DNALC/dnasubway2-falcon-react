@@ -3,18 +3,28 @@ import Flex from "components/common/Flex";
 import React, { useContext, useState }  from "react"
 import { Card, Row, Col, Form, useAccordionButton, AccordionContext, Accordion, AccordionCollapse } from "react-bootstrap"
 import { blue } from "./Colors";
-import { postData } from "../../FetchData";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId } from "features/api/apiSlice.ts";
+import { usePasteFileMutation } from "features/api/blueSlice.ts";
 
 
 const PasteFiles = ({projectData}) => {
   const [fastaContent, setFastaContent] = useState("");
 const pid=selectProjectId();
+  const [pasteFile, {...pasteOther}] = usePasteFileMutation();
+  const dispatch=useAppDispatch();
   const handleSubmit = async () => {
-   
-    const data = await postData("upload_fasta_content", {pid: pid, fasta_content: fastaContent})
-    if (data && data.status === "sucess") {
+    try {
+      const data = await pasteFile({pid: pid, fasta_content: fastaContent}).unwrap();
+      if (data?.status === "success") {
         setFastaContent("");
+        dispatch(showSnackbar("Your entered sequences have been uploaded.", 'success'));
+      } else {
+        dispatch(showSnackbar("Failed to upload pasted sequences."));
+      }
+    } catch (err) {
+      dispatch(showSnackbar("Failed to upload pasted sequences."));
     }
   };
 

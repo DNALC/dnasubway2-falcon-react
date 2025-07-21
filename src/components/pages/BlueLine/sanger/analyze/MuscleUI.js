@@ -129,8 +129,9 @@ export default function MuscleUI(){
        <Button 
        startIcon={<FormatListBulleted/>}
        onClick={handleOpen}
-       variant='outlined'
+       variant='text'
        sx={{
+        textDecoration:'underline',
         '&.Mui-focusVisible, &:hover':{
                       backgroundColor:`${blue} !important`,
                       color:`${offWhite}`,

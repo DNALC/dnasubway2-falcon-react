@@ -16,6 +16,17 @@ box-sizing: inherit;
   z-index: 0;
   white-space: nowrap; /* problem line */
 }
+#alignment{
+  padding-bottom:4px;
+}
+div#alignment::-webkit-scrollbar-thumb{
+border-radius: 8px;
+  background-color:rgba(0,0,0,.6);
+}
+div#alignment::-webkit-scrollbar {
+
+  height:10px
+}
 #alignment .row-m {
   font-family: Courier,monospace !important;
   white-space: nowrap; /* problem line */

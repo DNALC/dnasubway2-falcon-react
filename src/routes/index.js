@@ -212,10 +212,10 @@ import { CreateMain } from 'components/pages/create-project/CreateMain';
 //import { CreateProjectContainer } from 'components/pages/create-project/CreateProjectContainer';
 //import { path } from 'd3';
 import { CreateBlue } from 'components/pages/create-project/CreateBlue';
-import { dataLoader, overviewLoader, postAction } from 'components/pages/dataLoader';
 import VerifyEmail from 'components/pages/verification/VerifyEmail';
 import VerifyCompleted from 'components/pages/verification/VerifyCompleted';
 import ForgotPassword from 'components/pages/ForgotPassword';
+import ResetPassword from 'components/pages/ResetPassword';
 //import { userProfileLoader, userProjectsLoader, userSeqsLoader } from 'components/pages/dataLoader';
 
 const routes = [
@@ -264,6 +264,15 @@ const routes = [
         path:'forgot',
         element:<ForgotPassword/>
       },
+      //  {
+      //     path: paths.reset(),
+      //     element: <ResetPassword/>
+      //   },
+        {
+          path: paths.reset(':token'),
+          element: <ResetPassword/>
+        },
+     
       {
         path:rootPaths.createRoot,
         element:<CreateMain/>,
@@ -284,7 +293,6 @@ const routes = [
           {
             index:true,
             element:<UserDashDefault/>,
-            loader:overviewLoader
           },
           {
             path: paths.projects,
@@ -361,8 +369,6 @@ const routes = [
             children: [
               {
                 path: paths.starter,
-                loader:dataLoader,
-                action:postAction,
                 element: <Starter />
               }
             ]

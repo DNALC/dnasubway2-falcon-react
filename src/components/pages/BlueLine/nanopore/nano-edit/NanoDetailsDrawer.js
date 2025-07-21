@@ -1,9 +1,11 @@
 import { Box, Button, Dialog, DialogActions, Drawer, IconButton, Stack, SwipeableDrawer, Typography, useMediaQuery } from "@mui/material";
-import { fixup } from "components/pages/FetchData";
+import { dynamicURL } from "features/api/apiSlice.ts"
 import React, { useEffect, useState }  from "react";
 import igv from "igv/dist/igv.esm.min.js";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import { Close } from "@mui/icons-material";
+
+const fixup = path => `${dynamicURL()}${path.startsWith('/') ? '' : '/'}${path}`;
 
 function SwipeIndicator(){
     return(

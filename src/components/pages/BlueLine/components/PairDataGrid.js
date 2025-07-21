@@ -83,7 +83,7 @@ const rows=seqs?.filter((item)=>item.consensus_id===null && (item.read_type==='F
 })) ;
 return rows;
  }
-//read type= C and consensus id null returns consensus rows
+//read type= C returns consensus rows
 //consId not null returns already paired 
  const useGridRows=()=>{ 
   
@@ -603,10 +603,15 @@ return(
 }
 function PairViewerDialog(props){
     const {params, open, onClose, ...other}=props
-    console.log(params?.row)
+    // console.log(params?.row)
+    const newArray=params?.row?.sequenceRead ? Array.from(params?.row?.sequenceRead): [];
+    // console.log(newArray)
 
     return(
-        <Dialog open={open} onClose={onClose}>
+        <Dialog 
+        closeAfterTransition={false}
+        open={open} 
+        onClose={onClose}>
             <DialogContent>
                 <Stack>
 
@@ -622,6 +627,14 @@ function PairViewerDialog(props){
                     Reverse: {params?.row.reverseName}
                     
                 </Typography>
+                  <Box display='flex' flexWrap={'wrap'} overflow={'auto'} >
+                           
+                             { newArray?.map((element, id)=>
+                             <Typography px={0.25} fontFamily={'"Courier", monospace'}  key={id} color={element==='A'?'green':element==='T'?'red':element==='C'?'blue':element==='G'?'black':'dimgrey'}>
+                              {element}
+                              </Typography>
+                             )}
+                          </Box>
                 </Stack>
             </DialogContent>
         </Dialog>

@@ -8,7 +8,7 @@ export default function SequencesMain(){
     return(
         <Stack>
             <SequencesGrid/>
-            {/* <BaseCallingMain/> */}
+	    {/*<BaseCallingMain/>*/}
         </Stack>
     )
 }

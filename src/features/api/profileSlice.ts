@@ -32,6 +32,13 @@ export const profileAPI=api.injectEndpoints({
             invalidatesTags:[{type:'Profile'}]
 
         }),
+        forgotPassword:builder.mutation({
+            query:(body)=>({
+                url:'forgot',
+                method:'POST',
+                body:body,
+            }),
+        }),
             signIn:builder.mutation({
             query:(body)=>({
                 url:'login',
@@ -50,6 +57,7 @@ export const {
     useGuestLoginMutation,
     useLogoutMutation,
     useCreateAccountMutation,
+    useForgotPasswordMutation,
     useSignInMutation,
 
 }=profileAPI

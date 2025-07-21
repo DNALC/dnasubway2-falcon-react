@@ -8,7 +8,6 @@ import SelectSampleSet from './components/SelectSampleSet';
 
 import NanoSelect from './nanopore/NanoSelect';
 import { Divider, Stack } from '@mui/material';
-import ViewTransition from './components/ViewTransition';
 
 import { ViewSeqsDataGrid } from './sanger/select/ViewSeqsDataGrid';
 import { useGetNanoSamplesQuery, useGetRefsQuery, useGetSamplesQuery } from 'features/api/blueSlice.ts';
@@ -35,7 +34,6 @@ return(
                 <SelectSampleSet></SelectSampleSet> */}
                      </Card>
                     <ViewSeqsDataGrid></ViewSeqsDataGrid>
-                    {/* <ViewTransition projectData={projectData}></ViewTransition> */}
             
 
         </Stack>

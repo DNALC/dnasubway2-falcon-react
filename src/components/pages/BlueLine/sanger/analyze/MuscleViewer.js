@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import "./muscle.css";
 import { Table } from 'react-bootstrap';
 import { Box, Button, IconButton, Grid, SvgIcon, Typography, Tooltip, Stack, Collapse } from '@mui/material';
@@ -8,7 +8,7 @@ import ContentCutIcon from '@mui/icons-material/ContentCut';
 //import UndoIcon from '@mui/icons-material/Undo';
 import { blue } from "../../components/Colors";
 //import { TableChart, TableChartOutlined, Undo } from '@mui/icons-material';
-import { Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
+import { KeyboardArrowLeft, KeyboardArrowRight, Undo, ZoomIn, ZoomOut } from '@mui/icons-material';
 import { Icon } from 'components/pages/Icons';
 import { useTrimMuscleMutation, useUndoMuscleTrimMutation } from 'features/api/blueSlice.ts';
 import { useAppDispatch } from 'app/hooks.ts';
@@ -156,7 +156,7 @@ export default function MuscleViewer({ projectData }) {
       return read.slice(start, end);
     });
   }
-
+const scrollRef=useRef(null)
   const sequenceNames = Object.keys(sequenceData);
   const sequenceReads = adjustSequenceReads(Object.values(sequenceData), trimStart, trimEnd);
   const conservations = data?.conservations.slice();
@@ -288,7 +288,7 @@ export default function MuscleViewer({ projectData }) {
                   <div key={i} className="labels row-m" style={{overflow:'hidden', textOverflow:'ellipsis'}}>{i + 1}. {sequence}</div>
                   ))}
               </div>
-              <Box id="alignment" overflow={'auto'} aria-hidden="true">
+              <Box id="alignment" overflow={'auto'} aria-hidden="true" focusIndex={0} ref={scrollRef} >
               
                   <div className="row_1">
                       <div className="row-m">
@@ -331,6 +331,9 @@ export default function MuscleViewer({ projectData }) {
                   ))}
               
               </Box>
+              {/* <IconButton onClick={()=>scrollRef.current.scrollLeft -= 50}><KeyboardArrowLeft/></IconButton>
+              
+              <IconButton onClick={()=>scrollRef.current.scrollLeft += 50}><KeyboardArrowRight/></IconButton> */}
           </div>
           <table
             id="muscleDesc"

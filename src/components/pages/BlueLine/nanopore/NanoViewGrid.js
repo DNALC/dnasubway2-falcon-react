@@ -29,14 +29,14 @@ const StyledGrid=styled(DataGridPro)(({theme})=>({
 }
 const useGridRows=(seqs)=>{ 
 const [rows, setRows]=useState(getRows(seqs));
-console.log(rows)
+// console.log(rows)
 useEffect(() => {
   
     setRows(getRows(seqs));
-console.log(seqs)
+// console.log(seqs)
 }, [seqs]);
 
-console.log(seqs)
+// console.log(seqs)
 return rows;
 }
 const getTreeDataPath=(row)=>[row.setName, row.id]
@@ -196,7 +196,7 @@ let rows=useGridRows(data.nanopore);
 const initRowsRef=useRef(rows);
 if (initRowsRef.current !== rows ){
   initRowsRef.current = rows
-  console.log(initRowsRef.current)
+  // console.log(initRowsRef.current)
 }
 // useLayoutEffect(()=>{
 //   console.log(initRowsRef.current);
@@ -206,7 +206,7 @@ if (initRowsRef.current !== rows ){
 //     }
 //     console.log(rows, initRowsRef)
 //  }, [rows]);
- console.log(rows, initRowsRef);
+//  console.log(rows, initRowsRef);
   return(
     <GridComponent initRowsRef={initRowsRef}></GridComponent>
   )
@@ -231,7 +231,7 @@ const loading=api.endpoints.getProject.useQueryState().status==='pending'
     // if (seqs.length>0){
     //   initRowsRef.current=rows
     // }
-    console.log(rows)
+    // console.log(rows)
     // const initRowsRef=useRef(rows);
   //  initRowsRef.current=rows;
     // console.log(rows, initRowsRef)

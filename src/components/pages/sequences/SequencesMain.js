@@ -5,7 +5,6 @@ import React, { useEffect, useState } from "react";
 import AppBarMui from "../BlueLine/AppBar";
 //import { CreateSequencesMain } from "./CreateSequences/CreateSequencesMain";
 import { Outlet } from "react-router-dom";
-import { getData } from "../FetchData";
 import { darkBlue } from "../BlueLine/components/Colors";
 
 const theme = createTheme({
@@ -35,18 +34,6 @@ const theme = createTheme({
   })
 export function SequencesMain(){
     const [publicData, setPublicData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const fetchData = async () => {
-      const data = await getData("get_sequence_repository_datafiles", {"user_id": 3});
-      setPublicData(data);
-      setLoading(false); 
-    };
-    fetchData();
-  },[]);
-  if (loading) {
-    return;
-  }
   console.log("Public data");
   console.log(publicData);
     

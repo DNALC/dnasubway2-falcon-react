@@ -3,7 +3,6 @@ import {Box, Button, FormControlLabel, IconButton, Paper, Slide, Switch, Table, 
 import Flex from "components/common/Flex";
 import React from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
-import ViewTransition from "./components/ViewTransition";
 
 export default function SequenceList() {
 const sequences=['butterfly','bat', 'ant', 'bear', 'lion','monkey' ]

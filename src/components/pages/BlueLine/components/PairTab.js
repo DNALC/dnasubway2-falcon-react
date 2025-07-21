@@ -149,7 +149,7 @@ const allPaired=data.length <= 0
         
             {/* <PairsFinalMRT projectData={projectData}></PairsFinalMRT> */}
           <PairMRT titleRefs={titleRefs}></PairMRT> 
-         {/* <PairDataGrid/> */}
+	    {/*<PairDataGrid/>*/}
           </Box> 
         </AccordionDetails>
         </Accordion>

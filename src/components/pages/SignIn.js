@@ -1,14 +1,15 @@
-import React from "react";
-import { Box, Button, createTheme, Stack, TextField, ThemeProvider, Typography } from "@mui/material";
+import React, { useRef } from "react";
+import { Box, Button, createTheme, FormHelperText, Stack, TextField, ThemeProvider, Typography } from "@mui/material";
 import Logo from "components/common/Logo";
 import { motion } from "framer-motion";
 import { darkBlue, offWhite } from "./BlueLine/components/Colors";
 import { Link, useNavigate } from "react-router-dom";
 import paths from 'routes/paths';
 import { useSignInMutation } from "features/api/profileSlice.ts";
-import { api } from "features/api/apiSlice.ts";
+import { api, useLazyValidateAccountQuery, useValidateAccountQuery } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
+import { KeyboardArrowRight } from "@mui/icons-material";
 
 const theme=createTheme({
     components:{
@@ -97,22 +98,69 @@ const theme=createTheme({
 })
 
 export default function SignIn(){
-const [signIn, {...other}]=useSignInMutation()
+const [signIn, {...other}]=useSignInMutation();
+const [email, setEmail]=React.useState('');
+const [trigger, result, lastPromiseInfo] = useLazyValidateAccountQuery({});
+const [errorMessage, setErrorMessage]=React.useState('');
+const emailPattern=/^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
 const navigate=useNavigate();
-const dispatch=useAppDispatch()
+const dispatch=useAppDispatch();
+const errorRef=useRef(null);
+const [formText, setFormText]=React.useState('')
+const handleValidateEmail=async(e)=>{
+  const email=e.target.value;
+  const validEmail=emailPattern.test(email);
+  {!validEmail ?
+     setErrorMessage('Please enter a valid email address.')
+     :
+     await trigger({'email':email}).unwrap()
+    .then((data)=>{
+    if (!data.registered){
+      setErrorMessage('This email is not registered.');
+    } else {
+      setErrorMessage('');
+    }
+  })
+  .catch((error)=>{
+    console.error(error);
+    
+  });
+  }
+}
+
     const handleSubmit = (e) => {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const formDataObj = Object.fromEntries(formData);
-      if (!e.target.checkValidity()) {
+      if (errorMessage.length > 0 && e.target.reportValidity()) {
+        e.target.reportValidity();
+        errorRef.current?.focus();
+        e.preventDefault();
+        
+      } else {
+        
+        e.preventDefault();
+         const formData = new FormData(e.target);
+        const formDataObj = Object.fromEntries(formData);
+        if (!e.target.checkValidity()) {
           e.target.reportValidity();
           return;
+        }
+        signIn(formDataObj)
+          .unwrap()
+          .then(()=>setFormText(''))
+          .then((payload) => dispatch(api.endpoints.getProfile.initiate()))
+          .then(() => navigate('/dashboard'))
+          .catch((error) =>
+            setFormText(
+              error?.data?.error || 'An unknown error has occurred.'
+            ) 
+            // dispatch(
+            //   showSnackbar(
+            //     error?.data?.error || 'An unknown error has occurred.',
+            //     'error'
+            //   )
+            // )
+          );
+       
       }
-      signIn(formDataObj)
-      .unwrap()
-        .then((payload)=>dispatch(api.endpoints.getProfile.initiate()))
-        .then(() => navigate('/dashboard'))
-        .catch((error)=>dispatch(showSnackbar(error?.data?.error||'An unknown error has occurred.', 'error')))
     }
     return(
         <Stack direction="row" width={'100%'}  height={'100dvh'} margin='auto' bgcolor={darkBlue}>
@@ -120,14 +168,12 @@ const dispatch=useAppDispatch()
                         <Box paddingY={8} flexGrow={1}><Logo ></Logo></Box>
                     <Box flexGrow={1}>
                         <motion.h1
-                    style={{maxWidth:'450px'}}
+                        style={{maxWidth:'450px'}}
                         className=" text-white"
                         >
                                 Sign in to your account
                         </motion.h1>
-                        {/* <motion.h6 className='lead fw-light text-white' style={{lineHeight: '40px', maxWidth:'400px'}}>
-                        Lorem ipsum     
-                        </motion.h6> */}
+                    
                     </Box>
                     <Box display='flex' flexGrow={1} alignItems={'end'}>
                         <p>Don't have an account? <Link style={{color:'white', textDecoration:'underline'}} to={paths.createAccount}>Create account</Link>  </p>
@@ -135,7 +181,7 @@ const dispatch=useAppDispatch()
                     </Stack>
                     <Box py={2} px={4} display='flex' m={{sm:2, md:4}} borderRadius={4} flexDirection={'column'} bgcolor={offWhite} width={'100%'}  justifyContent={'center'}>
                     
-                    <ThemeProvider theme={theme}>
+                    {/* <ThemeProvider theme={theme}> */}
                       <Stack gap={2} component={'form'} noValidate onSubmit={handleSubmit} sx={{width:'100%', maxWidth:'600px', margin:'auto'}}>
                         <Box>
                         <Typography fontFamily={'poppins'} textAlign={'left'} fontWeight={'600'} variant="h5" >
@@ -145,13 +191,46 @@ const dispatch=useAppDispatch()
                       Welcome back! Sign in with your email to get started.
                     </Typography>
                     </Box>
-                        <TextField type='email' id='email' name='email' required label='Email' />
+                        <TextField 
+                        
+                        inputRef={errorRef}
+                        onBlur={handleValidateEmail} 
+                        error={errorMessage.length > 0 || formText.length>0}
+                        helperText={errorMessage}
+                        type='email' 
+                        id='email' 
+                        name='email' 
+                        label='Email' 
+                        autoComplete="email"
+                         slotProps={{
+                          htmlInput:{
+                            required:true
+                          }
+                         }}
+                        />
 
                  
-                        <TextField id='password' type='password' name='password' required label='Password' />
-                        <Button variant={'contained'} type="submit">
+                        <TextField 
+                        id='password' 
+                        type='password'
+                         name='password' 
+                         label='Password' 
+                         autoComplete="current-password"
+                         onChange={()=>setFormText('')}
+                         error={formText.length>0}
+                         slotProps={{
+                          htmlInput:{
+                            required:true
+                          }
+                         }}
+                         />
+                        <FormHelperText error={formText.length>0}>{formText}</FormHelperText>
+                        <Button variant={'contained'} type="submit" endIcon={<KeyboardArrowRight/>}>
                           Sign In
                         </Button>
+                            <Box display='flex' flexGrow={1} alignItems={'end'}>
+                         <Link style={{ textDecoration:'underline', color:darkBlue}} to={paths.forgot}>Forgot Password?</Link>
+                       </Box>
                         {/* <Typography py={2} variant="p">
                             Forgot password?
                         </Typography> */}
@@ -160,7 +239,7 @@ const dispatch=useAppDispatch()
                       
 
 
-                    </ThemeProvider>
+                    {/* </ThemeProvider> */}
                     
                     </Box>
                 </Stack>

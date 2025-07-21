@@ -73,7 +73,7 @@ const initialState=projectAdapter.getInitialState()
 
 
 
-const dynamicURL=()=>{
+export const dynamicURL=()=>{
     let url=document.createElement('a');
     url.href=window.location.origin;
     if (window.location.port){
@@ -213,7 +213,19 @@ export const api = createApi({
             }),
             invalidatesTags:[{type:'Project'}]
         }),
+         resetPasswordInfo:builder.query({
+              query:(params)=>({
+                url:'token_user',
+                params:params
+                
+            }),
+        }),
+        validateAccount:builder.query({
+            query:(params)=>({
+                url:'user_registered',
+                params:params})
 
+        }),
     }),
     
 })
@@ -229,6 +241,9 @@ export const {
     useDeleteProjectMutation,
     useCreateProjectMutation,
     useDuplicateFileMutation,
+    useResetPasswordInfoQuery,
+    useValidateAccountQuery,
+    useLazyValidateAccountQuery,
     
 }=api;
 
