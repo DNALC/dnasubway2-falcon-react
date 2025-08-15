@@ -1,19 +1,38 @@
-import { Box, Button, ButtonGroup, FormControl, FormControlLabel, FormLabel, Menu, MenuItem, Stack, styled, SvgIcon, Switch, ToggleButton, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  ButtonGroup,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Menu,
+  MenuItem,
+  Stack,
+  styled,
+  SvgIcon,
+  Switch,
+  ToggleButton,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 //import { Alert, FormControl, FormHelperText, InputLabel, Typography } from "@mui/material";
 import React, { useRef, useEffect, useState } from "react";
 //import { useLayoutEffect } from "react";
 //import { phylotree } from 'phylotree';
 import { blue, darkBlue, offWhite } from "../../components/Colors";
 import "../../../../../../node_modules/phylotree/dist/phylotree.css";
-import Select from 'react-select';
+import Select from "react-select";
 import SelectLabel from "../../components/SelectLabel";
 import { OpenInNew, SaveAlt, ZoomIn } from "@mui/icons-material";
 //import { InfoOutlined } from "@mui/icons-material";
 import InfoAlert from "../../components/InfoAlert";
-import { usePhylipMLMutation, usePhylipNJMutation } from "features/api/blueSlice.ts";
+import {
+  usePhylipMLMutation,
+  usePhylipNJMutation,
+} from "features/api/blueSlice.ts";
 import { Link as RouterLink } from "react-router-dom";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import {ReactComponent as DragIcon} from '../../components/Icons/drag-pan.svg';
+import { ReactComponent as DragIcon } from "../../components/Icons/drag-pan.svg";
 import { useAppDispatch } from "app/hooks.ts";
 import { selection, zoom, zoomIdentity } from "d3";
 import { Icon } from "components/pages/Icons";
@@ -70,7 +89,9 @@ function summarizeNewickForScreenReader(newickStr, type) {
   function traverse(node) {
     if (node.name && node.branchLength !== undefined) {
       summaries.push(
-        `The leaf ${node.name} has a ${type === "ml" ? 'branch distance' : 'bootstrap value' } of ${node.branchLength}.`
+        `The leaf ${node.name} has a ${
+          type === "ml" ? "branch distance" : "bootstrap value"
+        } of ${node.branchLength}.`
       );
     }
 
@@ -84,11 +105,9 @@ function summarizeNewickForScreenReader(newickStr, type) {
 
       if (node.branchLength !== undefined) {
         summaries.push(
-          `There is a connection from ${childLabels.join(
-            " to "
-          )} which has a ${type === "ml" ? 'branch distance' : 'bootstrap value' } of ${
-            node.branchLength
-          }. This will be ${label}.`
+          `There is a connection from ${childLabels.join(" to ")} which has a ${
+            type === "ml" ? "branch distance" : "bootstrap value"
+          } of ${node.branchLength}. This will be ${label}.`
         );
       } else {
         summaries.push(`${childLabels.join(" and ")} form a connection.`);
@@ -107,21 +126,21 @@ function summarizeNewickForScreenReader(newickStr, type) {
 
 function attachAriaSummaryToSVG(svgElement, narrationArray) {
   // Remove old title/desc if any
-  svgElement.querySelectorAll('title, desc').forEach(el => el.remove());
+  svgElement.querySelectorAll("title, desc").forEach((el) => el.remove());
 
   // Create <title> and <desc> elements
-  const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-  title.textContent = 'Phylogenetic Tree';
+  const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+  title.textContent = "Phylogenetic Tree";
 
-  const desc = document.createElementNS('http://www.w3.org/2000/svg', 'desc');
-  desc.textContent = narrationArray.join('\n'); // Combine all into one long string
+  const desc = document.createElementNS("http://www.w3.org/2000/svg", "desc");
+  desc.textContent = narrationArray.join("\n"); // Combine all into one long string
 
   // Set ARIA attributes
-  svgElement.setAttribute('tabindex', '0');
-  svgElement.setAttribute('role', 'application');
-  svgElement.setAttribute('aria-labelledby', 'tree-title tree-desc');
-  title.setAttribute('id', 'tree-title');
-  desc.setAttribute('id', 'tree-desc');
+  svgElement.setAttribute("tabindex", "0");
+  svgElement.setAttribute("role", "application");
+  svgElement.setAttribute("aria-labelledby", "tree-title tree-desc");
+  title.setAttribute("id", "tree-title");
+  desc.setAttribute("id", "tree-desc");
 
   // Prepend to SVG
   svgElement.prepend(desc);
@@ -132,77 +151,83 @@ function attachAriaSummaryToSVG(svgElement, narrationArray) {
       cancelable: true,
       deltaX,
       deltaY,
-      deltaZ
+      deltaZ,
     });
     svgElement.dispatchEvent(evt);
   };
 
-  svgElement.addEventListener('keydown', (e) => {
+  svgElement.addEventListener("keydown", (e) => {
     if (document.activeElement !== svgElement) return;
 
     const zoomAmount = 100;
 
     switch (e.key) {
-      case '+':
-      case '=': // For '+' without shift
-        simulateMouseEvent('wheel', 0, -zoomAmount);
+      case "+":
+      case "=": // For '+' without shift
+        simulateMouseEvent("wheel", 0, -zoomAmount);
         e.preventDefault();
         break;
-      case '-':
-        simulateMouseEvent('wheel', 0, zoomAmount);
+      case "-":
+        simulateMouseEvent("wheel", 0, zoomAmount);
         e.preventDefault();
         break;
     }
   });
 }
 
-const CustomToggle=styled(ToggleButton)(({theme})=>({
-  color:blue,
-  border:`solid 1px ${blue}`,
-  '&.Mui-selected, &.Mui-selected:hover':{
-    backgroundColor:blue,
-    color:offWhite
-  }
-}))
-const CustomSwitch=styled(Switch)(({theme})=>({
+const CustomToggle = styled(ToggleButton)(({ theme }) => ({
+  color: blue,
+  border: `solid 1px ${blue}`,
+  "&.Mui-selected, &.Mui-selected:hover": {
+    backgroundColor: blue,
+    color: offWhite,
+  },
+}));
+const CustomSwitch = styled(Switch)(({ theme }) => ({
   padding: 8,
-  
 
-  '& .MuiSwitch-track': {
+  "& .MuiSwitch-track": {
     borderRadius: 22 / 2,
-    '&::before, &::after': {
+    "&::before, &::after": {
       content: '""',
-      position: 'absolute',
-      top: '50%',
-      transform: 'translateY(-50%)',
+      position: "absolute",
+      top: "50%",
+      transform: "translateY(-50%)",
       width: 14,
       height: 14,
     },
   },
-  '& .MuiSwitch-thumb': {
-    boxShadow: 'none',
+  "& .MuiSwitch-thumb": {
+    boxShadow: "none",
     width: 14,
     height: 14,
     margin: 3,
   },
-
-}))
+}));
 const TidyTreeChart = (props) => {
-  const { newick, totalSequences, sampleRoot, phylipId, setLoading, type}=props;
-  const [vw, setVw] = useState(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
-  const [zoomState, setZoomState]=useState(false);
-  const [branchDistance, setBranchDistance]=useState(false)
+  const { newick, totalSequences, sampleRoot, phylipId, setLoading, type } =
+    props;
+  const [vw, setVw] = useState(
+    Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0)
+  );
+  const [zoomState, setZoomState] = useState(false);
+  const [branchDistance, setBranchDistance] = useState(false);
   // Update vw when window is resized
   useEffect(() => {
     const handleResize = () => {
-      setVw(Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0));
+      setVw(
+        Math.max(
+          document.documentElement.clientWidth || 0,
+          window.innerWidth || 0
+        )
+      );
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
 
     // Cleanup listener on unmount
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
   const treeContainerRef = useRef(null);
@@ -214,7 +239,7 @@ const TidyTreeChart = (props) => {
       /*if (nodeData.id === rootName) {
         console.log(nodeData);
       }*/
-      /*return nodeData.id === rootName;
+  /*return nodeData.id === rootName;
     } else {
       return nodeData.children.every(getRootNode);
     }
@@ -222,82 +247,93 @@ const TidyTreeChart = (props) => {
 
   useEffect(() => {
     let tidyTreeInstance = null;
-    let tree=null
+    let tree = null;
     const observers = [];
     function stripTouchActionFromTree() {
-      const svgs = window.d3?.selectAll('.phylip-tree > svg')?.nodes?.() || [];
+      const svgs = window.d3?.selectAll(".phylip-tree > svg")?.nodes?.() || [];
 
-      svgs.forEach(svg => {
+      svgs.forEach((svg) => {
         const observer = new MutationObserver(() => {
-          if (svg.style?.touchAction === 'none') {
-            svg.style.touchAction = '';
+          if (svg.style?.touchAction === "none") {
+            svg.style.touchAction = "";
           }
         });
 
         observer.observe(svg, {
           attributes: true,
-          attributeFilter: ['style'],
+          attributeFilter: ["style"],
         });
 
-        if (svg.style?.touchAction === 'none') {
-          svg.style.touchAction = '';
+        if (svg.style?.touchAction === "none") {
+          svg.style.touchAction = "";
         }
 
         observers.push(observer);
       });
     }
-   
+
     if (window.TidyTree && treeContainerRef.current) {
-      
-      
-       setLoading(true)
-       window.d3.select(treeContainerRef.current).selectAll('*');
-       {!zoomState &&
-        window.d3.selectAll('.phylip-tree > svg').call(window.d3.zoom().filter(()=>zoomState))
-      } 
+      setLoading(true);
+      window.d3.select(treeContainerRef.current).selectAll("*");
+      {
+        !zoomState &&
+          window.d3
+            .selectAll(".phylip-tree > svg")
+            .call(window.d3.zoom().filter(() => zoomState));
+      }
       try {
         if (newick) {
           // window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          tree=new window.TidyTree(newick, { parent: treeContainerRef.current, leafLabels: true, branchDistances: branchDistance, layout: vw > 550 ? 'horizontal': 'vertical', mode: 'square', ruler: false, type: 'weighted', hStretch: 0.8, animation:0 });
+          tree = new window.TidyTree(newick, {
+            parent: treeContainerRef.current,
+            leafLabels: true,
+            branchDistances: branchDistance,
+            layout: vw > 550 ? "horizontal" : "vertical",
+            mode: "square",
+            ruler: false,
+            type: "weighted",
+            hStretch: 0.8,
+            animation: 0,
+          });
           stripTouchActionFromTree();
           tidyTreeInstance = treeContainerRef.current;
           const narration = summarizeNewickForScreenReader(newick, type);
           attachAriaSummaryToSVG(tidyTreeInstance.firstElementChild, narration);
-          {!zoomState &&
-            window.d3.selectAll('.phylip-tree > svg').call(window.d3.zoom().filter(()=>zoomState))
+          {
+            !zoomState &&
+              window.d3
+                .selectAll(".phylip-tree > svg")
+                .call(window.d3.zoom().filter(() => zoomState));
           }
-          
-          
+
           if (sampleRoot) {
-              //const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
-              /*console.log("NodeGUIDs");
+            //const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
+            /*console.log("NodeGUIDs");
               console.log(sampleRoot);
               console.log(nodeList);*/
-              //tidyTreeInstance.setColorOptions({ nodeColorMode: "list", branchColorMode: "monophyletic", nodeList: nodeList, defaultNodeColor: "#4682B4", defaultBranchColor: "#cccccc", highlightColor: "#feb640" });
+            //tidyTreeInstance.setColorOptions({ nodeColorMode: "list", branchColorMode: "monophyletic", nodeList: nodeList, defaultNodeColor: "#4682B4", defaultBranchColor: "#cccccc", highlightColor: "#feb640" });
           }
         } else {
-          console.error('Newick data is missing or invalid.');
+          console.error("Newick data is missing or invalid.");
         }
       } catch (error) {
-        console.error('Error initializing TidyTree:', error);
-      }finally{
-        setLoading(false)
+        console.error("Error initializing TidyTree:", error);
+      } finally {
+        setLoading(false);
       }
     }
     // Cleanup function to remove TidyTree on unmount
     return () => {
-      observers.forEach(observer => observer.disconnect());
+      observers.forEach((observer) => observer.disconnect());
       if (tidyTreeInstance) {
-        window.d3.select(tidyTreeInstance).selectAll('*').interrupt();
-       
+        window.d3.select(tidyTreeInstance).selectAll("*").interrupt();
+
         //treeContainerRef.current.innerHTML = ''; // Remove the tree from the container
-        tidyTreeInstance.textContent = ''; // Clean up any instance
-        
-        
+        tidyTreeInstance.textContent = ""; // Clean up any instance
       }
     };
   }, [newick, vw, type, sampleRoot, zoomState, branchDistance]);
-	
+
   const cloneSVGToBlobURL = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
     if (!svgElement) return;
@@ -309,7 +345,10 @@ const TidyTreeChart = (props) => {
     const bbox = svgElement.getBBox();
     clone.setAttribute("width", "100%");
     clone.setAttribute("height", bbox.height);
-    clone.setAttribute("viewBox", `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
+    clone.setAttribute(
+      "viewBox",
+      `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`
+    );
     // Serialize the SVG to a string
     const serializer = new XMLSerializer();
     const svgString = serializer.serializeToString(clone);
@@ -322,7 +361,7 @@ const TidyTreeChart = (props) => {
     const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     return url;
-  }
+  };
 
   const downloadSVG = () => {
     const blobURL = cloneSVGToBlobURL();
@@ -338,7 +377,7 @@ const TidyTreeChart = (props) => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(blobURL);
-  }
+  };
 
   const downloadPNG = () => {
     const scale = 1;
@@ -348,8 +387,10 @@ const TidyTreeChart = (props) => {
     const svgElement = treeContainerRef.current.firstElementChild;
 
     // Get the bounding box of the SVG
-    const width = svgElement.clientWidth || svgElement.getBoundingClientRect().width;
-    const height = svgElement.clientHeight || svgElement.getBoundingClientRect().height;
+    const width =
+      svgElement.clientWidth || svgElement.getBoundingClientRect().width;
+    const height =
+      svgElement.clientHeight || svgElement.getBoundingClientRect().height;
     if (!width || !height) {
       console.error("SVG element must have defined dimensions (width/height)!");
       return;
@@ -368,7 +409,7 @@ const TidyTreeChart = (props) => {
       // Fill with white background
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
-      
+
       // Scale the context to ensure high resolution
       context.scale(scale, scale);
 
@@ -398,7 +439,7 @@ const TidyTreeChart = (props) => {
 
     // Set the image source to the SVG Blob
     img.src = blobURL;
-  }
+  };
 
   const downloadNewick = () => {
     const blob = new Blob([newick], { type: "text/x-nh;charset=utf-8" });
@@ -414,49 +455,74 @@ const TidyTreeChart = (props) => {
 
     // Clean up the object URL
     URL.revokeObjectURL(nwkObjectUrl);
+  };
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
+  const handleOpenMenu = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+  };
+  if (!newick) {
+    return "";
   }
-const [anchorEl, setAnchorEl]=useState(null);
-const open=Boolean(anchorEl);
-const handleOpenMenu=(event)=>{
-  setAnchorEl(event.currentTarget);
-};
-const handleCloseMenu=()=>{
-  setAnchorEl(null);
-};
-if (!newick) {
-  return "";
-}
-return (
-    <div>  
-      <Stack direction={'column'} justifyContent={'space-between'} gap={1}>
+  return (
+    <div>
+      <Stack direction={"column"} justifyContent={"space-between"} gap={1}>
         <SelectLabel>Current outgroup: {sampleRoot}</SelectLabel>
-        <Stack direction={'row'} gap={2} flexWrap={'wrap'} sx={{justifyContent:'space-between' }}>
-          <Stack direction={'row'} gap={2} sx={{justifyContent:'space-between'}}>
-          <FormControl>
-            <FormLabel component="legend"> Tree Options</FormLabel>
-         
-          <FormControlLabel
-          sx={{m:0,}}
-          label={<Typography color="textPrimary" variant="body2" fontWeight={500}>{type === 'nj' ? 'Bootstrap Value' : 'Branch Distance'}</Typography>}
-          control={<CustomSwitch
-          checked={branchDistance}
-        
-          onChange={()=>setBranchDistance((prev)=>!prev)}
-          />}
-          /> 
-          <FormControlLabel
-          sx={{m:0,}}
-          label={<Typography color="textPrimary" variant="body2" fontWeight={500}>Interactive Tree</Typography>}
-          control={<CustomSwitch
-          checked={zoomState}
-        
-          onChange={()=>setZoomState((prev)=>!prev)}
-          />}
-          />
+        <Stack
+          direction={"row"}
+          gap={2}
+          flexWrap={"wrap"}
+          sx={{ justifyContent: "space-between" }}
+        >
+          <Stack
+            direction={"row"}
+            gap={2}
+            sx={{ justifyContent: "space-between" }}
+          >
+            <FormControl>
+              <FormLabel component="legend"> Tree Options</FormLabel>
 
-          
-          </FormControl>
-          {/* <Box>
+              <FormControlLabel
+                sx={{ m: 0 }}
+                label={
+                  <Typography
+                    color="textPrimary"
+                    variant="body2"
+                    fontWeight={500}
+                  >
+                    {type === "nj" ? "Bootstrap Value" : "Branch Distance"}
+                  </Typography>
+                }
+                control={
+                  <CustomSwitch
+                    checked={branchDistance}
+                    onChange={() => setBranchDistance((prev) => !prev)}
+                  />
+                }
+              />
+              <FormControlLabel
+                sx={{ m: 0 }}
+                label={
+                  <Typography
+                    color="textPrimary"
+                    variant="body2"
+                    fontWeight={500}
+                  >
+                    Interactive Tree
+                  </Typography>
+                }
+                control={
+                  <CustomSwitch
+                    checked={zoomState}
+                    onChange={() => setZoomState((prev) => !prev)}
+                  />
+                }
+              />
+            </FormControl>
+            {/* <Box>
 
             <Tooltip title='Enable/Disable tree interactions'>
               <CustomToggle
@@ -473,95 +539,92 @@ return (
               </CustomToggle>
           </Tooltip>
         </Box> */}
-        </Stack>
-        <Stack direction={'row'} gap={2}>
-            
-         <Box>
+          </Stack>
+          <Stack direction={"row"} gap={2}>
+            <Box>
+              <Button
+                id="download-button"
+                variant="outlined"
+                size="small"
+                aria-controls={open ? "download-menu" : undefined}
+                aria-haspopup="true"
+                aria-expanded={open ? "true" : undefined}
+                onClick={handleOpenMenu}
+                startIcon={<SaveAlt />}
+                sx={{ textWrap: "nowrap" }}
+              >
+                Download File
+              </Button>
+            </Box>
+            <Menu
+              id="download-menu"
+              anchorEl={anchorEl}
+              open={open}
+              onClose={handleCloseMenu}
+              MenuListProps={{
+                "aria-labbeledby": "download-button",
+              }}
+            >
+              <MenuItem onClick={downloadSVG}>SVG</MenuItem>
+              <MenuItem onClick={downloadPNG}>PNG</MenuItem>
+              <MenuItem onClick={downloadNewick}>Newick</MenuItem>
+            </Menu>
 
-        
-        <Button
-        id='download-button'
-        variant='outlined'
-        size='small'
-        aria-controls={open ? 'download-menu':undefined}
-        aria-haspopup="true"
-        aria-expanded={open ? 'true' : undefined}
-        onClick={handleOpenMenu}
-        startIcon={<SaveAlt/>}
-        sx={{textWrap:'nowrap'}}
-        >
-          Download File
-        </Button> </Box>
-        <Menu
-        id='download-menu'
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleCloseMenu}
-        MenuListProps={{
-          'aria-labbeledby':'download-button',
-        }}
-        >
-          <MenuItem onClick={downloadSVG}>SVG</MenuItem>
-          <MenuItem onClick={downloadPNG}>PNG</MenuItem>
-          <MenuItem onClick={downloadNewick}>Newick</MenuItem>
-        </Menu>
-        
-       
-
-      <Box>
-
-     
-        <Button
-        size="small"
-        variant='outlined'
-        startIcon={<OpenInNew/>}
-        component={RouterLink}
-        to={`https://cdcgov.github.io/TidyTree/app/?file=${encodeURIComponent(`${document.location.origin}/backend/phylip/${phylipId}`)}`}
-        target="_blank"
-        rel='noopener noreferrer'
-        sx={{textWrap:'nowrap'}}
-
-        >
-            Open TidyTree
-          </Button>
-         </Box>
-           </Stack>
+            <Box>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<OpenInNew />}
+                component={RouterLink}
+                to={`https://cdcgov.github.io/TidyTree/app/?file=${encodeURIComponent(
+                  `${document.location.origin}/backend/phylip/${phylipId}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{ textWrap: "nowrap" }}
+              >
+                Open TidyTree
+              </Button>
+            </Box>
+          </Stack>
         </Stack>
       </Stack>
-          
+
       <div
         ref={treeContainerRef}
         className="phylip-tree"
-        style={{ height: `${totalSequences * 75}px`, cursor:zoomState?'move':'default'}}
-      >
-       
-      </div>
+        style={{
+          height: `${totalSequences * 75}px`,
+          cursor: zoomState ? "move" : "default",
+        }}
+      ></div>
       {/* <Button onClick={downloadSVG}>Download SVG</Button>
       <Button onClick={downloadPNG}>Download PNG</Button>
       <Button onClick={downloadNewick}>Download Newick</Button> */}
     </div>
   );
 };
- 
-export default function PhylipUI({projectData}) {
+
+export default function PhylipUI() {
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
-  const [mlLoading, setMlLoading]=useState(false);
-  const [njLoading, setNjLoading]=useState(false);
-    const { data, refetch } = api.endpoints.getProject.useQuery();
-    const analysis=data?.analysis;
-    const pid=selectProjectId();
+  const [mlLoading, setMlLoading] = useState(false);
+  const [njLoading, setNjLoading] = useState(false);
+  const { data, refetch } = api.endpoints.getProject.useQuery();
+  const analysis = data?.analysis;
+  const pid = selectProjectId();
+
   useEffect(() => {
     const loadScripts = async () => {
       // Check if D3.js is already loaded
       if (!window.d3) {
-        const d3Script = document.createElement('script');
-        d3Script.src = 'https://d3js.org/d3.v5.min.js';
-        d3Script.id = 'd3script';
-        
+        const d3Script = document.createElement("script");
+        d3Script.src = "https://d3js.org/d3.v5.min.js";
+        d3Script.id = "d3script";
+
         d3Script.onerror = () => {
-          console.error('Error loading D3.js script.');
+          console.error("Error loading D3.js script.");
         };
-        
+
         document.body.appendChild(d3Script);
         await new Promise((resolve) => {
           d3Script.onload = () => {
@@ -572,12 +635,13 @@ export default function PhylipUI({projectData}) {
 
       // Check if TidyTree is already loaded
       if (!window.TidyTree) {
-        const tidytreeScript = document.createElement('script');
-        tidytreeScript.src = 'https://unpkg.com/tidytree@0.7.0/dist/tidytree.min.js';
-        tidytreeScript.id = 'tidytreescript';
+        const tidytreeScript = document.createElement("script");
+        tidytreeScript.src =
+          "https://unpkg.com/tidytree@0.7.0/dist/tidytree.min.js";
+        tidytreeScript.id = "tidytreescript";
 
         tidytreeScript.onerror = () => {
-          console.error('Error loading TidyTree script.');
+          console.error("Error loading TidyTree script.");
         };
 
         document.body.appendChild(tidytreeScript);
@@ -592,18 +656,19 @@ export default function PhylipUI({projectData}) {
     };
 
     loadScripts();
-    
+
     return () => {
       // Cleanup: Remove scripts if necessary
-      const d3ScriptElement = document.getElementById('d3script');
-      const tidytreeScriptElement = document.getElementById('tidytreescript');
+      const d3ScriptElement = document.getElementById("d3script");
+      const tidytreeScriptElement = document.getElementById("tidytreescript");
       if (d3ScriptElement) document.body.removeChild(d3ScriptElement);
-      if (tidytreeScriptElement) document.body.removeChild(tidytreeScriptElement);
+      if (tidytreeScriptElement)
+        document.body.removeChild(tidytreeScriptElement);
     };
   }, []);
   //const NJTreeContainer = useRef(null);
   //const MLTreeContainer = useRef(null);
-    
+
   const muscleData = analysis?.muscleData;
   const phylipNJJob = analysis?.phylipNjJob;
   const phylipNJData = analysis?.phylipNjData;
@@ -642,23 +707,23 @@ export default function PhylipUI({projectData}) {
             document.querySelector("#MLTreeContainer").append(MLTree.display.show());
         }
   }, [phylipNJData, phylipMLData]);*/
-  const [sequenceNameNJ, setSequenceNameNJ] = React.useState(phylipNJOutgroup);   
+  const [sequenceNameNJ, setSequenceNameNJ] = React.useState(phylipNJOutgroup);
   const [sequenceNameML, setSequenceNameML] = React.useState(phylipMLOutgroup);
-  const phylipOptions = Object.keys(analysis?.muscleData?.sequences || {}).map((item) => ({ 
-    value: item, 
-    label: item 
-  }));
+  const phylipOptions = Object.keys(analysis?.muscleData?.sequences || {}).map(
+    (item) => ({
+      value: item,
+      label: item,
+    })
+  );
   const handleChangeNJ = (selected) => {
-    
-      setSequenceNameNJ(selected.value)
+    setSequenceNameNJ(selected.value);
   };
   const handleChangeML = (selected) => {
-     
-      setSequenceNameML(selected.value)
+    setSequenceNameML(selected.value);
   };
- 
- const [phylipNJ, {...NJother}]=usePhylipNJMutation();
- const [phylipML, {...MLother}]=usePhylipMLMutation();
+
+  const [phylipNJ, { ...NJother }] = usePhylipNJMutation();
+  const [phylipML, { ...MLother }] = usePhylipMLMutation();
   // Poll PHYLIP NJ status if job is running but data not yet available
   useEffect(() => {
     if (phylipNJJob && !phylipNJData) {
@@ -681,30 +746,87 @@ export default function PhylipUI({projectData}) {
     }
   }, [phylipMLJob, phylipMLData]);
 
+  return (
+    <Stack>
+      <InfoAlert>
+        MUSCLE alignment must be completed in order to run PHYLIP
+      </InfoAlert>
 
+      <Stack direction={"row"} gap={2} pt={1}></Stack>
+      {muscleData && (
+        <Stack direction={"column"} mt={1}>
+          <Stack width="100%">
+            <div className="h5 py-2">PHYLIP ML</div>
 
- 
+            <SelectLabel children={"Select ML outgroup"}></SelectLabel>
+            <Stack direction={"row"} width={"100%"}>
+              <Select
+                styles={{
+                  container: (base) => ({
+                    ...base,
+                    fontFamily: "poppins",
+                    width: "100%",
+                  }),
+                  control: (base) => ({
+                    ...base,
+                    height: "44px",
+                  }),
+                  placeholder: (base) => ({
+                    ...base,
+                  }),
+                }}
+                theme={(theme) => ({
+                  ...theme,
+                  colors: {
+                    ...theme.colors,
+                    primary: blue,
+                  },
+                })}
+                name="phylip ml"
+                options={phylipOptions}
+                onChange={handleChangeML}
+              ></Select>
+              <ButtonTooltip
+                onClick={() =>
+                  phylipML({
+                    pid: pid,
+                    muscle_data_id: muscleData.id,
+                    outgroup: sequenceNameML,
+                  })
+                }
+                loading={
+                  mlLoading || !scriptsLoaded || (phylipMLJob && !phylipMLData)
+                }
+                buttonProps={{
+                  loadingIndicator: "Loading...",
+                  sx: { mx: 2, minWidth: "85px" },
+                }}
+              >
+                Submit
+              </ButtonTooltip>
+            </Stack>
+            {/* </FormControl> */}
+            {scriptsLoaded && true && (
+              <TidyTreeChart
+                newick={phylipMLData}
+                type="ml"
+                totalSequences={Object.keys(muscleData?.sequences)?.length}
+                sampleRoot={phylipMLOutgroup}
+                setLoading={setMlLoading}
+                phylipId={`ml/${analysis?.phylipMlId}/`}
+              />
+            )}
+            {scriptsLoaded && false && <div id="MLTreeContainer" />}
+          </Stack>
 
-
-  return(
-<Stack>
-  <InfoAlert>
-    MUSCLE alignment must be completed in order to run PHYLIP
-  </InfoAlert>
- 
-
-       <Stack direction={'row'} gap={2} pt={1}>
-
-       </Stack>
-{muscleData && (
-<Stack direction={'column'} mt={1}>
-        <Stack width={'100%'}>
-        <div className="h5 py-2">PHYLIP NJ</div>
-        {/* <FormControl fullWidth> */} <Stack>       
-        <SelectLabel children={'Select NJ outgroup'}></SelectLabel>
-        <Stack direction={'row'} width={'100%'}>
-          {/* <InputLabel id='select-sequence-phylip-nj-label'>Select Outgroup</InputLabel> */}
-        {/* <Select
+          <Stack width={"100%"}>
+            <div className="h5 py-2">PHYLIP NJ</div>
+            {/* <FormControl fullWidth> */}{" "}
+            <Stack>
+              <SelectLabel children={"Select NJ outgroup"}></SelectLabel>
+              <Stack direction={"row"} width={"100%"}>
+                {/* <InputLabel id='select-sequence-phylip-nj-label'>Select Outgroup</InputLabel> */}
+                {/* <Select
            fullWidth
            labelId='select-sequence-phylip-nj-label'
            id='select-sequence-phylip-nj'
@@ -719,144 +841,76 @@ export default function PhylipUI({projectData}) {
             ))}
         </Select> */}
 
-        <Select
-           styles={{
-            container:(base)=>({
-              ...base,
-              fontFamily:'poppins',
-              width:'100%'
-            }),
-            control:(base)=>({
-              ...base,
-              height:'44px'
-            }),
-            placeholder:(base)=>({
-              ...base,
-            
-            })
-          }}
-          theme={(theme)=>({
-            ...theme, 
-            colors:{
-              ...theme.colors,
-              primary:blue
-            }
-            
-          })}
-          name="phylip nj"
-          options={phylipOptions}
-          onChange={handleChangeNJ}
-          >
+                <Select
+                  styles={{
+                    container: (base) => ({
+                      ...base,
+                      fontFamily: "poppins",
+                      width: "100%",
+                    }),
+                    control: (base) => ({
+                      ...base,
+                      height: "44px",
+                    }),
+                    placeholder: (base) => ({
+                      ...base,
+                    }),
+                  }}
+                  theme={(theme) => ({
+                    ...theme,
+                    colors: {
+                      ...theme.colors,
+                      primary: blue,
+                    },
+                  })}
+                  name="phylip nj"
+                  options={phylipOptions}
+                  onChange={handleChangeNJ}
+                ></Select>
 
-        </Select>
-    
-
-      
-       <ButtonTooltip
-        loading={njLoading || !scriptsLoaded || (phylipNJJob && !phylipNJData)}
-        onClick={()=> phylipNJ({"pid": pid, "muscle_data_id": muscleData.id, "outgroup": sequenceNameNJ})}
-        buttonProps={{
-          sx:{mx:2, minWidth:'85px'}
-        }}
-       >
-        Submit
-       </ButtonTooltip> 
-        </Stack> 
+                <ButtonTooltip
+                  loading={
+                    njLoading ||
+                    !scriptsLoaded ||
+                    (phylipNJJob && !phylipNJData)
+                  }
+                  onClick={() =>
+                    phylipNJ({
+                      pid: pid,
+                      muscle_data_id: muscleData.id,
+                      outgroup: sequenceNameNJ,
+                    })
+                  }
+                  buttonProps={{
+                    sx: { mx: 2, minWidth: "85px" },
+                  }}
+                >
+                  Submit
+                </ButtonTooltip>
+              </Stack>
+            </Stack>
+            {scriptsLoaded && true && (
+              <Stack pt={2}>
+                <Box>
+                  <TidyTreeChart
+                    newick={phylipNJData}
+                    totalSequences={Object.keys(muscleData?.sequences)?.length}
+                    type="nj"
+                    sampleRoot={phylipNJOutgroup}
+                    setLoading={setNjLoading}
+                    phylipId={`nj/${analysis?.phylipNjId}/`}
+                  />
+                </Box>
+              </Stack>
+            )}
+            {scriptsLoaded && false && (
+              <div id="NJTreeContainer">
+                <Typography>Loading...</Typography>
+              </div>
+            )}
+          </Stack>
         </Stack>
-        {/* </FormControl> */}
-        
-	{scriptsLoaded && 
-  true && 
-  <Stack pt={2}>
-  <Box>
-  <TidyTreeChart 
-  newick={phylipNJData} 
-  totalSequences={Object.keys(muscleData?.sequences)?.length} 
-  type='nj'
-  sampleRoot={phylipNJOutgroup} 
-  setLoading={setNjLoading}
-  phylipId={`nj/${analysis?.phylipNjId}/`}
-  
-  /></Box>
-  </Stack>}
-	{scriptsLoaded &&  false && <div id="NJTreeContainer"><Typography>Loading...</Typography></div>}
-        </Stack>
-        <Stack width='100%'>
-        <div className="h5 py-2">PHYLIP ML</div>
-        {/* <FormControl fullWidth> */}
-        <SelectLabel children={'Select ML outgroup'}></SelectLabel>
-          <Stack direction={'row'} width={'100%'}>
-          {/* <InputLabel id='select-sequence-phylip-ml-label'>Select Outgroup</InputLabel>
-        <Select
-           fullWidth
-           labelId='select-sequence-phylip-ml-label'
-           id='select-sequence-phylip-ml'
-           value={sequenceNameML}
-           onChange={handleChangeML}
-           label='Select Outgroup'
-        >
-            {Object.keys(projectData?.project?.muscle_data?.sequences)?.map((outgroup)=>(
-                <MenuItem key={outgroup} value={outgroup}>
-                    {outgroup}
-                </MenuItem>
-            ))}
-        </Select> */}
-         <Select
-           styles={{
-            container:(base)=>({
-              ...base,
-              fontFamily:'poppins',
-              width:'100%'
-            }),
-            control:(base)=>({
-              ...base,
-              height:'44px'
-            }),
-            placeholder:(base)=>({
-              ...base,
-            
-            })
-          }}
-          theme={(theme)=>({
-            ...theme, 
-            colors:{
-              ...theme.colors,
-              primary:blue
-            }
-            
-          })}
-          name="phylip ml"
-          options={phylipOptions}
-          onChange={handleChangeML}
-          >
-
-        </Select>
-        <ButtonTooltip
-          onClick={()=> phylipML({"pid": pid, "muscle_data_id": muscleData.id, "outgroup": sequenceNameML})}
-          loading={mlLoading || !scriptsLoaded || (phylipMLJob && !phylipMLData)}
-          buttonProps={{
-            sx:{mx:2, minWidth:'85px'}
-          }}
-        >
-          Submit
-        </ButtonTooltip>
-        </Stack>
-        {/* </FormControl> */}
-        {scriptsLoaded && 
-        true && 
-        <TidyTreeChart 
-        newick={phylipMLData} 
-        type='ml'
-        totalSequences={Object.keys(muscleData?.sequences)?.length} 
-        sampleRoot={phylipMLOutgroup}
-        setLoading={setMlLoading}
-        phylipId={`ml/${analysis?.phylipMlId}/`}
-        />}
-	      {scriptsLoaded && false && <div id="MLTreeContainer" />}
-        </Stack>
-</Stack>
-)}
-       </Stack>
-        
-  )
+      )}
+    </Stack>
+  );
 }
