@@ -373,7 +373,14 @@ const IntroPage = ({ lineType }) => {
     <Typography  fontFamily='poppins'  variant={'h6'} sx={{ py:1}}>
        Start a new project</Typography> */}
           <Stack gap={2}>
-            <Typography variant="h5">Create Project</Typography>
+            <Typography
+              variant="h5"
+              fontWeight={500}
+              color="textPrimary"
+              sx={{ alignSelf: "center", py: 1 }}
+            >
+              Create Project
+            </Typography>
 
             <TextField
               autoFocus

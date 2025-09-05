@@ -228,7 +228,7 @@ export default function UserDashLayout() {
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Box
           sx={{
-            padding: 3,
+            padding: 4,
           }}
         >
           <Typography variant="h5" sx={{ fontWeight: 600 }}>
