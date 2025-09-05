@@ -87,6 +87,12 @@ export default function ResetPassword() {
   });
   // console.log(token, data, error);
   const handleSubmit = async () => {
+    if (errorMessage.length > 0 || confirmMatch) {
+      dispatch(
+        showSnackbar("Please fix the errors before submitting.", "error")
+      );
+      return;
+    }
     try {
       await resetPassword({
         code: token,
@@ -235,9 +241,7 @@ export default function ResetPassword() {
               disabled={
                 isLoading ||
                 passwords.resetPassword.length === 0 ||
-                passwords.confirmPassword.length === 0 ||
-                errorMessage.length > 0 ||
-                confirmMatch
+                passwords.confirmPassword.length === 0
               }
             >
               Submit
