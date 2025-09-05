@@ -127,7 +127,7 @@ export default function ResetPassword() {
       [name]: value,
     }));
   };
-  console.log(passwords, confirmMatch);
+  // console.log(passwords, confirmMatch);
   return (
     <Fragment>
       <AppBarMui />
@@ -232,7 +232,13 @@ export default function ResetPassword() {
               variant="contained"
               color="primary"
               onClick={handleSubmit}
-              disabled={isLoading}
+              disabled={
+                isLoading ||
+                passwords.resetPassword.length === 0 ||
+                passwords.confirmPassword.length === 0 ||
+                errorMessage.length > 0 ||
+                confirmMatch
+              }
             >
               Submit
             </Button>
