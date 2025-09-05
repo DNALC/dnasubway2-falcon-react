@@ -22,7 +22,7 @@ function DrawerContent(props){
                     </ListItemButton>
 
                 </ListItem>
-                <ListItem disablePadding>
+                {false && <ListItem disablePadding>
                     <ListItemButton>
                         <ListItemIcon>
                             <Delete/>
@@ -30,7 +30,7 @@ function DrawerContent(props){
                         <ListItemText>Delete</ListItemText>
                     </ListItemButton>
 
-                </ListItem>
+                </ListItem>}
                
             </List>
         </Fragment>
