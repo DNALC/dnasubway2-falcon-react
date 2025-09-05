@@ -47,6 +47,7 @@ import {
   gridDetailPanelExpandedRowIdsSelector,
   gridDetailPanelExpandedRowsContentCacheSelector,
   gridRowCountSelector,
+  gridRowsLookupSelector,
   GridToolbar,
   GridToolbarContainer,
   GridToolbarQuickFilter,
@@ -401,6 +402,7 @@ export function PairDataGrid() {
           getRowClassName={(params) => `super-app-theme--${params.row.source}`}
           disableColumnResize
           pagination
+          showToolbar
           disableColumnSorting
           disableColumnFilter
           pageSizeOptions={[8]}
@@ -932,10 +934,11 @@ function CustomCell(props) {
 function CustomToolbar() {
   const isProjectOwner = selectIsProjectOwner();
   const apiRef = useGridApiContext();
-  const data = useGridSelector(
-    apiRef,
-    (state) => state.rows.dataRowIdToModelLookup
-  );
+  // const data = useGridSelector(
+  //   apiRef,
+  //   (state) => state.rows.dataRowIdToModelLookup
+  // );
+  const data = gridRowsLookupSelector(apiRef);
   const pid = selectProjectId() || "";
 
   const [autoPairSequences, { ...autoPairOther }] =
