@@ -6,7 +6,8 @@ import logo from 'assets/img/illustrations/dna-subway.png';
 import { Box, Stack, Typography } from '@mui/material';
 import { blue, green, purple } from 'components/pages/BlueLine/components/Colors';
 import logoPng from 'assets/img/dna-logo.png';
-const Logo = ({ at, width, className, textClass, ...rest }) => {
+import blackLogoPng from 'assets/img/dna-logo-black.png';
+const Logo = ({ at, width, className, textClass, variant='white', ...rest }) => {
   return (
     <Link
       to="/landing"
@@ -28,32 +29,9 @@ const Logo = ({ at, width, className, textClass, ...rest }) => {
           className
         )}
       >
-        {/* <Stack display='flex' direction='row' alignContent={'center'} spacing={0.25} textAlign={'center'}>
-          <Box display='flex' overflow={'hidden'} sx={{backgroundColor:blue, borderRadius:50, height:28, width:28, alignItems:'center', justifyContent:'center', textAlign:'center'}}>
-          <Typography fontFamily='poppins' textAlign='center' lineHeight={28} fontWeight={600} variant='h6' sx={{ WebkitTextFillColor:'white', p:0, m:0}}>
-            D</Typography>
-          </Box>
-          <Box display='flex' overflow={'hidden'} sx={{backgroundColor:green, borderRadius:50, height:28, width:28, alignItems:'center', justifyContent:'center', textAlign:'center'}}>
-          <Typography fontFamily='poppins' textAlign='center' lineHeight={28} fontWeight={600} variant='h6' sx={{ WebkitTextFillColor:'white', p:0, m:0}}>
-            N</Typography>
-          </Box>
-          <Box display='flex' overflow={'hidden'} sx={{backgroundColor:purple, borderRadius:50, height:28, width:28, alignItems:'center', justifyContent:'center', textAlign:'center'}}>
-          <Typography fontFamily='poppins' textAlign='center' lineHeight={28} fontWeight={600} variant='h6' sx={{ WebkitTextFillColor:'white', p:0, m:0}}>
-            A</Typography>
-          </Box>
-          <Box display='flex' overflow={'hidden'} sx={{ height:28, alignItems:'center', justifyContent:'center', textAlign:'center'}}>
-          <Typography px={.5} color={'white'} variant='h6' fontFamily='poppins' textAlign='center' fontWeight={600}>
-            Subway
-          </Typography>
-          </Box>
-          <Box justifyContent={'left'} alignContent={'start'}>
-            <Box bgcolor={'white'} height={20} width={20} borderRadius={50} alignContent={'center'} textAlign={'center'}>
-              <Typography fontFamily='poppins' textAlign='center' color='black' fontWeight={600} fontSize={10}>2.0</Typography>
-            </Box>
-          </Box>
-        </Stack> */}
+     
       
-        <img src={logoPng} alt='DNA Subway' height={'26px'} style={{marginLeft:'16px', marginRight:'16px'}}></img>
+        <img src={variant==='white'?logoPng:blackLogoPng} alt='DNA Subway' height={'26px'} style={{marginLeft:'16px', marginRight:'16px'}}></img>
       
         
        
@@ -67,7 +45,8 @@ Logo.propTypes = {
   at: PropTypes.oneOf(['navbar-vertical', 'navbar-top', 'auth']),
   width: PropTypes.number,
   className: PropTypes.string,
-  textClass: PropTypes.string
+  textClass: PropTypes.string,
+  variant: PropTypes.oneOf(['white', 'black'])
 };
 
 // Logo.defaultProps = { at: 'auth', width: 80 };

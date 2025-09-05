@@ -4,68 +4,63 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material";
 import { darkBlue } from "../BlueLine/components/Colors";
+import AppBarMui from "../AppBarMui";
 
-
-const mainTheme=createTheme({
-    palette:{
-      primary:{
-        main:darkBlue
-      }
+const mainTheme = createTheme({
+  palette: {
+    primary: {
+      main: darkBlue,
     },
-    typography:{
-      fontFamily:'poppins',
-      textTranform:'none',
-      button:{
-        textTransform:'none',
-        fontFamily:'poppins'
-      }
-  
+  },
+  typography: {
+    fontFamily: "poppins",
+    textTranform: "none",
+    button: {
+      textTransform: "none",
+      fontFamily: "poppins",
     },
-    
-    components:{
-      
-      MuiButton:{
-        styleOverrides:{
-          root:{
-            boxShadow:'none'
-  
-  
-          },
-          contained:{
-            "&:disabled":{
-              color:'darkgrey'
-            }
-            
-          },
-          outlined:{
-            color:darkBlue,
-             borderColor:darkBlue,
-            '&:disabled':{
-              borderColor:'grey',
-              color:'grey'
-            }
-          },
-          disabled:{
-            
-            
-          }
-        }
-      }
-    }
-  
-  })
+  },
 
-export function CreateMain(){
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          boxShadow: "none",
+        },
+        contained: {
+          "&:disabled": {
+            color: "darkgrey",
+          },
+        },
+        outlined: {
+          color: darkBlue,
+          borderColor: darkBlue,
+          "&:disabled": {
+            borderColor: "grey",
+            color: "grey",
+          },
+        },
+        disabled: {},
+      },
+    },
+  },
+});
 
-    return(
-
-        <div style={{minHeight:'100dvh', fontFamily:'poppins',display:'inline-flex',  flexDirection:'column', width:'100%'}}>
-    <ThemeProvider theme={mainTheme}>
-    {/* <AppBarMui></AppBarMui> */}
-    <Outlet/>
-    </ThemeProvider>
+export function CreateMain() {
+  return (
+    <div
+      style={{
+        minHeight: "100dvh",
+        fontFamily: "poppins",
+        display: "inline-flex",
+        flexDirection: "column",
+        width: "100%",
+      }}
+    >
+      <ThemeProvider theme={mainTheme}>
+        <AppBarMui></AppBarMui>
+        <Outlet />
+      </ThemeProvider>
     </div>
-    )
-    
-
+  );
 }

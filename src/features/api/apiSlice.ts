@@ -170,7 +170,7 @@ export const api = createApi({
         url: "user_nanopore_sequences",
       }),
       transformResponse: (response, meta, arg) => {
-        return response.nanopore_sequences;
+        return response.saved;
       },
       providesTags: (result, error) => [{ type: "NanoporeSequences" }],
     }),

@@ -2,11 +2,7 @@
 //import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput, useMediaQuery, useTheme, Typography, FormHelperText, Alert } from "@mui/material";
 import { Stack, Box, Button } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
-//import { FormCheck } from "react-bootstrap";
 
-//import { MdCheckBox } from "react-icons/md";
-//import TrimButton from "../../components/TrimButton.js";
-//import { blue } from "../../components/Colors.js";
 import { blue, darkBlue, medGrey, offWhite } from "../../components/Colors.js";
 import MuscleViewer from "./MuscleViewer.js";
 import SelectLabel from "../../components/SelectLabel.js";
@@ -18,10 +14,12 @@ import { AddRefOverlay } from "./AddRefOverlay.js";
 import {
   api,
   selectProjectId,
+  selectIsProjectOwner,
   sequences,
   useGetProjectQuery,
 } from "features/api/apiSlice.ts";
 import { useRunMuscleMutation } from "features/api/blueSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
 
 /*const styles= ({theme})=>({
 root:{
@@ -43,15 +41,23 @@ function useFilterBySource(data, source) {
   return filtered;
 }
 
+/**
+ * MuscleUI component provides a user interface for selecting and aligning DNA sequences using MUSCLE.
+ *
+ * Features:
+ * - Allows users to select at least three sequence reads from grouped options (e.g., Blast Hits, Imported, Nanopore, etc.).
+ * - Initiates a MUSCLE alignment job and displays loading state while processing.
+ * - Displays the alignment results using the MuscleViewer component once available.
+ * - Provides an overlay for adding reference data.
+ *
+ * State Management:
+ * - Manages selection, loading, polling interval, and minimum sequence requirements.
+ * - Uses project and sequence data from API queries and selectors.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered MuscleUI component.
+ */
 export default function MuscleUI() {
-  /*const MenuProps = {
-    PaperProps: {
-      style: {
-        maxHeight: 250,
-        
-      },
-    },
-  };*/
   const [pollingInterval, setPollingInterval] = useState(0);
   const [minimumSeqs, setMinimumSeqs] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -59,6 +65,8 @@ export default function MuscleUI() {
   const [open, setOpen] = useState(false);
   const seqs = sequences();
   const pid = selectProjectId();
+  const dispatch = useAppDispatch();
+  const isProjectOwner = selectIsProjectOwner();
   const { projectData, isError, isLoading, refetch } = useGetProjectQuery(
     undefined,
     { pollingInterval: pollingInterval, skipPollingIfUnfocused: true }
@@ -75,16 +83,10 @@ export default function MuscleUI() {
     [analysis]
   );
   const [runMuscle, { ...other }] = useRunMuscleMutation();
-  //const theme=useTheme();
-  //const [open, setOpen] = useState(false);
-  //const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
-  /*const handleClickOpen = () => {
-    setOpen(true);
+  const handleRefClick = () => {
+    dispatch(api.util.prefetch("getRefs", undefined, { force: true }));
+    handleOpen();
   };
-  const handleClose = () => {
-    setOpen(false);
-  };*/
-
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
   const handleChange = (muscleSelect) => {
@@ -133,7 +135,7 @@ export default function MuscleUI() {
     { label: "Reference", options: refOptions },
     { label: "Sample", options: sampleOptions },
     { label: "Uploaded", options: uploadOptions },
-    { label: "Paste", options: pasteOptions },
+    { label: "Pasted", options: pasteOptions },
     { label: "Bold", options: boldOptions },
     { label: "GenBank", options: genbankOptions },
     { label: "Saved", options: savedOptions },
@@ -162,104 +164,114 @@ export default function MuscleUI() {
   }, [selected, setMinimumSeqs]);
   return (
     <Stack direction={"column"}>
-      <Box pb={2}>
-        <Button
-          startIcon={<FormatListBulleted />}
-          onClick={handleOpen}
-          variant="text"
-          sx={{
-            textDecoration: "underline",
-            "&.Mui-focusVisible, &:hover": {
-              backgroundColor: `${blue} !important`,
-              color: `${offWhite}`,
-            },
-          }}
-        >
-          Add Reference Data
-        </Button>
-      </Box>
-      <AddRefOverlay open={open} onClose={handleClose}></AddRefOverlay>
+      {isProjectOwner && (
+        <>
+          <Box pb={2}>
+            <Button
+              startIcon={<FormatListBulleted />}
+              onClick={handleRefClick}
+              variant="text"
+              sx={{
+                textDecoration: "underline",
+                "&.Mui-focusVisible, &:hover": {
+                  backgroundColor: `${blue} !important`,
+                  color: `${offWhite}`,
+                },
+              }}
+            >
+              Add Reference Data
+            </Button>
+          </Box>
+          <AddRefOverlay open={open} onClose={handleClose}></AddRefOverlay>
 
-      {/* <FormControl fullWidth > */}
-      <SelectLabel children={"Select at least 3 reads to align"}></SelectLabel>
-      <Stack gap={2} direction={{ xs: "column", sm: "row" }} width={"100%"}>
-        <Select
-          styles={{
-            container: (base) => ({
-              ...base,
-              fontFamily: "poppins",
-              width: "100%",
-            }),
-            control: (base) => ({
-              ...base,
-              minHeight: "44px",
-            }),
-            placeholder: (base) => ({
-              ...base,
-            }),
-            valueContainer: (base) => ({
-              ...base,
-              width: "100%",
-              overflow: "hidden",
-              height: "100%",
-            }),
-            multiValue: (base) => ({
-              ...base,
-            }),
-            groupHeading: (base) => ({
-              ...base,
-              color: darkBlue,
-              background: medGrey,
-              fontSize: "14px",
-              marginTop: 0,
-              paddingTop: "6px",
-              paddingBottom: "6px",
-            }),
-          }}
-          theme={(theme) => ({
-            ...theme,
-            colors: {
-              ...theme.colors,
-              primary: darkBlue,
-            },
-          })}
-          isMulti={true}
-          isClearable={false}
-          name="muscleSelect"
-          options={groupedOptions}
-          onChange={handleChange}
-          closeMenuOnSelect={false}
-          closeMenuOnScroll={false}
-          blurInputOnSelect={false}
-          hideSelectedOptions={false}
-        ></Select>
-        <Box
-          alignContent={"end"}
-          sx={{ display: "flex", justifyContent: "end" }}
-        >
-          <ButtonTooltip
-            enableConditions
-            conditionTest={minimumSeqs}
-            loading={loading}
-            onClick={handleClick}
-            buttonProps={{
-              loadingIndicator: "Loading...",
-              sx: { height: "44px" },
-            }}
-            tooltipProps={{ title: "Select at least 3 sequences to MUSCLE" }}
-          >
-            MUSCLE
-          </ButtonTooltip>
-        </Box>
-      </Stack>
+          <SelectLabel
+            children={"Select at least 3 reads to align"}
+          ></SelectLabel>
+          <Stack gap={2} direction={{ xs: "column", sm: "row" }} width={"100%"}>
+            <Select
+              styles={{
+                container: (base) => ({
+                  ...base,
+                  fontFamily: "poppins",
+                  width: "100%",
+                }),
+                control: (base) => ({
+                  ...base,
+                  minHeight: "44px",
+                }),
+                placeholder: (base) => ({
+                  ...base,
+                }),
+                valueContainer: (base) => ({
+                  ...base,
+                  width: "100%",
+                  overflow: "hidden",
+                  height: "100%",
+                }),
+                multiValue: (base) => ({
+                  ...base,
+                }),
+                groupHeading: (base) => ({
+                  ...base,
+                  color: darkBlue,
+                  background: medGrey,
+                  fontSize: "14px",
+                  marginTop: 0,
+                  paddingTop: "6px",
+                  paddingBottom: "6px",
+                }),
+              }}
+              theme={(theme) => ({
+                ...theme,
+                colors: {
+                  ...theme.colors,
+                  primary: darkBlue,
+                },
+              })}
+              isMulti={true}
+              isClearable={false}
+              name="muscleSelect"
+              options={groupedOptions}
+              onChange={handleChange}
+              closeMenuOnSelect={false}
+              closeMenuOnScroll={false}
+              blurInputOnSelect={false}
+              hideSelectedOptions={false}
+            ></Select>
+            <Box
+              alignContent={"end"}
+              sx={{ display: "flex", justifyContent: "end" }}
+            >
+              <ButtonTooltip
+                enableConditions
+                conditionTest={minimumSeqs}
+                loading={loading}
+                onClick={handleClick}
+                loadingIndicator="Loading..."
+                buttonProps={{
+                  sx: {
+                    height: "44px",
+                    // "&.MuiButton-loading": {
+                    //   color: "transparent",
+                    // },
+                  },
+                }}
+                tooltipProps={{
+                  title: "Select at least 3 sequences to MUSCLE",
+                }}
+              >
+                MUSCLE
+              </ButtonTooltip>
+            </Box>
+          </Stack>
+        </>
+      )}
 
-      {/* </FormControl> */}
       {muscle_job && muscle_data && (
         <Box my={1} sx={{ containerType: "inline-size", minWidth: 0 }}>
           <MuscleViewer data={muscle_data} job={muscle_job}></MuscleViewer>
         </Box>
       )}
-      {/* <MuscleViewer projectData={projectData}></MuscleViewer> */}
     </Stack>
   );
 }

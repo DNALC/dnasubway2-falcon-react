@@ -14,21 +14,26 @@ import { api } from "features/api/apiSlice.ts";
 
 export default function SequencesGrid(){
     
-    // console.log(loader.sequences);
    
-    const sequences=api.endpoints.getSequenceRepo.useQueryState().data
+    const sequences=api?.endpoints?.getSequenceRepo?.useQueryState()?.data||[];
     
-    const data=sequences.map((item)=>({
+    const data=sequences?.map((item)=>({
         id:item.datafile_id,
         name: item.name, 
         owner: item.username,
+        is_public: item.is_public,
         associated_abi:item.associated_abi,
+        can_export:item.can_export && (item.rbcL_primer_valid || item.invertebrate_primer_valid || item.vertebrate_primer_valid	|| item.echinoderm_primer_valid),
+        rbcL_primer_valid: item.rbcL_primer_valid,
+        invertebrate_primer_valid: item.invertebrate_primer_valid,
+        vertebrate_primer_valid: item.vertebrate_primer_valid,
+        echinoderm_primer_valid: item.echinoderm_primer_valid,
         fileType:'File',
         status: item.is_public ? 'Public' : 'Private',
         date:new Date(item.created).toLocaleString('en-us', {year: 'numeric', month: 'short', day: 'numeric'}),
         description:'No Description',
         metadata:item.specimen
-    })).reverse()
+    }))?.reverse()
 
     const isBelowMd=useMediaQuery((theme)=>theme.breakpoints.down('md'));
         

@@ -1,39 +1,10 @@
-import React, {
-  Children,
-  cloneElement,
-  createRef,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import Select, { components, MenuListProps } from "react-select";
 
-import {
-  Box,
-  Button,
-  ButtonBase,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Stack,
-  useTheme,
-  Typography,
-  useMediaQuery,
-  FormHelperText,
-  Divider,
-  createTheme,
-  ThemeProvider,
-} from "@mui/material";
+import { Box, Button, Stack, useTheme } from "@mui/material";
 import { blue, darkBlue, medGrey } from "../../components/Colors.js";
-import { Close, InfoOutlined } from "@mui/icons-material";
-import BlastData from "./BlastData";
+
 import SelectLabel from "../../components/SelectLabel.js";
 import InfoAlert from "../../components/InfoAlert.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
@@ -43,6 +14,7 @@ import {
   selectNano,
   selectProjectId,
   sequences,
+  selectIsProjectOwner,
 } from "features/api/apiSlice.ts";
 import { createSelector } from "@reduxjs/toolkit";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
@@ -58,12 +30,7 @@ function MenuList(props) {
   const [nodesArray, setNodesArray] = useState([]);
 
   const children = props?.children;
-  //  useEffect(()=>{
-  //   setChildRefs(Children.map( ()=> useRef()));
-  //  }, [children]);
-  //  const childrenWithRefs=children.map((child, index)=>{
-  //   return cloneElement(child, {ref:childRefs[index]});
-  //  })
+
   const ids = props?.children?.map((item) => item?.key);
   const element = document.getElementById("react-select-7-listbox");
 
@@ -111,19 +78,29 @@ function GroupHeading(props) {
   return <components.GroupHeading {...props} />;
 }
 
+/**
+ * BlastUI is a React component that provides a user interface for selecting and running BLAST (Basic Local Alignment Search Tool) jobs on DNA sequence reads.
+ *
+ * Features:
+ * - Allows users to select one or more sequence reads from grouped options (e.g., Consensus, Imported, Nanopore, Sample, Uploaded, Pasted, Saved, Bold, GenBank).
+ * - Disables selection of reads that already have an associated BLAST job.
+ * - Initiates a BLAST job for the selected reads and displays loading state during processing.
+ * - Displays an informational alert about the expected processing time.
+ * - Integrates with Redux for state management and dispatches notifications on errors.
+ * - Utilizes custom UI components such as SelectLabel, ButtonTooltip, InfoAlert, and BlastViewGrid.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered BlastUI component.
+ */
 export default function BlastUI() {
-  //   useGetProfileQuery();
-  // const userId=selectUserId()
-
-  // const repo=useGetSequenceRepoQuery(userId);
-
   const [selected, setSelected] = useState([]);
   const theme = useTheme();
   const [loading, setLoading] = useState();
   const pid = selectProjectId();
+  const isProjectOwner = selectIsProjectOwner();
   const seqs = sequences();
   const nano = useAppSelector(selectNano) || [];
-  // console.log(nano)
+
   const [blastSequence, { ...other }] = useBlastSequenceMutation();
   const dispatch = useAppDispatch();
   const handleChange = (blastSelect) => {
@@ -190,7 +167,7 @@ export default function BlastUI() {
     { label: "Nanopore", options: nanoporeOptions },
     { label: "Sample", options: sampleOptions },
     { label: "Uploaded", options: uploadOptions },
-    { label: "Paste", options: pasteOptions },
+    { label: "Pasted", options: pasteOptions },
     { label: "Saved", options: savedOptions },
     { label: "Bold", options: boldOptions },
     { label: "GenBank", options: genbankOptions },
@@ -229,6 +206,8 @@ export default function BlastUI() {
     setLoading(false);
   }, [allSelectedDone, allSelectedRun]);
   const conditionTest = selected?.length > 0;
+
+  if (!isProjectOwner) return <BlastViewGrid />;
 
   return (
     <Stack direction={"column"} width={"100%"}>

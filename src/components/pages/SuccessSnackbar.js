@@ -29,7 +29,9 @@ return(
         severity={snackbarSeverity}
         sx={{width:'100%'}}
         >
-            {snackbarMessage}
+          {Array.isArray(snackbarMessage)
+            ? snackbarMessage.map((msg, idx) => <div key={idx}>{msg}</div>)
+            : snackbarMessage}
         </Alert>
     </Snackbar>
     

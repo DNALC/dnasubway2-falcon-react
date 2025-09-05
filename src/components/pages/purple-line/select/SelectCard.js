@@ -1,0 +1,149 @@
+import React, { useState } from "react";
+import ContentCard from "../ContentCard";
+import { Box, Button, Chip, Stack, styled, Typography } from "@mui/material";
+import { CloudUpload } from "@mui/icons-material";
+import { useDropzone } from "react-dropzone";
+import { showSnackbar } from "features/api/snackbarActions";
+import { selectProjectId } from "features/api/apiSlice.ts";
+import { useUploadMetabarcodingMutation } from "features/api/purpleSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+
+export default function SelectCard() {
+  return <ContentCard title="Select Sequences" content={<Content />} />;
+}
+function Content() {
+  const [directory, setDirectory] = React.useState([]);
+  return (
+    <Stack gap={2}>
+      <Dropzone directory={directory} setDirectory={setDirectory} />
+    </Stack>
+  );
+}
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
+
+function Dropzone(props) {
+  const { handleFileChange, directory, setDirectory } = props;
+  const [loading, setLoading] = useState(false);
+  const dispatch = useAppDispatch();
+  const pid = selectProjectId();
+  const [uploadMetabarcoding] = useUploadMetabarcodingMutation();
+  const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 100,
+
+    onDrop: (acceptedFiles) => {
+      setDirectory([...directory, ...acceptedFiles]);
+    },
+  });
+  const removeFile = (file) => {
+    const newFiles = [...directory];
+    newFiles.splice(newFiles.indexOf(file), 1);
+    setDirectory(newFiles);
+  };
+  const files = directory.map((file) => (
+    <Box key={file.path}>
+      <Chip
+        variant="outlined"
+        size="medium"
+        label={file?.name}
+        onDelete={() => removeFile(file)}
+      ></Chip>
+    </Box>
+    // <li key={file.path}>
+    //   {file.name}
+    //   {/* - {file.size} bytes */}
+    // </li>
+  ));
+
+  const handleUpload = async () => {
+    setLoading(true);
+    if (
+      directory.length < 1 ||
+      directory.some((file) => !file.name.endsWith(".fastq.gz"))
+    ) {
+      dispatch(showSnackbar("You must upload fastq.gz files.", "error"));
+      setLoading(false);
+      return;
+    }
+
+    const errors = [];
+    const successes = [];
+
+    await Promise.all(
+      directory.map(async (file) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("pid", pid);
+
+        const resp = await uploadMetabarcoding(formData);
+
+        console.log(resp);
+        if (resp.error || resp?.data?.error) {
+          errors.push(resp.error?.data?.error  || `Failed upload: ${file.name}`);
+        } else {
+          successes.push(`Uploaded ${file.name}`);
+        }
+      })
+    );
+
+    if (errors.length === 0) {
+      dispatch(showSnackbar(successes, "success"));
+    } else if (successes.length === 0) {
+      dispatch(showSnackbar(errors, "error"));
+    } else {
+      dispatch(showSnackbar(errors, "warning"));
+    }
+    setLoading(false);
+    setDirectory([]); // clear files after upload
+  };
+  // console.log(directory, getRootProps, getInputProps)
+  return (
+    <Stack className="" gap={2}>
+      <Stack
+        {...getRootProps({ className: "dropzone-area" })}
+        sx={{
+          alignItems: "center",
+          justifyContent: "center",
+          borderColor: "secondary.main",
+          height: "150px",
+          maxWidth: "400px",
+        }}
+      >
+        <VisuallyHiddenInput
+          {...getInputProps({ webkitdirectory: "true", directory: "true" })}
+        />
+        {/* <input {...getInputProps()} /> */}
+        <CloudUpload />
+        <Typography variant="body1">Upload FASTQ files</Typography>
+      </Stack>
+      {files.length > 0 && (
+        <Stack>
+          {/* <Typography variant='body1'>Files</Typography> */}
+          <Stack gap={1} direction="row" flexWrap={"wrap"}>
+            {files}
+          </Stack>
+          <Box sx={{ mt: 2 }}>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleUpload}
+              disabled={loading}
+            >
+              {loading ? "Uploading..." : "Upload"}
+            </Button>
+          </Box>
+        </Stack>
+      )}
+    </Stack>
+  );
+}

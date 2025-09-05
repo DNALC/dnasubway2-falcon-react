@@ -120,20 +120,36 @@ const CustomCell = (props) => {
             {params.row.name}
           </Typography>
           <Box sx={{ alignContent: "center" }}>
-            <IconButton
-              aria-label="View Blast Results"
-              onClick={() => {
-                setOverlayState({ overlay: "details", params: params });
-              }}
-              loading={loading}
-              sx={{ color: darkBlue }}
+            <Tooltip
+              title={
+                params.row?.blastResults?.length < 1
+                  ? "No Matches"
+                  : "View BLAST Results"
+              }
             >
-              <Icon
-                icon={
-                  params.row?.blastResults?.length < 1 ? "searchOff" : "openNew"
-                }
-              ></Icon>
-            </IconButton>
+              <span>
+                <IconButton
+                  aria-label={
+                    params.row?.blastResults?.length < 1
+                      ? "No Matches"
+                      : "View BLAST Results"
+                  }
+                  onClick={() => {
+                    setOverlayState({ overlay: "details", params: params });
+                  }}
+                  loading={loading}
+                  sx={{ color: darkBlue }}
+                >
+                  <Icon
+                    icon={
+                      params.row?.blastResults?.length < 1
+                        ? "searchOff"
+                        : "openNew"
+                    }
+                  ></Icon>
+                </IconButton>
+              </span>
+            </Tooltip>
           </Box>
         </Stack>
       ) : (
@@ -154,6 +170,24 @@ const CustomCell = (props) => {
     </Stack>
   );
 };
+/**
+ * Lists all BLAST jobs and their statuses in a grid format.
+ * Displayed in BlastData component when overlay is opened.
+ *
+ * Renders a grid view for displaying BLAST search results associated with project sequences.
+ * Handles polling for BLAST job completion, overlays for detailed results, and responsive design.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered BLAST view grid component.
+ *
+ * @example
+ * <BlastViewGrid />
+ *
+ * @remarks
+ * - Uses polling every 2 seconds to update BLAST job statuses.
+ * - Displays a custom overlay when no BLAST searches are available.
+ * - Integrates with Material UI's DataGrid and custom overlay components.
+ */
 export function BlastViewGrid() {
   //const blastData=projectData?.project?.sequences?.filter((item)=>(item.blast_job));
 

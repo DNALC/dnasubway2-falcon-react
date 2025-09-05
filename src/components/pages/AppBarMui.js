@@ -23,7 +23,7 @@ import {
 } from "features/api/profileSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { Drawer, Stack } from "@mui/material";
-import { Close } from "@mui/icons-material";
+import { Close, KeyboardArrowDown } from "@mui/icons-material";
 import { NavLink } from "react-router-dom";
 import ConfirmationModal from "./BlueLine/ConfirmationModal.js";
 //const pages = ['Projects', 'About', 'Resources'];
@@ -102,7 +102,21 @@ export default function AppBarMui() {
           ]
         : [
             <NavButton key="4" link="/dashboard" page="Dashboard" />,
-            <NavButton key="5" link="/create/blue" page="Create Project" />,
+            <MenuButton
+              key="5"
+              label="Create Project"
+              id="create-project"
+              links={[
+                { id: "blue-line", page: "Blue Line", link: "/create/blue" },
+                {
+                  id: "purple-line",
+                  page: "Purple Line",
+                  link: "/create/purple",
+                  disabled: true,
+                },
+              ]}
+            />,
+            // <NavButton key="5" link="/create/blue" page="Create Project" />,
             <ActionButton key="6" action={handleConfirmOpen} page="Sign Out" />,
           ],
     [profileState, logout, guestLogin]
@@ -294,6 +308,106 @@ export default function AppBarMui() {
         onClose={() => setConfirmOpen(false)}
       ></ConfirmationModal>
     </AppBar>
+  );
+}
+function MenuButton(props) {
+  const { label, links, id } = props;
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [open, setOpen] = React.useState(false);
+  const buttonRef = React.useRef(null);
+  const handleClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen((prev) => !prev);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const navigate = useNavigate();
+  return (
+    <div
+      style={{
+        alignSelf: "center",
+      }}
+    >
+      <Button
+        key={label}
+        id={`${id}-menu-button`}
+        ref={buttonRef}
+        onClick={handleClick}
+        disableFocusRipple
+        disableRipple
+        aria-controls={open ? `${id}-menu-button` : undefined}
+        aria-haspopup="true"
+        aria-expanded={open ? "true" : undefined}
+        endIcon={<KeyboardArrowDown />}
+        sx={{
+          my: 0,
+          mx: 2,
+          flexWrap: "nowrap",
+          color: offWhite,
+          textTransform: "none",
+          fontFamily: "poppins",
+          fontSize: "0.9rem",
+          "&.Mui-focusVisible": {
+            backgroundColor: `${darkBlue} !important`,
+            borderRadius: "2px",
+            outline: `2px solid white`,
+            color: `${offWhite} !important`,
+          },
+          "&.active": {
+            backgroundColor: offWhite,
+            color: darkBlue,
+          },
+          "&:hover": {
+            borderRadius: "2px",
+            outline: `2px solid white !important`,
+          },
+        }}
+      >
+        {label}
+      </Button>
+      <Menu
+        id={`${id}-menu`}
+        aria-labelledby={`${id}-menu-button`}
+        anchorEl={buttonRef.current}
+        open={open}
+        autoFocus={false}
+        keepMounted
+        disableAutoFocusItem={true}
+        disableEnforceFocus={true}
+        // disableAutoFocus={true}
+        disableScrollLock={true}
+        onClose={handleClose}
+        slotProps={{
+          list: {
+            "aria-labelledby": `${label}-menu-button`,
+          },
+          paper: {
+            sx: {
+              mt: 1,
+              minWidth: "170px",
+            },
+          },
+        }}
+      >
+        {links.map((link) => (
+          <MenuItem
+            disabled={link.disabled ? true : false}
+            key={link.page}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              handleClose();
+              if (link.link) navigate(link.link);
+            }}
+            icon={link.icon ? link.icon : null}
+          >
+            {link.page}
+          </MenuItem>
+        ))}
+      </Menu>
+    </div>
   );
 }
 

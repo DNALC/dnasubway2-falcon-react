@@ -36,7 +36,11 @@ import { ReactComponent as DragIcon } from "../../components/Icons/drag-pan.svg"
 import { useAppDispatch } from "app/hooks.ts";
 import { selection, zoom, zoomIdentity } from "d3";
 import { Icon } from "components/pages/Icons";
-import { api, selectProjectId } from "features/api/apiSlice.ts";
+import {
+  api,
+  selectProjectId,
+  selectIsProjectOwner,
+} from "features/api/apiSlice.ts";
 
 function summarizeNewickForScreenReader(newickStr, type) {
   let connectionCounter = 0;
@@ -204,6 +208,23 @@ const CustomSwitch = styled(Switch)(({ theme }) => ({
     margin: 3,
   },
 }));
+
+/**
+ * Renders an interactive phylogenetic tree visualization using the TidyTree library.
+ * Provides options to toggle branch distances, enable/disable interactive zoom, and download the tree in SVG, PNG, or Newick formats.
+ * Also allows opening the tree in the external TidyTree web app.
+ *
+ * @component
+ * @param {Object} props - Component props.
+ * @param {string} props.newick - The Newick string representing the phylogenetic tree.
+ * @param {number} props.totalSequences - The total number of sequences in the tree (used to set tree height).
+ * @param {string} props.sampleRoot - The current outgroup or root sample name.
+ * @param {string|number} props.phylipId - The unique identifier for the Phylip analysis (used for external links).
+ * @param {function} props.setLoading - Callback to set the loading state during tree rendering.
+ * @param {string} props.type - The type of tree (e.g., "nj" for neighbor-joining).
+ *
+ * @returns {JSX.Element|null} The rendered TidyTree chart UI, or null if no Newick data is provided.
+ */
 const TidyTreeChart = (props) => {
   const { newick, totalSequences, sampleRoot, phylipId, setLoading, type } =
     props;
@@ -562,7 +583,7 @@ const TidyTreeChart = (props) => {
               open={open}
               onClose={handleCloseMenu}
               MenuListProps={{
-                "aria-labbeledby": "download-button",
+                "aria-labelledby": "download-button",
               }}
             >
               <MenuItem onClick={downloadSVG}>SVG</MenuItem>
@@ -605,6 +626,21 @@ const TidyTreeChart = (props) => {
   );
 };
 
+/**
+ * PhylipUI is a React component for running and visualizing PHYLIP phylogenetic analyses (NJ and ML trees)
+ * on MUSCLE-aligned sequence data. It dynamically loads D3.js and TidyTree libraries for tree visualization,
+ * manages job submission and polling for PHYLIP analyses, and allows users to select outgroups for each method.
+ *
+ * Features:
+ * - Loads external scripts for tree visualization (D3.js, TidyTree) only when needed.
+ * - Handles PHYLIP NJ (Neighbor-Joining) and ML (Maximum Likelihood) job submission and status polling.
+ * - Allows users to select outgroups for each analysis via dropdown menus.
+ * - Displays loading indicators and disables actions while jobs are running or scripts are loading.
+ * - Renders phylogenetic trees using the TidyTreeChart component once results are available.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered PHYLIP UI for analysis and visualization.
+ */
 export default function PhylipUI() {
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
   const [mlLoading, setMlLoading] = useState(false);
@@ -612,6 +648,7 @@ export default function PhylipUI() {
   const { data, refetch } = api.endpoints.getProject.useQuery();
   const analysis = data?.analysis;
   const pid = selectProjectId();
+  const isProjectOwner = selectIsProjectOwner();
 
   useEffect(() => {
     const loadScripts = async () => {
@@ -758,89 +795,11 @@ export default function PhylipUI() {
           <Stack width="100%">
             <div className="h5 py-2">PHYLIP ML</div>
 
-            <SelectLabel children={"Select ML outgroup"}></SelectLabel>
-            <Stack direction={"row"} width={"100%"}>
-              <Select
-                styles={{
-                  container: (base) => ({
-                    ...base,
-                    fontFamily: "poppins",
-                    width: "100%",
-                  }),
-                  control: (base) => ({
-                    ...base,
-                    height: "44px",
-                  }),
-                  placeholder: (base) => ({
-                    ...base,
-                  }),
-                }}
-                theme={(theme) => ({
-                  ...theme,
-                  colors: {
-                    ...theme.colors,
-                    primary: blue,
-                  },
-                })}
-                name="phylip ml"
-                options={phylipOptions}
-                onChange={handleChangeML}
-              ></Select>
-              <ButtonTooltip
-                onClick={() =>
-                  phylipML({
-                    pid: pid,
-                    muscle_data_id: muscleData.id,
-                    outgroup: sequenceNameML,
-                  })
-                }
-                loading={
-                  mlLoading || !scriptsLoaded || (phylipMLJob && !phylipMLData)
-                }
-                buttonProps={{
-                  loadingIndicator: "Loading...",
-                  sx: { mx: 2, minWidth: "85px" },
-                }}
-              >
-                Submit
-              </ButtonTooltip>
-            </Stack>
-            {/* </FormControl> */}
-            {scriptsLoaded && true && (
-              <TidyTreeChart
-                newick={phylipMLData}
-                type="ml"
-                totalSequences={Object.keys(muscleData?.sequences)?.length}
-                sampleRoot={phylipMLOutgroup}
-                setLoading={setMlLoading}
-                phylipId={`ml/${analysis?.phylipMlId}/`}
-              />
+            {isProjectOwner && (
+              <SelectLabel children={"Select ML outgroup"}></SelectLabel>
             )}
-            {scriptsLoaded && false && <div id="MLTreeContainer" />}
-          </Stack>
-
-          <Stack width={"100%"}>
-            <div className="h5 py-2">PHYLIP NJ</div>
-            {/* <FormControl fullWidth> */}{" "}
-            <Stack>
-              <SelectLabel children={"Select NJ outgroup"}></SelectLabel>
+            {isProjectOwner && (
               <Stack direction={"row"} width={"100%"}>
-                {/* <InputLabel id='select-sequence-phylip-nj-label'>Select Outgroup</InputLabel> */}
-                {/* <Select
-           fullWidth
-           labelId='select-sequence-phylip-nj-label'
-           id='select-sequence-phylip-nj'
-           value={sequenceNameNJ}
-           onChange={handleChangeNJ}
-           label='Select Outgroup'
-        >
-            {Object.keys(projectData?.project?.muscle_data?.sequences)?.map((outgroup)=>(
-                <MenuItem key={outgroup} value={outgroup}>
-                    {outgroup}
-                </MenuItem>
-            ))}
-        </Select> */}
-
                 <Select
                   styles={{
                     container: (base) => ({
@@ -863,23 +822,24 @@ export default function PhylipUI() {
                       primary: blue,
                     },
                   })}
-                  name="phylip nj"
+                  name="phylip ml"
                   options={phylipOptions}
-                  onChange={handleChangeNJ}
+                  onChange={handleChangeML}
                 ></Select>
-
                 <ButtonTooltip
-                  loading={
-                    njLoading ||
-                    !scriptsLoaded ||
-                    (phylipNJJob && !phylipNJData)
-                  }
                   onClick={() =>
-                    phylipNJ({
+                    phylipML({
                       pid: pid,
                       muscle_data_id: muscleData.id,
-                      outgroup: sequenceNameNJ,
+                      outgroup: sequenceNameML,
                     })
+                  }
+                  loading={
+                    mlLoading ||
+                    !scriptsLoaded ||
+                    (phylipMLJob && !phylipMLData)
+                      ? true
+                      : false
                   }
                   buttonProps={{
                     sx: { mx: 2, minWidth: "85px" },
@@ -888,8 +848,93 @@ export default function PhylipUI() {
                   Submit
                 </ButtonTooltip>
               </Stack>
-            </Stack>
-            {scriptsLoaded && true && (
+            )}
+            {/* </FormControl> */}
+            {scriptsLoaded && (
+              <TidyTreeChart
+                newick={phylipMLData}
+                type="ml"
+                totalSequences={Object.keys(muscleData?.sequences)?.length}
+                sampleRoot={phylipMLOutgroup}
+                setLoading={setMlLoading}
+                phylipId={`ml/${analysis?.phylipMlId}/`}
+              />
+            )}
+          </Stack>
+
+          <Stack width={"100%"}>
+            <div className="h5 py-2">PHYLIP NJ</div>
+            {/* <FormControl fullWidth> */}{" "}
+            {isProjectOwner && (
+              <Stack>
+                <SelectLabel children={"Select NJ outgroup"}></SelectLabel>
+                <Stack direction={"row"} width={"100%"}>
+                  {/* <InputLabel id='select-sequence-phylip-nj-label'>Select Outgroup</InputLabel> */}
+                  {/* <Select
+           fullWidth
+           labelId='select-sequence-phylip-nj-label'
+           id='select-sequence-phylip-nj'
+           value={sequenceNameNJ}
+           onChange={handleChangeNJ}
+           label='Select Outgroup'
+        >
+            {Object.keys(projectData?.project?.muscle_data?.sequences)?.map((outgroup)=>(
+                <MenuItem key={outgroup} value={outgroup}>
+                    {outgroup}
+                </MenuItem>
+            ))}
+        </Select> */}
+
+                  <Select
+                    styles={{
+                      container: (base) => ({
+                        ...base,
+                        fontFamily: "poppins",
+                        width: "100%",
+                      }),
+                      control: (base) => ({
+                        ...base,
+                        height: "44px",
+                      }),
+                      placeholder: (base) => ({
+                        ...base,
+                      }),
+                    }}
+                    theme={(theme) => ({
+                      ...theme,
+                      colors: {
+                        ...theme.colors,
+                        primary: blue,
+                      },
+                    })}
+                    name="phylip nj"
+                    options={phylipOptions}
+                    onChange={handleChangeNJ}
+                  ></Select>
+
+                  <ButtonTooltip
+                    loading={
+                      njLoading ||
+                      !scriptsLoaded ||
+                      (phylipNJJob && !phylipNJData)
+                    }
+                    onClick={() =>
+                      phylipNJ({
+                        pid: pid,
+                        muscle_data_id: muscleData.id,
+                        outgroup: sequenceNameNJ,
+                      })
+                    }
+                    buttonProps={{
+                      sx: { mx: 2, minWidth: "85px" },
+                    }}
+                  >
+                    Submit
+                  </ButtonTooltip>
+                </Stack>
+              </Stack>
+            )}
+            {scriptsLoaded && (
               <Stack pt={2}>
                 <Box>
                   <TidyTreeChart
@@ -902,11 +947,6 @@ export default function PhylipUI() {
                   />
                 </Box>
               </Stack>
-            )}
-            {scriptsLoaded && false && (
-              <div id="NJTreeContainer">
-                <Typography>Loading...</Typography>
-              </div>
             )}
           </Stack>
         </Stack>

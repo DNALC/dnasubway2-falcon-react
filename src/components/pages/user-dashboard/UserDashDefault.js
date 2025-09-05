@@ -17,16 +17,11 @@ export function UserDashDefault(){
    
       const {profile}=useGetProfileQuery()
       const {userProjectsData}=useGetUserProjectsQuery()
-      console.log(userProjectsData)
+      // console.log(userProjectsData)
 return(
     <Stack sx={{backgroundColor:medGrey, flexGrow:1}}>
     
       <UserDashLayout></UserDashLayout>
-     
-      
-      
-
- 
      
      </Stack>
 )

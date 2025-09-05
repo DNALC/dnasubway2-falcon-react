@@ -6,6 +6,9 @@ const FixStyleOnlyEntriesPlugin = require('webpack-fix-style-only-entries');
 
 module.exports = {
   mode: 'development',
+  resolve: {
+    fullySpecified: false,
+  },
   entry: {
     theme: './src/assets/scss/theme.scss',
     user: './src/assets/scss/user.scss'

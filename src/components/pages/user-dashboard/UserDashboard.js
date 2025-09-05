@@ -1,5 +1,5 @@
 //import {  Button, Link, Stack, Typography } from "@mui/material";
-import {  createTheme, ThemeProvider } from "@mui/material";
+import { createTheme, ThemeProvider } from "@mui/material";
 import React, { useEffect, useState } from "react";
 //import UserProjects from "./UserProjects";
 //import { Box, minHeight } from "@mui/system";
@@ -13,91 +13,86 @@ import React, { useEffect, useState } from "react";
 //import UserDashTopBar from "./UserDashTopBar";
 import { darkBlue, medGrey } from "../BlueLine/components/Colors";
 //import UserDashTabs from "./UserDashTabs";
-import AppBarMui from "../BlueLine/AppBar";
+import AppBarMui from "../AppBarMui";
 //import DataGridMain from "./GridUserProjects/DataGridMain";
 //import { DataGridMainSeq } from "./GridUserSequences/DataGridMainSeq";
 //import { UserDashDefault } from "./UserDashDefault";
 import { Outlet } from "react-router-dom";
-import { useGetSequenceRepoQuery, useGetUserProjectsQuery } from "features/api/apiSlice.ts";
+import {
+  useGetSequenceRepoQuery,
+  useGetUserProjectsQuery,
+} from "features/api/apiSlice.ts";
 
-
-
-export default function UserDashboard(){
+export default function UserDashboard() {
   const [projects, setProjects] = useState(null);
   const [publicData, setPublicData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile]=useState(null);
+  const [profile, setProfile] = useState(null);
   //const [user, setUser]=useState('');
-  
-  const mainTheme=createTheme({
-    palette:{
-      primary:{
-        main:darkBlue
-      }
-    },
-    typography:{
-      fontFamily:'poppins',
-      textTranform:'none',
-      button:{
-        textTransform:'none',
-        fontFamily:'poppins'
-      }
-  
-    },
-    
-    components:{
-      
-      MuiButton:{
-        styleOverrides:{
-          root:{
-            boxShadow:'none'
-  
-  
-          },
-          contained:{
-            "&:disabled":{
-              color:'darkgrey'
-            }
-            
-          },
-          outlined:{
-            color:darkBlue,
-             borderColor:darkBlue,
-            '&:disabled':{
-              borderColor:'grey',
-              color:'grey'
-            }
-          },
-          disabled:{
-            
-            
-          }
-        }
-      }
-    }
-  
-  })
-  const {data, refetch}=useGetUserProjectsQuery()
-  useGetSequenceRepoQuery()
-  
-  console.log(data)
-  
 
-    return(
-      <div style={{minHeight:'100dvh', backgroundColor:medGrey,  display:'inline-flex', flexDirection:'column', width:'100%'}}>
-       
-        <AppBarMui/>
-     
-        
-       <Outlet />
-       {/* outlet leads to UserDashDefault.js and projects-page/ProjectsMain.js */}
+  const mainTheme = createTheme({
+    palette: {
+      primary: {
+        main: darkBlue,
+      },
+    },
+    typography: {
+      fontFamily: "poppins",
+      textTranform: "none",
+      button: {
+        textTransform: "none",
+        fontFamily: "poppins",
+      },
+    },
 
-        {/* <UserDashDefault projects={projects} publicData={publicData} profile={profile} mainTheme={mainTheme}/>
+    components: {
+      MuiButton: {
+        styleOverrides: {
+          root: {
+            boxShadow: "none",
+          },
+          contained: {
+            "&:disabled": {
+              color: "darkgrey",
+            },
+          },
+          outlined: {
+            color: darkBlue,
+            borderColor: darkBlue,
+            "&:disabled": {
+              borderColor: "grey",
+              color: "grey",
+            },
+          },
+          disabled: {},
+        },
+      },
+    },
+  });
+  const { data, refetch } = useGetUserProjectsQuery();
+  useGetSequenceRepoQuery();
+
+  // console.log(data)
+
+  return (
+    <div
+      style={{
+        minHeight: "100dvh",
+        backgroundColor: medGrey,
+        display: "inline-flex",
+        flexDirection: "column",
+        width: "100%",
+      }}
+    >
+      <AppBarMui />
+
+      <Outlet />
+      {/* outlet leads to UserDashDefault.js and projects-page/ProjectsMain.js */}
+
+      {/* <UserDashDefault projects={projects} publicData={publicData} profile={profile} mainTheme={mainTheme}/>
        */}
-         
-   
-        
-{/* 
+
+      {/* 
      <Stack direction='column' gap={{xs:2, sm:2, md:3}} px={{xs:1, sm:2, md:3}} justifyContent={'center'} >
       
    <UserDashCreate></UserDashCreate>
@@ -110,10 +105,6 @@ export default function UserDashboard(){
 
 </Stack>
   </Stack> */}
-            
-        
-        </div>
-   
-    )
+    </div>
+  );
 }
-
