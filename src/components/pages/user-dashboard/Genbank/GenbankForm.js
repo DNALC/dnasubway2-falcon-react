@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button, List, ListItem, ListItemText, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import country from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
@@ -108,6 +108,7 @@ export default function GenbankForm({ id, selectedSequence }) {
   const countryOptions = US ? { US, ...restCountries } : restCountries;
   const [review, setReview] = useState(false);
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [inputData, setInputData] = React.useState({
     authors: [
       { firstName: "", lastName: "", affiliation: "" },
@@ -160,6 +161,7 @@ export default function GenbankForm({ id, selectedSequence }) {
     }
     if (resp.data) {
       dispatch(showSnackbar("Genbank submission sent", "success"));
+      navigate("/dashboard");
     }
   };
 
