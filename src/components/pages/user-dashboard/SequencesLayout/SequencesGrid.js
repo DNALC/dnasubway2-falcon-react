@@ -24,6 +24,7 @@ export default function SequencesGrid(){
         is_public: item.is_public,
         associated_abi:item.associated_abi,
         can_export:item.can_export && (item.rbcL_primer_valid || item.invertebrate_primer_valid || item.vertebrate_primer_valid	|| item.echinoderm_primer_valid),
+        specimen_id:item.specimen_id,
         rbcL_primer_valid: item.rbcL_primer_valid,
         invertebrate_primer_valid: item.invertebrate_primer_valid,
         vertebrate_primer_valid: item.vertebrate_primer_valid,

@@ -93,6 +93,16 @@ function DrawerContent(props) {
             </Button>
           </Stack>
         )}
+        {access && params.row.specimen_id && (
+          <Stack spacing={1} alignItems="flex-start">
+            <Typography fontWeight={500} textTransform={"capitalize"}>
+              Export
+            </Typography>
+            <Typography flexWrap={"wrap"} sx={{ wordBreak: "break-all" }}>
+              {params.row.specimen_id}
+            </Typography>
+          </Stack>
+        )}
         <Stack gap={1} alignItems="flex-start">
           <Typography fontWeight={500} textTransform={"capitalize"}>
             Share Status
