@@ -37,9 +37,10 @@ export const externalApi=createApi({
           },
       }),
       getAzentaData: builder.query({
-          query: () => ({
+          query: (filter) => ({
             url: "https://dnalc.cshl.edu/genewiz/json-new",
             method: "GET",
+            params: { f: filter },
           }),
           transformResponse: (response) => response.data,
       }),

@@ -30,6 +30,8 @@ import {
   IconButton,
   Pagination as MuiPagination,
   Stack,
+  Tabs,
+  Tab,
   Tooltip,
   Typography,
   useMediaQuery,
@@ -252,7 +254,7 @@ function ListViewCell(params) {
   return (
     <Stack
       direction="row"
-      sx={{ flexWrap: "nowrap", width: "inherit", height: "100%", py: 1 }}
+      sx={{ flexWrap: "nowrap", width: "inherit", height: "100%", py: 1, cursor: "pointer" }}
     >
       <Box
         sx={{
@@ -371,7 +373,7 @@ export default function DNALCGrid(props) {
     }
   }, [selectedFiles]);
 
-  const { data: files, isLoading: isFilesLoading } = useGetAzentaFilesQuery(
+  const { data: files, isLoading: isFilesLoading, isFetching: isFilesFetching } = useGetAzentaFilesQuery(
     rowParams?.id
   );
   const [getQuality, { fileData, error, isLoading }] =
@@ -442,10 +444,22 @@ export default function DNALCGrid(props) {
     }
   };
 
-  const { data, isLoading: isDataLoading } = useGetAzentaDataQuery();
+  const [filter, setFilter] = useState("");
+  const handleChange = (event, newValue) => {
+    setFilter(newValue);
+  };
+  const { data, isLoading: isDataLoading, isFetching } = useGetAzentaDataQuery(filter ? filter : undefined);
 
   return (
     <Fragment>
+      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+        <Tabs value={filter} onChange={handleChange} sx={{ px: 3 }}>
+          <Tab value="" label="All" />
+          <Tab value="mtDNA" label="mtDNA" />
+          <Tab value="rbcL" label="rbcL" />
+          <Tab value="COI" label="COI" />
+        </Tabs>
+      </Box>
       <DialogContent
         sx={{
           py: 0,
@@ -460,7 +474,8 @@ export default function DNALCGrid(props) {
         }}
       >
         <DataGridPro
-          loading={isDataLoading}
+          showToolbar
+          loading={isDataLoading || isFetching}
           rowHeight={60}
           // getRowHeight={() => "auto"}
           pageSizeOptions={[9]}
@@ -511,7 +526,7 @@ export default function DNALCGrid(props) {
             files={files}
             fileQuality={fileQuality}
             setFileQuality={setFileQuality}
-            isFilesLoading={isFilesLoading}
+            isFilesLoading={isFilesLoading || isFilesFetching}
           />
         )}
       </DialogContent>
