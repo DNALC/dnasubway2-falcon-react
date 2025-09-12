@@ -445,6 +445,14 @@ const ImportFiles = () => {
   };
   const dialogTheme = useTheme();
   const fullScreen = useMediaQuery(dialogTheme.breakpoints.down("md"));
+  const hideTitleRef = React.useRef(false);
+  const stackTitleRef = React.useRef(false);
+  const [, forceUpdate] = React.useState(0);
+
+  // Debounced function to update the render
+  const triggerRender = React.useCallback(() => {
+    forceUpdate((n) => n + 1);
+  }, []);
   return (
     // <ThemeProvider theme={theme}>
     <Fragment>
@@ -537,16 +545,16 @@ const ImportFiles = () => {
           open={open}
           scroll="paper"
         >
-          <DialogTitle sx={{ fontFamily: "poppins" }}>
-            <Stack>
-              <Typography variant="h6" id="dialog-title">
+	  {!hideTitleRef.current && <DialogTitle sx={{ fontFamily: "poppins", py: stackTitleRef.current ? 0 : 'auto' }}>
+            <Stack direction={stackTitleRef.current ? "row" : "column"} spacing={stackTitleRef.current ? 1 : 0.5}>
+              <Typography sx={{ fontWeight: stackTitleRef.current ? 600 : 500 }} variant={stackTitleRef.current ? "subtitle1" : "h6"} id="dialog-title">
                 DNALC Trace Files
               </Typography>
               <Typography style={{ fontSize: ".8em" }}>
-                Click on a project to view trace files
+                Click on an order to view trace files
               </Typography>
             </Stack>
-          </DialogTitle>
+          </DialogTitle>}
           <IconButton
             aria-label="close"
             onClick={handleClose}
@@ -559,7 +567,7 @@ const ImportFiles = () => {
           >
             <CloseOutlined></CloseOutlined>
           </IconButton>
-          <DNALCGrid handleClose={handleClose}></DNALCGrid>
+          <DNALCGrid stackTitleRef={stackTitleRef} hideTitleRef={hideTitleRef} handleClose={handleClose} triggerRender={triggerRender} />
         </Dialog>
         <ImportFilesDialog
           open={open2}

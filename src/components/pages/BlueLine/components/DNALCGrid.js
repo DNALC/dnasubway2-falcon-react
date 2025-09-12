@@ -340,7 +340,7 @@ function ListViewCell(params) {
  * - Integrates with Redux for dispatching notifications and mutations.
  */
 export default function DNALCGrid(props) {
-  const { handleClose } = props;
+  const { handleClose, hideTitleRef, stackTitleRef, triggerRender } = props;
   const theme = useTheme();
   const largeScreen = useMediaQuery(theme.breakpoints.up("md"));
   const [rowParams, setRowParams] = React.useState(null);
@@ -450,8 +450,61 @@ export default function DNALCGrid(props) {
   };
   const { data, isLoading: isDataLoading, isFetching } = useGetAzentaDataQuery(filter ? filter : undefined);
 
+  const containerRef = React.useRef(null);
+  const [paginationModel, setPaginationModel] = React.useState({
+    page: 0,
+    pageSize: 10
+  });
+
+  React.useEffect(() => {
+    if (rowParams) {
+       hideTitleRef.current = false;
+       stackTitleRef.current = false;
+       return;
+    }
+    if (!containerRef.current) return;
+
+    const rowHeight = 52; // adjust if you use custom rowHeight
+    const observer = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        const availableHeight = entry.contentRect.height;
+
+        // subtract header + footer heights
+        const headerHeight = 48; // DataGrid column headers
+        const footerHeight = 53; // pagination footer
+        const toolbarHeight = 57; // if showToolbar=true
+
+        const usableHeight =
+          availableHeight - headerHeight - footerHeight - toolbarHeight;
+
+        const maxRows = Math.max(1, Math.floor(usableHeight / rowHeight) + 1);
+        setPaginationModel((prev) => ({
+          ...prev,
+          pageSize: Math.min(10, maxRows),
+        }));
+        const newHide = maxRows < 3;
+        const newStack = maxRows <7;
+
+        const needRender = hideTitleRef.current !== newHide || stackTitleRef.current !== newStack;
+        hideTitleRef.current = newHide;
+        if ((maxRows === 7 || maxRows === 8) && stackTitleRef.current) {
+            return;
+        }
+        if ((maxRows === 3 || maxRows === 2) && hideTitleRef.current) {
+            return;
+        }
+        stackTitleRef.current = newStack;
+        if (needRender) triggerRender();
+      }
+    });
+
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [rowParams]);
+
   return (
     <Fragment>
+      {!rowParams && (
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Tabs value={filter} onChange={handleChange} sx={{ px: 3 }}>
           <Tab value="" label="All" />
@@ -459,7 +512,7 @@ export default function DNALCGrid(props) {
           <Tab value="rbcL" label="rbcL" />
           <Tab value="COI" label="COI" />
         </Tabs>
-      </Box>
+      </Box>)}
       <DialogContent
         sx={{
           py: 0,
@@ -473,17 +526,21 @@ export default function DNALCGrid(props) {
           },
         }}
       >
+      <div style={ !rowParams ? { height: "100%", width: "100%" } : undefined } ref={containerRef}>
         <DataGridPro
+	  autoHeight={false}
           showToolbar
           loading={isDataLoading || isFetching}
-          rowHeight={60}
+          //rowHeight={60}
           // getRowHeight={() => "auto"}
-          pageSizeOptions={[9]}
-          initialState={{
+          //pageSizeOptions={[9]}
+          /*initialState={{
             pagination: {
               paginationModel: { pageSize: 9, page: 0 },
             },
-          }}
+          }}*/
+          paginationModel={paginationModel}
+          onPaginationModelChange={setPaginationModel}
           disableVirtualization
           rows={data || []}
           columns={columns}
@@ -516,6 +573,7 @@ export default function DNALCGrid(props) {
             top: !rowParams ? "auto" : "-9999px",
           }}
         ></DataGridPro>
+      </div>
         {rowParams && (
           <DetailPage
             rowParams={rowParams}
@@ -551,11 +609,11 @@ export default function DNALCGrid(props) {
               </Button>
             </Stack>
           )}
-          <Box>
+	  {false && <Box>
             <Button onClick={handleClose} size="small" variant="text">
               Close
             </Button>
-          </Box>
+          </Box>}
         </Stack>
       </DialogActions>
     </Fragment>
