@@ -132,7 +132,7 @@ export function ViewSeqsDataGrid() {
   const initRowsRef = useRef(rows);
   //const [value, setValue]=useState('');
   //const [sortModel, setSortModel]=useState([{field:'id', sort:'desc'}])
-  const sortModel = [{ field: "id", sort: "desc" }];
+  const sortModel = [{ field: "name", sort: "asc" }];
   /*const actions=[
   {
     title:'Save',
@@ -386,7 +386,7 @@ export function ViewSeqsDataGrid() {
                 },
               },
               sorting: {
-                sortModel: [{ field: "id", sort: "desc" }],
+                sortModel: [{ field: "name", sort: "asc" }],
               },
               columns: {
                 columnVisibilityModel: {

@@ -386,6 +386,8 @@ export function PairDataGrid() {
     {
       field: "forwardName",
       headerName: "",
+      sortable: true,
+      sortComparator: (a, b) => (a == null ? 1 : b == null ? -1 : a.localeCompare(b)),
     },
     {
       field: "readType",
@@ -426,7 +428,7 @@ export function PairDataGrid() {
           }}
           initialState={{
             sorting: {
-              sortModel: [{ field: "forwardName", sort: "desc" }],
+              sortModel: [{ field: "forwardName", sort: "asc" }],
             },
             columns: {
               columnVisibilityModel: {
