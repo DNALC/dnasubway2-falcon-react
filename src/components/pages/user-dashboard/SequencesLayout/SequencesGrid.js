@@ -1,7 +1,7 @@
 import { Stack, useMediaQuery } from "@mui/material";
 //import { Fragment } from "react";
 import { useMemo, useState } from "react";
-import { useLoaderData } from "react-router-dom";
+//import { useLoaderData } from "react-router-dom";
 import SequencesGridList from "./SequencesGridList";
 //import { GridActionsCell } from "@mui/x-data-grid-pro";
 import { DataGridPro, GridActionsCellItem } from "@mui/x-data-grid-pro";
@@ -34,7 +34,7 @@ export default function SequencesGrid(){
         date:new Date(item.created).toLocaleString('en-us', {year: 'numeric', month: 'short', day: 'numeric'}),
         description:'No Description',
         metadata:item.specimen
-    }))?.reverse()
+    }));
 
     const isBelowMd=useMediaQuery((theme)=>theme.breakpoints.down('md'));
         
