@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button, List, ListItem, ListItemText, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import country from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
@@ -107,6 +107,8 @@ export default function GenbankForm({ id, selectedSequence }) {
   const { US, ...restCountries } = countries;
   const countryOptions = US ? { US, ...restCountries } : restCountries;
   const [review, setReview] = useState(false);
+  const [latitudeError, setLatitudeError] = useState("");
+  const [longitudeError, setLongitudeError] = useState("");
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [inputData, setInputData] = React.useState({
@@ -146,6 +148,16 @@ export default function GenbankForm({ id, selectedSequence }) {
   });
   const [ exportGenbank ] = useExportGenbankMutation();
   const handleClick = (e) => {
+    if (latitudeError || longitudeError) {
+      // Optionally show a snackbar or alert
+      dispatch(
+        showSnackbar(
+          latitudeError || longitudeError,
+          "error"
+        )
+      );
+      return;
+    }
     setReview(true);
     window.scrollTo(0, 0);
   };
@@ -225,6 +237,10 @@ export default function GenbankForm({ id, selectedSequence }) {
             inputData={inputData}
             setInputData={setInputData}
             countryOptions={countryOptions}
+            latitudeError={latitudeError}
+            setLatitudeError={setLatitudeError}
+            longitudeError={longitudeError}
+            setLongitudeError={setLongitudeError}
           />
           <Button type="submit" variant="contained" onClick={handleClick}>
             Review Submission
@@ -235,12 +251,52 @@ export default function GenbankForm({ id, selectedSequence }) {
   );
 }
 function FormContent(props) {
-  const { inputData, setInputData, countryOptions, selectedSequence, ...other } = props;
+  const { inputData, setInputData, countryOptions, selectedSequence, latitudeError, setLatitudeError, longitudeError, setLongitudeError } = props;
   const handleChange = (e) => {
     setInputData({
       ...inputData,
       [e.target.name]: e.target.value,
     });
+  };
+  const handleLatitudeChange = (e) => {
+    const value = e.target.value;
+    handleChange(e); // your existing state update
+
+    // Regex validation
+    const match = value.trim().match(/^([-+]?\d+(?:\.\d+)?)\s*([NSns])$/);
+    if (value && !match) {
+      setLatitudeError("Latitude must be a number followed by N or S");
+    } else {
+      // Further numeric range check
+      if (match) {
+        const num = parseFloat(match[1]);
+        if (num < 0 || num > 90) {
+          setLatitudeError("Latitude must be between 0 and 90");
+          return;
+        }
+      }
+      setLatitudeError("");
+    }
+  };
+  const handleLongitudeChange = (e) => {
+    const value = e.target.value;
+    handleChange(e); // your existing state update
+
+    // Regex validation
+    const match = value.trim().match(/^([-+]?\d+(?:\.\d+)?)\s*([EWew])$/);
+    if (value && !match) {
+      setLongitudeError("Longitude must be a number followed by E or W");
+    } else {
+      // Further numeric range check
+      if (match) {
+        const num = parseFloat(match[1]);
+        if (num < 0 || num > 180) {
+          setLongitudeError("Latitude must be between 0 and 180");
+          return;
+        }
+      }
+      setLongitudeError("");
+    }
   };
   return (
     <Stack gap={2} component={"form"} onSubmit={(e) => e.preventDefault()}>
@@ -520,7 +576,9 @@ function FormContent(props) {
         fullWidth
         name="latitude"
         value={inputData.latitude}
-        onChange={handleChange}
+        onChange={handleLatitudeChange}
+        error={!!latitudeError}
+        helperText={latitudeError}
         required
       />
       <TextField
@@ -532,6 +590,9 @@ function FormContent(props) {
         name="longitude"
         value={inputData.longitude}
         onChange={handleChange}
+        onChange={handleLongitudeChange}
+        error={!!longitudeError}
+        helperText={longitudeError}
         required
       />
       <TextField
