@@ -10,13 +10,13 @@ import { Stack } from "@mui/material";
 //import { Add } from "@mui/icons-material";
 import { medGrey } from "../BlueLine/components/Colors";
 import UserDashLayout from "./UserDashLayout";
-import { useGetProfileQuery, useGetUserProjectsQuery } from "features/api/apiSlice.ts";
+//import { useGetProfileQuery, useGetUserProjectsQuery } from "features/api/apiSlice.ts";
 
 export function UserDashDefault(){
 
    
-      const {profile}=useGetProfileQuery()
-      const {userProjectsData}=useGetUserProjectsQuery()
+      //const {profile}=useGetProfileQuery()
+      //const {userProjectsData}=useGetUserProjectsQuery()
       // console.log(userProjectsData)
 return(
     <Stack sx={{backgroundColor:medGrey, flexGrow:1}}>

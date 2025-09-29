@@ -1,12 +1,12 @@
 import {
-  BaseQueryFn,
+  //BaseQueryFn,
   createApi,
   fetchBaseQuery,
-  TypedUseQueryStateResult,
+  //TypedUseQueryStateResult,
 } from "@reduxjs/toolkit/query/react";
-import { RootState } from "../../app/store";
+//import { RootState } from "../../app/store";
 import { getCookieValue } from "helpers/utils";
-import { createEntityAdapter, createSelector } from "@reduxjs/toolkit";
+import { createSelector } from "@reduxjs/toolkit";
 
 export interface Project {
   id: unknown;
@@ -29,16 +29,17 @@ export interface Project {
   uid: unknown;
   sequences: [];
   nanopore_sequences: [];
+  metabarcoding: {};
 }
 export interface Original {
   success: string;
   project: Project;
 }
-interface ProjectAdapter {
+/*interface ProjectAdapter {
   id: string;
   data: Original;
-}
-const emptyProject: ProjectAdapter[] = [];
+}*/
+//const emptyProject: ProjectAdapter[] = [];
 export interface DataFormat {
   id: unknown;
   sequences: [];
@@ -71,11 +72,11 @@ export interface DataFormat {
 
 export type ProjectUpdate = Pick<
   Project,
-  "id" | "title" | "description" | "sequences" | "nanopore_sequences"
+  "id" | "title" | "description" | "sequences" | "nanopore_sequences" | "metabarcoding"
 >;
-const csrf = getCookieValue("csrftoken");
-const projectAdapter = createEntityAdapter<ProjectAdapter>();
-const initialState = projectAdapter.getInitialState();
+//const csrf = getCookieValue("csrftoken");
+//const projectAdapter = createEntityAdapter<ProjectAdapter>();
+//const initialState = projectAdapter.getInitialState();
 
 export const dynamicURL = () => {
   let url = document.createElement("a");
@@ -188,6 +189,8 @@ export const api = createApi({
           project: response.project,
           sequences: response.project.sequences,
           nanopore: response.project.nanopore_sequences,
+          metabarcoding: response.project.metabarcoding,
+          demux: response.project.demux,
           analysis: {
             muscleJob: response.project.muscle_job,
             muscleData: response.project.muscle_data,
@@ -420,6 +423,10 @@ export const selectNano = createSelector(
   selectProjectResult,
   (projectResult) => projectResult?.data?.nanopore
 );
+export const selectMetabarcoding = createSelector(
+  selectProjectResult,
+  (projectResult) => projectResult?.data?.metabarcoding
+);
 //select all sequences with a certain source
 export const selectSequencesBySource = createSelector(
   selectAllSequences,
@@ -463,12 +470,12 @@ export const selectProjectInfo = createSelector(
 export const selectUserProjects = api.endpoints.getUserProjects.select();
 export const selectUserProjectData = createSelector(
   selectUserProjects,
-  (result) => result?.data?.projects
+  (result) => result?.data?.projects ?? []
 );
 export const selectPublicProjects = api.endpoints.getPublicProjects.select();
 export const selectPublicProjectData = createSelector(
   selectPublicProjects,
-  (result) => result?.data?.projects
+  (result) => result?.data?.projects ?? []
 );
 
 export const sequences = () =>

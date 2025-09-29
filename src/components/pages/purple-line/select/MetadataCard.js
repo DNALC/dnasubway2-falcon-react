@@ -1,6 +1,6 @@
 import React from "react";
 import ContentCard from "../ContentCard";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
 
 const buttons = [
   {

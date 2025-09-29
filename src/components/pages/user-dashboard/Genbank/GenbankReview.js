@@ -4,19 +4,19 @@ import React from "react";
 export default function GenbankReview(props) {
   const { inputData } = props;
   // Convert inputData object to array of { label, value } pairs, excluding 'authors'
-  const dataArray = Object.entries(inputData)
+  /*const dataArray = Object.entries(inputData)
     .filter(([key]) => key !== "authors")
     .map(([key, value]) => ({
       label: key.charAt(0).toUpperCase() + key.slice(1),
       value,
-    }));
+    }));*/
 
   // Helper function to split camel case and capitalize words
-  function splitCamelCase(str) {
+  /*function splitCamelCase(str) {
     return str
       .replace(/([a-z])([A-Z])/g, "$1 $2")
       .replace(/^./, (s) => s.toUpperCase());
-  }
+  }*/
 
   return (
     <Stack gap={2}>

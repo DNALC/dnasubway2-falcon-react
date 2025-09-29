@@ -5,7 +5,7 @@ import { Box, Button, Stack, Typography, useMediaQuery } from "@mui/material";
 import { medGrey, darkBlue } from "components/pages/BlueLine/components/Colors";
 //import { Component, forwardRef } from "react";
 import React, { useContext } from "react";
-import { Link as RouterLink, useLoaderData } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import { TabsContext } from "../UserDashTabsContext";
 //import UserDashCreateProj from "../UserDashCreateProj";
 import UserDashCreateIconButton from "../UserDashCreateProj";
@@ -14,7 +14,7 @@ import { ProjectIcon } from "../GridUserProjects/ProjectIcon";
 import {
   api,
   useGetProfileQuery,
-  useGetSequenceRepoQuery,
+  //useGetSequenceRepoQuery,
 } from "features/api/apiSlice.ts";
 
 /*const SubHeader =styled((props)=><Typography variant="subtitle2" color='textSecondary' {...props}/>)(({theme})=>({
@@ -80,11 +80,13 @@ function createRepeatedArray(times, type) {
 function RecentMain(props) {
   //const {type, ...other}=props
   const { type } = props;
-  const user = useGetProfileQuery() || [];
+  //const user = useGetProfileQuery() || [];
+  useGetProfileQuery();
   const sequences = api.endpoints.getSequenceRepo.useQueryState().data;
   const projects = api.endpoints.getUserProjects.useQueryState().data?.projects;
-  const publicProjects =
-    api.endpoints.getPublicProjects.useQueryState().data?.projects;
+  /*const publicProjects =
+    api.endpoints.getPublicProjects.useQueryState().data?.projects;*/
+  api.endpoints.getPublicProjects.useQueryState();
   // console.log(projects)
   const smallDown = useMediaQuery((theme) => theme.breakpoints.down("lg"));
   const largeUp = useMediaQuery((theme) => theme.breakpoints.up("xl"));

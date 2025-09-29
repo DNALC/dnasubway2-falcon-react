@@ -1,6 +1,6 @@
 import { Box, createTheme, ThemeProvider } from "@mui/material";
 //import { Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React from "react";
 //import { Fragment, useRef } from "react";
 import AppBarMui from "../AppBarMui";
 //import { CreateSequencesMain } from "./CreateSequences/CreateSequencesMain";
@@ -32,9 +32,10 @@ const theme = createTheme({
   },
 });
 export function SequencesMain() {
-  const [publicData, setPublicData] = useState(null);
+  /*const [publicData, setPublicData] = useState(null);
   console.log("Public data");
-  console.log(publicData);
+  console.log(publicData);*/
+  const publicData = null
 
   return (
     <Box minHeight={"100dvh"} height="100%">

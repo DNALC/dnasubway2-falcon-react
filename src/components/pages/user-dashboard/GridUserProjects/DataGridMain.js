@@ -1,17 +1,17 @@
 //import { Person, Preview, Public, PublicOff } from "@mui/icons-material";
 import {
-  Add,
-  Cancel,
+  //Add,
+  //Cancel,
   Check,
   Close,
   Delete,
-  Edit,
+  //Edit,
   Info,
 } from "@mui/icons-material";
 //import { createTheme, CssBaseline, Stack, ThemeProvider, Typography } from "@mui/material";
 import {
-  Box,
-  Button,
+  //Box,
+  //Button,
   Link,
   Tab,
   Tabs,
@@ -22,9 +22,9 @@ import {
   DataGridPro,
   GridActionsCellItem,
   gridClasses,
-  GridRowEditStopReasons,
+  //GridRowEditStopReasons,
   GridRowModes,
-  GridSaveAltIcon,
+  //GridSaveAltIcon,
   useGridApiRef,
 } from "@mui/x-data-grid-pro";
 //import { Fragment, useRef } from "react";
@@ -37,15 +37,15 @@ import { DetailsDrawer } from "./DetailsDrawer";
 //import { blue, lightGrey } from "../../BlueLine/components/Colors";
 import { darkBlue, medGrey } from "../../BlueLine/components/Colors";
 import { ActionDrawer } from "./ActionDrawer";
-import { useLoaderData } from "react-router-dom";
+//import { useLoaderData } from "react-router-dom";
 import {
   api,
   selectUserProjectData,
-  selectUserProjects,
+  //selectUserProjects,
   selectPublicProjectData,
-  selectPublicProjects,
+  //selectPublicProjects,
   useDeleteProjectMutation,
-  useGetPublicProjectsQuery,
+  //useGetPublicProjectsQuery,
 } from "features/api/apiSlice.ts";
 import { useAppSelector } from "app/hooks.ts";
 import ConfirmationModal from "components/pages/BlueLine/ConfirmationModal";
@@ -80,8 +80,9 @@ const useGridRows = () => {
   return rows;
 };
 const usePublicGridRows = () => {
-  const { data } = useGetPublicProjectsQuery();
-  const publicProjects = data?.projects ?? [];
+  /*const { data } = useGetPublicProjectsQuery();
+  const publicProjects = data?.projects ?? [];*/
+  const publicProjects = useAppSelector(selectPublicProjectData);
   const [publicRows, setPublicRows] = useState(getRows(publicProjects));
 
   useEffect(() => {
@@ -99,12 +100,12 @@ function a11yProps(index) {
 
 export default function DataGridMain({ pagination, listView }) {
   //const loaderData=useLoaderData();
-  const projects = useAppSelector(selectUserProjectData) || [];
-  const publicProjects = useAppSelector(selectPublicProjectData) || [];
+  const projects = useAppSelector(selectUserProjectData);
+  //const publicProjects = useAppSelector(selectPublicProjectData);
   const theme = useTheme();
   const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   const isListView = isBelowMd || listView;
-  const [deleteProject, { ...deleteOther }] = useDeleteProjectMutation();
+  const [deleteProject] = useDeleteProjectMutation();
   const apiRef = useGridApiRef();
   const [loading, setLoading] = useState(false);
   const rows = useGridRows();
@@ -114,14 +115,14 @@ export default function DataGridMain({ pagination, listView }) {
   const [currentId, setCurrentId] = useState(null);
 
   //const [projectData, setProjectData] = useState([]);
-  const status = api.endpoints.getUserProjects.useQueryState().isLoading;
+  /*const status = */api.endpoints.getUserProjects.useQueryState()/*.isLoading*/;
 
   const [rowModesModel, setRowModesModel] = useState({});
   useEffect(() => {
-    if (projects) {
+    if (projects.length > 0) {
       setLoading(false);
     }
-  }, [projects]);
+  }, [projects.length]);
 
   const [overlayState, setOverlayState] = useState({
     overlay: null,
@@ -137,7 +138,7 @@ export default function DataGridMain({ pagination, listView }) {
     deleteProject({ pid: id });
   };
 
-  const handleRowEditStop = (params, event) => {
+  /*const handleRowEditStop = (params, event) => {
     if (params.reason === GridRowEditStopReasons.rowFocusOut) {
       event.defaultMuiPrevented = false;
     }
@@ -147,7 +148,7 @@ export default function DataGridMain({ pagination, listView }) {
       setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.Edit } });
     },
     [rowModesModel]
-  );
+  );*/
   const handleSaveClick = useCallback(
     (id) => () => {
       setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.View } });
@@ -164,10 +165,10 @@ export default function DataGridMain({ pagination, listView }) {
     [rowModesModel]
   );
 
-  const handleModalOpen = (id) => {
+  const handleModalOpen = useCallback((id) => {
     setCurrentId(id);
     setOpen(true);
-  };
+  }, []);
 
   const handleRowModesModelChange = (newRowModesModel) => {
     setRowModesModel(newRowModesModel);

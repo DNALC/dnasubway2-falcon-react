@@ -3,15 +3,15 @@ import {
   Box,
   Stack,
   TextField,
-  MenuItem,
-  Typography,
+  //MenuItem,
+  //Typography,
 } from "@mui/material";
 import ContentCard from "../ContentCard";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import Select from "react-select";
-import { validate } from "uuid";
+//import { validate } from "uuid";
 import { darkBlue } from "components/pages/BlueLine/components/Colors";
 
 export default function TrimCard() {
@@ -94,11 +94,11 @@ const metadataFiles = [
 ];
 function NewJob() {
   const selectRef = useRef(null);
-  const [selected, setSelected] = useState(null);
-  const pairedReads = false;
-  const handleChange = (metadataSelect) => {
+  //const [selected, setSelected] = useState(null);
+  //const pairedReads = false;
+  /*const handleChange = (metadataSelect) => {
     setSelected(metadataSelect.value);
-  };
+  };*/
 
   return (
     <Stack gap={2} pb={2}>
@@ -141,7 +141,7 @@ function NewJob() {
             ref={selectRef}
             name="metadataSelect"
             isClearable={false}
-            onChange={handleChange}
+            //onChange={handleChange}
             options={metadataFiles}
             isOptionDisabled={(option) => option.validated === false}
             hideSelectedOptions={false}

@@ -2,7 +2,7 @@ import { Divider, Stack, Typography } from "@mui/material";
 import AppBarMui from "components/pages/AppBarMui";
 import {
   darkBlue,
-  offWhite,
+  //offWhite,
 } from "components/pages/BlueLine/components/Colors";
 import React, { useEffect, Fragment } from "react";
 import GenbankForm from "./GenbankForm";

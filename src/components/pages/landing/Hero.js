@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Fragment } from "react";
+import React, { Fragment } from "react";
 
 import whiteSubwayMap from "assets/img/white-subway-map.jpeg";
 import studentNanopore from "assets/img/student-nanopore.png";
@@ -20,7 +20,7 @@ import {
 //import { blue, grey } from '../BlueLine/components/Colors.js';
 import {
   darkBlue,
-  medGrey,
+  //medGrey,
   offWhite,
   textSecondary,
 } from "../BlueLine/components/Colors.js";
@@ -39,8 +39,8 @@ const Buttons = (props) => {
   const { id, itemVariants } = props;
   const navigate = useNavigate();
   const profileState = api.endpoints.getProfile.useQueryState().isError;
-  const [guestLogin, { ...guestOther }] = useGuestLoginMutation();
-  const [logout, { ...logoutOther }] = useLogoutMutation();
+  const [guestLogin] = useGuestLoginMutation();
+  const [logout] = useLogoutMutation();
 
   const yesProfileButtons = (
     <Fragment>
@@ -140,12 +140,12 @@ const Buttons = (props) => {
 export function Hero() {
   const theme = useTheme();
   const smallScreen = useMediaQuery(theme.breakpoints.down("sm"));
-  const navigate = useNavigate();
+  //const navigate = useNavigate();
   const profileInfo = api.endpoints.getProfile.useQueryState().data;
 
   console.log(profileInfo);
-  const [data, setData] = useState(null);
-  const [signedIn, setSignedIn] = useState(false);
+  //const [data, setData] = useState(null);
+  //const [signedIn, setSignedIn] = useState(false);
 
   /*const [anchorEl, setAnchorEl] = React.useState(null);
 

@@ -3,7 +3,7 @@ import React from "react";
 import { HelpSection } from "../components/HelpSection";
 import { HelpSubsection } from "../components/HelpSubsection";
 import { HelpBody } from "../components/HelpBody";
-import { Help, KeyboardArrowRight } from "@mui/icons-material";
+import { KeyboardArrowRight } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 

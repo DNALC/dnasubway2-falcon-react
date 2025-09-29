@@ -1,6 +1,6 @@
 //import {  Button, Link, Stack, Typography } from "@mui/material";
-import { createTheme, ThemeProvider } from "@mui/material";
-import React, { useEffect, useState } from "react";
+//import { createTheme, ThemeProvider } from "@mui/material";
+import React from "react";
 //import UserProjects from "./UserProjects";
 //import { Box, minHeight } from "@mui/system";
 //import UserDrawer from "./UserDrawer";
@@ -11,7 +11,7 @@ import React, { useEffect, useState } from "react";
 //import { Card } from "react-bootstrap";
 
 //import UserDashTopBar from "./UserDashTopBar";
-import { darkBlue, medGrey } from "../BlueLine/components/Colors";
+import { medGrey } from "../BlueLine/components/Colors";
 //import UserDashTabs from "./UserDashTabs";
 import AppBarMui from "../AppBarMui";
 //import DataGridMain from "./GridUserProjects/DataGridMain";
@@ -21,16 +21,17 @@ import { Outlet } from "react-router-dom";
 import {
   useGetSequenceRepoQuery,
   useGetUserProjectsQuery,
+  useGetPublicProjectsQuery,
 } from "features/api/apiSlice.ts";
 
 export default function UserDashboard() {
-  const [projects, setProjects] = useState(null);
+  /*const [projects, setProjects] = useState(null);
   const [publicData, setPublicData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState(null);
+  const [profile, setProfile] = useState(null);*/
   //const [user, setUser]=useState('');
 
-  const mainTheme = createTheme({
+  /*const mainTheme = createTheme({
     palette: {
       primary: {
         main: darkBlue,
@@ -68,8 +69,10 @@ export default function UserDashboard() {
         },
       },
     },
-  });
-  const { data, refetch } = useGetUserProjectsQuery();
+  });*/
+  //const { data, refetch } = useGetUserProjectsQuery();
+  useGetUserProjectsQuery();
+  useGetPublicProjectsQuery();
   useGetSequenceRepoQuery();
 
   // console.log(data)

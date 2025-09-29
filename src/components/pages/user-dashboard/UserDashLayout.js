@@ -12,7 +12,7 @@ import {
   MenuItem,
 } from "@mui/material";
 //import { createContext } from "react";
-import React, { Suspense, useState } from "react";
+import React, { useState } from "react";
 import { darkBlue } from "../BlueLine/components/Colors";
 import PropTypes from "prop-types";
 //import { ProjectsMain } from "./projects-page/ProjectsMain";
@@ -31,10 +31,10 @@ import SequencesMain from "./SequencesLayout/SequencesMain";
 //import { Link } from "react-router-dom";
 //import { NavLink } from "react-router-dom";
 import DataGridMain from "./GridUserProjects/DataGridMain";
-import {
+/*import {
   useGetProfileQuery,
   useGetUserProjectsQuery,
-} from "features/api/apiSlice.ts";
+} from "features/api/apiSlice.ts";*/
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import paths from "routes/paths";
@@ -221,7 +221,7 @@ export default function UserDashLayout() {
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
-  const { data, refetch, isLoading } = useGetUserProjectsQuery();
+  //const { data, refetch, isLoading } = useGetUserProjectsQuery();
   //   console.log(data)
   return (
     <Box sx={{ display: "flex", flexDirection: "column", flex: "auto" }}>
@@ -279,7 +279,7 @@ export default function UserDashLayout() {
                 width: "100%",
               }}
             >
-              {value == 1 && (
+              {value === 1 && (
                 <div>
                   <DataGridMain />
                 </div>

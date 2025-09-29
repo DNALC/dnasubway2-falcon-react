@@ -33,7 +33,8 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 function Dropzone(props) {
-  const { handleFileChange, directory, setDirectory } = props;
+  //const { handleFileChange, directory, setDirectory } = props;
+  const { directory, setDirectory } = props;
   const [loading, setLoading] = useState(false);
   const dispatch = useAppDispatch();
   const pid = selectProjectId();

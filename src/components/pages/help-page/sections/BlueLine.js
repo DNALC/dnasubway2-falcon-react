@@ -4,14 +4,14 @@ import { HelpBody } from "../components/HelpBody";
 import { HelpList } from "../components/HelpList";
 import { HelpListItem } from "../components/HelpListItem";
 import { HelpSubsection } from "../components/HelpSubsection";
-import {
+/*import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Typography,
-} from "@mui/material";
-import { ExpandMore, KeyboardArrowRight } from "@mui/icons-material";
-import SubwaySignButton from "../components/SubwaySignButton";
+} from "@mui/material";*/
+//import { ExpandMore, KeyboardArrowRight } from "@mui/icons-material";
+//import SubwaySignButton from "../components/SubwaySignButton";
 
 export function BlueLine() {
   return (
@@ -111,7 +111,7 @@ export function BlueLine() {
   );
 }
 
-const glossaryTerms = [
+/*const glossaryTerms = [
   {
     term: "BLAST",
     definition:
@@ -156,4 +156,4 @@ const glossaryTerms = [
     term: "Nanopore Sequencing",
     definition: "",
   },
-];
+];*/

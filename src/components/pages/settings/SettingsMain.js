@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -13,7 +13,7 @@ import {
   Input,
   Stack,
   TextareaAutosize,
-  TextField,
+  //TextField,
   Typography,
 } from "@mui/material";
 import {
@@ -26,8 +26,8 @@ import {
   useUpdateProfileMutation,
 } from "features/api/profileSlice.ts";
 import AppBarMui from "../AppBarMui";
-import { darkBlue, offWhite } from "../BlueLine/components/Colors";
-import { Check, CheckCircle, Edit, Sync } from "@mui/icons-material";
+import { darkBlue } from "../BlueLine/components/Colors";
+import { Check, Edit, Sync } from "@mui/icons-material";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import AdminMain from "../admin/AdminMain";
@@ -42,7 +42,7 @@ import { useUnsavedChanges } from "hooks/useUnsavedChanges";
  *  -request enhanced permissions
  *
  */
-const usernameValidator = (value) => {
+/*const usernameValidator = (value) => {
   if (value.length < 1) return "Enter username";
   if (value.startsWith("guest_"))
     return "Usernames that start with 'guest_' are reserved for guest accounts";
@@ -55,7 +55,7 @@ const emailValidator = (value) => {
   if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(value))
     return "Invalid email format";
   return false;
-};
+};*/
 
 function SettingsComponent(props) {
   const { label, content, editMode, errorMessage, validator, setter } = props;
@@ -88,7 +88,7 @@ function SettingsComponent(props) {
                 setter(e.target.value);
               }
               if (validator) {
-                const errorMessage = validator(e);
+                validator(e);
               }
             }}
           />
@@ -143,26 +143,26 @@ export default function SettingsMain() {
 }
 function SettingsAccount() {
   const {
-    source,
-    occupation,
-    id,
-    gender,
+    //source,
+    //occupation,
+    //id,
+    //gender,
     verified,
-    ethnicity,
+    //ethnicity,
     elevated_access,
-    country,
-    zip,
+    //country,
+    //zip,
     email,
     first,
     last,
     username,
     pending_access_request,
-    ...data
   } = api?.endpoints?.getProfile?.useQueryState()?.data || {};
-  const loading =
-    api?.endpoints?.getProfile?.useQueryState()?.isLoading || true;
+  /*const loading =
+    api?.endpoints?.getProfile?.useQueryState()?.isLoading || true;*/
+  api?.endpoints?.getProfile?.useQueryState();
   const [open, setOpen] = useState(false);
-  const [verifyEmail, { ...other }] = useVerifyEmailMutation();
+  const [verifyEmail] = useVerifyEmailMutation();
   const [updateProfile] = useUpdateProfileMutation();
   const [pending, setPending] = useState(false);
   const [currentUsername, setCurrentUsername] = useState(username);
@@ -177,7 +177,7 @@ function SettingsAccount() {
     last: false,
     all: false,
   });
-  const [trigger, result, lastPromiseInfo] = useLazyValidateAccountQuery({});
+  const [trigger] = useLazyValidateAccountQuery({});
   const [errorMessage, setErrorMessage] = useState({
     username: "",
     email: "",
@@ -300,7 +300,7 @@ function SettingsAccount() {
       last: last,
     });
   };
-  const handleEditModeStop = () => {
+  /*const handleEditModeStop = () => {
     setEditMode((prev) => ({
       ...prev,
       all: false,
@@ -309,9 +309,9 @@ function SettingsAccount() {
       username: "",
       email: "",
     });
-  };
+  };*/
 
-  let blocker = useUnsavedChanges(
+  useUnsavedChanges(
     editMode.all,
     "You have unsaved changes, are you sure you want to leave?"
   );
@@ -513,7 +513,7 @@ function SettingsAccount() {
 
 function RequestEnhancedPermissions(props) {
   const textRef = useRef(null);
-  const [requestEnhanced, { ...other }] = useRequestEnhancedMutation();
+  const [requestEnhanced] = useRequestEnhancedMutation();
   const dispatch = useAppDispatch();
   const { onClose, setPending, ...otherProps } = props;
 

@@ -1,8 +1,15 @@
-import { Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { useState } from "react";
+import { Box, Button, CircularProgress, Stack, TextField } from "@mui/material";
 import ContentCard from "../ContentCard";
 import { Fragment } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
+import { useGetProjectQuery } from "features/api/apiSlice.ts";
+import { useDemuxMutation } from "features/api/purpleSlice.ts";
+import { showSnackbar } from "features/api/snackbarActions";
+import { selectProjectId, selectIsProjectOwner} from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { DemuxDetailsDialog } from "./DemultiplexDetailsDialog";
 
 export default function DemultiplexCard() {
   return (
@@ -23,8 +30,46 @@ function Content() {
   );
 }
 function NewJob() {
-  return (
+  const [randSamples, setRandSamples] = useState(1000);
+  const [open, setOpen] = useState(false);
+  const [demux] = useDemuxMutation();
+  const { data } = useGetProjectQuery();
+  const pid = selectProjectId() || "";
+  const dispatch = useAppDispatch();
+  const isProjectOwner = selectIsProjectOwner();
+  const demuxData = data?.demux;
+  const isFinished = demuxData?.status === "FINISHED";
+  const isRunning = Object.keys(demuxData).length > 0 && !["FINISHED", "CANCELLED", "FAILED", "STOPPED"].includes(demuxData.status);
+  const handleDemux = async () => {
+    try {
+      let resp;
+      resp = await demux({ pid: pid, randSamples: randSamples }).unwrap();
+      dispatch(showSnackbar("Demux job submitted.", "success"));
+    } catch (err) {
+      dispatch(
+        showSnackbar("An error has occurred. Please try again.", "error")
+      );
+    }
+  };
+  return isProjectOwner && (
     <Stack gap={2}>
+      {isFinished ? (
+        <>
+          <Box>
+            <Button variant="outlined" onClick={() => setOpen(true)}>
+              View Demultiplexing Summary
+            </Button>
+          </Box>
+          {open && (
+            <DemuxDetailsDialog
+              open={open}
+              onClose={() => setOpen(false)}
+              listView
+            />
+          )}
+        </>
+      ) : (
+        <>
       <Stack>
         <SelectLabel>
           Enter the number of random sequences to sample for quality control
@@ -43,8 +88,14 @@ function NewJob() {
         </Box>
       </Stack>
       <Box>
-        <Button>Submit Job</Button>
+        {isRunning ? (
+          <CircularProgress size={24} />
+        ) : (
+          <Button onClick={handleDemux}>Submit Job</Button>
+        )}
       </Box>
+        </>
+      )}
     </Stack>
   );
 }
