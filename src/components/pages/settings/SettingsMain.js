@@ -157,6 +157,7 @@ function SettingsAccount() {
     last,
     username,
     pending_access_request,
+    institution,
   } = api?.endpoints?.getProfile?.useQueryState()?.data || {};
   /*const loading =
     api?.endpoints?.getProfile?.useQueryState()?.isLoading || true;*/
@@ -169,12 +170,14 @@ function SettingsAccount() {
   const [currentEmail, setCurrentEmail] = useState(email);
   const [currentFirst, setCurrentFirst] = useState(first);
   const [currentLast, setCurrentLast] = useState(last);
+  const [currentInstitution, setCurrentInstitution] = useState(institution);
 
   const [editMode, setEditMode] = useState({
     username: false,
     email: false,
     first: false,
     last: false,
+    institution: false,
     all: false,
   });
   const [trigger] = useLazyValidateAccountQuery({});
@@ -187,6 +190,7 @@ function SettingsAccount() {
     email: "",
     first: "",
     last: "",
+    institution: "",
   });
 
   const handleValidateUsername = async (e) => {
@@ -286,7 +290,7 @@ function SettingsAccount() {
   const handleEditModeStart = () => {
     setEditMode((prev) => {
       if (prev.all) {
-        updateProfile({username: currentUsername, email: currentEmail, first: currentFirst, last: currentLast});
+        updateProfile({username: currentUsername, email: currentEmail, first: currentFirst, last: currentLast, institution: currentInstitution});
       }
       return {
         ...prev,
@@ -298,6 +302,7 @@ function SettingsAccount() {
       email: email,
       first: first,
       last: last,
+      institution: institution,
     });
   };
   /*const handleEditModeStop = () => {
@@ -415,6 +420,14 @@ function SettingsAccount() {
               />
             )}
           </Stack>
+          {institution?.length >= 0 && (
+            <SettingsComponent
+              label="institution"
+              content={institution}
+              setter={setCurrentInstitution}
+              editMode={editMode.all}
+            />
+          )}
           <Divider />
           {elevated_access === false ? (
             <Stack gap={1}>

@@ -129,6 +129,12 @@ export default function AdminMain() {
                         {request.email}
                       </Typography>
                       <Typography variant="body2" color="textPrimary">
+                        Name: {request.first_name} {request.last_name}
+                      </Typography>
+                      <Typography variant="body2" color="textPrimary">
+                        Institution: {request.institution || "Unknown"}
+                      </Typography>
+                      <Typography variant="body2" color="textPrimary">
                         Reason: {request.reason || "No reason provided"}
                       </Typography>
                     </Stack>
@@ -194,6 +200,12 @@ export default function AdminMain() {
                         sx={{ overflowWrap: "anywhere" }}
                       >
                         {request.email}
+                      </Typography>
+                      <Typography variant="body2" color="textPrimary">
+                        Name: {request.first_name} {request.last_name}
+                      </Typography>
+                      <Typography variant="body2" color="textPrimary">
+                        Institution: {request.institution || "Unknown"}
                       </Typography>
                       <Typography variant="body2" color="textPrimary">
                         Reason: {request.reason || "No reason provided"}

@@ -357,6 +357,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             <TextField  id='zip-code' name='zip' label='Zip Code' required slotProps={{htmlInput: { maxLength: '12' }}}>
 
             </TextField>
+            <TextField id='institution' name='institution' label='Your School/Institution' slotProps={{htmlInput: { maxLength: '64' }}} />
             <TextField id="select-gender" name='gender' label="Gender" select defaultValue="-" hidden>
             <MenuItem value="m">Male</MenuItem>
             <MenuItem value="f">Female</MenuItem>
