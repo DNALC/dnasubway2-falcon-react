@@ -98,6 +98,11 @@ function a11yProps(index) {
   };
 }
 
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+  return match ? match[2] : null;
+}
+
 export default function DataGridMain({ pagination, listView }) {
   //const loaderData=useLoaderData();
   const projects = useAppSelector(selectUserProjectData);
@@ -121,6 +126,31 @@ export default function DataGridMain({ pagination, listView }) {
   useEffect(() => {
     if (projects.length > 0) {
       setLoading(false);
+    }
+  }, [projects.length]);
+  useEffect(() => {
+    if (projects.length > 0) {
+      // Only load once per session
+      if (getCookie("surveyMonkeyShown")) return;
+
+      // Mark as shown
+      document.cookie = "surveyMonkeyShown=true; path=/";;
+
+      (function (t, e, s, o) {
+        var n, c, l;
+        t.SMCX = t.SMCX || [];
+        if (!e.getElementById(o)) {
+          n = e.getElementsByTagName(s);
+          c = n[n.length - 1];
+          l = e.createElement(s);
+          l.type = "text/javascript";
+          l.async = true;
+          l.id = o;
+          l.src =
+            "https://widget.surveymonkey.com/collect/website/js/tRaiETqnLgj758hTBazgdxpDPjR812IDybSQzVQzcZvVoGM0swleX2wT13IHJqUC.js";
+          c.parentNode.insertBefore(l, c);
+        }
+      })(window, document, "script", "smcx-sdk");
     }
   }, [projects.length]);
 
