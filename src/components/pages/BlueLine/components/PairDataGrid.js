@@ -32,6 +32,7 @@ import {
   MenuItem,
   Stack,
   styled,
+  TextField,
   ToggleButton,
   toggleButtonClasses,
   ToggleButtonGroup,
@@ -291,6 +292,7 @@ export function PairDataGrid() {
     Object.fromEntries(rows.map((row) => [row.id, null]))
   );
   const [viewerParams, setViewerParams] = useState(null);
+  const [pairLabel, setPairLabel] = useState("");
   // console.log(toggleState)
   const [pairSequence, { ...pairOther }] = usePairSequenceMutation();
   const [undoPair, { ...undoPairOther }] = useUndoPairMutation();
@@ -314,6 +316,7 @@ export function PairDataGrid() {
   const handleClose = () => {
     setToggleState(Object.fromEntries(rows.map((row) => [row.id, null])));
     setOpen(false);
+    setPairLabel("");
   };
 
   useEffect(() => {
@@ -336,7 +339,7 @@ export function PairDataGrid() {
         file2_id: files[1][0],
         file1_read_type: files[0][1],
         file2_read_type: files[1][1],
-        pairLabel: "",
+        pairLabel: pairLabel || "",
       }).unwrap();
 
       apiRef &&
@@ -474,6 +477,14 @@ export function PairDataGrid() {
                   <Typography variant="body1">{item.name}</Typography>
                 </Stack>
               ))}
+              <TextField
+                label="Pair Label (optional)"
+                variant="outlined"
+                size="small"
+                fullWidth
+                value={pairLabel}
+                onChange={(e) => setPairLabel(e.target.value)}
+              />
           </Stack>
         </DialogContent>
 
