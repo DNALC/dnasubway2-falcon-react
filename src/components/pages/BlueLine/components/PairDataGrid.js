@@ -64,6 +64,7 @@ import {
   selectIsProjectOwner,
   sequences,
 } from "features/api/apiSlice.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 import React, {
   Fragment,
   useCallback,
@@ -79,6 +80,7 @@ import {
   usePairSequenceMutation,
   useUndoPairMutation,
 } from "features/api/blueSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
 import { CustomGridMenu } from "../CustomGridMenu";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 
@@ -296,6 +298,7 @@ export function PairDataGrid() {
   // console.log(toggleState)
   const [pairSequence, { ...pairOther }] = usePairSequenceMutation();
   const [undoPair, { ...undoPairOther }] = useUndoPairMutation();
+  const dispatch = useAppDispatch();
 
   const filtered = rows?.filter((item) => item.source === "consensus");
   useEffect(() => {
@@ -346,7 +349,7 @@ export function PairDataGrid() {
         apiRef.current.updateRows([{ id: files[0][0], _action: "delete" }]);
       apiRef.current.updateRows([{ id: files[1][0], _action: "delete" }]);
     } catch (err) {
-      console.error(err);
+      dispatch(showSnackbar(err?.data?.message || "Could not pair sequences", "error"));
     } finally {
       handleClose();
     }
