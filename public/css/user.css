@@ -14,6 +14,10 @@ div {
   color: white;
 }
 
+.smcx-modal, .smcx-modal-content {
+  max-width: 100%;
+}
+
 /* prettier-ignore */
 
 /*# sourceMappingURL=user.css.map*/
