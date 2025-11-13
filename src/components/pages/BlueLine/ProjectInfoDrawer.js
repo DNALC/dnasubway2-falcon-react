@@ -38,7 +38,7 @@ function InfoFormat(props) {
 }
 
 function DrawerContentProjects() {
-  const { title, description, createdDate, projectType, sequencingType } =
+  const { title, description, createdDate, projectType, sequencingType, readType } =
     useAppSelector(selectProjectResult).data.projectInfo;
   const { username } = useAppSelector(selectProjectResult).data.user;
 
@@ -61,11 +61,16 @@ function DrawerContentProjects() {
         <InfoFormat label="Date" value={formatDate(createdDate)}></InfoFormat>
         <InfoFormat label="Owner" value={username}></InfoFormat>
         <InfoFormat label="Project Type" value={typeValue}></InfoFormat>
-        <InfoFormat
+	{projectType === "PHY" && <InfoFormat
           label="Sequencing Type"
           value={sequencingType}
           textTransform="capitalize"
-        ></InfoFormat>
+        ></InfoFormat>}
+        {projectType === "UB" && <InfoFormat
+          label="Read Type"
+          value={readType}
+          textTransform="capitalize"
+        ></InfoFormat>}
       </Stack>
     </Fragment>
   );

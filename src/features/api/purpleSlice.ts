@@ -14,9 +14,81 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    uploadCyverseMetabarcoding: builder.mutation({
+      query: (body) => ({
+        url: "upload_cyverse_metabarcoding",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    uploadCyverseMetadata: builder.mutation({
+      query: (body) => ({
+        url: "upload_cyverse_metadata",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    uploadMetadata: builder.mutation({
+      query: (formData: FormData) => ({
+        url: "upload_metadata",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    saveMetadata: builder.mutation({
+      query: (body) => ({
+        url: "save_metadata",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    createMetadata: builder.mutation({
+      query: (body) => ({
+        url: "create_metadata",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     deleteMetabarcoding: builder.mutation({
       query: (body) => ({
         url: "delete_metabarcoding",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    renameMetabarcoding: builder.mutation({
+      query: (body) => ({
+        url: "rename_metabarcoding",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    deleteMetadata: builder.mutation({
+      query: (body) => ({
+        url: "delete_metadata",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    renameMetadata: builder.mutation({
+      query: (body) => ({
+        url: "rename_metadata",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    validateMetadata: builder.mutation({
+      query: (body) => ({
+        url: "validate_metadata",
         method: "POST",
         body: body,
       }),
@@ -30,11 +102,42 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    dada2: builder.mutation({
+      query: (body) => ({
+        url: "dada2",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    getMetadataContent: builder.query({
+      query: (id) => ({
+        url: "metadata_content",
+        method: "GET",
+	params: { id },
+      }),
+      transformResponse: (response) => ({
+        header_data: response.header ?? [],
+        load_data: response.rows ?? [],
+        types: response.q2_types ?? [],
+      }),
+    }),
   }),
 });
 
 export const {
   useUploadMetabarcodingMutation,
+  useUploadCyverseMetabarcodingMutation,
+  useUploadCyverseMetadataMutation,
+  useUploadMetadataMutation,
   useDeleteMetabarcodingMutation,
+  useRenameMetabarcodingMutation,
+  useDeleteMetadataMutation,
+  useRenameMetadataMutation,
+  useCreateMetadataMutation,
+  useValidateMetadataMutation,
   useDemuxMutation,
+  useDada2Mutation,
+  useSaveMetadataMutation,
+  useGetMetadataContentQuery,
 } = apiPurpleLine;

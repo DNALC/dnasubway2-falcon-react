@@ -1,15 +1,18 @@
 import React, { useState } from "react";
+import { useTheme } from "@mui/material/styles";
 import ContentCard from "../ContentCard";
-import { Box, Button, Chip, Stack, styled, Typography } from "@mui/material";
+import { Box, Button, Chip, Stack, styled, Typography, useMediaQuery } from "@mui/material";
 import { CloudUpload } from "@mui/icons-material";
 import { useDropzone } from "react-dropzone";
 import { showSnackbar } from "features/api/snackbarActions";
-import { selectProjectId } from "features/api/apiSlice.ts";
+import { selectProjectId, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useUploadMetabarcodingMutation } from "features/api/purpleSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
+import CyverseUploadDialog from "./CyverseUploadDialog";
 
 export default function SelectCard() {
-  return <ContentCard title="Select Sequences" content={<Content />} />;
+  const isProjectOwner = selectIsProjectOwner();
+  return isProjectOwner && <ContentCard title="Select Sequences" content={<Content />} />;
 }
 function Content() {
   const [directory, setDirectory] = React.useState([]);
@@ -39,9 +42,20 @@ function Dropzone(props) {
   const dispatch = useAppDispatch();
   const pid = selectProjectId();
   const [uploadMetabarcoding] = useUploadMetabarcodingMutation();
+  const [openCyverse, setOpenCyverse] = useState(false);
+  const dialogTheme = useTheme();
+  const fullScreen = useMediaQuery(dialogTheme.breakpoints.down("md"));
+  const handleOpenCyverse = () => {
+    setOpenCyverse(true);
+  };
+  const handleCloseCyverse = () => {
+    setOpenCyverse(false);
+  };
   const { getRootProps, getInputProps } = useDropzone({
-    maxFiles: 100,
-
+    maxFiles: 196,
+    accept: {
+      'application/gzip': ['.fastq.gz'],
+    },
     onDrop: (acceptedFiles) => {
       setDirectory([...directory, ...acceptedFiles]);
     },
@@ -110,6 +124,11 @@ function Dropzone(props) {
   // console.log(directory, getRootProps, getInputProps)
   return (
     <Stack className="" gap={2}>
+      <Box>
+        <Button onClick={handleOpenCyverse}>
+          Add From Cyverse
+        </Button>
+      </Box>
       <Stack
         {...getRootProps({ className: "dropzone-area" })}
         sx={{
@@ -121,11 +140,11 @@ function Dropzone(props) {
         }}
       >
         <VisuallyHiddenInput
-          {...getInputProps({ webkitdirectory: "true", directory: "true" })}
+          {...getInputProps({ directory: "true" })}
         />
         {/* <input {...getInputProps()} /> */}
         <CloudUpload />
-        <Typography variant="body1">Upload FASTQ files</Typography>
+        <Typography variant="body1">Upload FASTQ.GZ files</Typography>
       </Stack>
       {files.length > 0 && (
         <Stack>
@@ -145,6 +164,13 @@ function Dropzone(props) {
           </Box>
         </Stack>
       )}
+      <CyverseUploadDialog
+        fileNameRegex={/^[A-Za-z0-9.-]+_[^_]+_L[0-9]{3}_R[12]_001\.fastq\.gz$/}
+        fileTypeLimits={["application/gzip"]}
+        open={openCyverse}
+        onClose={handleCloseCyverse}
+        fullScreen={fullScreen}
+      />
     </Stack>
   );
 }

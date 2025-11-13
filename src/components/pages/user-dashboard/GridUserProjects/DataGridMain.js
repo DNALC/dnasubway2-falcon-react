@@ -66,6 +66,7 @@ function getRows(projects) {
     description: item.description,
     username: item.username,
     seqType: item.sequencing_type,
+    readType: item.read_type,
     public: item.public === true ? "Public" : "Private",
   }));
   return rows;

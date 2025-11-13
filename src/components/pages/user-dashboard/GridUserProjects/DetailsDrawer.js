@@ -162,13 +162,20 @@ function DrawerContent(props) {
             <Typography variant="body2" fontWeight={500}>
               {params.row.type} Line: {typeDescription.description}
             </Typography>
-            <Typography
+	    {params.row.type === "Blue" && <Typography
               fontWeight={500}
               textTransform={"capitalize"}
               variant="body2"
             >
               {params.row.seqType} Sequencing
-            </Typography>
+            </Typography>}
+	    {params.row.type === "Purple" && <Typography
+              fontWeight={500}
+              textTransform={"capitalize"}
+              variant="body2"
+            >
+              {params.row.readType}-End Reads
+            </Typography>}
           </Stack>
           <Stack direction={"row"} rowGap={3} columnGap={6}>
             <Stack>

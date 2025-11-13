@@ -20,6 +20,7 @@ import {
   ThemeProvider,
   Typography,
   createTheme,
+  Slider,
   Stack,
   Table,
   TableBody,
@@ -196,6 +197,7 @@ function TraceSVG({
   pos,
   offset,
   usedFid,
+  qualityLineY,
   className,
 }) {
   const svgRef = useRef(null);
@@ -374,9 +376,9 @@ function TraceSVG({
 
       <line
         x1={padding}
-        y1={qualScoreYPos - 5.5}
+        y1={qualityLineY ?? qualScoreYPos - 5.5}
         x2={svgWidth - padding}
-        y2={qualScoreYPos - 5.5}
+        y2={qualityLineY ?? qualScoreYPos - 5.5}
         stroke="#33CCFF"
       />
 
@@ -401,10 +403,26 @@ export default function ABIViewer({
   const offset = pos < 3 ? 3 - pos : 0;
   const [xZoom, setXZoom] = useState(1);
   const [yZoom, setYZoom] = useState(1);
+  const [qualityLine, setQualityLine] = useState(20);
   const { data, isLoading, error } = useGetAbiDataQuery(
     { file_id: usedFid },
     { skip: !usedFid }
   );
+
+  const positionToValue = (pos) => 59.5 - (pos / 10) * 2.5; 
+
+  const sliderToY = (pos) => {
+    // Example mapping: 0 → 59.5, 60 → 44.5
+    const val = 59.5 - (pos / 10) * 2.5;
+
+    // Convert to SVG coordinate system (you’ll tweak these based on your layout)
+    const svgMinY = 50;   // lowest point (for val = 44.5)
+    const svgMaxY = 300;  // highest point (for val = 59.5)
+    const y = svgMaxY - ((val - 44.5) / (59.5 - 44.5)) * (svgMaxY - svgMinY);
+
+    return y;
+  };
+
 
   const preparedData = useMemo(() => {
     if (!data) return null;
@@ -490,6 +508,7 @@ export default function ABIViewer({
   const traceZoomReset = () => {
     setXZoom(1);
     setYZoom(1);
+    setQualityLine(20);
   };
 
   const traceZoomIn = (axis: "x" | "y") => {
@@ -557,11 +576,13 @@ export default function ABIViewer({
                   pos={pos}
                   offset={offset}
                   usedFid={usedFid}
+                  qualityLineY={positionToValue(qualityLine)}
                   className="border border-dark"
                 />
               )}
             </div>
           </ThemeProvider>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }}>
           <Stack direction="row" spacing={3} alignItems="center">
             <Stack direction="row" spacing={1} alignItems="center">
               <Typography variant="body2" sx={{ fontWeight: 500 }}>
@@ -617,6 +638,26 @@ export default function ABIViewer({
             >
               Reset
             </Button>
+          </Stack>
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexGrow: 1, minWidth: 0 }}>
+              <Typography variant="body2" sx={{ fontWeight: 500, whiteSpace: "nowrap" }}>
+                Quality Line:
+              </Typography>
+              <Slider
+                value={qualityLine}
+                onChange={(_, val) => setQualityLine(val)}
+                min={0}
+                max={60}
+                step={1}
+                size="small"
+                valueLabelDisplay="auto"
+                aria-label="Phred Quality Line Marker"
+                sx={{ flexGrow: 1 }}
+              />
+              <Typography variant="body2" sx={{ minWidth: 36, textAlign: "right" }}>
+                {qualityLine}
+              </Typography>
+            </Stack>
           </Stack>
         </>
       )}

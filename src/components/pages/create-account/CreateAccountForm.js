@@ -1,4 +1,5 @@
-import { Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem, useMediaQuery, DialogContent, Dialog, DialogTitle } from "@mui/material";
+import { Autocomplete, Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem, useMediaQuery, DialogContent, Dialog, DialogTitle } from "@mui/material";
+import { ALL_US_COLLEGES } from "us-colleges";
 //import { FormControl, InputLabel, OutlinedInput, FormHelperText, InputBase, Input } from "@mui/material";
 import React, {useRef, useState} from "react";
 
@@ -85,14 +86,14 @@ const theme=createTheme({
                             mb:'2px'
                         }
                     },
-                    htmlInput:{
+                    /*htmlInput:{
                         sx:{
                           paddingTop:'26px',
                           paddingBottom:'8px',
                           className:'form-control',
                           fontSize:'16px'
                         }
-                    },
+                    },*/
                     input:{
                         label:'',
                       
@@ -270,6 +271,19 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     )
   }
   function Form2({setCurrent, current}){
+    const [value, setValue] = useState("");
+    const [inputValue, setInputValue] = useState("");
+
+    // Always filter (no min length restriction)
+    const allCollegesArray = Object.values(ALL_US_COLLEGES);
+    const allCollegesArrayWithLabel = allCollegesArray.map(college => ({
+      ...college,
+      label: college.name,  // add `label` field
+    }));
+
+    const filteredOptions = allCollegesArrayWithLabel.filter((college) =>
+      college.label.toLowerCase().includes(inputValue.toLowerCase())
+    );
     const [multiple, setMultiple]=useState([]);
     const [open, setOpen]=useState(false)
     const [createAccount, {...other}]=useCreateAccountMutation();
@@ -357,7 +371,30 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             <TextField  id='zip-code' name='zip' label='Zip Code' required slotProps={{htmlInput: { maxLength: '12' }}}>
 
             </TextField>
-            <TextField id='institution' name='institution' label='Your School/Institution' slotProps={{htmlInput: { maxLength: '64' }}} />
+            <Autocomplete
+              freeSolo
+              id="institution"
+              options={filteredOptions}
+              value={value}
+              onChange={(event, newValue) => setValue(newValue)}
+              inputValue={inputValue}
+              onInputChange={(event, newInputValue) => { setInputValue(newInputValue); console.log(newInputValue) }}
+              filterOptions={(x) => x} // disable built-in filter
+              getOptionLabel={(option) =>
+                typeof option === "string" ? option : option.label
+              }
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  name="institution"
+                  label="Your School/Institution"
+                  inputProps={{
+                    ...params.inputProps,
+                    maxLength: 64, // merge with MUI input props
+                  }}
+                />
+              )}
+            />
             <TextField id="select-gender" name='gender' label="Gender" select defaultValue="-" hidden>
             <MenuItem value="m">Male</MenuItem>
             <MenuItem value="f">Female</MenuItem>
@@ -423,7 +460,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     //const [passwordValue, setPasswordValue]=useState('')
     const handleSubmit = e => {
         e.preventDefault();
-        const password = document.querySelector("#password");
+        /*const password = document.querySelector("#password");
         const verify = document.querySelector("#verify-password");
         if (password.value !== verify.value) {
             verify.setCustomValidity("Passwords do not match");
@@ -433,7 +470,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
         if (!e.target.checkValidity()) {
             e.target.reportValidity();
             return;
-        }
+        }*/
         setCurrent('form2')
         // if (Object.values(formValid.current).every(isValid => isValid)) {
         //   alert("Form is valid! Submitting the form...");

@@ -52,7 +52,7 @@ import {
   useGetProjectQuery,
   selectIsProjectOwner,
 } from "features/api/apiSlice.ts";
-import { useDeleteMetabarcodingMutation } from "features/api/purpleSlice.ts";
+import { useDeleteMetabarcodingMutation, useRenameMetabarcodingMutation } from "features/api/purpleSlice.ts";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 /*import {
   useDeleteNanoporeFileMutation,
@@ -106,6 +106,7 @@ function CustomCell(props) {
   //const [renameNanopore, { ...renameOther }] = useRenameNanoporeFileMutation();
   //const [toggleRepo, { ...repoOther }] = useToggleNanoporeSequenceRepoMutation();
   const [deleteMetabarcoding] = useDeleteMetabarcodingMutation();
+  const [renameMetabarcoding] = useRenameMetabarcodingMutation();
   const dispatch = useAppDispatch();
   const filteredDescendantCountLookup = useGridSelector(
     apiRef,
@@ -166,7 +167,14 @@ function CustomCell(props) {
       } catch (err) {
         console.error(err);
       }*/
-      dispatch(showSnackbar("Rename not yet implemented, can't change name for " + id + " to " + newName + ".", "error"));
+      try {
+        const resp = await renameMetabarcoding({ pid: pid, metabarcoding_file_id: id, new_name: newName }).unwrap();
+        dispatch(showSnackbar(resp.success || "File renamed.", "success"));
+      } catch (err) {
+        dispatch(
+          showSnackbar(err?.data?.error || "An error has occurred. Please try again.", "error")
+        );
+      }
     }
     setEditMode(false);
   };

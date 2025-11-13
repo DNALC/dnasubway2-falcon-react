@@ -24,12 +24,14 @@ export interface Project {
   description: string;
   sequencing_type: string;
   project_type: string;
+  read_type: string;
   created_date: string;
   username: string;
   uid: unknown;
   sequences: [];
   nanopore_sequences: [];
   metabarcoding: {};
+  metadata: {};
 }
 export interface Original {
   success: string;
@@ -54,6 +56,7 @@ export interface DataFormat {
     createdDate: unknown;
     projectType: string;
     sequencingType: string;
+    readType: string;
   };
   analysis: {
     muscleJob: boolean;
@@ -72,7 +75,7 @@ export interface DataFormat {
 
 export type ProjectUpdate = Pick<
   Project,
-  "id" | "title" | "description" | "sequences" | "nanopore_sequences" | "metabarcoding"
+  "id" | "title" | "description" | "sequences" | "nanopore_sequences" | "metabarcoding" | "metadata"
 >;
 //const csrf = getCookieValue("csrftoken");
 //const projectAdapter = createEntityAdapter<ProjectAdapter>();
@@ -190,7 +193,9 @@ export const api = createApi({
           sequences: response.project.sequences,
           nanopore: response.project.nanopore_sequences,
           metabarcoding: response.project.metabarcoding,
+          metadata: response.project.metadata,
           demux: response.project.demux,
+          dada2: response.project.dada2,
           analysis: {
             muscleJob: response.project.muscle_job,
             muscleData: response.project.muscle_data,
@@ -213,6 +218,7 @@ export const api = createApi({
             createdDate: response.project.created_date,
             projectType: response.project.project_type,
             sequencingType: response.project.sequencing_type,
+            readType: response.project.read_type,
           },
         };
       },
@@ -427,6 +433,10 @@ export const selectMetabarcoding = createSelector(
   selectProjectResult,
   (projectResult) => projectResult?.data?.metabarcoding
 );
+export const selectMetadata = createSelector(
+  selectProjectResult,
+  (projectResult) => projectResult?.data?.metadata
+);
 //select all sequences with a certain source
 export const selectSequencesBySource = createSelector(
   selectAllSequences,
@@ -451,6 +461,10 @@ export const selectSeqType = createSelector(
   selectProjectResult,
   (data) => data?.data?.projectInfo?.sequencingType
 );
+/*export const selectRead = createSelector(
+  selectProjectResult,
+  (data) => data?.data?.projectInfo?.readType
+);*/
 export const selectSequences = createSelector(
   (result) => result?.data,
   (data) => data?.sequences
@@ -492,6 +506,9 @@ export const selectIsProjectOwner = () => {
 };
 export const selectSequencingType = () =>
   api.endpoints.getProject.useQueryState()?.data?.projectInfo.sequencingType ||
+  "";
+export const selectReadType = () =>
+  api.endpoints.getProject.useQueryState()?.data?.projectInfo.readType ||
   "";
 export const selectNanoporeSeqs = () =>
   api.endpoints.getProject.useQueryState()?.data?.nanopore || [];

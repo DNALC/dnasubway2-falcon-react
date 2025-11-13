@@ -85,7 +85,7 @@ export function DemuxDetailsDialog(props) {
   );
 }
 
-export function DemuxDataGridOverlay(props) {
+function DemuxDataGridOverlay(props) {
   const { children, anchor, ...other } = props;
   const isBottomDrawer = anchor === "bottom";
   const isTouch = useMediaQuery("(hover: none)");

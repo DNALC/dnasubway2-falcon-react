@@ -21,7 +21,6 @@ import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/P
 import {
   api,
   selectProjectId,
-  selectSeqType,
   sequences,
   useUploadReferenceSetMutation,
 } from "features/api/apiSlice.ts";

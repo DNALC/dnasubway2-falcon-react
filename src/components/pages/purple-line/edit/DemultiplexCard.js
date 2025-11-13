@@ -9,7 +9,8 @@ import { useDemuxMutation } from "features/api/purpleSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, selectIsProjectOwner} from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
-import { DemuxDetailsDialog } from "./DemultiplexDetailsDialog";
+//import { DemuxDetailsDialog } from "./DemultiplexDetailsDialog";
+import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
 
 export default function DemultiplexCard() {
   return (
@@ -47,11 +48,11 @@ function NewJob() {
       dispatch(showSnackbar("Demux job submitted.", "success"));
     } catch (err) {
       dispatch(
-        showSnackbar("An error has occurred. Please try again.", "error")
+        showSnackbar(err?.data?.error || "An error has occurred. Please try again.", "error")
       );
     }
   };
-  return isProjectOwner && (
+  return (
     <Stack gap={2}>
       {isFinished ? (
         <>
@@ -61,7 +62,9 @@ function NewJob() {
             </Button>
           </Box>
           {open && (
-            <DemuxDetailsDialog
+            <Qiime2ResultsDialog
+              jobType="demux"
+              resultType="summary"
               open={open}
               onClose={() => setOpen(false)}
               listView
@@ -71,7 +74,7 @@ function NewJob() {
       ) : (
         <>
       <Stack>
-        <SelectLabel>
+        {isProjectOwner && (<><SelectLabel>
           Enter the number of random sequences to sample for quality control
           (1000 is recommended)
         </SelectLabel>
@@ -85,13 +88,17 @@ function NewJob() {
             slotProps={{ input: { min: 0 }, inputLabel: { shrink: true } }}
             defaultValue={1000}
           />
-        </Box>
+        </Box></>)}
       </Stack>
       <Box>
-        {isRunning ? (
+        {isRunning && (
           <CircularProgress size={24} />
-        ) : (
+        )}
+        {!isRunning && isProjectOwner && (
           <Button onClick={handleDemux}>Submit Job</Button>
+        )}
+        {!isRunning && !isProjectOwner && (
+          'Job not yet run'
         )}
       </Box>
         </>
