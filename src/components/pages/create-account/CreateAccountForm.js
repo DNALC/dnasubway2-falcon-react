@@ -1,5 +1,5 @@
 import { Autocomplete, Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem, useMediaQuery, DialogContent, Dialog, DialogTitle } from "@mui/material";
-import { ALL_US_COLLEGES } from "us-colleges";
+//import { ALL_US_COLLEGES } from "us-colleges";
 //import { FormControl, InputLabel, OutlinedInput, FormHelperText, InputBase, Input } from "@mui/material";
 import React, {useRef, useState} from "react";
 
