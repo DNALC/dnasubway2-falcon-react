@@ -275,7 +275,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     const [inputValue, setInputValue] = useState("");
 
     // Always filter (no min length restriction)
-    const allCollegesArray = Object.values(ALL_US_COLLEGES);
+    /*const allCollegesArray = Object.values(ALL_US_COLLEGES);
     const allCollegesArrayWithLabel = allCollegesArray.map(college => ({
       ...college,
       label: college.name,  // add `label` field
@@ -283,7 +283,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
 
     const filteredOptions = allCollegesArrayWithLabel.filter((college) =>
       college.label.toLowerCase().includes(inputValue.toLowerCase())
-    );
+    );*/
     const [multiple, setMultiple]=useState([]);
     const [open, setOpen]=useState(false)
     const [createAccount, {...other}]=useCreateAccountMutation();
@@ -371,10 +371,11 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
             <TextField  id='zip-code' name='zip' label='Zip Code' required slotProps={{htmlInput: { maxLength: '12' }}}>
 
             </TextField>
-            <Autocomplete
+            <TextField id='institution' name='institution' label='Your School/Institution' slotProps={{htmlInput: { maxLength: '64' }}} />
+	    {false && <Autocomplete
               freeSolo
               id="institution"
-              options={filteredOptions}
+              //options={filteredOptions}
               value={value}
               onChange={(event, newValue) => setValue(newValue)}
               inputValue={inputValue}
@@ -394,7 +395,7 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
                   }}
                 />
               )}
-            />
+            />}
             <TextField id="select-gender" name='gender' label="Gender" select defaultValue="-" hidden>
             <MenuItem value="m">Male</MenuItem>
             <MenuItem value="f">Female</MenuItem>
