@@ -779,13 +779,13 @@ export default function MuscleViewer(props) {
                       <td aria-label="Consensus" className="bg-100">
                         C
                       </td>
-                      <td aria-label="Consensus similarity to self">
+                      <td aria-label="Consensus similarity to self: 100%">
                         {similarity["consensus"]["consensus"]}
                       </td>
                       {sequenceNames.map((sequence, i) => (
                         <td
                           key={i}
-                          aria-label={`${sequence} percent similarity to consensus`}
+                          aria-label={`${sequence} percent similarity to consensus: ${similarity["consensus"][sequence]}%`}
                         >
                           {similarity["consensus"][sequence]}
                         </td>
@@ -797,14 +797,14 @@ export default function MuscleViewer(props) {
                           {i + 1}
                         </td>
                         <td
-                          aria-label={`${sequence} percent similarity to consensus`}
+                          aria-label={`${sequence} similarity to consensus: ${similarity[sequence]["consensus"]}%`}
                         >
                           {similarity[sequence]["consensus"]}
                         </td>
                         {sequenceNames.map((sequence2, j) => (
                           <td
                             key={j}
-                            aria-label={`${sequence} percent similarity to ${sequence2}`}
+                            aria-label={`${sequence} similarity to ${sequence2}: ${similarity[sequence][sequence2]}%`}
                           >
                             {similarity[sequence][sequence2]}
                           </td>
