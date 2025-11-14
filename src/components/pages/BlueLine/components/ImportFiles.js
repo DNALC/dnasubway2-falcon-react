@@ -536,6 +536,11 @@ const ImportFiles = () => {
         </Accordion>
 
         <Dialog
+          sx={{
+            "& .MuiDialogContent-root": {
+              overflowY: "auto",
+            }
+          }}
           closeAfterTransition={false}
           onClose={handleClose}
           maxWidth="md"
