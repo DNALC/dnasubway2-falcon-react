@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Button, CircularProgress, Stack, TextField } from "@mui/material";
 import ContentCard from "../ContentCard";
 import { Fragment } from "react";
@@ -33,14 +33,23 @@ function Content() {
 function NewJob() {
   const [randSamples, setRandSamples] = useState(1000);
   const [open, setOpen] = useState(false);
+  const [pollingInterval, setPollingInterval] = useState(0);
   const [demux] = useDemuxMutation();
-  const { data } = useGetProjectQuery();
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
   const pid = selectProjectId() || "";
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const demuxData = data?.demux;
   const isFinished = demuxData?.status === "FINISHED";
   const isRunning = Object.keys(demuxData).length > 0 && !["FINISHED", "CANCELLED", "FAILED", "STOPPED"].includes(demuxData.status);
+  useEffect(() => {
+    if (pollingInterval > 0 && !isRunning) {
+      setPollingInterval(0);
+    }
+    if (pollingInterval === 0 && isRunning) {
+      setPollingInterval(10000);
+    }
+  }, [isRunning, pollingInterval]);
   const handleDemux = async () => {
     try {
       let resp;
