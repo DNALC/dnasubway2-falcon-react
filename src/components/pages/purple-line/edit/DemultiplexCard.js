@@ -55,6 +55,7 @@ function NewJob() {
       let resp;
       resp = await demux({ pid: pid, randSamples: randSamples }).unwrap();
       dispatch(showSnackbar("Demux job submitted.", "success"));
+      setPollingInterval(10000);
     } catch (err) {
       dispatch(
         showSnackbar(err?.data?.error || "An error has occurred. Please try again.", "error")

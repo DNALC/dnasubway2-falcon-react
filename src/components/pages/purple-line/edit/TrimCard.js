@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import ContentCard from "../ContentCard";
 import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, useEffect } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import Select from "react-select";
@@ -351,9 +351,9 @@ function NewJob() {
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("table");
   const [selectedResults, setSelectedResults] = useState({});
-
+  const [pollingInterval, setPollingInterval] = useState(0);
   const [dada2] = useDada2Mutation();
-  const { data } = useGetProjectQuery();
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
   const dada2Data = data?.dada2;
   const isRunning = Object.keys(dada2Data).length > 0 && dada2Data.running;
   const dispatch = useAppDispatch();
@@ -376,6 +376,14 @@ function NewJob() {
     trimLeftR: 0,
     truncLenR: 0,
   });
+  useEffect(() => {
+    if (pollingInterval > 0 && !isRunning) {
+      setPollingInterval(0);
+    }
+    if (pollingInterval === 0 && isRunning) {
+      setPollingInterval(10000);
+    }
+  }, [isRunning, pollingInterval]);
 
   const handleChange = (key) => (e) => {
     const value = Number(e.target.value);
@@ -428,6 +436,7 @@ function NewJob() {
     try {
       await dada2(payload).unwrap();
       dispatch(showSnackbar("Job submitted successfully", "success"));
+      setPollingInterval(10000);
     } catch (err) {
       dispatch(showSnackbar(err?.data?.error || "Job submission failed", "error"));
     }
