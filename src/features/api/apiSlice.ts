@@ -196,6 +196,7 @@ export const api = createApi({
           metadata: response.project.metadata,
           demux: response.project.demux,
           dada2: response.project.dada2,
+          rarefaction: response.project.rarefaction,
           analysis: {
             muscleJob: response.project.muscle_job,
             muscleData: response.project.muscle_data,

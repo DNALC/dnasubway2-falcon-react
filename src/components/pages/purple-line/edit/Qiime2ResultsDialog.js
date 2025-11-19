@@ -45,7 +45,7 @@ export function Qiime2ResultsDialog(props) {
 
     switch (jobType) {
       case "demux": {
-        const demux = data.demux;
+        const demux = data?.demux;
         const result = demux?.results?.[resultType];
         if (result) {
           title = `Demultiplexing - ${resultType}`;
@@ -55,11 +55,22 @@ export function Qiime2ResultsDialog(props) {
       }
 
       case "dada2": {
-        const dada2 = data.dada2;
+        const dada2 = data?.dada2;
         const job = dada2?.jobs?.[jobIndex];
         const result = job?.results?.[resultType];
         if (result) {
           title = `DADA2 - ${resultType}`;
+          path = result;
+        }
+        break;
+      }
+
+      case "rarefaction": {
+        const rarefaction = data?.rarefaction;
+        const job = rarefaction?.jobs?.[jobIndex];
+        const result = job?.results?.[resultType];
+        if (result) {
+          title = `Alpha Rarefaction - ${resultType}`;
           path = result;
         }
         break;
@@ -85,7 +96,19 @@ export function Qiime2ResultsDialog(props) {
     <Qiime2DataGridOverlay fullScreen={listView} onClose={onClose} {...other}>
       <DrawerHeader>
         <Stack direction="row" sx={{ justifyContent: "space-between", width: "100%" }}>
-          <Typography textTransform={"capitalize"} id="dialog-title">{header || "No Results"}</Typography>
+          <Stack direction="row" sx={{ justifyContent: "space-between", width: "100%" }} spacing={1} alignItems="center">
+            <Typography textTransform={"capitalize"} id="dialog-title">{header || "No Results"}</Typography>
+            {iframeSrc && (
+              <a
+                href={iframeSrc}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: "0.875rem" }}
+              >
+                Open in new tab
+              </a>
+            )}
+          </Stack>
           <IconButton onClick={onClose} aria-label="close">
             <Close />
           </IconButton>

@@ -110,6 +110,14 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    rarefaction: builder.mutation({
+      query: (body) => ({
+        url: "rarefaction",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     getMetadataContent: builder.query({
       query: (id) => ({
         url: "metadata_content",
@@ -138,6 +146,7 @@ export const {
   useValidateMetadataMutation,
   useDemuxMutation,
   useDada2Mutation,
+  useRarefactionMutation,
   useSaveMetadataMutation,
   useGetMetadataContentQuery,
 } = apiPurpleLine;

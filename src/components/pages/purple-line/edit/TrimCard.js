@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import ContentCard from "../ContentCard";
 import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
+import Qiime2Selector from "./Qiime2Selector";
 import { Fragment, useRef, useState, useEffect } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
@@ -103,7 +104,7 @@ function InfoDrawer() {
   { value: "file2", label: "File 2", validated: true },
   { value: "file3", label: "File 3", validated: false },
 ];*/
-function OldNewJob() {
+/*function OldNewJob() {
   const selectRef = useRef(null);
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
@@ -134,15 +135,15 @@ function OldNewJob() {
   };
   const handleMetadataChange = (option) => {
     setChosenMetadata(option);
-  };
-  const readType = selectReadType();
+  };*/
+  /*const readType = selectReadType();*/
   //const [selected, setSelected] = useState(null);
   //const pairedReads = false;
   /*const handleChange = (metadataSelect) => {
     setSelected(metadataSelect.value);
   };*/
 
-  const handleSubmitJob = async () => {
+  /*const handleSubmitJob = async () => {
     const {
       trimLeft,
       truncLen,
@@ -342,7 +343,7 @@ function OldNewJob() {
       </Box>
     </Stack>
   );
-}
+}*/
 
 function NewJob() {
   const selectRef = useRef(null);
@@ -355,7 +356,7 @@ function NewJob() {
   const [dada2] = useDada2Mutation();
   const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
   const dada2Data = data?.dada2;
-  const isRunning = Object.keys(dada2Data).length > 0 && dada2Data.running;
+  const isRunning = dada2Data && Object.keys(dada2Data).length > 0 && dada2Data?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const readType = selectReadType();
@@ -442,12 +443,6 @@ function NewJob() {
     }
   };
 
-  const handleOpenResult = (jobIndex, resultType) => {
-    setOpen(true);
-    setOpenJobIndex(jobIndex);
-    setOpenResultType(resultType);
-  };
-
   const handleClose = () => {
     setOpen(false);
     setOpenJobIndex(null);
@@ -470,53 +465,21 @@ function NewJob() {
         )}
 
         {/* Existing finished jobs dropdowns */}
-        {dada2Data?.jobs
-          ?.filter((job) => job.status === "FINISHED")
-          .map((job, index) => {
-            const results = job.results || {};
-            const availableResults = Object.keys(results).filter(
-              (key) => results[key] // only valid paths
-            );
-
-            if (availableResults.length === 0) return null;
-
-            return (
-              <Box key={job.id} sx={{ border: "1px solid #ccc", p: 2, borderRadius: 2 }}>
-                <Typography variant="subtitle1" fontWeight={600}>
-                  trim{job.id}
-                </Typography>
-
-                <FormControl sx={{ mt: 1, minWidth: 200 }}>
-                  <InputLabel>View Result</InputLabel>
-                  <MUISelect
-                    label="View Result"
-                    value={selectedResults[index] || ""}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setSelectedResults((prev) => ({
-                        ...prev,
-                        [index]: val,
-                      }));
-                      handleOpenResult(index, val);
-                    }}
-                  >
-                    {availableResults.map((resKey) => (
-                      <MenuItem key={resKey} value={resKey}>
-                        {resKey}
-                      </MenuItem>
-                    ))}
-                  </MUISelect>
-                </FormControl>
-              </Box>
-            );
-          })}
-
+        <Qiime2Selector
+          jobName={"trim"}
+          data={dada2Data}
+          selectedResults={selectedResults}
+          setSelectedResults={setSelectedResults}
+          setOpen={setOpen}
+          setOpenJobIndex={setOpenJobIndex}
+          setOpenResultType={setOpenResultType}
+        />
         {/* New Job Submission Form */}
 	{isProjectOwner && (<Box>
           <SelectLabel>Select Metadata File</SelectLabel>
           <Stack sx={{ maxWidth: "400px" }}>
             <Select
-     handleClose         styles={{
+              styles={{
                 container: (base) => ({
                   ...base,
                   fontFamily: "poppins",
@@ -551,6 +514,8 @@ function NewJob() {
                   type="number"
                   value={trimValues.trimLeft}
                   onChange={handleChange("trimLeft")}
+                  slots={{ inputLabel: SelectLabel }}
+                  slotProps={{ htmlInput: { min: 0 }, inputLabel: { shrink: true } }}
                 />
               </Box>
               <Box maxWidth="200px">
@@ -560,6 +525,8 @@ function NewJob() {
                   type="number"
                   value={trimValues.truncLen}
                   onChange={handleChange("truncLen")}
+                  slots={{ inputLabel: SelectLabel }}
+                  slotProps={{ htmlInput: { min: 0 }, inputLabel: { shrink: true } }}
                 />
               </Box>
             </Stack>
@@ -573,6 +540,8 @@ function NewJob() {
                   type="number"
                   value={trimValues.trimLeftF}
                   onChange={handleChange("trimLeftF")}
+                  slots={{ inputLabel: SelectLabel }}
+                  slotProps={{ htmlInput: { min: 0 }, inputLabel: { shrink: true } }}
                 />
                 <TextField
                   label="Truncation Length Forward"
@@ -580,6 +549,8 @@ function NewJob() {
                   type="number"
                   value={trimValues.truncLenF}
                   onChange={handleChange("truncLenF")}
+                  slots={{ inputLabel: SelectLabel }}
+                  slotProps={{ htmlInput: { min: 0 }, inputLabel: { shrink: true } }}
                 />
               </Stack>
               <Typography variant="subtitle2" sx={{ mt: 2 }}>
@@ -592,6 +563,8 @@ function NewJob() {
                   type="number"
                   value={trimValues.trimLeftR}
                   onChange={handleChange("trimLeftR")}
+                  slots={{ inputLabel: SelectLabel }}
+                  slotProps={{ htmlInput: { min: 0 }, inputLabel: { shrink: true } }}
                 />
                 <TextField
                   label="Truncation Length Reverse"
@@ -599,6 +572,8 @@ function NewJob() {
                   type="number"
                   value={trimValues.truncLenR}
                   onChange={handleChange("truncLenR")}
+                  slots={{ inputLabel: SelectLabel }}
+                  slotProps={{ htmlInput: { min: 0 }, inputLabel: { shrink: true } }}
                 />
               </Stack>
             </>

@@ -1,8 +1,14 @@
-import React, { Fragment } from "react";
+import React, { useEffect, useState, Fragment } from "react";
 import ContentCard from "../ContentCard";
-import { Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, FormControl, InputLabel, MenuItem, Select as MUISelect, Stack, TextField, Typography } from "@mui/material";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
+import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
+import { useRarefactionMutation } from "features/api/purpleSlice.ts";
+import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
+import Qiime2Selector from "./Qiime2Selector";
 
 export default function RarefactionCard() {
   return (
@@ -23,38 +29,140 @@ function Content() {
   );
 }
 function NewJob() {
+  const pid = selectProjectId() || "";
+  const [open, setOpen] = useState(false);
+  const [openJobIndex, setOpenJobIndex] = useState(null);
+  const [openResultType, setOpenResultType] = useState("plot");
+  const [selectedResults, setSelectedResults] = useState({});
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const [rarefaction] = useRarefactionMutation();
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const rarefactionData = data?.rarefaction;
+  const isRunning = rarefactionData && Object.keys(rarefactionData).length > 0 && rarefactionData?.running;
+  const dispatch = useAppDispatch();
+  const isProjectOwner = selectIsProjectOwner();
+  const maxRarefactionDepth = data?.project?.max_rarefaction_depth ?? 100000;
+  const [depthValues, setDepthValues] = useState({
+    minDepth: Math.min(1, maxRarefactionDepth),
+    maxDepth: Math.min(3000, maxRarefactionDepth),
+  });
+  const handleChange = (key) => (e) => {
+    const value = Number(e.target.value);
+    setDepthValues((prev) => ({ ...prev, [key]: value }));
+  };
+  useEffect(() => {
+    if (pollingInterval > 0 && !isRunning) {
+      setPollingInterval(0);
+    }
+    if (pollingInterval === 0 && isRunning) {
+      setPollingInterval(10000);
+    }
+  }, [isRunning, pollingInterval]);
+
+  const handleSubmitJob = async () => {
+    const { minDepth, maxDepth } = depthValues;
+    const maxMinDepth = Math.min(50000, maxRarefactionDepth);
+    const maxMaxDepth = Math.min(100000, maxRarefactionDepth);
+    if (minDepth < 1 || minDepth > maxMinDepth) {
+      dispatch(showSnackbar("Min Rarefaction depth must be between 1 and " + maxMinDepth + ".", "error"));
+      return;
+    }
+
+    if (maxDepth < 10 || maxDepth > maxMaxDepth) {
+      dispatch(showSnackbar("Max Rarefaction depth must be between 10 and " + maxMaxDepth + ".", "error"));
+      return;
+    }
+    if (maxDepth < minDepth) {
+      dispatch(showSnackbar("Min rarefaction depth cannot be greater than max rarefaction depth.", "error"));
+      return;
+    }
+
+    const payload = {
+      pid,
+      minDepth,
+      maxDepth,
+    };
+
+    try {
+      await rarefaction(payload).unwrap();
+      dispatch(showSnackbar("Job submitted successfully", "success"));
+      setPollingInterval(10000);
+    } catch (err) {
+      dispatch(showSnackbar(err?.data?.error || "Job submission failed", "error"));
+    }
+  };
+  const handleClose = () => {
+    setOpen(false);
+    setOpenJobIndex(null);
+    setOpenResultType(null);
+    setSelectedResults({});
+  };
+
   return (
     <Stack gap={2}>
+        {/* Show dialog if opened */}
+        {open && (
+          <Qiime2ResultsDialog
+            open={open}
+            jobType="rarefaction"
+            jobIndex={openJobIndex ?? 0}
+            resultType={openResultType}
+            listView
+            onClose={handleClose}
+          />
+        )}
+        {/* Existing finished jobs dropdowns */}
+        <Qiime2Selector
+          jobName={"ar"}
+          data={rarefactionData}
+          selectedResults={selectedResults}
+          setSelectedResults={setSelectedResults}
+          setOpen={setOpen}
+          setOpenJobIndex={setOpenJobIndex}
+          setOpenResultType={setOpenResultType}
+        />
+      {isProjectOwner && (
       <Stack>
         <Typography variant="subtitle1" fontWeight={600}>
           Enter Rarefaction Depth
         </Typography>
         <Stack direction="row" gap={2} flexWrap={"wrap"}>
-          <Box maxWidth={"200px"}>
-            <TextField
-              label="Max. Depth"
-              variant="standard"
-              fullWidth={false}
-              slots={{ inputLabel: SelectLabel }}
-              slotProps={{ input: { min: 0 }, inputLabel: { shrink: true } }}
-              defaultValue={0}
-            />
-          </Box>
-          <Box maxWidth={"200px"}>
+          <Box width={"200px"}>
             <TextField
               label="Min. Depth"
               variant="standard"
-              fullWidth={false}
+              type="number"
+              fullWidth={true}
               slots={{ inputLabel: SelectLabel }}
-              slotProps={{ input: { min: 0 }, inputLabel: { shrink: true } }}
-              defaultValue={0}
+              slotProps={{ htmlInput: { min: Math.min(1, maxRarefactionDepth), max: Math.min(50000, maxRarefactionDepth) }, inputLabel: { shrink: true } }}
+              value={depthValues.minDepth}
+              onChange={handleChange("minDepth")}
+            />
+          </Box>
+          <Box width={"200px"}>
+            <TextField
+              label="Max. Depth"
+              variant="standard"
+              type="number"
+              fullWidth={true}
+              slots={{ inputLabel: SelectLabel }}
+              slotProps={{ htmlInput: { min: Math.min(10, maxRarefactionDepth), max: Math.min(100000, maxRarefactionDepth) }, inputLabel: { shrink: true } }}
+              value={depthValues.maxDepth}
+              onChange={handleChange("maxDepth")}
             />
           </Box>
         </Stack>
       </Stack>
-      <Box>
-        <Button>Submit Job</Button>
-      </Box>
+      )}
+      {isRunning && (
+        <CircularProgress size={24} />
+      )}
+      {isProjectOwner && !isRunning && (<Box>
+        <Button onClick={handleSubmitJob}>Submit Job</Button>
+      </Box>)}
+      {!isRunning && !isProjectOwner && (
+        'Job not yet run'
+      )}
     </Stack>
   );
 }
