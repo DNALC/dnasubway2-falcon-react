@@ -235,7 +235,7 @@ export function Hero() {
                       textWrap: "pretty",
                     }}
                   >
-                    DNA Subway is an educational platform that leverages
+                    DNA Subway 2.0 is an educational platform that leverages
                     research-grade bioinformatics tools and high performance
                     computing to create an intuitive experience for both
                     students and educators.
