@@ -118,6 +118,14 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    coremetrics: builder.mutation({
+      query: (body) => ({
+        url: "coremetrics",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     getMetadataContent: builder.query({
       query: (id) => ({
         url: "metadata_content",
@@ -129,6 +137,13 @@ export const apiPurpleLine = api.injectEndpoints({
         load_data: response.rows ?? [],
         types: response.q2_types ?? [],
       }),
+    }),
+    getUbiomeClassifiers: builder.query({
+      query: (id) => ({
+        url: "ub_classifiers",
+        method: "GET",
+      }),
+      transformResponse: (response) => response.classifiers ?? [],
     }),
   }),
 });
@@ -147,6 +162,8 @@ export const {
   useDemuxMutation,
   useDada2Mutation,
   useRarefactionMutation,
+  useCoremetricsMutation,
   useSaveMetadataMutation,
   useGetMetadataContentQuery,
+  useGetUbiomeClassifiersQuery,
 } = apiPurpleLine;

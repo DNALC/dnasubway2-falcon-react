@@ -76,6 +76,17 @@ export function Qiime2ResultsDialog(props) {
         break;
       }
 
+      case "coremetrics": {
+        const coremetrics = data?.coremetrics;
+        const job = coremetrics?.jobs?.[jobIndex];
+        const result = job?.results?.[resultType];
+        if (result) {
+          title = `Core Metrics - ${resultType}`;
+          path = result;
+        }
+        break;
+      }
+
       // Add other job types here:
 
       default:

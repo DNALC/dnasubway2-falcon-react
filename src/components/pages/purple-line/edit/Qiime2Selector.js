@@ -50,6 +50,8 @@ export default function Qiime2Selector({
           trimJob: job?.dada2_job_id ? "trim" + job?.dada2_job_id : undefined,
           minDepth: job?.minDepth,
           maxDepth: job?.maxDepth,
+          sdepth: job?.sdepth,
+          classifier: job?.classifier,
         };
 
         // Filter only the parameters that actually exist
