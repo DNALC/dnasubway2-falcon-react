@@ -9,8 +9,8 @@ import { useDemuxMutation } from "features/api/purpleSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, selectIsProjectOwner} from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
-//import { DemuxDetailsDialog } from "./DemultiplexDetailsDialog";
 import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
+import JobDetailsModal from "./JobDetailsModal";
 
 export default function DemultiplexCard() {
   return (
@@ -33,6 +33,8 @@ function Content() {
 function NewJob() {
   const [randSamples, setRandSamples] = useState(1000);
   const [open, setOpen] = useState(false);
+  const [jobDetailsOpen, setJobDetailsOpen] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState(null);
   const [pollingInterval, setPollingInterval] = useState(0);
   const [demux] = useDemuxMutation();
   const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
@@ -67,10 +69,24 @@ function NewJob() {
     <Stack gap={2}>
       {isFinished ? (
         <>
-          <Box>
-            <Button variant="outlined" onClick={() => setOpen(true)}>
-              View Demultiplexing Summary
-            </Button>
+          <Box display="flex" flexDirection={{ xs: "column", sm: "row" }} gap={1}>
+            <Box>
+              <Button variant="outlined" onClick={() => setOpen(true)}>
+                View Demultiplexing Summary
+              </Button>
+            </Box>
+            <Box>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => {
+                  setSelectedJobId(demuxData.id);
+                  setJobDetailsOpen(true);
+                }}
+              >
+                Job Details
+              </Button>
+            </Box>
           </Box>
           {open && (
             <Qiime2ResultsDialog
@@ -81,6 +97,11 @@ function NewJob() {
               listView
             />
           )}
+          <JobDetailsModal
+            open={jobDetailsOpen}
+            onClose={() => setJobDetailsOpen(false)}
+            jid={selectedJobId}
+          />
         </>
       ) : (
         <>
