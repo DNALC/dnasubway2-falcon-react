@@ -161,6 +161,14 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       transformResponse: (response) => response.classifiers ?? [],
     }),
+    jobInfo: builder.query({
+      query: (jid) => ({
+        url: "job_info",
+        method: "GET",
+	params: { jid },
+      }),
+      transformResponse: (response) => response.job_details ?? {},
+    }),
   }),
 });
 
@@ -184,4 +192,5 @@ export const {
   useSaveMetadataMutation,
   useGetMetadataContentQuery,
   useGetUbiomeClassifiersQuery,
+  useJobInfoQuery,
 } = apiPurpleLine;

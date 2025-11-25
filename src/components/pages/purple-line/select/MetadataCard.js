@@ -287,7 +287,6 @@ function Content() {
     reader.readAsText(file);
     reader.addEventListener("load", async (event) => {
       const fileContent = event.target.result;
-      console.log(fileContent);
       let resp;
       try {
         const formData = new FormData();

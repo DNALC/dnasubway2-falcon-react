@@ -104,7 +104,6 @@ function Dropzone(props) {
 
         const resp = await uploadMetabarcoding(formData);
 
-        console.log(resp);
         if (resp.error || resp?.data?.error) {
           errors.push(resp.error?.data?.error  || `Failed upload: ${file.name}`);
         } else {

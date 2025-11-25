@@ -4,6 +4,8 @@ import { selectReadType, selectMetadata, selectIsProjectOwner } from "features/a
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { useSetJobPrimaryMutation } from "features/api/purpleSlice.ts";
+import JobDetailsModal from "./JobDetailsModal";
+import { useState } from "react";
 
 export default function Qiime2Selector({
   jobName,
@@ -21,6 +23,8 @@ export default function Qiime2Selector({
   const isProjectOwner = selectIsProjectOwner();
   const readType = selectReadType();
   const [setJobPrimary] = useSetJobPrimaryMutation();
+  const [jobDetailsOpen, setJobDetailsOpen] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState(null);
   const handleSetPrimary = async (jobId) => {
     try {
       await setJobPrimary({ job_id: jobId }).unwrap();
@@ -75,7 +79,6 @@ export default function Qiime2Selector({
         const existingParams = Object.entries(params).filter(
           ([, value]) => value !== undefined && value !== null
         );
-        console.log(job);
 
         return (
           <Box
@@ -122,7 +125,7 @@ export default function Qiime2Selector({
                 </AccordionDetails>
               </Accordion>
             )}
-
+            <Box display="flex" alignItems="center" gap={1}>
             <FormControl sx={{ mt: 1, minWidth: 200 }}>
               <InputLabel>View Result</InputLabel>
               <Select
@@ -148,9 +151,25 @@ export default function Qiime2Selector({
                 ))}
               </Select>
             </FormControl>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => {
+                setSelectedJobId(job.id);
+                setJobDetailsOpen(true);
+              }}
+            >
+              Job Details
+            </Button>
+            </Box>
           </Box>
         );
       })}
+      <JobDetailsModal
+        open={jobDetailsOpen}
+        onClose={() => setJobDetailsOpen(false)}
+        jid={selectedJobId}
+      />
     </>
   );
 }

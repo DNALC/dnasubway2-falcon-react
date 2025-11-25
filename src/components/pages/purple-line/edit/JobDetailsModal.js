@@ -1,0 +1,104 @@
+import {
+  Box,
+  Modal,
+  Typography,
+  CircularProgress,
+  IconButton,
+  Divider,
+} from "@mui/material";
+import { Close } from "@mui/icons-material";
+import { useJobInfoQuery } from "features/api/purpleSlice.ts";
+
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: "70%",
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  p: 4,
+  borderRadius: 3,
+  maxHeight: "80vh",
+  overflowY: "auto",
+};
+
+export default function JobDetailsModal({ open, onClose, jid }) {
+  const { data: job, isLoading, error } = useJobInfoQuery(jid, {
+    skip: !open || !jid,
+  });
+
+  return (
+    <Modal open={open} onClose={onClose}>
+      <Box sx={modalStyle}>
+        {/* Header */}
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Typography variant="h5" fontWeight={700}>
+            Job Details
+          </Typography>
+          <IconButton onClick={onClose}>
+            <Close />
+          </IconButton>
+        </Box>
+
+        <Divider sx={{ my: 2 }} />
+
+        {/* States */}
+        {isLoading && (
+          <Box textAlign="center" my={4}>
+            <CircularProgress />
+          </Box>
+        )}
+
+        {error && (
+          <Typography color="error">
+            Failed to load job details.
+          </Typography>
+        )}
+
+        {!isLoading && job && (
+          <Box>
+            {/* Basic Info */}
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              Summary
+            </Typography>
+
+            <Box sx={{ mb: 2 }}>
+              <Typography><strong>UUID:</strong> {job.uuid}</Typography>
+              <Typography><strong>Name:</strong> {job.name}</Typography>
+              <Typography><strong>Status:</strong> {job.status}</Typography>
+              <Typography><strong>Condition:</strong> {job.condition}</Typography>
+              <Typography><strong>Owner:</strong> {job.owner}</Typography>
+              <Typography><strong>Tenant:</strong> {job.tenant}</Typography>
+              <Typography><strong>App:</strong> {job.appId} ({job.appVersion})</Typography>
+              <Typography><strong>Created:</strong> {job.created}</Typography>
+              <Typography><strong>Ended:</strong> {job.ended}</Typography>
+            </Box>
+
+            <Divider sx={{ my: 2 }} />
+
+            {/* File Inputs */}
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              File Inputs
+            </Typography>
+
+            <pre style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
+{JSON.stringify(JSON.parse(job.fileInputs || "[]"), null, 2)}
+            </pre>
+
+            <Divider sx={{ my: 2 }} />
+
+            {/* Parameter Set */}
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              Parameter Set
+            </Typography>
+
+            <pre style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
+{JSON.stringify(JSON.parse(job.parameterSet || "{}"), null, 2)}
+            </pre>
+          </Box>
+        )}
+      </Box>
+    </Modal>
+  );
+}

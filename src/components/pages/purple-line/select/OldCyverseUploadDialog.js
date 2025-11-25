@@ -62,7 +62,7 @@ function DialogContainer(props) {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const handleDuplicateSequences = async () => {
-    console.log(selectedIds);
+    //console.log(selectedIds);
     try {
       let resp;
       resp = await duplicate({ datafile_id: selectedIds, pid: pid }).unwrap();
@@ -70,7 +70,7 @@ function DialogContainer(props) {
         showSnackbar("Saved sequence successfully added to project.", "success")
       );
     } catch (err) {
-      console.error(err.data);
+      //console.error(err.data);
       const message = err.data.warnings[0]
         ? `${err.data.error} ${err.data.warnings[0]}`
         : err.data.error;
@@ -79,7 +79,7 @@ function DialogContainer(props) {
   };
 
   const handleSearch = async () => {
-    console.log(`Searching by ${searchBy}: ${query}`);
+    //console.log(`Searching by ${searchBy}: ${query}`);
     const resp = await getUserId({ [searchBy]: query });
     if (resp.error) {
       dispatch(
