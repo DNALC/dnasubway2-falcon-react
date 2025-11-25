@@ -587,7 +587,7 @@ function NewJob() {
           <CircularProgress size={24} />
         )}
         {canRun && !isRunning && (<Box>
-          <Button onClick={handleSubmitJob}>Submit New Job</Button>
+          <Button onClick={handleSubmitJob}>Submit Job</Button>
         </Box>)}
         {isProjectOwner && !demuxRun && (
           'DADA2 cannot run until demultiplexing has run.'
