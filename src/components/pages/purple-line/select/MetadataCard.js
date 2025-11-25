@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import ContentCard from "../ContentCard";
 import MetadataEdit from "./MetadataEdit.tsx";
-import { Box, Button, Chip, FormControl, InputLabel, MenuItem, Select, Stack, Typography, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
-import { CloudUpload } from "@mui/icons-material";
+import { Box, Button, Chip, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, Typography, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
+import { CloudUpload, Download } from "@mui/icons-material";
 import {
   styled,
   useTheme,
@@ -16,7 +16,7 @@ import {
   useDeleteMetadataMutation,
   useValidateMetadataMutation,
 } from "features/api/purpleSlice.ts";
-import { selectProjectId, selectMetadata, selectIsProjectOwner, useGetProjectQuery } from "features/api/apiSlice.ts";
+import { selectProjectId, selectMetadata, selectIsProjectOwner, useGetProjectQuery, dynamicURL } from "features/api/apiSlice.ts";
 import CyverseUploadDialog from "./CyverseUploadDialog";
 
 const VisuallyHiddenInput = styled("input")({
@@ -143,6 +143,40 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
     }
   };
 
+  const handleDownload = async (id) => {
+    if (!id) return;
+
+    try {
+      const response = await fetch(`${dynamicURL()}/metadata_files/${id}.tsv`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "text/tab-separated-values",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch metadata");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+
+      const filename = id in metadataFiles && metadataFiles[id].length > 0 ? metadataFiles[id][0] : "metadata.tsv";
+      link.setAttribute("download", filename.endsWith(".tsv") ? filename : `${filename}.tsv`);
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download failed", err);
+    }
+  };
+
   return (
     <>
       <Box sx={{ margin: 2 }}>
@@ -151,22 +185,32 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
           spacing={2}
           alignItems={{ xs: 'stretch', md: 'center' }}
         >
-          <FormControl sx={{ minWidth: { xs: '100%', sm: 300 } }}>
-            <InputLabel id="metadata-select-label">Select Metadata</InputLabel>
-            <Select
-              labelId="metadata-select-label"
-              value={chosenMetadata}
-              label="Select Metadata"
-              onChange={handleChange}
-            >
-              {Object.entries(metadataFiles).map(([id, info]) => (
-                <MenuItem key={id} value={Number(id)}>
-                  {info[0]}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <FormControl sx={{ minWidth: { xs: '92%', sm: 300 } }}>
+              <InputLabel id="metadata-select-label">Select Metadata</InputLabel>
+              <Select
+                labelId="metadata-select-label"
+                value={chosenMetadata}
+                label="Select Metadata"
+                onChange={handleChange}
+              >
+                {Object.entries(metadataFiles).map(([id, info]) => (
+                  <MenuItem key={id} value={Number(id)}>
+                    {info[0]}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+	    {chosenMetadata && (
+              <IconButton
+                color="primary"
+                sx={{ mt: "4px" }}
+                onClick={() => handleDownload(chosenMetadata)}
+              >
+                <Download />
+              </IconButton>
+            )}
+          </Box>
           {chosenMetadata && isProjectOwner && (
             <Stack
               direction="row"
