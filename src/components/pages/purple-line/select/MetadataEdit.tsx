@@ -154,12 +154,11 @@ function allAreEmpty(arr: Array<string>) {
   });
 }
 
-export default function MetadataEdit({ metadataId }) {
+export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) {
   const pid = selectProjectId() || "";
   const isProjectOwner = selectIsProjectOwner();
   const [saveMetadata] = useSaveMetadataMutation();
-  metadataId ||= 1;
-  const { data, error, isLoading } = useGetMetadataContentQuery(metadataId);
+  const { data, error, isLoading } = useGetMetadataContentQuery(metadataId, { skip: !metadataId });
   const { header_data, load_data } = data || { header_data: [], load_data: [] };
 
   const [headers, setHeaders] = React.useState<string[]>([]);
@@ -326,7 +325,7 @@ export default function MetadataEdit({ metadataId }) {
       if (resp?.error) {
           dispatch(showSnackbar(resp?.error?.data?.error || "Failed to save metadata file.", "error"));
       } else {
-          dispatch(showSnackbar("Metadata File Saved.", "success"));
+          dispatch(showSnackbar(metadataHasActiveDada2Job ? "Metadata Duplicated (select from drop-down)" : "Metadata File Saved.", "success"));
       }
     } else {
       dispatch(showSnackbar("Fix highlighted cells before submitting.", "error"));
@@ -977,7 +976,7 @@ export default function MetadataEdit({ metadataId }) {
 
         {/* Right side */}
         <Button variant="contained" color="success" onClick={handleSave}>
-          Save
+          {metadataHasActiveDada2Job ? 'Duplicate' : 'Save'}
         </Button>
       </Box>}
       {false && (

@@ -5,7 +5,7 @@ import { Box, Button, Chip, Stack, styled, Typography, useMediaQuery } from "@mu
 import { CloudUpload } from "@mui/icons-material";
 import { useDropzone } from "react-dropzone";
 import { showSnackbar } from "features/api/snackbarActions";
-import { selectProjectId, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { selectProjectId, selectIsProjectOwner, useGetProjectQuery } from "features/api/apiSlice.ts";
 import { useUploadMetabarcodingMutation } from "features/api/purpleSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import CyverseUploadDialog from "./CyverseUploadDialog";
@@ -45,6 +45,8 @@ function Dropzone(props) {
   const [openCyverse, setOpenCyverse] = useState(false);
   const dialogTheme = useTheme();
   const fullScreen = useMediaQuery(dialogTheme.breakpoints.down("md"));
+  const { data } = useGetProjectQuery();
+  const hasActiveDemux = !!data?.demux?.status &&  !["STOPPED", "CANCELLED", "FAILED"].includes(data.demux.status);
   const handleOpenCyverse = () => {
     setOpenCyverse(true);
   };
@@ -121,6 +123,13 @@ function Dropzone(props) {
     setLoading(false);
     setDirectory([]); // clear files after upload
   };
+  if (hasActiveDemux) {
+    return (
+      <Typography>
+        A Demultiplexing job is currently running or complete, and as such uploading sequencing files is disabled.
+      </Typography>
+    );
+  }
   // console.log(directory, getRootProps, getInputProps)
   return (
     <Stack className="" gap={2}>

@@ -27,6 +27,10 @@ function Content() {
   const isRunning = coremetricsData && Object.keys(coremetricsData).length > 0 && coremetricsData?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  const hasFinishedDada2Job = !!data?.dada2?.jobs?.some(
+    job => job.status === "FINISHED"
+  );
+  const canRun = isProjectOwner && hasFinishedDada2Job;
   const { data: classifierArray, error, isLoading } = useGetUbiomeClassifiersQuery();
   const classifiers = classifierArray?.map(x => ({ value: x, label: x }));
   const [classifier, setClassifier] = useState("");
@@ -95,7 +99,7 @@ function Content() {
           setOpenJobIndex={setOpenJobIndex}
           setOpenResultType={setOpenResultType}
         />
-      {isProjectOwner && (
+      {canRun && (
       <Box>
           <SelectLabel>Select Classifier</SelectLabel>
           <Stack sx={{ maxWidth: "300px" }}>
@@ -127,7 +131,7 @@ function Content() {
           </Stack>
       </Box>
       )}
-      {isProjectOwner && (
+      {canRun && (
       <Box maxWidth="200px">
         <TextField
           label="Sampling Depth"
@@ -144,11 +148,14 @@ function Content() {
       {isRunning && (
         <CircularProgress size={24} />
       )}
-      {isProjectOwner && !isRunning && (<Box>
+      {canRun && !isRunning && (<Box>
         <Button onClick={handleSubmitJob}>Submit Job</Button>
       </Box>)}
+      {!canRun && isProjectOwner && !isRunning && (
+        'Core Metrics cannot run until DADA2 has run.'
+      )}
       {!isRunning && !isProjectOwner && (
-        'Job not yet run'
+        'Job not yet run.'
       )}
     </Stack>
   );

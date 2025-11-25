@@ -126,6 +126,14 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    gneiss: builder.mutation({
+      query: (body) => ({
+        url: "gneiss",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     getMetadataContent: builder.query({
       query: (id) => ({
         url: "metadata_content",
@@ -163,6 +171,7 @@ export const {
   useDada2Mutation,
   useRarefactionMutation,
   useCoremetricsMutation,
+  useGneissMutation,
   useSaveMetadataMutation,
   useGetMetadataContentQuery,
   useGetUbiomeClassifiersQuery,

@@ -86,6 +86,16 @@ export function Qiime2ResultsDialog(props) {
         }
         break;
       }
+      case "gneiss": {
+        const gneiss = data?.gneiss;
+        const job = gneiss?.jobs?.[jobIndex];
+        const result = job?.results?.[resultType];
+        if (result) {
+          title = `Gneiss - ${resultType}`;
+          path = result;
+        }
+        break;
+      }
 
       // Add other job types here:
 

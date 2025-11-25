@@ -39,6 +39,7 @@ function NewJob() {
   const pid = selectProjectId() || "";
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  const canRun = isProjectOwner && data?.metabarcoding && Object.keys(data?.metabarcoding).length > 0;
   const demuxData = data?.demux;
   const isFinished = demuxData?.status === "FINISHED";
   const isRunning = Object.keys(demuxData).length > 0 && !["FINISHED", "CANCELLED", "FAILED", "STOPPED"].includes(demuxData.status);
@@ -84,7 +85,7 @@ function NewJob() {
       ) : (
         <>
       <Stack>
-        {isProjectOwner && (<><SelectLabel>
+        {canRun && (<><SelectLabel>
           Enter the number of random sequences to sample for quality control
           (1000 is recommended)
         </SelectLabel>
@@ -100,17 +101,18 @@ function NewJob() {
           />
         </Box></>)}
       </Stack>
-      <Box>
-        {isRunning && (
-          <CircularProgress size={24} />
-        )}
-        {!isRunning && isProjectOwner && (
-          <Button onClick={handleDemux}>Submit Job</Button>
-        )}
-        {!isRunning && !isProjectOwner && (
-          'Job not yet run'
-        )}
-      </Box>
+      {isRunning && (
+        <CircularProgress size={24} />
+      )}
+      {!isRunning && canRun && (<Box>
+        <Button onClick={handleDemux}>Submit Job</Button>
+      </Box>)}
+      {!isRunning && isProjectOwner && !canRun && (
+        'You must add sequencing files to run demultiplexing.'
+      )}
+      {!isRunning && !isProjectOwner && (
+        'Job not yet run.'
+      )}
         </>
       )}
     </Stack>

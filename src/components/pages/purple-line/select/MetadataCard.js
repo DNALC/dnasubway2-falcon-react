@@ -16,7 +16,7 @@ import {
   useDeleteMetadataMutation,
   useValidateMetadataMutation,
 } from "features/api/purpleSlice.ts";
-import { selectProjectId, selectMetadata, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { selectProjectId, selectMetadata, selectIsProjectOwner, useGetProjectQuery } from "features/api/apiSlice.ts";
 import CyverseUploadDialog from "./CyverseUploadDialog";
 
 const VisuallyHiddenInput = styled("input")({
@@ -47,6 +47,7 @@ export default function MetadataCard() {
 
 const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, string> }) => {
   const isProjectOwner = selectIsProjectOwner();
+  const { data: projectData } = useGetProjectQuery();
   const [chosenMetadata, setChosenMetadata] = React.useState("");
   const [renameDialog, setRenameDialog] = useState({
     open: false,
@@ -58,6 +59,11 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
   const [validateMetadata] = useValidateMetadataMutation();
   const [deleteMetadata] = useDeleteMetadataMutation();
   const dispatch = useAppDispatch();
+  const metadataHasActiveDada2Job = projectData?.dada2?.jobs?.some(
+    (job) =>
+      job.metadata_file_id === chosenMetadata &&
+      !["STOPPED", "CANCELLED", "FAILED"].includes(job.status)
+  ) ?? false;
 
   const handleChange = (event) => {
     setChosenMetadata(event.target.value);
@@ -185,6 +191,7 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
               >
                 Rename
               </Button>
+              {!metadataHasActiveDada2Job && (
               <Button
                 variant="outlined"
                 color="error"
@@ -193,6 +200,7 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
               >
                 Delete
               </Button>
+              )}
             </Stack>
           )}
         </Stack>
@@ -235,7 +243,7 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
           </Button>
         </DialogActions>
       </Dialog>
-      {chosenMetadata && <MetadataEdit metadataId={chosenMetadata} />}
+      {chosenMetadata && <MetadataEdit metadataId={chosenMetadata} metadataHasActiveDada2Job={metadataHasActiveDada2Job} />}
     </>
   );
 };

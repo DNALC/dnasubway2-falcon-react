@@ -367,6 +367,10 @@ function NewJob() {
     label: info[0],
     validated: info[1],
   }));
+  const hasAtLeastOneMetadata = metadataFiles.length > 0;
+  const hasAtLeastOneValidated = metadataFiles.some(f => f.validated === true);
+  const demuxRun = data?.demux?.status === "FINISHED";
+  const canRun = isProjectOwner && hasAtLeastOneMetadata && hasAtLeastOneValidated && demuxRun;
 
   const [chosenMetadata, setChosenMetadata] = useState("");
   const [trimValues, setTrimValues] = useState({
@@ -475,7 +479,7 @@ function NewJob() {
           setOpenResultType={setOpenResultType}
         />
         {/* New Job Submission Form */}
-	{isProjectOwner && (<Box>
+	{canRun && (<Box>
           <SelectLabel>Select Metadata File</SelectLabel>
           <Stack sx={{ maxWidth: "400px" }}>
             <Select
@@ -504,7 +508,7 @@ function NewJob() {
           </Stack>
         </Box>)}
 
-        {isProjectOwner && (<Stack direction="column" gap={3}>
+        {canRun && (<Stack direction="column" gap={3}>
           {readType === "single" ? (
             <Stack direction="row" gap={2} flexWrap="wrap">
               <Box maxWidth="200px">
@@ -582,11 +586,20 @@ function NewJob() {
         {isRunning && (
           <CircularProgress size={24} />
         )}
-        {isProjectOwner && !isRunning && (<Box>
+        {canRun && !isRunning && (<Box>
           <Button onClick={handleSubmitJob}>Submit New Job</Button>
         </Box>)}
+        {isProjectOwner && !demuxRun && (
+          'DADA2 cannot run until demultiplexing has run.'
+        )}
+        {isProjectOwner && demuxRun && !hasAtLeastOneMetadata && (
+          'DADA2 cannot run without a metadata file.'
+        )}
+        {isProjectOwner && demuxRun && hasAtLeastOneMetadata && !hasAtLeastOneValidated && (
+          'You must go back to the Manage step and validate a metadata file before running DADA2.'
+        )}
         {!isRunning && !isProjectOwner && (
-          'Job not yet run'
+          'Job not yet run.'
         )}
       </Stack>
   );

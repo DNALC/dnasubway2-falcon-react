@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import ContentCard from "../ContentCard";
 import {
   Box,
   Button,
   Checkbox,
+  CircularProgress,
   FormControlLabel,
   FormGroup,
   MenuItem,
@@ -12,6 +13,12 @@ import {
 } from "@mui/material";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import { useGetMetadataContentQuery } from "features/api/purpleSlice.ts";
+import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
+import { Qiime2ResultsDialog } from "../edit/Qiime2ResultsDialog";
+import Qiime2Selector from "../edit/Qiime2Selector";
+import { useGneissMutation } from "features/api/purpleSlice.ts";
 
 export default function DifferentialCard() {
   return <ContentCard title="Differential Analysis" content={<Content />} />;
@@ -45,24 +52,128 @@ function Content() {
     "6. Genus",
     "7. Species",
   ];
+  const pid = selectProjectId() || "";
+  const [open, setOpen] = useState(false);
+  const [openJobIndex, setOpenJobIndex] = useState(null);
+  const [openResultType, setOpenResultType] = useState("Heatmap");
+  const [selectedResults, setSelectedResults] = useState({});
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const [gneiss] = useGneissMutation();
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const gneissData = data?.gneiss;
+  const isRunning = gneissData && Object.keys(gneissData).length > 0 && gneissData?.running;
+  const dispatch = useAppDispatch();
+  const isProjectOwner = selectIsProjectOwner();
+  const hasFinishedCoreMetricsJob = !!data?.coremetrics?.jobs?.some(
+    job => job.status === "FINISHED"
+  );
+  const canRun = isProjectOwner && hasFinishedCoreMetricsJob;
+  const [selectedHeaders, setSelectedHeaders] = useState([]);
+  const [formula, setFormula] = useState("");
+  const [taxalevel, setTaxalevel] = useState(0);
+  useEffect(() => {
+    if (pollingInterval > 0 && !isRunning) {
+      setPollingInterval(0);
+    }
+    if (pollingInterval === 0 && isRunning) {
+      setPollingInterval(10000);
+    }
+  }, [isRunning, pollingInterval]);
 
-  const metadataId = 27;
-  const { data, error, isLoading } = useGetMetadataContentQuery(metadataId);
-  const { header_data, load_data } = data || { header_data: [], load_data: [] };
+  const metadataId = data?.used_coremetrics_metadata;
+  const { data: metadata, error, isLoading } = useGetMetadataContentQuery(metadataId, {skip: !metadataId});
+  const { header_data, load_data } = metadata || { header_data: [], load_data: [] };
   const metadataHeaders = header_data.filter(h =>
     !exactReservedNames.includes(h) &&
     !reservedNames.some(r => r.toLowerCase() === h.toLowerCase())
   );
+  const handleToggle = (item) => {
+    setSelectedHeaders((prev) => {
+      let newValues;
+
+      if (prev.includes(item)) {
+        newValues = prev.filter((v) => v !== item);
+      } else {
+        newValues = [...prev, item];
+      }
+
+      setFormula(newValues.join("+"));   // <- build the formula here
+      return newValues;
+    });
+  };
+  const handleSubmitJob = async () => {
+    if (taxalevel < 0 || taxalevel > 7) {
+      dispatch(showSnackbar("Taxonomic Level must be between 0 and 7.", "error"));
+      return;
+    }
+    if (!formula) {
+      dispatch(showSnackbar("You must group by at least one column.", "error"));
+      return;
+    }
+    if (formula.length > 512) {
+      dispatch(showSnackbar("You can not group by more columns than can be stored in 512 characters.", "error"));
+      return;
+    }
+    const splitFormula = formula.split("+", 2);
+    const category = splitFormula.length > 0 ? splitFormula[0] : "";
+    if (!category || category.length > 36) {
+      dispatch(showSnackbar("Each grouping column name must be 36 characters or less.", "error"));
+      return;
+    }
+
+    const payload = {
+      pid,
+      category,
+      formula,
+      taxalevel
+    };
+
+    try {
+      await gneiss(payload).unwrap();
+      dispatch(showSnackbar("Job submitted successfully", "success"));
+      setPollingInterval(10000);
+    } catch (err) {
+      dispatch(showSnackbar(err?.data?.error || "Job submission failed", "error"));
+    }
+  };
+  const handleClose = () => {
+    setOpen(false);
+    setOpenJobIndex(null);
+    setOpenResultType(null);
+    setSelectedResults({});
+  };
 
   return (
     <Stack gap={2}>
+        {/* Show dialog if opened */}
+        {open && (
+          <Qiime2ResultsDialog
+            open={open}
+            jobType="gneiss"
+            jobIndex={openJobIndex ?? 0}
+            resultType={openResultType}
+            listView
+            onClose={handleClose}
+          />
+        )}
+        {/* Existing finished jobs dropdowns */}
+        <Qiime2Selector
+          jobName={"gn"}
+          data={gneissData}
+          selectedResults={selectedResults}
+          setSelectedResults={setSelectedResults}
+          setOpen={setOpen}
+          setOpenJobIndex={setOpenJobIndex}
+          setOpenResultType={setOpenResultType}
+        />
+      {canRun && (
       <Box sx={{ maxWidth: "300px" }}>
         <SelectLabel>Group By</SelectLabel>
         <FormGroup>
           {metadataHeaders.map((item, index) => (
             <FormControlLabel
               key={index}
-              control={<Checkbox color="secondary.main" />}
+              control={<Checkbox color="secondary.main" checked={selectedHeaders.includes(item)} onChange={() => handleToggle(item)} />}
               label={`${item}`}
               sx={{
                 textTransform: "capitalize",
@@ -72,6 +183,8 @@ function Content() {
           ))}
         </FormGroup>
       </Box>
+      )}
+      {canRun && (
       <Box maxWidth={"300px"}>
         <TextField
           label="Level of Taxonomy"
@@ -79,8 +192,9 @@ function Content() {
           fullWidth={false}
           select
           slots={{ inputLabel: SelectLabel }}
-          slotProps={{ input: { min: 0 }, inputLabel: { shrink: true } }}
-          defaultValue={0}
+          slotProps={{ htmlInput: { min: 0, max: 7 }, inputLabel: { shrink: true } }}
+          value={taxalevel}
+          onChange={(e) => setTaxalevel(Number(e.target.value))}
         >
           {taxonomyLevels.map((level, index) => (
             <MenuItem key={level} value={index}>
@@ -89,9 +203,19 @@ function Content() {
           ))}
         </TextField>
       </Box>
-      <Box>
-        <Button>Submit Job</Button>
-      </Box>
+      )}
+      {isRunning && (
+        <CircularProgress size={24} />
+      )}
+      {canRun && !isRunning && (<Box>
+        <Button onClick={handleSubmitJob}>Submit Job</Button>
+      </Box>)}
+      {!canRun && isProjectOwner && !isRunning && (
+        'Differential Analysis cannot run until Core Metrics has run.'
+      )}
+      {!isRunning && !isProjectOwner && (
+        'Job not yet run.'
+      )}
     </Stack>
   );
 }

@@ -41,6 +41,10 @@ function NewJob() {
   const isRunning = rarefactionData && Object.keys(rarefactionData).length > 0 && rarefactionData?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  const hasFinishedDada2Job = !!data?.dada2?.jobs?.some(
+    job => job.status === "FINISHED"
+  );
+  const canRun = isProjectOwner && hasFinishedDada2Job;
   const maxRarefactionDepth = data?.project?.max_rarefaction_depth ?? 100000;
   const [depthValues, setDepthValues] = useState({
     minDepth: Math.min(1, maxRarefactionDepth),
@@ -121,7 +125,7 @@ function NewJob() {
           setOpenJobIndex={setOpenJobIndex}
           setOpenResultType={setOpenResultType}
         />
-      {isProjectOwner && (
+      {canRun && (
       <Stack>
         <Typography variant="subtitle1" fontWeight={600}>
           Enter Rarefaction Depth
@@ -157,11 +161,14 @@ function NewJob() {
       {isRunning && (
         <CircularProgress size={24} />
       )}
-      {isProjectOwner && !isRunning && (<Box>
+      {canRun && !isRunning && (<Box>
         <Button onClick={handleSubmitJob}>Submit Job</Button>
       </Box>)}
+      {!canRun && isProjectOwner && !isRunning && (
+        'Alpha Rarefaction cannot run until DADA2 has run.'
+      )}
       {!isRunning && !isProjectOwner && (
-        'Job not yet run'
+        'Job not yet run.'
       )}
     </Stack>
   );

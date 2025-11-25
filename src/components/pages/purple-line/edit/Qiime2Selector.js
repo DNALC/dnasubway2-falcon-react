@@ -48,10 +48,14 @@ export default function Qiime2Selector({
           ...params,
           metadata: job?.metadata_file_id in metadataInfo && metadataInfo[job?.metadata_file_id].length > 0 ? metadataInfo[job?.metadata_file_id][0] : job?.metadata_file_id,
           trimJob: job?.dada2_job_id ? "trim" + job?.dada2_job_id : undefined,
+          coreMetricsJob: job?.coremetrics_job_id ? "cm" + job?.coremetrics_job_id : undefined,
           minDepth: job?.minDepth,
           maxDepth: job?.maxDepth,
           sdepth: job?.sdepth,
           classifier: job?.classifier,
+          formula: job?.formula,
+          category: job?.category,
+          taxalevel: job?.taxalevel,
         };
 
         // Filter only the parameters that actually exist

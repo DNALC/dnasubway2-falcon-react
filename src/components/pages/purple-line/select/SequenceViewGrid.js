@@ -99,7 +99,7 @@ const getTreeDataPath = (row) => [row.id];
  * @returns {JSX.Element} The rendered custom cell component.
  */
 function CustomCell(props) {
-  const { id, field, rowNode } = props;
+  const { id, field, rowNode, demuxStatus } = props;
   const pid = selectProjectId() || "";
   const isProjectOwner = selectIsProjectOwner();
   const apiRef = useGridApiContext();
@@ -107,6 +107,8 @@ function CustomCell(props) {
   //const [toggleRepo, { ...repoOther }] = useToggleNanoporeSequenceRepoMutation();
   const [deleteMetabarcoding] = useDeleteMetabarcodingMutation();
   const [renameMetabarcoding] = useRenameMetabarcodingMutation();
+  const hasActiveDemux = !!demuxStatus && !["STOPPED", "CANCELLED", "FAILED"].includes(demuxStatus);
+  const canModifyFiles = isProjectOwner && !hasActiveDemux;
   const dispatch = useAppDispatch();
   const filteredDescendantCountLookup = useGridSelector(
     apiRef,
@@ -142,7 +144,7 @@ function CustomCell(props) {
       dispatch(showSnackbar("File removed from project.", "success"));
     } catch (err) {
       dispatch(
-        showSnackbar("An error has occurred. Please try again.", "error")
+        showSnackbar(err?.data?.error || "An error has occurred. Please try again.", "error")
       );
     }
   };
@@ -225,7 +227,7 @@ function CustomCell(props) {
               {name}
             </Typography>
           )}
-          {isProjectOwner && (
+          {canModifyFiles && (
             <Box sx={{ alignContent: "center" }}>
               {editMode ? (
                 <Stack direction={"row"}>
@@ -305,11 +307,11 @@ export function SequenceViewGrid() {
   //     console.log(rows, initRowsRef)
   //  }, [rows]);
   //  console.log(rows, initRowsRef);
-  return <GridComponent initRowsRef={initRowsRef}></GridComponent>;
+  return <GridComponent initRowsRef={initRowsRef} projectData={data}></GridComponent>;
 }
 
 function GridComponent(props) {
-  const { initRowsRef } = props;
+  const { initRowsRef, projectData } = props;
   const seqs = useAppSelector(selectMetabarcoding) || {};
 
   const loading = api.endpoints.getProject.useQueryState().status === "pending";
@@ -405,7 +407,7 @@ function GridComponent(props) {
     //     );
     //     }
     //     },
-    renderCell: (params) => <CustomCell {...params} />,
+    renderCell: (params) => <CustomCell {...params} demuxStatus={projectData?.demux?.status} />,
 
     // renderCell:(params)=><CustomCell {...params}/>,
     // renderEditCell:(params)=><CustomEdit {...params}/>
