@@ -134,6 +134,14 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    setJobPrimary: builder.mutation({
+      query: (body) => ({
+        url: "set_job_primary",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     getMetadataContent: builder.query({
       query: (id) => ({
         url: "metadata_content",
@@ -172,6 +180,7 @@ export const {
   useRarefactionMutation,
   useCoremetricsMutation,
   useGneissMutation,
+  useSetJobPrimaryMutation,
   useSaveMetadataMutation,
   useGetMetadataContentQuery,
   useGetUbiomeClassifiersQuery,

@@ -1,7 +1,9 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, FormControl, InputLabel, MenuItem, Select, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, FormControl, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
-import { selectReadType, selectMetadata } from "features/api/apiSlice.ts";
-import { useAppSelector } from "app/hooks.ts";
+import { selectReadType, selectMetadata, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
+import { useSetJobPrimaryMutation } from "features/api/purpleSlice.ts";
 
 export default function Qiime2Selector({
   jobName,
@@ -12,10 +14,21 @@ export default function Qiime2Selector({
   setOpenJobIndex,
   setOpenResultType,
 }) {
+  const dispatch = useAppDispatch();
   const jobs = data?.jobs?.filter((job) => job.status === "FINISHED") || [];
 
   const metadataInfo = useAppSelector(selectMetadata) || {};
+  const isProjectOwner = selectIsProjectOwner();
   const readType = selectReadType();
+  const [setJobPrimary] = useSetJobPrimaryMutation();
+  const handleSetPrimary = async (jobId) => {
+    try {
+      await setJobPrimary({ job_id: jobId }).unwrap();
+      dispatch(showSnackbar("Marked job as primary", "success"));
+    } catch (err) {
+      dispatch(showSnackbar(err?.data?.error || "Failed to mark job as primary", "error"));
+    }
+  }
 
   return (
     <>
@@ -62,15 +75,33 @@ export default function Qiime2Selector({
         const existingParams = Object.entries(params).filter(
           ([, value]) => value !== undefined && value !== null
         );
+        console.log(job);
 
         return (
           <Box
             key={job.id}
             sx={{ border: "1px solid #ccc", p: 2, borderRadius: 2, mb: 2 }}
           >
-            <Typography variant="subtitle1" fontWeight={600}>
+            <Box display="flex" alignItems="center" gap={1} justifyContent="space-between">
+              <Typography variant="subtitle1" fontWeight={600}>
 		{jobName}{job.id}
-            </Typography>
+              </Typography>
+              {job?.primary === false && isProjectOwner && (
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={() => handleSetPrimary(job.id)}
+              >
+                Set as Primary
+              </Button>
+              )}
+
+              {job?.primary === true && (
+              <Typography variant="body2" color="success.main">
+                Primary Job
+              </Typography>
+              )}
+            </Box>
 
             {existingParams.length > 0 && (
               <Accordion sx={{ mt: 1 }} defaultExpanded={false}>
