@@ -54,49 +54,31 @@ export default function Qiime2ResultsDialog(props) {
         break;
       }
 
-      case "dada2": {
-        const dada2 = data?.dada2;
-        const job = dada2?.jobs?.[jobIndex];
-        const result = job?.results?.[resultType];
-        if (result) {
-          title = `DADA2 - ${resultType}`;
-          path = result;
-        }
-        break;
-      }
-
-      case "rarefaction": {
-        const rarefaction = data?.rarefaction;
-        const job = rarefaction?.jobs?.[jobIndex];
-        const result = job?.results?.[resultType];
-        if (result) {
-          title = `Alpha Rarefaction - ${resultType}`;
-          path = result;
-        }
-        break;
-      }
-
-      case "coremetrics": {
-        const coremetrics = data?.coremetrics;
-        const job = coremetrics?.jobs?.[jobIndex];
-        const result = job?.results?.[resultType];
-        if (result) {
-          title = `Core Metrics - ${resultType}`;
-          path = result;
-        }
-        break;
-      }
+      case "dada2":
+      case "rarefaction":
+      case "coremetrics":
       case "gneiss": {
-        const gneiss = data?.gneiss;
-        const job = gneiss?.jobs?.[jobIndex];
+        const section = data?.[jobType];
+
+        const finishedJobs = section?.jobs?.filter((j) => j.status === "FINISHED") || [];
+
+        const job = finishedJobs[jobIndex];
         const result = job?.results?.[resultType];
+
         if (result) {
-          title = `Gneiss - ${resultType}`;
+          const prettyNames = {
+            dada2: "DADA2",
+            rarefaction: "Alpha Rarefaction",
+            coremetrics: "Core Metrics",
+            gneiss: "Gneiss",
+          };
+          const prettyName = prettyNames[jobType] || jobType;
+
+          title = `${prettyName} - ${resultType}`;
           path = result;
         }
         break;
       }
-
       // Add other job types here:
 
       default:
