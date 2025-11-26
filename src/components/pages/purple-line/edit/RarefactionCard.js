@@ -7,8 +7,8 @@ import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "featu
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { useRarefactionMutation } from "features/api/purpleSlice.ts";
-import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
-import Qiime2Selector from "./Qiime2Selector";
+import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
+import Qiime2Selector from "../Qiime2Selector";
 
 export default function RarefactionCard() {
   return (

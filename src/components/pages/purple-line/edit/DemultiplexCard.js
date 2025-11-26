@@ -9,8 +9,8 @@ import { useDemuxMutation } from "features/api/purpleSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, selectIsProjectOwner} from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
-import { Qiime2ResultsDialog } from "./Qiime2ResultsDialog";
-import JobDetailsModal from "./JobDetailsModal";
+import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
+import JobDetailsModal from "../JobDetailsModal";
 
 export default function DemultiplexCard() {
   return (

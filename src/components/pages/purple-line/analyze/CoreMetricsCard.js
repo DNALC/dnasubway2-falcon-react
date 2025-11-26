@@ -7,8 +7,8 @@ import Select from "react-select";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import { Qiime2ResultsDialog } from "../edit/Qiime2ResultsDialog";
-import Qiime2Selector from "../edit/Qiime2Selector";
+import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
+import Qiime2Selector from "../Qiime2Selector";
 
 export default function CoreMetricsCard() {
   return <ContentCard title="Core Metrics" content={<Content />} />;

@@ -16,8 +16,8 @@ import { useGetMetadataContentQuery } from "features/api/purpleSlice.ts";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import { Qiime2ResultsDialog } from "../edit/Qiime2ResultsDialog";
-import Qiime2Selector from "../edit/Qiime2Selector";
+import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
+import Qiime2Selector from "../Qiime2Selector";
 import { useGneissMutation } from "features/api/purpleSlice.ts";
 
 export default function DifferentialCard() {

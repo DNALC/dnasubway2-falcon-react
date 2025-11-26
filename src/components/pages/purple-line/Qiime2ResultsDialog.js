@@ -31,7 +31,7 @@ function waitForElm(selector: string) {
   });
 }
 
-export function Qiime2ResultsDialog(props) {
+export default function Qiime2ResultsDialog(props) {
   const { listView, onClose, jobType, jobIndex = 0, resultType, ...other } = props;
   const { data } = useGetProjectQuery();
   const [header, setHeader] = useState("");
