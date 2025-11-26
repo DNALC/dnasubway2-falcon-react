@@ -179,8 +179,8 @@ function InfoDrawer() {
       <Stack gap={2}>
         <InfoHeader>Alpha Rarefaction</InfoHeader>
         <InfoBody>
-          If you have more than one, choose a trim job to perform alpha
-          rarefaction on from the tabs to the left. Designate the minimum and
+          If you have more than one, set a trim job as primary to perform alpha
+          rarefaction on it. Designate the minimum and
           maximum rarefaction depth. Then click "Submit job". A minimum value
           should be set at 1. The maximum value is specific to your data set,
           but cannot exceed 100000. To determine what the maximum value should

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Fragment, useState, useEffect } from "react";
 import ContentCard from "../ContentCard";
 import {
   Box,
@@ -12,6 +12,7 @@ import {
   TextField,
 } from "@mui/material";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
+import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import { useGetMetadataContentQuery } from "features/api/purpleSlice.ts";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
@@ -21,7 +22,13 @@ import Qiime2Selector from "../Qiime2Selector";
 import { useGneissMutation } from "features/api/purpleSlice.ts";
 
 export default function DifferentialCard() {
-  return <ContentCard title="Differential Analysis" content={<Content />} />;
+  return (
+    <ContentCard
+      title="Differential Abundance"
+      content={<Content />}
+      infoDrawer={{ title: "Differential Abundance", body: <InfoDrawer /> }}
+    />
+  );
 }
 function Content() {
   const reservedNames = [
@@ -217,5 +224,24 @@ function Content() {
         'Job not yet run.'
       )}
     </Stack>
+  );
+}
+
+function InfoDrawer() {
+  return (
+    <Fragment>
+      <Stack gap={2}>
+        <InfoHeader>Differential Abundance</InfoHeader>
+        <InfoBody>
+          If you have more than one, set a core metrics job as primary to 
+          perform differential abundance on it. Choose one or more metadata
+          categories by which to group the analysis, and a taxonomic level by
+          which to summarize the analysis, then click "Submit job".
+          <br />
+          You can then visualize balances on a heatmap to see which groups of
+          taxa they represent.
+        </InfoBody>
+      </Stack>
+    </Fragment>
   );
 }

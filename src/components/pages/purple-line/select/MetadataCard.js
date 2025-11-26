@@ -373,7 +373,7 @@ function Content() {
   };
   return (
     <Stack gap={2} direction={"column"}>
-      {isProjectOwner && <Stack gap={2} direction={"row"}>
+      {isProjectOwner && <Stack gap={2} direction={{ xs: "column", sm: "row" }}>
       <Box>
         <Button
           loading={uploadLoading}

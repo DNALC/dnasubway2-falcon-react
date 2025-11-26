@@ -4,6 +4,7 @@ import { Box, Button, CircularProgress, MenuItem, Stack, TextField } from "@mui/
 import { useGetUbiomeClassifiersQuery, useCoremetricsMutation } from "features/api/purpleSlice.ts";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import Select from "react-select";
+import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
@@ -11,7 +12,13 @@ import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 
 export default function CoreMetricsCard() {
-  return <ContentCard title="Core Metrics" content={<Content />} />;
+  return (
+    <ContentCard
+      title="Core Metrics"
+      content={<Content />}
+      infoDrawer={{ title: "Core Metrics", body: <InfoDrawer /> }}
+    />
+  );
 }
 
 function Content() {
@@ -158,5 +165,38 @@ function Content() {
         'Job not yet run.'
       )}
     </Stack>
+  );
+}
+
+function InfoDrawer() {
+  return (
+    <Fragment>
+      <Stack gap={2}>
+        <InfoHeader>Core Metrics</InfoHeader>
+        <InfoBody>
+          If you have more than one, set a trim job as primary to perform core
+          metrics on it. Choose a sampling depth based upon the "Interactive
+          Sample Detail" of the "Trim Table" from the "DADA2" step. Choosing
+          this value is tricky. Choose a value that is as high as possible (so
+          you retain more sequences per sample) while excluding as few samples
+          as possible. Choose a classifier pertaining to your experiment type
+          and click "Submit job".
+          <br />
+          <br />
+          You can then view a visualization of Alpha, Beta, and Taxonomic
+          Diversity results to explore the microbial composition of the
+          samples in the context of the sample metadata:
+          <ul>
+            <li>Pielou's Evenness is a measure of community evenness.</li>
+            <li>Faith's Phylogenetic Diversity is a qualitiative measure of community richness that incorporates phylogenetic relationships between the features.</li>
+            <li>Bray-Curtis Distance is a quantitative measure of community dissimilarity.</li>
+            <li>Jaccard Distance is a qualitative measure of community dissimilarity.</li>
+            <li>Unweighted UniFrac Distance is a qualitative measure of community dissimilarity that incorporates phylogenetic relationships between the features.</li>
+            <li>Weighted UniFrac Distance is a quantitative measure of community dissimilarity that incorporates phylogenetic relationships between the features.</li>
+            <li>Taxonomic Diversity is the taxonomic composition of the samples.</li>
+          </ul>
+        </InfoBody>
+      </Stack>
+    </Fragment>
   );
 }
