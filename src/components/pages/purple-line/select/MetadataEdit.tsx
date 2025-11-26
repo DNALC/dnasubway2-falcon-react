@@ -347,6 +347,8 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
       });
 
       setColumnTypes(inferredTypes);
+    } else {
+      setColumnTypes(["categorical"].concat(initialColumnTypes));
     }
   }, [rows, fields]);
 

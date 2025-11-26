@@ -302,7 +302,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 name="cyverse-username"
-                autoComplete="username cyverse-username"
+                autoComplete="cyverse-username"
                 fullWidth
               />
               <TextField
@@ -311,7 +311,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 name="cyverse-password"
-                autoComplete="current-password cyverse-password"
+                autoComplete="cyverse-password"
                 fullWidth
               />
               <Button
