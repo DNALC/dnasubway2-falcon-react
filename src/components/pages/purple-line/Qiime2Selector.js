@@ -7,6 +7,55 @@ import { useSetJobPrimaryMutation } from "features/api/purpleSlice.ts";
 import JobDetailsModal from "./JobDetailsModal";
 import { useState } from "react";
 
+export function UnfinishedJobsAccordion({ unfinishedJobs, jobName, setSelectedJobId, setJobDetailsOpen}) {
+  if (!unfinishedJobs || unfinishedJobs.length === 0) return null;
+  return (
+    <Accordion sx={{ mt: 3 }}>
+      <AccordionSummary expandIcon={<ExpandMore />}>
+        <Typography sx={{ fontWeight: 600 }}>
+          In-Progress and Failed Jobs
+        </Typography>
+      </AccordionSummary>
+
+      <AccordionDetails>
+        {unfinishedJobs.map((job) => (
+          <Box
+            key={job.id}
+            sx={{
+              border: "1px solid #ccc",
+              p: 2,
+              borderRadius: 2,
+              mb: 2,
+              backgroundColor: "#fafafa",
+            }}
+          >
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Typography fontWeight={600}>
+                {jobName}{job.id} — {job.status}
+              </Typography>
+
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={() => {
+                  setSelectedJobId(job.id);
+                  setJobDetailsOpen(true);
+                }}
+              >
+                Job Details
+              </Button>
+            </Box>
+          </Box>
+        ))}
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
 export default function Qiime2Selector({
   jobName,
   data,
@@ -18,6 +67,7 @@ export default function Qiime2Selector({
 }) {
   const dispatch = useAppDispatch();
   const jobs = data?.jobs?.filter((job) => job.status === "FINISHED") || [];
+  const unfinishedJobs = data?.jobs?.filter((job) => job.status !== "STARTING" && job.status !== "FINISHED") || [];
 
   const metadataInfo = useAppSelector(selectMetadata) || {};
   const isProjectOwner = selectIsProjectOwner();
@@ -165,6 +215,12 @@ export default function Qiime2Selector({
           </Box>
         );
       })}
+      <UnfinishedJobsAccordion
+        unfinishedJobs={unfinishedJobs}
+        jobName={jobName}
+        setSelectedJobId={setSelectedJobId}
+        setJobDetailsOpen={setJobDetailsOpen}
+      />
       <JobDetailsModal
         open={jobDetailsOpen}
         onClose={() => setJobDetailsOpen(false)}

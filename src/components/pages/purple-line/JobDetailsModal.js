@@ -67,12 +67,10 @@ export default function JobDetailsModal({ open, onClose, jid }) {
               <Typography><strong>UUID:</strong> {job.uuid}</Typography>
               <Typography><strong>Name:</strong> {job.name}</Typography>
               <Typography><strong>Status:</strong> {job.status}</Typography>
-              <Typography><strong>Condition:</strong> {job.condition}</Typography>
               <Typography><strong>Owner:</strong> {job.owner}</Typography>
               <Typography><strong>Tenant:</strong> {job.tenant}</Typography>
               <Typography><strong>App:</strong> {job.appId} ({job.appVersion})</Typography>
               <Typography><strong>Created:</strong> {job.created}</Typography>
-              <Typography><strong>Ended:</strong> {job.ended}</Typography>
             </Box>
 
             <Divider sx={{ my: 2 }} />

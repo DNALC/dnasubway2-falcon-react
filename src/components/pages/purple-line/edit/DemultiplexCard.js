@@ -10,6 +10,7 @@ import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, selectIsProjectOwner} from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
+import { UnfinishedJobsAccordion} from "../Qiime2Selector";
 import JobDetailsModal from "../JobDetailsModal";
 
 export default function DemultiplexCard() {
@@ -44,6 +45,7 @@ function NewJob() {
   const canRun = isProjectOwner && data?.metabarcoding && Object.keys(data?.metabarcoding).length > 0;
   const demuxData = data?.demux;
   const isFinished = demuxData?.status === "FINISHED";
+  const demuxRunningOrFailed = demuxData?.status && demuxData?.status !== "FINISHED" && demuxData?.status !== "STARTING";
   const isRunning = Object.keys(demuxData).length > 0 && !["FINISHED", "CANCELLED", "FAILED", "STOPPED"].includes(demuxData.status);
   useEffect(() => {
     if (pollingInterval > 0 && !isRunning) {
@@ -106,6 +108,9 @@ function NewJob() {
       ) : (
         <>
       <Stack>
+        {demuxRunningOrFailed && (
+          <UnfinishedJobsAccordion unfinishedJobs={[demuxData]} jobName={'demux'} setSelectedJobId={setSelectedJobId} setJobDetailsOpen={setJobDetailsOpen} />
+        )}
         {canRun && (<><SelectLabel>
           Enter the number of random sequences to sample for quality control
           (1000 is recommended)
