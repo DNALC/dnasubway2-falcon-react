@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import ContentCard from "../ContentCard";
 import MetadataEdit from "./MetadataEdit.tsx";
 import { Box, Button, Chip, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, Typography, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
@@ -7,6 +7,7 @@ import {
   styled,
   useTheme,
 } from "@mui/material/styles";
+import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import {
@@ -42,12 +43,11 @@ const buttons = [
 
 export default function MetadataCard() {
   const isProjectOwner = selectIsProjectOwner();
-  return <ContentCard title={isProjectOwner ? "Add Metadata" : "View Metadata"} content={<Content />} />;
+  return <ContentCard title={isProjectOwner ? "Add Metadata" : "View Metadata"} content={<Content />} infoDrawer={{ title: "Metadata", body: <InfoDrawer /> }}/>;
 }
 
-const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, string> }) => {
+const MetadataSelector = ({ metadataFiles, projectData }) => {
   const isProjectOwner = selectIsProjectOwner();
-  const { data: projectData } = useGetProjectQuery();
   const [chosenMetadata, setChosenMetadata] = React.useState("");
   const [renameDialog, setRenameDialog] = useState({
     open: false,
@@ -201,7 +201,7 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
                 ))}
               </Select>
             </FormControl>
-	    {chosenMetadata && (
+            {chosenMetadata && (
               <IconButton
                 color="primary"
                 sx={{ mt: "4px" }}
@@ -218,7 +218,7 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
               flexWrap="wrap"
               justifyContent={{ xs: 'center', sm: 'flex-start' }}
             >
-	     {!metadataFiles[chosenMetadata][1] && <Button
+              {!metadataFiles[chosenMetadata][1] && <Button
                 variant="contained"
                 color="success"
                 size="small"
@@ -226,7 +226,7 @@ const MetadataSelector = ({ metadataFiles }: { metadataFiles?: Record<number, st
               >
                 Validate
               </Button>}
-	     {metadataFiles[chosenMetadata][1] && <Chip label="Validated" color="success" size="small"/>}
+              {metadataFiles[chosenMetadata][1] && <Chip label="Validated" color="success" size="small"/>}
               <Button
                 variant="outlined"
                 color="primary"
@@ -300,6 +300,8 @@ function Content() {
   const fullScreen = useMediaQuery(dialogTheme.breakpoints.down("md"));
   const [uploadLoading, setUploadLoading] = React.useState(false);
   const [openCyverse, setOpenCyverse] = React.useState(false);
+  const { data: projectData } = useGetProjectQuery();
+  const hasMetabarcoding = projectData?.metabarcoding && Object.keys(projectData?.metabarcoding).length > 0;
   const handleOpenCyverse = () => {
     setOpenCyverse(true);
   };
@@ -395,11 +397,11 @@ function Content() {
           Add From Cyverse
         </Button>
       </Box>
-      <Box>
+      {hasMetabarcoding && (<Box>
         <Button onClick={handleCreateNew}>
           Create New
         </Button>
-      </Box>
+      </Box>)}
       <CyverseUploadDialog
         fileNameRegex={/\.tsv|\.txt$/}
         fileTypeLimits={["text/tab-separated-values"]}
@@ -408,7 +410,43 @@ function Content() {
         fullScreen={fullScreen}
       />
       </Stack>}
-      <MetadataSelector metadataFiles={metadataFiles} />
+      <MetadataSelector metadataFiles={metadataFiles} projectData={projectData} />
     </Stack>
+  );
+}
+
+function InfoDrawer() {
+  return (
+    <Fragment>
+      <Stack gap={2}>
+        <InfoHeader>Metadata</InfoHeader>
+        <InfoBody>
+          Metadata provides the key to gaining biological insight from your data. In QIIME 2, sample metadata may include technical details, such as the DNA barcodes that were used for each sample in a multiplexed sequencing run, or descriptions of the samples, such as which subject, time point, and body site each sample came from in a human microbiome time series.
+        </InfoBody>
+        <InfoBody>
+          If you have an account in <a href="https://cyverse.org/" target="_blank">
+          CyVerse</a>, you can choose to add metadata files stored in the CyVerse
+          Data Store by clicking the "Add From Cyverse" button. If you have not
+          used that functionality in the last few hours, you will be prompted for
+          your <strong>Cyverse credentials</strong> (do not use you DNA Subway 2.0
+          login credentials). You may alternatively upload files using your device's
+          built-in file upload functionality. The files must be formatted as tsv.
+          Your third option is to create a new metadata file after uploading your
+          metabarcoding files. It will be populated with sample IDs and descriptions
+          corresponding to the metabarcoding file names.
+        </InfoBody>
+        <InfoBody>
+          After uploading your metadata file, you will have to select it from the
+          drop-down and click "Validate" to verify it's validity before you can
+          run DADA2. You may first edit it, but after you "Save" any edit you will
+          have to validate it again.
+        </InfoBody>
+        <InfoBody>
+          For rules about the metadata file, see <a
+          href="https://use.qiime2.org/en/latest/references/metadata.html"
+          target="_blank">this link</a>.
+        </InfoBody>
+      </Stack>
+    </Fragment>
   );
 }

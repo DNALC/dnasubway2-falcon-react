@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import ContentCard from "../ContentCard";
 import { Box, Button, Chip, Stack, styled, Typography, useMediaQuery } from "@mui/material";
+import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import { CloudUpload } from "@mui/icons-material";
 import { useDropzone } from "react-dropzone";
 import { showSnackbar } from "features/api/snackbarActions";
@@ -12,7 +13,7 @@ import CyverseUploadDialog from "./CyverseUploadDialog";
 
 export default function SelectCard() {
   const isProjectOwner = selectIsProjectOwner();
-  return isProjectOwner && <ContentCard title="Select Sequences" content={<Content />} />;
+  return isProjectOwner && <ContentCard title="Select Sequences" content={<Content />} infoDrawer={{ title: "Metabarcoding Upload", body: <InfoDrawer /> }} />;
 }
 function Content() {
   const [directory, setDirectory] = React.useState([]);
@@ -180,5 +181,32 @@ function Dropzone(props) {
         fullScreen={fullScreen}
       />
     </Stack>
+  );
+}
+
+function InfoDrawer() {
+  return (
+    <Fragment>
+      <Stack gap={2}>
+        <InfoHeader>Metabarcoding Upload</InfoHeader>
+        <InfoBody>
+          If you have an account in <a href="https://cyverse.org/" target="_blank">
+          CyVerse</a>, you can choose to add FASTQ.GZ files stored in the CyVerse
+          Data Store by clicking the "Add From Cyverse" button. If you have not
+          used that functionality in the last few hours, you will be prompted for
+          your <strong>Cyverse credentials</strong> (do not use you DNA Subway 2.0
+          login credentials). That may take a decent amount of time depending on
+          the size and quantity of files being added. You may alternatively upload
+          files using your device's built-in file upload functionality. That upload
+          is usually faster than adding files from CyVerse.
+        </InfoBody>
+        <InfoBody>
+          The FASTQ.GZ files must be in Illumina file format, and must follow the&nbsp;
+          <a href="https://help.basespace.illumina.com/files-used-by-basespace/fastq-files#naming"
+          target="_blank">Illumina Naming Convention</a>. If they do not you will
+          see the error "Invalid filename format".
+        </InfoBody>
+      </Stack>
+    </Fragment>
   );
 }
