@@ -126,6 +126,11 @@ function NewJob() {
             defaultValue={1000}
           />
         </Box></>)}
+        <JobDetailsModal
+          open={jobDetailsOpen}
+          onClose={() => setJobDetailsOpen(false)}
+          jid={selectedJobId}
+        />
       </Stack>
       {isRunning && (
         <CircularProgress size={24} />
