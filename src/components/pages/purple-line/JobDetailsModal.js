@@ -49,7 +49,7 @@ export default function JobDetailsModal({ open, onClose, jid }) {
 
   React.useEffect(() => {
     setJob(jobData ?? null);
-  }, [jobData]);
+  }, [jobData, open]);
 
   React.useEffect(() => {
     if (!open) {
