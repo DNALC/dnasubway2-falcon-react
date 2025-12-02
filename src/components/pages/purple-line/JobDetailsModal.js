@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Box,
+  Button,
   Modal,
   Typography,
   CircularProgress,
@@ -8,7 +9,10 @@ import {
   Divider,
 } from "@mui/material";
 import { Close } from "@mui/icons-material";
-import { useJobInfoQuery } from "features/api/purpleSlice.ts";
+import { useJobInfoQuery, useStopJobMutation } from "features/api/purpleSlice.ts";
+import { selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { useAppDispatch } from "app/hooks.ts";
+import { showSnackbar } from "features/api/snackbarActions";
 
 const modalStyle = {
   position: "absolute",
@@ -25,7 +29,20 @@ const modalStyle = {
 };
 
 export default function JobDetailsModal({ open, onClose, jid }) {
+  const dispatch = useAppDispatch();
   const [job, setJob] = React.useState(null);
+  const isProjectOwner = selectIsProjectOwner();
+  const [stopJob] = useStopJobMutation();
+
+  const handleStopJob = async () => {
+    try {
+      await stopJob({ jid }).unwrap();
+      dispatch(showSnackbar("Job stopped successfully", "success"));
+    } catch (err) {
+      dispatch(showSnackbar(err?.data?.error || "Failed to stop job", "error"));
+    }
+  };
+
   const { data: jobData, isLoading, error } = useJobInfoQuery(jid, {
     skip: !open || !jid,
   });
@@ -84,6 +101,24 @@ export default function JobDetailsModal({ open, onClose, jid }) {
               <Typography><strong>App:</strong> {job.appId} ({job.appVersion})</Typography>
               <Typography><strong>Created:</strong> {job.created}</Typography>
             </Box>
+
+            {!["CANCELLED", "STOPPED", "FINISHED", "FAILED"].includes(job.status) && isProjectOwner && (
+              <Box sx={{ mt: 2 }}>
+                <Button
+                  style={{
+                    backgroundColor: "#d32f2f",
+                    color: "white",
+                    border: "none",
+                    padding: "8px 16px",
+                    borderRadius: 4,
+                    cursor: "pointer",
+                  }}
+                  onClick={handleStopJob}
+                >
+                  Stop Job
+                </Button>
+              </Box>
+            )}
 
             <Divider sx={{ my: 2 }} />
 
