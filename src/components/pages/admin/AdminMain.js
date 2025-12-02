@@ -30,8 +30,10 @@ import React from "react";
 import AppBarMui from "../AppBarMui";
 import { offWhite } from "../BlueLine/components/Colors";
 import { Check, CheckCircleOutline, Sync } from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
 
 export default function AdminMain() {
+  const navigate = useNavigate();
   const { superuser, ...other } =
     api?.endpoints?.getProfile?.useQueryState().data || {};
   const { requests } = useAdminRequestListQuery().data || { requests: [] };
@@ -71,6 +73,19 @@ export default function AdminMain() {
           }}
         >
           {/* <AppBarMui/> */}
+          <Box>
+            <Button
+              onClick={() => navigate("/latest-jobs")}
+              size="medium"
+              sx={{
+                textTransform: "capitalize",
+                textDecoration: "underline",
+                fontFamily: "poppins",
+              }}
+            >
+              Latest Tapis Jobs
+            </Button>
+          </Box>
           <Stack gap={1}>
             <Typography
               variant="h5"

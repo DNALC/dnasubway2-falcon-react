@@ -380,6 +380,11 @@ export const api = createApi({
         url: "list_enhanced_permission_requests",
       }),
     }),
+    latestJobs: builder.query({
+      query: () => ({
+        url: "latest_jobs" + window.location.search,
+      }),
+    }),
     adminUpdatePermission: builder.mutation({
       query: (body) => ({
         url: "update_enhanced_permission",
@@ -415,6 +420,7 @@ export const {
   useBasecallMutation,
   useUploadPod5Mutation,
   useAdminRequestListQuery,
+  useLatestJobsQuery,
   useAdminUpdatePermissionMutation,
   useBasecallOutputsQuery,
   useBasecallingJobsQuery,

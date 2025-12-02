@@ -50,6 +50,7 @@ const allPaths = {
   signIn: "/sign-in",
   forgot: "/forgot",
   settings: "/settings",
+  latestJobs: "/latest-jobs",
   help: "/help",
   //genbank: "/genbank",
   genbank: (fileId) => `/${rootPaths.genbankRoot}/${fileId ? fileId : ""}`,

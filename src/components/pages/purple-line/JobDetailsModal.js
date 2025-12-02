@@ -1,3 +1,4 @@
+import React from "react";
 import {
   Box,
   Modal,
@@ -24,9 +25,20 @@ const modalStyle = {
 };
 
 export default function JobDetailsModal({ open, onClose, jid }) {
-  const { data: job, isLoading, error } = useJobInfoQuery(jid, {
+  const [job, setJob] = React.useState(null);
+  const { data: jobData, isLoading, error } = useJobInfoQuery(jid, {
     skip: !open || !jid,
   });
+
+  React.useEffect(() => {
+    setJob(jobData ?? null);
+  }, [jobData]);
+
+  React.useEffect(() => {
+    if (!open) {
+      setJob(null);
+    }
+  }, [open]);
 
   return (
     <Modal open={open} onClose={onClose}>
@@ -44,7 +56,7 @@ export default function JobDetailsModal({ open, onClose, jid }) {
         <Divider sx={{ my: 2 }} />
 
         {/* States */}
-        {isLoading && (
+        {(isLoading || (!job && !error)) && (
           <Box textAlign="center" my={4}>
             <CircularProgress />
           </Box>

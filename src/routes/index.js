@@ -32,6 +32,7 @@ import VerifyCompleted from "components/pages/verification/VerifyCompleted";
 import ForgotPassword from "components/pages/ForgotPassword";
 import ResetPassword from "components/pages/ResetPassword";
 import SettingsMain from "components/pages/settings/SettingsMain";
+import LatestTapisJobs from "components/pages/admin/LatestTapisJobs";
 import GenbankPage from "components/pages/user-dashboard/Genbank/GenbankPage";
 import CreatePurple from "components/pages/create-project/CreatePurple";
 import CreateGreen from "components/pages/create-project/CreateGreen";
@@ -82,6 +83,10 @@ const routes = [
           {
             path: paths.settings,
             element: <SettingsMain />,
+          },
+          {
+            path: paths.latestJobs,
+            element: <LatestTapisJobs />,
           },
           {
             path: paths.help,
