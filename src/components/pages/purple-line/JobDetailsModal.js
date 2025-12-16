@@ -124,6 +124,22 @@ export default function JobDetailsModal({ open, onClose, jid }) {
 
             <Divider sx={{ my: 2 }} />
 
+            {/* Parameter Set */}
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              Parameter Set
+            </Typography>
+
+            <pre style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
+              {(() => {
+                const params = JSON.parse(job.parameterSet || "{}");
+                const envs = params.envVariables || [];
+
+                return envs
+                  .filter(e => !e.key?.startsWith("_"))
+                  .map(e => `${e.key}: ${e.value}`)
+                  .join("\n");
+              })()}
+            </pre>
             {/* File Inputs */}
             <Typography variant="h6" sx={{ mb: 1 }}>
               File Inputs
@@ -141,23 +157,6 @@ export default function JobDetailsModal({ open, onClose, jid }) {
             </div>
 
             <Divider sx={{ my: 2 }} />
-
-            {/* Parameter Set */}
-            <Typography variant="h6" sx={{ mb: 1 }}>
-              Parameter Set
-            </Typography>
-
-            <pre style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
-              {(() => {
-                const params = JSON.parse(job.parameterSet || "{}");
-                const envs = params.envVariables || [];
-
-                return envs
-                  .filter(e => !e.key?.startsWith("_"))
-                  .map(e => `${e.key}: ${e.value}`)
-                  .join("\n");
-              })()}
-            </pre>
           </Box>
         )}
       </Box>
