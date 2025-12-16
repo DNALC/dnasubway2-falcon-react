@@ -100,6 +100,8 @@ export default function JobDetailsModal({ open, onClose, jid }) {
               <Typography><strong>Tenant:</strong> {job.tenant}</Typography>
               <Typography><strong>App:</strong> {job.appId} ({job.appVersion})</Typography>
               <Typography><strong>Created:</strong> {job.created}</Typography>
+              <Typography><strong>Last Updated:</strong> {job.lastUpdated}</Typography>
+              <Typography><strong>Last Message:</strong> {job.lastMessage}</Typography>
             </Box>
 
             {!["CANCELLED", "STOPPED", "FINISHED", "FAILED"].includes(job.status) && isProjectOwner && (
@@ -127,9 +129,16 @@ export default function JobDetailsModal({ open, onClose, jid }) {
               File Inputs
             </Typography>
 
-            <pre style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
-{JSON.stringify(JSON.parse(job.fileInputs || "[]"), null, 2)}
-            </pre>
+            <div style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
+            {JSON.parse(job.fileInputs || "[]").map((f, i, arr) => (
+              <span key={i}>
+                <a style={{ color: "inherit" }} href={f.sourceUrl}>
+                  {f.name}
+                </a>
+                {i < arr.length - 1 && ", "}
+              </span>
+            ))}
+            </div>
 
             <Divider sx={{ my: 2 }} />
 
@@ -139,7 +148,15 @@ export default function JobDetailsModal({ open, onClose, jid }) {
             </Typography>
 
             <pre style={{ background: "#111", color: "#0f0", padding: 12, borderRadius: 8 }}>
-{JSON.stringify(JSON.parse(job.parameterSet || "{}"), null, 2)}
+              {(() => {
+                const params = JSON.parse(job.parameterSet || "{}");
+                const envs = params.envVariables || [];
+
+                return envs
+                  .filter(e => !e.key?.startsWith("_"))
+                  .map(e => `${e.key}: ${e.value}`)
+                  .join("\n");
+              })()}
             </pre>
           </Box>
         )}
