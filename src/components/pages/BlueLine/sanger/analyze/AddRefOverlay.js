@@ -18,7 +18,7 @@ import {
 } from "@mui/material";
 import React, { Fragment, useMemo, useState } from "react";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
-import { Add, AddCircleOutline, Check, Close } from "@mui/icons-material";
+import { Add, AddCircleOutline, Check, Close, ExpandMore } from "@mui/icons-material";
 import { apiBlueLine, useGetRefsQuery } from "features/api/blueSlice.ts";
 import {
   DataGridPro,
@@ -29,6 +29,7 @@ import {
   selectProjectId,
   sequences,
   useUploadReferenceSetMutation,
+  useGetProjectQuery,
 } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
@@ -113,6 +114,32 @@ export function getUniqueValues(arr) {
  * @returns {JSX.Element} The rendered RefGrid component.
  */
 function RefGrid() {
+  const { data: projectData } = useGetProjectQuery();
+  const projectTitle = projectData?.projectInfo?.title ?? "";
+  const isForensicProject = /forensic/i.test(projectTitle);
+  const EXPANDABLE_GROUPS = [
+    {
+      id: "haplogroup",
+      label: "Modern Human / By haplogroup",
+      type: "mtDNA",
+      match: (row) => row.name?.startsWith("Haplogroup"),
+      indent: 3,
+      sortOrder: 0,
+    },
+    ...(isForensicProject
+      ? [
+        {
+          id: "geneology",
+          label: "(DNALC Only) Genetic Geneology Activity",
+          type: "mtDNA",
+          match: (row) => row.name?.startsWith("Ozcorp"),
+          indent: 3,
+          sortOrder: 0,
+        },
+      ]
+    : []),
+  ];
+  const [openGroups, setOpenGroups] = useState({});
   const apiRef = useGridApiRef();
   const data = apiBlueLine.endpoints.getRefs.useQueryState().data || {};
   const seqs = sequences();
@@ -146,6 +173,31 @@ function RefGrid() {
       inProject: inProject,
     };
   });
+  const filteredFinalList = useMemo(() => {
+    if (isForensicProject) {
+      return finalList;
+    }
+
+    return finalList.filter(
+      (row) => !row.name?.startsWith("Ozcorp")
+    );
+  }, [finalList, isForensicProject]);
+
+  const toggleGroup = (id) => {
+    setOpenGroups((s) => ({
+      ...s,
+      [id]: !s[id],
+    }));
+  };
+
+  const rows = useMemo(() => {
+    return buildExpandableRows({
+      rows: filteredFinalList,
+      groups: EXPANDABLE_GROUPS,
+      openState: openGroups,
+    });
+  }, [filteredFinalList, openGroups]);
+
   const [type, setType] = useState("All");
   const handleChange = (event, newType) => {
     if (newType != null) {
@@ -173,10 +225,28 @@ function RefGrid() {
     },
   ]);
   function ListViewCell(params) {
+    if (params.row.isGroupParent) {
+      const open = openGroups[params.row.groupId];
+      return (
+        <Stack
+          direction="row"
+          alignItems="center"
+          height="100%"
+          gap={1}
+          sx={{ cursor: params.row.disabled ? "default" : "pointer", bgcolor: open ? "action.hover" : "transparent", fontWeight: 600, userSelect: "none" }}
+          onClick={() => !params.row.disabled && toggleGroup(params.row.groupId)}
+        >
+          <IconButton size="small" disabled={params.row.disabled}>
+            <ExpandMore sx={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease" }} />
+          </IconButton>
+          <Typography fontWeight={600}>{params.row.name}</Typography>
+        </Stack>
+      );
+    }
     return (
       <Stack
         direction={"row"}
-        sx={{ alignItems: "center", height: "100%" }}
+        sx={{ alignItems: "center", height: "100%", pl: params.row.isGroupChild ? params.row.indent : 0, }}
         gap={1}
       >
         <IconButton
@@ -200,6 +270,57 @@ function RefGrid() {
         <Typography>{params.row.name}</Typography>
       </Stack>
     );
+  }
+
+  function buildExpandableRows({
+    rows,
+    groups,
+    openState,
+  }) {
+    const rowsByType = rows.reduce((acc, row) => {
+      acc[row.type] ||= [];
+      acc[row.type].push(row);
+      return acc;
+    }, {});
+    const output = [];
+
+    Object.entries(rowsByType).forEach(([type, typeRows]) => {
+      let remaining = [...typeRows];
+
+      const anchoredGroups = groups.filter((g) => g.type === type);
+
+      anchoredGroups.forEach((group) => {
+        const children = remaining.filter(group.match);
+
+        if (!children.length) return;
+
+        remaining = remaining.filter((r) => !group.match(r));
+
+        output.push({
+          id: `__group_${group.id}__`,
+          name: group.label,
+          type: type,
+          isGroupParent: true,
+          groupId: group.id,
+          disabled: false,
+        });
+
+        if (openState[group.id]) {
+          output.push(
+            ...children.map((child) => ({
+              ...child,
+              isGroupChild: true,
+              groupId: group.id,
+              indent: group.indent ?? 2,
+            }))
+          );
+        }
+      });
+
+      output.push(...remaining);
+    });
+
+    return output;
   }
 
   const listColDef = {
@@ -238,7 +359,7 @@ function RefGrid() {
         <DataGridPro
           hideFooter
           apiRef={apiRef}
-          rows={finalList}
+          rows={rows}
           rowHeight={45}
           rowSelection={false}
           listView={true}
