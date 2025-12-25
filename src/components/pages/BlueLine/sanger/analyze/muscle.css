@@ -2,9 +2,13 @@
 box-sizing: inherit;
 .row-m {
   line-height: 20px;
+  height: 22px;
   margin: 2px 0px;
   font-size: min(12px);
   white-space: nowrap;
+}
+#labels > :first-child {
+  height: 15px;
 }
 #labels .row_m {
   text-overflow: ellipsis;
