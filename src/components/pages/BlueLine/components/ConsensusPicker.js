@@ -162,7 +162,7 @@ function ConsensusViewerDialog(props) {
                 size="small"
                 startIcon={<ContentCopy />}
                 onClick={(e) => {
-                  writeClipboardText(sequence);
+                  writeClipboardText(sequence.join(""));
                   e.currentTarget.blur();
                 }}
                 sx={{
