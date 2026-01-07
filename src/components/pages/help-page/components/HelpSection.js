@@ -1,8 +1,8 @@
 import { Stack, Typography } from "@mui/material";
 
-export function HelpSection({ title, children }) {
+export function HelpSection({ title, children, id }) {
   return (
-    <Stack gap={4} sx={{ mb: 1 }}>
+    <Stack gap={4} sx={{ mb: 1 }} {...(id ? { id } : {})}>
       <Typography variant="h5" fontWeight={600} sx={{ color: "primary.main" }}>
         {title}
       </Typography>

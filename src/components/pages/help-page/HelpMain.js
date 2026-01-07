@@ -5,6 +5,7 @@ import { Intro } from "./sections/Intro";
 import Devices from "./sections/Devices";
 import Accounts from "./sections/Accounts";
 import { BlueLine } from "./sections/BlueLine";
+import { BlueLineIntro } from "./sections/BlueLineIntro";
 
 export default function HelpMain() {
   return (
@@ -28,10 +29,7 @@ export default function HelpMain() {
             fontWeight={600}
             sx={{ color: "primary.main" }}
           >
-            DNA Subway Usage Guide
-          </Typography>
-          <Typography variant="subtitle1">
-            Find guides to DNA Subway processes and tools.
+            DNA Subway 2.0 - General Documentation
           </Typography>
         </Stack>
 
@@ -40,6 +38,7 @@ export default function HelpMain() {
         <Intro />
         <Devices />
         <Accounts />
+        <BlueLineIntro />
         <BlueLine />
       </Stack>
     </Fragment>

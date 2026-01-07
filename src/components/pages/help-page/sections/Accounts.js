@@ -3,6 +3,9 @@ import React from "react";
 import { HelpSection } from "../components/HelpSection";
 import { HelpSubsection } from "../components/HelpSubsection";
 import { HelpBody } from "../components/HelpBody";
+import { HelpList } from "../components/HelpList";
+import { HelpListItem } from "../components/HelpListItem";
+import { HelpOrderedList } from "../components/HelpOrderedList";
 import { KeyboardArrowRight } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -10,81 +13,56 @@ import { useNavigate } from "react-router-dom";
 export default function Accounts() {
   const navigate = useNavigate();
   return (
-    <HelpSection title="Accounts & Registration">
-      <HelpSubsection title="Registered Accounts">
+    <HelpSection title="Accounts & Registration" id="accounts">
+      <HelpSubsection title="Guest Accounts" id="guest-accounts">
         <HelpBody>
-          It is strongly recommended that users create a registered account to
-          use DNA Subway.
+          Users may explore DNA Subway as a guest without creating an account.
         </HelpBody>
+        <HelpBody><strong>Guest account limitations:</strong></HelpBody>
+        <HelpList>
+          <HelpListItem>Work is not saved beyond a single session.</HelpListItem>
+          <HelpListItem>Features requiring elevated permissions—such as Nanopore basecalling—are unavailable.</HelpListItem>
+          <HelpListItem>Uploaded data may have size limits.</HelpListItem>
+        </HelpList>
         <HelpBody>
-          Creating a registered account allows you to save your work for future
-          sessions, and access additional features not available to guest users.
-          Users who have created an account and verified their email address can
-          request access to advanced features like nanopore basecalling and
-          exporting to GenBank through their profile settings.
+          <strong><em>To use a guest account:</em></strong>
         </HelpBody>
-
+        <HelpOrderedList>
+	  <HelpListItem>Visit{" "}<a href="https://dnasubway.org/">dnasubway.org</a></HelpListItem>
+	  <HelpListItem>Select “Continue as Guest” from the navigation bar.</HelpListItem>
+        </HelpOrderedList>
+      </HelpSubsection>
+      <HelpSubsection title="Registered Accounts" id="registered-accounts">
         <HelpBody>
-          <strong>Note:</strong> We recommend users register with a school or
-          institution email address when possible.
+          Creating an account allows work to be saved across sessions and unlocks additional features.
         </HelpBody>
-        <Box>
-          <Button
-            variant="outlined"
-            onClick={() => navigate("/create-account")}
-            endIcon={<KeyboardArrowRight />}
-          >
-            Create an Account
-          </Button>
-        </Box>
-        {/* <HelpBody sx={{ fontWeight: 500 }}>
-          <a href="https://dnasubway.org/create-account">
-            Click here to create an account
-          </a>{" "}
-        </HelpBody> */}
+        <HelpBody><strong>Benefits:</strong></HelpBody>
+        <HelpList>
+          <HelpListItem>Persistent project storage — data will be saved for 6 months. <strong style={{ color: 'darkred' }}>You must login and request data preservation when system reminders notify you of data storage expiration.</strong></HelpListItem>
+          <HelpListItem><span style={{ color: 'darkred' }}>Access to classroom features (for verified educators)</span></HelpListItem>
+          <HelpListItem>Eligibility for Nanopore basecalling (verified faculty only)</HelpListItem>
+        </HelpList>
+        <HelpBody><strong>Recommended:</strong></HelpBody>
+        <HelpBody>
+          Use a school‑associated email for account creation (e.g., ‘.edu’ email address domains).
+        </HelpBody>
+        <HelpBody><strong><em>To register:</em></strong></HelpBody>
+        <HelpOrderedList>
+	  <HelpListItem>Visit{" "}<a href="https://dnasubway.org/">dnasubway.org</a></HelpListItem>
+	  <HelpListItem>Click “Create Account”</HelpListItem>
+	  <HelpListItem>Complete the registration form</HelpListItem>
+        </HelpOrderedList>
       </HelpSubsection>
 
-      <HelpSubsection title="Guest Accounts">
+      <HelpSubsection title="Lost or Forgotten Passwords" id="forgot-password">
         <HelpBody>
-          If you do not wish to create a registered account, you may use DNA
-          Subway as a guest. However, guest accounts will not have their work
-          saved beyond a single session and some functionalities will be
-          limited. Guest accounts are also disallowed from features which
-          require additional approval (e.g. basecalling of Oxford Nanopore
-          reads, upload of large datasets).
+          <strong><em>To reset a password:</em></strong>
         </HelpBody>
-        <HelpBody>
-          To use Subway as a guest user, visit{" "}
-          <a href="https://dnasubway.org/">dnasubway.org</a> and select
-          “Continue as Guest” from the navigation bar located at the top of the
-          page.
-        </HelpBody>
-        <HelpBody>
-          <strong>Note: </strong>
-          If you intend to use Subway frequently, or if you want to save your
-          work for future sessions, create a registered account.
-        </HelpBody>
-      </HelpSubsection>
-      <HelpSubsection title="Account Recovery">
-        <HelpBody>
-          If you have forgotten your account sign in credentials, you can reset
-          your password by clicking the "Reset Password" button below. An email
-          will be sent to your registered email address with instructions to
-          reset your password.
-        </HelpBody>
-        <HelpBody>
-          If you need further assistance, please contact us at{" "}
-          <a href="mailto:dnalcadmin@cshl.edu">dnalcadmin@cshl.edu</a>.
-        </HelpBody>
-        <Box>
-          <Button
-            variant="outlined"
-            onClick={() => navigate("/forgot")}
-            endIcon={<KeyboardArrowRight />}
-          >
-            Reset Password
-          </Button>
-        </Box>
+        <HelpOrderedList>
+	  <HelpListItem>Visit{" "}<a href="https://dnasubway.org/sign-in">dnasubway.org/sign-in</a></HelpListItem>
+	  <HelpListItem>Click “Forgot password?”</HelpListItem>
+	  <HelpListItem>Follow the email instructions to reset your credentials</HelpListItem>
+        </HelpOrderedList>
       </HelpSubsection>
     </HelpSection>
   );
