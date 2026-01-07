@@ -86,8 +86,18 @@ import {
   InfoSubheader,
 } from "components/pages/InfoDrawer";
 import { downloadFASTA, downloadTextFile } from "helpers/downloadFasta";
-import { AspectRatio, Close, Info, SaveAlt } from "@mui/icons-material";
+import { AspectRatio, Close, ContentCopy, Info, SaveAlt } from "@mui/icons-material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
+
+async function writeClipboardText(text) {
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+    }
+  } catch (error) {
+    console.error(error.message);
+  }
+}
 
 function ConsensusInfoDrawer() {
   return (
@@ -147,10 +157,25 @@ function ConsensusViewerDialog(props) {
             flexWrap={"wrap-reverse"}
           >
             <Typography>Consensus: {name}</Typography>
-            <DownloadButton
-              displayName={name}
-              text={sequence.join("")}
-            ></DownloadButton>
+            <Stack direction={"row"} spacing={1}>
+              <Button
+                size="small"
+                startIcon={<ContentCopy />}
+                onClick={(e) => {
+                  writeClipboardText(sequence);
+                  e.currentTarget.blur();
+                }}
+                sx={{
+                  textWrap: "nowrap",
+                }}
+              >
+                Copy to Clipboard
+              </Button>
+              <DownloadButton
+                displayName={name}
+                text={sequence.join("")}
+              ></DownloadButton>
+            </Stack>
           </Stack>
 
           <Box display="flex" flexWrap={"wrap"} overflow={"auto"}>
