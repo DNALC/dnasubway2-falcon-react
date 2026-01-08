@@ -773,7 +773,7 @@ export function BlueLine() {
           <HelpListItem>DNA Subway is configured to create a ‘rooted’ phylogenetic tree using your outgroup selection. You may choose any sequence to serve as your outgroup. If you have prior knowledge of how your sequences may be related (i.e. you hypothesize that one sequence is ancestral to all other sequences) it may be helpful to select this sequence as your outgroup.</HelpListItem>
         </HelpList>
       </HelpSubsection>
-      <HelpSubsection title="Concept — What Can Phylogenetic Trees Tell Us?" id="http://zmeu.cshl.edu:3000/help#blue-line-phylip-concept">
+      <HelpSubsection title="Concept — What Can Phylogenetic Trees Tell Us?" id="blue-line-phylip-concept">
         <HelpBody>Phylogenetic trees represent hypothesized relationships among sequences.</HelpBody>
         <HelpBody>Important ideas:</HelpBody>
         <HelpList>
