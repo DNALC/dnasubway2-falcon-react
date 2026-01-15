@@ -92,6 +92,7 @@ export default function AppBarMui() {
     () =>
       profileState
         ? [
+            <NavButton key="help" link="/help" page="Help" />,
             <ActionButton
               key="1"
               action={handleGuestLogin}
@@ -101,6 +102,7 @@ export default function AppBarMui() {
             <NavButton key="3" link="/sign-in" page="Sign In" />,
           ]
         : [
+            <NavButton key="help" link="/help" page="Help" />,
             <NavButton key="4" link="/dashboard" page="Dashboard" />,
             <MenuButton
               key="5"

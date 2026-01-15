@@ -6,6 +6,7 @@ import Devices from "./sections/Devices";
 import Accounts from "./sections/Accounts";
 import { BlueLine } from "./sections/BlueLine";
 import { BlueLineIntro } from "./sections/BlueLineIntro";
+import { TableOfContents } from "./sections/TableOfContents";
 
 export default function HelpMain() {
   return (
@@ -35,6 +36,7 @@ export default function HelpMain() {
 
         <Divider />
 
+        <TableOfContents />
         <Intro />
         <Devices />
         <Accounts />

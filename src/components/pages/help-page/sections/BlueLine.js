@@ -12,7 +12,7 @@ import { HelpCollapsibleSection } from "../components/HelpCollapsibleSection";
   AccordionSummary,
   Typography,
 } from "@mui/material";*/
-import { NotStarted, Settings } from "@mui/icons-material";
+import { NotStartedOutlined, Settings } from "@mui/icons-material";
 //import SubwaySignButton from "../components/SubwaySignButton";
 
 export function BlueLine() {
@@ -36,9 +36,9 @@ export function BlueLine() {
           </HelpListItem>
         </HelpOrderedList>
 
-        <HelpBody>The Nanopore workflow consists of three major stops:</HelpBody>
+        <HelpBody>The nanopore workflow consists of three major stops:</HelpBody>
         <HelpOrderedList>
-          <HelpListItem>Select – Import Nanopore data (FASTQ or POD5-derived basecalled reads)</HelpListItem>
+          <HelpListItem>Select – Import nanopore data (FASTQ or POD5-derived basecalled reads)</HelpListItem>
           <HelpListItem>
             Edit – Filter reads, remove adapters, and generate consensus sequences
           </HelpListItem>
@@ -375,8 +375,8 @@ export function BlueLine() {
         setExpandedId={setExpandedId}
       >
         <HelpSubsection title="BASECALLING — Generating FASTQ files from POD5" id="blue-line-nanopore-basecall">
-          <HelpBody>Basecalling is the process of converting raw Oxford Nanopore signal data (‘.pod5’ files) into DNA sequence data (‘.fastq’ files). In DNA Subway, basecalling is provided as an integrated, cloud-based service using the Nanopore Dorado basecalling software.</HelpBody>
-          <HelpBody>Because basecalling is computationally intensive, this feature is restricted to faculty educators using Nanopore sequencing in a classroom setting. Nanopore basecalling uses machine-learning models to interpret raw electrical signal data and assign nucleotide sequences with associated quality scores. More accurate models require more computation and therefore longer processing times. Access is granted by request and approval.</HelpBody>
+          <HelpBody>Basecalling is the process of converting raw Oxford Nanopore signal data (‘.pod5’ files) into DNA sequence data (‘.fastq’ files). In DNA Subway, basecalling is provided as an integrated, cloud-based service using the nanopore Dorado basecalling software.</HelpBody>
+          <HelpBody>Because basecalling is computationally intensive, this feature is restricted to faculty educators using nanopore sequencing in a classroom setting. Nanopore basecalling uses machine-learning models to interpret raw electrical signal data and assign nucleotide sequences with associated quality scores. More accurate models require more computation and therefore longer processing times. Access is granted by request and approval.</HelpBody>
           <HelpBody>Once basecalling is complete, the resulting FASTQ files can be used directly in the Blue Line – Nanopore workflow.</HelpBody>
           <HelpBody><strong>Planning and Use Considerations</strong></HelpBody>
           <HelpList>
@@ -401,7 +401,7 @@ export function BlueLine() {
           <HelpOrderedList>
             <HelpListItem>Navigate to the Sequences tab in your dashboard.</HelpListItem>
             <HelpListItem>Click New Basecall.</HelpListItem>
-            <HelpListItem>Upload one or more Nanopore ‘.pod5’ files.</HelpListItem>
+            <HelpListItem>Upload one or more nanopore ‘.pod5’ files.</HelpListItem>
             <HelpListItem>Enter a name for your output file.</HelpListItem>
             <HelpListItem>
               Select a basecalling model:
@@ -411,7 +411,7 @@ export function BlueLine() {
                 <HelpListItem>Super Accurate</HelpListItem>
               </HelpList>
             </HelpListItem>
-            <HelpListItem>Select the sequencing kit used for your Nanopore run.</HelpListItem>
+            <HelpListItem>Select the sequencing kit used for your nanopore run.</HelpListItem>
             <HelpListItem>Click Run Basecaller to submit the job.</HelpListItem>
           </HelpOrderedList>
           <HelpBody><strong>Note:</strong> The Super Accurate model produces the highest-quality reads but may require hours to days to complete, depending on dataset size.</HelpBody>
@@ -428,7 +428,7 @@ export function BlueLine() {
             <HelpListItem>
               <strong>Sequence Collection:</strong> Use sequences that you have previously saved, or that have been shared with your account by other users.
               <HelpList type="circle">
-                <HelpListItem><strong>Note:</strong> You can import both Sanger and Nanopore sequences, but Sanger sequences will only be available in the ‘Analyze’ stop for your project.</HelpListItem>
+                <HelpListItem><strong>Note:</strong> You can import both Sanger and nanopore sequences, but Sanger sequences will only be available in the ‘Analyze’ stop for your project.</HelpListItem>
               </HelpList>
             </HelpListItem>
             <HelpListItem>
@@ -444,7 +444,7 @@ export function BlueLine() {
               <strong>Upload multiple files (fastq):</strong> The expected input for this option is two or more fastq or fastq.gz files that all originate from the same sample.
             </HelpListItem>
           </HelpList>
-          <HelpBody><strong>Note:</strong> Blue Line analayses using Nanopore sequencing assumes that the sample sequenced is a PCR product from a single barcode locus (e.g., rbcL, COI, ITS) from a single sample (i.e., a single species). While it is possible to analyze complex mixtures of DNA and/or amplicons sequenced using Nanopore, Blue Line is currently configured for a single locus/single species DNA barcode.</HelpBody>
+          <HelpBody><strong>Note:</strong> Blue Line analayses using nanopore sequencing assumes that the sample sequenced is a PCR product from a single barcode locus (e.g., rbcL, COI, ITS) from a single sample (i.e., a single species). While it is possible to analyze complex mixtures of DNA and/or amplicons sequenced using nanopore, Blue Line is currently configured for a single locus/single species DNA barcode.</HelpBody>
           <HelpOrderedList>
             <HelpListItem>
               Follow the directions for your chosen input method.
@@ -500,7 +500,7 @@ export function BlueLine() {
           <HelpBody><strong>Tip:</strong> Under ‘Project Files’ you can see a listing of sequences that will be included in your project. Because nanopore data may consist of hundreds or thousands of reads, we do not present an option here to examine individual reads. A menu button next to each sequence allows you to delete them from your project, and if you have permission, rename sequences, or save them to your collection.</HelpBody>
         </HelpSubsection>
         <HelpSubsection title="EDIT — Filtering and Preparing Reads" id="blue-line-nanopore-edit-prepare">
-          <HelpBody>Nanopore sequencing produces long reads that vary widely in quality. Unlike Sanger, which outputs one high-quality read, Nanopore generates hundreds or thousands of reads per sample.</HelpBody>
+          <HelpBody>Nanopore sequencing produces long reads that vary widely in quality. Unlike Sanger, which outputs one high-quality read, nanopore generates hundreds or thousands of reads per sample.</HelpBody>
           <HelpBody>Important characteristics:</HelpBody>
           <HelpList>
             <HelpListItem>
@@ -513,7 +513,7 @@ export function BlueLine() {
               Adapter sequences are present at both ends and must be removed.
             </HelpListItem>
             <HelpListItem>
-              Because raw Nanopore reads contain noise, quality filtering and trimming are essential before downstream analysis.
+              Because raw nanopore reads contain noise, quality filtering and trimming are essential before downstream analysis.
             </HelpListItem>
           </HelpList>
         </HelpSubsection>
@@ -527,13 +527,13 @@ export function BlueLine() {
           <HelpBody>After these steps, the Edit stop concludes with a list of consensus sequences available for analysis.</HelpBody>
         </HelpSubsection>
         <HelpSubsection title="Fastp" id="blue-line-nanopore-fastp">
-          <HelpBody>Fastp improves Nanopore data quality by removing low confidence reads and trimming low-quality ends.</HelpBody>
+          <HelpBody>Fastp improves nanopore data quality by removing low confidence reads and trimming low-quality ends.</HelpBody>
           <HelpOrderedList>
             <HelpListItem>
               Run Fastp using your preferred approach:
               <HelpOrderedList type="a">
                 <HelpListItem>Click ‘Fastp All’ to run Fastp with default settings</HelpListItem>
-                <HelpListItem>Click <NotStarted /> to run Fastp on samples individually</HelpListItem>
+                <HelpListItem>Click <NotStartedOutlined /> to run Fastp on samples individually</HelpListItem>
 		{false && <HelpListItem>Click <Settings /> to run Fastp with your choice of parameter settings</HelpListItem>}
               </HelpOrderedList>
             </HelpListItem>
@@ -587,7 +587,7 @@ export function BlueLine() {
               Run Porechop using your preferred approach:
               <HelpOrderedList type="a">
                 <HelpListItem>Click ‘Porechop All’ to run Porechop with default settings</HelpListItem>
-                <HelpListItem>Click <NotStarted /> to run Porechop on samples individually</HelpListItem>
+                <HelpListItem>Click <NotStartedOutlined /> to run Porechop on samples individually</HelpListItem>
               </HelpOrderedList>
             </HelpListItem>
             <HelpListItem>Review your Porechop results</HelpListItem>
@@ -610,13 +610,13 @@ export function BlueLine() {
           </HelpList>
         </HelpSubsection>
         <HelpSubsection title="Medaka" id="blue-line-nanopore-medaka">
-          <HelpBody>Medaka is a software tool that builds consensus sequences from Nanopore data. These consensus sequences are then visualized using the Integrative Genomics Viewer (IGV).</HelpBody>
+          <HelpBody>Medaka is a software tool that builds consensus sequences from nanopore data. These consensus sequences are then visualized using the Integrative Genomics Viewer (IGV).</HelpBody>
           <HelpOrderedList>
             <HelpListItem>
               Run Medaka using your preferred approach:
               <HelpOrderedList type="a">
                 <HelpListItem>Click ‘Medaka All’ to run Medaka with default settings</HelpListItem>
-                <HelpListItem>Click <NotStarted /> to run Medaka on samples individually</HelpListItem>
+                <HelpListItem>Click <NotStartedOutlined /> to run Medaka on samples individually</HelpListItem>
               </HelpOrderedList>
             </HelpListItem>
             <HelpListItem>Review your Medaka results</HelpListItem>
@@ -811,7 +811,7 @@ const glossaryTerms = [
   {
     term: "Basecalling",
     definition:
-      "Converting raw Nanopore electrical signal data (e.g., POD5 files) into nucleotide sequences (FASTQ format).",
+      "Converting raw nanopore electrical signal data (e.g., POD5 files) into nucleotide sequences (FASTQ format).",
   },
   {
     term: "BLAST",
@@ -836,7 +836,7 @@ const glossaryTerms = [
   {
     term: "Fastp",
     definition:
-      "A tool for quality filtering and trimming of Nanopore reads.",
+      "A tool for quality filtering and trimming of nanopore reads.",
   },
   {
     term: "GenBank (NCBI)",
@@ -851,7 +851,7 @@ const glossaryTerms = [
   {
     term: "Medaka",
     definition:
-      "A tool that generates high‑accuracy consensus sequences from filtered Nanopore reads.",
+      "A tool that generates high‑accuracy consensus sequences from filtered nanopore reads.",
   },
   {
     term: "Multiple Sequence Alignment",
@@ -886,7 +886,7 @@ const glossaryTerms = [
   {
     term: "Porechop",
     definition:
-      "Software used to identify and remove adapters and barcodes from Nanopore reads.",
+      "Software used to identify and remove adapters and barcodes from nanopore reads.",
   },
   {
     term: "Read Depth",
