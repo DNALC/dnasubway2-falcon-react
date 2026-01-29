@@ -1,11 +1,13 @@
 import React, { useState } from "react";
+import { useAppSelector } from "app/hooks.ts";
 import {
   DataGridPro,
   gridClasses,
   useGridApiContext,
   useGridApiRef,
+  GRID_TREE_DATA_GROUPING_FIELD,
 } from "@mui/x-data-grid-pro";
-import { sequences, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { selectNano, sequences, selectProjectId, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import {
   Box,
   Button,
@@ -13,6 +15,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  Input,
   Menu,
   MenuItem,
   Stack,
@@ -23,12 +26,14 @@ import { CustomGridMenu } from "../../CustomGridMenu";
 import {
   Bookmark,
   BookmarkBorder,
+  Check,
   Close,
   ContentCopy,
+  DriveFileRenameOutline,
   Info,
   SaveAlt,
 } from "@mui/icons-material";
-import { useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
+import { useRenameNanoporeFileMutation, useToggleSequenceRepoMutation } from "features/api/blueSlice.ts";
 import { downloadFASTA, downloadTextFile } from "helpers/downloadFasta";
 //getRows and useGridRows ensure the grid updates when sequences change
 function getRows(seqs) {
@@ -72,16 +77,57 @@ async function writeClipboardText(text) {
 }
 
 function CustomCell(props) {
-  const { row, isBelowMd } = props;
+  const { id, row, isBelowMd } = props;
+  const nanoSeqs = useAppSelector(selectNano) || [];
   const isProjectOwner = selectIsProjectOwner();
+  const pid = selectProjectId() || "";
   const apiRef = useGridApiContext();
 
+  const [editMode, setEditMode] = useState(false);
+  const value = apiRef.current.getCellValue(id, GRID_TREE_DATA_GROUPING_FIELD);
+  const params = apiRef.current.getCellParams(
+    id,
+    GRID_TREE_DATA_GROUPING_FIELD
+  );
+  const fromSample = !(
+    params.row.source === "nanopore" &&
+    nanoSeqs.find(
+      s => s.nanopore_sequence_id === params.row.sourceOrigin
+    )?.sample_set === false
+  );
+  const [inputValue, setInputValue] = useState(value);
+  const [name, setName] = useState(params.row.name);
+  const [renameNanopore, { ...renameOther }] = useRenameNanoporeFileMutation();
   const [toggleRepo, { ...repoOther }] = useToggleSequenceRepoMutation();
   const [open, setOpen] = useState(false);
   const handleRepo = () => {
     const currentVal = row?.inRepo;
     apiRef.current.updateRows([{ id: row.id, inRepo: !currentVal }]);
     toggleRepo({ id: row.id, name: row.name, state: row.inRepo });
+  };
+  const handleChange = (e) => {
+    setInputValue(e.target.value);
+  };
+  const handleCancel = () => {
+    setEditMode(false);
+  };
+  const handleConfirm = async () => {
+    const newName = inputValue;
+    if (newName !== value && row.source === "nanopore") {
+      try {
+        let resp;
+        resp = await renameNanopore({
+          pid: pid,
+          seqName: newName,
+          nanoporeSeqId: row.sourceOrigin,
+        });
+        setName(newName);
+        apiRef.current.updateRows([{ id: id, name: newName }]);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    setEditMode(false);
   };
 
   return (
@@ -94,9 +140,40 @@ function CustomCell(props) {
         alignItems: "center",
       }}
     >
-      <Stack sx={{ flex: 1 }}>
-        <Typography variant="body1">{row.name}</Typography>
-      </Stack>
+      {editMode ? (
+        <Input
+          autoFocus
+          defaultValue={params.row.name}
+          size="small"
+          sx={{ my: 1, width: "100%" }}
+          onKeyDown={(e) => {
+            e.key === " " && e.stopPropagation();
+          }}
+          onChange={handleChange}
+        ></Input>
+      ) : (
+        <Stack sx={{ flex: 1 }}>
+          <Typography variant="body1">
+            {row.name}
+          </Typography>
+        </Stack>
+      )}
+      {isProjectOwner && editMode ? (
+        <Stack direction={"row"}>
+          <IconButton
+            aria-label="confirm renaming"
+            onClick={handleConfirm}
+          >
+            <Check fontSize="small" color="success" />
+          </IconButton>
+          <IconButton
+            aria-label="cancel renaming"
+            onClick={handleCancel}
+          >
+            <Close fontSize="small" color="error" />
+          </IconButton>
+        </Stack>
+      ) : (
       <CustomGridMenu
         items={[
           {
@@ -106,12 +183,18 @@ function CustomCell(props) {
           },
           ...(isProjectOwner ? [
           {
+            label: "Rename Consensus",
+            onClick: () => setEditMode(true),
+            icon: <DriveFileRenameOutline />,
+            disabled: fromSample,
+          },
+          {
             label: row.inRepo ? "Remove from Collection" : "Save to Collection",
             onClick: () => handleRepo(),
             icon: row.inRepo ? <Bookmark /> : <BookmarkBorder />,
           }] : []),
         ]}
-      ></CustomGridMenu>
+      ></CustomGridMenu>)}
       <ViewSequenceModal
         sequence={row.sequenceRead}
         name={row.name}

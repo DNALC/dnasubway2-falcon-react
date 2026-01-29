@@ -217,7 +217,7 @@ function CustomCell(props) {
             ></Input>
           ) : (
             <Typography sx={{ py: "12px", alignContent: "center" }}>
-              {name}
+              {params.row.name}
             </Typography>
           )}
           {isProjectOwner && (
