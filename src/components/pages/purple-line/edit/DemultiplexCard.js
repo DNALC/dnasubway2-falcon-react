@@ -73,7 +73,7 @@ function NewJob() {
         <>
           <Box display="flex" flexDirection={{ xs: "column", sm: "row" }} gap={1}>
             <Box>
-              <Button variant="outlined" onClick={() => setOpen(true)}>
+              <Button size="small" variant="outlined" onClick={() => setOpen(true)}>
                 View Demultiplexing Summary
               </Button>
             </Box>

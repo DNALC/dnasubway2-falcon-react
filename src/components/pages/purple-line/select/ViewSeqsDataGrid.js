@@ -150,7 +150,7 @@ import { apiBlueLine } from "features/api/blueSlice.ts";*/
 });*/
 
 /**
- * Container for the Purple line select step
+ * Container for the Purple line select stop
  *
  * Displays current files
  *

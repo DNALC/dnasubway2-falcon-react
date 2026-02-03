@@ -58,6 +58,7 @@ export function UnfinishedJobsAccordion({ unfinishedJobs, jobName, setSelectedJo
 
 export default function Qiime2Selector({
   jobName,
+  jobType,
   data,
   selectedResults,
   setSelectedResults,
@@ -83,16 +84,29 @@ export default function Qiime2Selector({
       dispatch(showSnackbar(err?.data?.error || "Failed to mark job as primary", "error"));
     }
   }
+  const allowedIncludesByJobType = {
+    alphadiversity: ["correlation.qzv", "group-significance.qzv"],
+    betadiversity: ["bioenv.qzv", "emperor.qzv"],
+    taxonomicdiversity: ["taxa-bar-plots.qzv", "taxonomy.qzv"],
+  };
+  const readableJobTypes = {
+    alphadiversity: "Alpha Diversity",
+    betadiversity: "Beta Diversity",
+    taxonomicdiversity: "Taxonomic Diversity",
+  }
 
   return (
     <>
       {jobs.map((job, index) => {
+        if (jobType === "coremetrics") return null;
         const results = job.results || {};
-        const availableResults = Object.keys(results).filter(
-          (key) => results[key]
+        const availableResults = Object.keys(results).filter(key =>
+          results[key] &&
+          (
+            !allowedIncludesByJobType[jobType] ||
+            allowedIncludesByJobType[jobType].some(s => results[key].includes(s))
+          )
         );
-
-        if (availableResults.length === 0) return null;
         let params = {};
 
         if (readType === "single") {
@@ -130,6 +144,73 @@ export default function Qiime2Selector({
           ([, value]) => value !== undefined && value !== null
         );
 
+        if (availableResults.length === 0) {
+          return (
+            <Box
+              key={job.id}
+              sx={{ border: "1px solid #ccc", p: 2, borderRadius: 2, mb: 2 }}
+            >
+              <Box display="flex" alignItems="center" gap={1} justifyContent="space-between">
+                <Typography variant="subtitle1" fontWeight={600}>
+                  {jobName}{job.id}
+                </Typography>
+                {job?.primary === false && isProjectOwner && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => handleSetPrimary(job.id)}
+                  >
+                    Set as Primary
+                  </Button>
+                )}
+
+                {job?.primary === true && (
+                  <Typography variant="body2" color="success.main">
+                    Primary Job
+                  </Typography>
+                )}
+              </Box>
+
+              {existingParams.length > 0 && (
+                <Accordion sx={{ mt: 1 }} defaultExpanded={false}>
+                  <AccordionSummary expandIcon={<ExpandMore />}>
+                    <Typography sx={{ fontWeight: 500 }}>
+                      Job Parameters
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    {existingParams.map(([key, value]) => (
+                      <Typography
+                        key={key}
+                        sx={{ fontSize: "0.9rem", mb: 0.5 }}
+                      >
+                        <strong>{key}</strong>: {String(value)}
+                      </Typography>
+                    ))}
+                  </AccordionDetails>
+                </Accordion>
+              )}
+              <Box mt={2}>
+                <Box display="flex" alignItems="center" gap={1}>
+                  <Typography variant="body2" color="text.secondary">
+                    No available results for {readableJobTypes[jobType] || 'this job'}
+                  </Typography>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => {
+                      setSelectedJobId(job.id);
+                      setJobDetailsOpen(true);
+                    }}
+                  >
+                    Job Details
+                  </Button>
+                </Box>
+              </Box>
+            </Box>
+          );
+        }
+
         return (
           <Box
             key={job.id}
@@ -137,7 +218,7 @@ export default function Qiime2Selector({
           >
             <Box display="flex" alignItems="center" gap={1} justifyContent="space-between">
               <Typography variant="subtitle1" fontWeight={600}>
-		{jobName}{job.id}
+                {jobName}{job.id}
               </Typography>
               {job?.primary === false && isProjectOwner && (
               <Button
@@ -215,12 +296,14 @@ export default function Qiime2Selector({
           </Box>
         );
       })}
-      <UnfinishedJobsAccordion
-        unfinishedJobs={unfinishedJobs}
-        jobName={jobName}
-        setSelectedJobId={setSelectedJobId}
-        setJobDetailsOpen={setJobDetailsOpen}
-      />
+      {!allowedIncludesByJobType[jobType] &&
+        <UnfinishedJobsAccordion
+          unfinishedJobs={unfinishedJobs}
+          jobName={jobName}
+          setSelectedJobId={setSelectedJobId}
+          setJobDetailsOpen={setJobDetailsOpen}
+        />
+      }
       <JobDetailsModal
         open={jobDetailsOpen}
         onClose={() => setJobDetailsOpen(false)}

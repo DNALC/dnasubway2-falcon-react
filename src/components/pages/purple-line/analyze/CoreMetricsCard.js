@@ -25,7 +25,7 @@ function Content() {
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
-  const [openResultType, setOpenResultType] = useState("Taxonomic Diversity Taxonomy");
+  const [openResultType, setOpenResultType] = useState("Heatmap");
   const [selectedResults, setSelectedResults] = useState({});
   const [pollingInterval, setPollingInterval] = useState(0);
   const [coremetrics] = useCoremetricsMutation();
@@ -77,28 +77,11 @@ function Content() {
       dispatch(showSnackbar(err?.data?.error || "Job submission failed", "error"));
     }
   };
-  const handleClose = () => {
-    setOpen(false);
-    setOpenJobIndex(null);
-    setOpenResultType(null);
-    setSelectedResults({});
-  };
   return (
     <Stack gap={2}>
-        {/* Show dialog if opened */}
-        {open && (
-          <Qiime2ResultsDialog
-            open={open}
-            jobType="coremetrics"
-            jobIndex={openJobIndex ?? 0}
-            resultType={openResultType}
-            listView
-            onClose={handleClose}
-          />
-        )}
-        {/* Existing finished jobs dropdowns */}
         <Qiime2Selector
-          jobName={"cm"}
+          jobName="cm"
+          jobType="coremetrics"
           data={coremetricsData}
           selectedResults={selectedResults}
           setSelectedResults={setSelectedResults}
@@ -181,20 +164,6 @@ function InfoDrawer() {
           you retain more sequences per sample) while excluding as few samples
           as possible. Choose a classifier pertaining to your experiment type
           and click "Submit job".
-          <br />
-          <br />
-          You can then view a visualization of Alpha, Beta, and Taxonomic
-          Diversity results to explore the microbial composition of the
-          samples in the context of the sample metadata:
-          <ul>
-            <li>Pielou's Evenness is a measure of community evenness.</li>
-            <li>Faith's Phylogenetic Diversity is a qualitiative measure of community richness that incorporates phylogenetic relationships between the features.</li>
-            <li>Bray-Curtis Distance is a quantitative measure of community dissimilarity.</li>
-            <li>Jaccard Distance is a qualitative measure of community dissimilarity.</li>
-            <li>Unweighted UniFrac Distance is a qualitative measure of community dissimilarity that incorporates phylogenetic relationships between the features.</li>
-            <li>Weighted UniFrac Distance is a quantitative measure of community dissimilarity that incorporates phylogenetic relationships between the features.</li>
-            <li>Taxonomic Diversity is the taxonomic composition of the samples.</li>
-          </ul>
         </InfoBody>
       </Stack>
     </Fragment>

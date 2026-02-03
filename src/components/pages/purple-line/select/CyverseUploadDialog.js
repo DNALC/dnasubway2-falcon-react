@@ -483,6 +483,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
       </DialogContent>
 
       <DialogActions>
+        {loading ? <CircularProgress size={24} /> :
         <Button
           variant="contained"
           disabled={selectedFiles.length === 0}
@@ -501,7 +502,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
           }}
         >
           Add to Project
-        </Button>
+        </Button>}
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
