@@ -156,7 +156,7 @@ const theme = createTheme({
 });
 
 /**
- * Container for the Nanopore select step
+ * Container for the Nanopore select stop
  *
  * Displays import options and current files
  *

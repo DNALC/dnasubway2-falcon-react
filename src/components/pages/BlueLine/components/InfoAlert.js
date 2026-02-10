@@ -5,7 +5,7 @@ import React from "react";
 import { textSecondary } from "./Colors";
 /**
  * InfoAlert component displays an informational alert with an icon and custom message.
- * Used to display important information for steps (ex. 'MUSCCLE alignment must be completed in order to run PHYLIP')
+ * Used to display important information for steps (ex. 'MUSCLE alignment must be completed in order to run PHYLIP')
  *
  * @component
  */

@@ -70,7 +70,7 @@ import { showSnackbar } from "features/api/snackbarActions";
  * CustomGridCell is a React component used to render a custom cell within a data grid,
  * supporting features such as row expansion, inline renaming, sequence actions, and contextual menus.
  *
- * Used in nanopore and sanger view data grids in the select step.
+ * Used in nanopore and sanger view data grids in the select stop.
  *
  * @component
  * @param {object} props - The component props.

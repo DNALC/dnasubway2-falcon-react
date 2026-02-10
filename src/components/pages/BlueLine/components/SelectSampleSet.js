@@ -126,7 +126,7 @@ function SelectSampleSet() {
 
           {type === "nanopore" && (
             <InfoAlert>
-              Reference data will only be available in the Analyze step
+              Reference data will only be available in the Analyze stop
             </InfoAlert>
           )}
         </Card.Body>

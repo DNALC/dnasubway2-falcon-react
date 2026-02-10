@@ -42,7 +42,7 @@ Clarity.identify(
 ChartJS.register(...registerables);
 
 LicenseInfo.setLicenseKey(
-  "cc976e46806ae3c0b5f6630e37b93019Tz0xMDQ3MDEsRT0xNzY2MzM3MDU4MDAwLFM9cHJvLExNPXN1YnNjcmlwdGlvbixQVj1RMy0yMDI0LEtWPTI="
+  "4050d885e1ee850e941f7c8e6549af03Tz0xMjM5MjMsRT0xNzk5MzY2Mzk5MDAwLFM9cHJvLExNPXN1YnNjcmlwdGlvbixQVj1RMy0yMDI0LEtWPTI="
 );
 
 const queryClient = new QueryClient();
