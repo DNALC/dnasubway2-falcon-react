@@ -1,11 +1,10 @@
 import { Fragment } from "react";
 import AppBarMui from "../AppBarMui";
-import { Stack, Typography, Divider } from "@mui/material";
+import { Box, Stack, Typography, Divider } from "@mui/material";
 import { Intro } from "./sections/Intro";
 import Devices from "./sections/Devices";
 import Accounts from "./sections/Accounts";
 import { BlueLine } from "./sections/BlueLine";
-import { BlueLineIntro } from "./sections/BlueLineIntro";
 import { TableOfContents } from "./sections/TableOfContents";
 
 export default function HelpMain() {
@@ -36,12 +35,15 @@ export default function HelpMain() {
 
         <Divider />
 
-        <TableOfContents />
-        <Intro />
-        <Devices />
-        <Accounts />
-        <BlueLineIntro />
-        <BlueLine />
+	<Box sx={{ display: "flex", gap: 4 }}>
+          <TableOfContents />
+	  <Box sx={{ flex: 1 }}>
+            <Intro />
+            <Devices />
+            <Accounts />
+            <BlueLine />
+          </Box>
+	</Box>
       </Stack>
     </Fragment>
   );

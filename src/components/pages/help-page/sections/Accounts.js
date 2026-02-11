@@ -44,7 +44,7 @@ export default function Accounts() {
         </HelpList>
         <HelpBody><strong>Recommended:</strong></HelpBody>
         <HelpBody>
-          Use a school‑associated email for account creation (e.g., ‘.edu’ email address domains).
+          Use a school‑associated email for account creation (e.g., “.edu” email address domains).
         </HelpBody>
         <HelpBody><strong><em>To register:</em></strong></HelpBody>
         <HelpOrderedList>

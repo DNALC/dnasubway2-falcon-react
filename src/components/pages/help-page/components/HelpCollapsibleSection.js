@@ -156,7 +156,11 @@ export function HelpCollapsibleSection({
         expanded={expanded}
         elevation={0}
         disableGutters
-        sx={{ mb: 1 }}
+        sx={{
+          mb: 1,
+          border: "1px solid rgba(0,0,0,0.12) !important",
+          p: 1,
+        }}
         TransitionProps={{
           onEntered: () => {
             if (pendingScrollRef.current) {
@@ -182,8 +186,8 @@ export function HelpCollapsibleSection({
           }}
         >
           <Typography
-            variant="h5"
-            fontWeight={600}
+            variant="h6"
+            fontWeight={500}
             sx={{ color: "primary.main" }}
           >
             {title}

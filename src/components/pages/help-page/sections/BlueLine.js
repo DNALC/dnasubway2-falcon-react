@@ -5,7 +5,11 @@ import { HelpList } from "../components/HelpList";
 import { HelpListItem } from "../components/HelpListItem";
 import { HelpOrderedList } from "../components/HelpOrderedList";
 import { HelpSubsection } from "../components/HelpSubsection";
+import { HelpCallout } from "../components/HelpCallout";
 import { HelpCollapsibleSection } from "../components/HelpCollapsibleSection";
+import { HelpTabs } from "../components/HelpTabs";
+import { HelpTab } from "../components/HelpTab";
+import { HelpTabLabel } from "../components/HelpTabLabel";
 /*import {
   Accordion,
   AccordionDetails,
@@ -17,49 +21,80 @@ import { NotStartedOutlined, Settings } from "@mui/icons-material";
 
 export function BlueLine() {
   const [expandedId, setExpandedId] = useState(null);
+  const [tabValue, setTabValue] = useState(0);
   return (
     <HelpSection title="DNA Subway 2.0 - Blue Line" id="blue-line">
+      <HelpSubsection title="Introduction" id="blue-line-intro">
+        <HelpBody>
+        The Blue Line is used to analyze short DNA sequences—most commonly DNA barcodes (e.g., “COI”, “rbcL”, “ITS.”). The Blue Line can be used with either Sanger or Oxford Nanopore sequencing data.
+      </HelpBody>
+      <HelpBody><strong>Use Blue Line to:</strong></HelpBody>
+      <HelpList>
+        <HelpListItem>
+          Import DNA sequences.
+        </HelpListItem>
+        <HelpListItem>
+          Assess sequence quality and clean sequence data.
+        </HelpListItem>
+        <HelpListItem>
+          Generate consensus sequences.
+        </HelpListItem>
+        <HelpListItem>
+          Compare sequences using BLAST.
+        </HelpListItem>
+        <HelpListItem>
+          Align sequences using MUSCLE.
+        </HelpListItem>
+        <HelpListItem>
+          Infer sequence relationships using PHYLIP.
+        </HelpListItem>
+      </HelpList>
+
+      <HelpBody>After completing this general introduction, choose the workflow matching your sequencing method:</HelpBody>
+      <HelpList>
+        <HelpListItem>Blue Line – Sanger Workflow</HelpListItem>
+        <HelpListItem>Blue Line – Nanopore Workflow</HelpListItem>
+      </HelpList>
+      <HelpBody>By studying DNA sequences, you may be able to identify species based on closely related matches or make inferences about how species are related to one another.</HelpBody>
+    </HelpSubsection> 
       <HelpSubsection title="Overview" id="blue-line-overview">
         <HelpBody>
           This document provides step-by-step instructions for analyzing sequencing data using the DNA Subway Blue Line.
         </HelpBody>
-        <HelpBody>The Sanger workflow consists of three major stops:</HelpBody>
+        <HelpBody>The <strong>Sanger Sequencing</strong> workflow consists of three major stops:</HelpBody>
         <HelpOrderedList>
           <HelpListItem>
-            Select – Import or choose DNA sequences for analysis.
+            <strong>Select</strong> – Import or choose DNA sequences for analysis.
           </HelpListItem>
           <HelpListItem>
-            Edit – Clean, trim, and optionally pair reads to generate high-quality sequences.
+            <strong>Edit</strong> – Clean, trim, and optionally pair reads to generate high-quality sequences.
           </HelpListItem>
           <HelpListItem>
-            Analyze – Identify matches (BLAST), align sequences (MUSCLE), and infer phylogenetic relationships (PHYLIP).
+            <strong>Analyze</strong> – Identify matches (BLAST), align sequences (MUSCLE), and infer phylogenetic relationships (PHYLIP).
           </HelpListItem>
         </HelpOrderedList>
 
-        <HelpBody>The nanopore workflow consists of three major stops:</HelpBody>
+        <HelpBody>The <strong>Nanopore Sequencing</strong> workflow also consists of three major stops*:</HelpBody>
         <HelpOrderedList>
-          <HelpListItem>Select – Import nanopore data (FASTQ or POD5-derived basecalled reads)</HelpListItem>
+          <HelpListItem><strong>Select</strong> – Import nanopore data (FASTQ or POD5-derived basecalled reads)</HelpListItem>
           <HelpListItem>
-            Edit – Filter reads, remove adapters, and generate consensus sequences
+            <strong>Edit</strong> – Filter reads, remove adapters, and generate consensus sequences
           </HelpListItem>
           <HelpListItem>
-            Analyze – Identify matches (BLAST), align sequences (MUSCLE), and infer phylogenetic relationships (PHYLIP)
+            <strong>Analyze</strong> – Identify matches (BLAST), align sequences (MUSCLE), and infer phylogenetic relationships (PHYLIP)
           </HelpListItem>
         </HelpOrderedList>
+        <HelpBody>*<strong>Basecalling</strong> – Eligible users can request access to DNA Subway 2.0’s nanopore basecalling feature to convert nanopore signal data into DNA sequence data for import in the Select stop.</HelpBody>
       </HelpSubsection>
-      <HelpCollapsibleSection
-        id="blue-line-sanger"
-        title="Sanger Sequencing"
-        expandedId={expandedId}
-        setExpandedId={setExpandedId}
-      >
+      <HelpTabs headingId="blue-line-select" heading="Select" value={tabValue} onChange={setTabValue}>
+      <HelpTab label="Sanger">
         <HelpSubsection title="SELECT — Importing Sanger Sequences" id="blue-line-sanger-select">
-          <HelpBody>The Select stop allows you to bring DNA sequences into your project. You may import Sanger chromatogram files (‘.ab1’), FASTA-formatted text sequences, or sequences from public databases.</HelpBody>
+          <HelpBody>The Select stop allows you to bring DNA sequences into your project. You may import Sanger chromatogram files (“.ab1”), FASTA-formatted text sequences, or sequences from public databases.</HelpBody>
           <HelpBody><em>Available import methods:</em></HelpBody>
           <HelpList>
             <HelpListItem>Sample Sets — Example datasets provided for practice.</HelpListItem>
             <HelpListItem>DNALC Trace Files — Sanger reads generated through DNALC sequencing partner (Azenta/Genewiz).</HelpListItem>
-            <HelpListItem>Upload from Device — Upload ‘.ab1’ or FASTA files from your computer or mobile device.</HelpListItem>
+            <HelpListItem>Upload from Device — Upload “.ab1” or FASTA files from your computer or mobile device.</HelpListItem>
             <HelpListItem>Sequence Collection — Use sequences saved from previous projects.</HelpListItem>
             <HelpListItem>Paste Sequence — Paste one or more sequences in FASTA format.</HelpListItem>
             <HelpListItem>GenBank — Import one or more sequences using accession numbers from NCBI GenBank.</HelpListItem>
@@ -75,7 +110,7 @@ export function BlueLine() {
                   <strong>Sample Sets:</strong>
                   <HelpOrderedList type="i">
                     <HelpListItem>
-                      Choose one or more sample sets and click ‘+’ to add those sequences to your project.
+                      Choose one or more sample sets and click “+” to add those sequences to your project.
                     </HelpListItem>
                   </HelpOrderedList>
                 </HelpListItem>
@@ -92,20 +127,20 @@ export function BlueLine() {
                       Add the desired sequences to your project.
                       <HelpOrderedList>
                         <HelpListItem>
-                          Click ‘Select All’ to add all sequences or individually select the sequences you wish to add.
+                          Click “Select All” to add all sequences or individually select the sequences you wish to add.
                         </HelpListItem>
                         <HelpListItem>
-                          Click ‘Add All to Project’ to add selected sequences.
+                          Click “Add All to Project” to add selected sequences.
                         </HelpListItem>
                         <HelpListItem>
-                          Clicking ‘Add All High Quality’ will automatically add all sequences that do not have a low-quality warning.
+                          Clicking “Add All High Quality” will automatically add all sequences that do not have a low-quality warning.
                         </HelpListItem>
                         <HelpListItem>
-                          Click ‘Close’ to close the import menu when you have completed your imports.
+                          Click “Close” to close the import menu when you have completed your imports.
                         </HelpListItem>
                       </HelpOrderedList>
                     </HelpListItem>
-                    <HelpBody><strong>Note:</strong> Sequences flagged as low quality will appear with a warning icon.</HelpBody>
+                    <HelpCallout variant="note" title="Note">Sequences flagged as low quality will appear with a warning icon.</HelpCallout>
                   </HelpOrderedList>
                 </HelpListItem>
                 <HelpListItem>
@@ -115,7 +150,7 @@ export function BlueLine() {
                       Navigate to the location in your file system that contains your sequence file(s).
                     </HelpListItem>
                     <HelpListItem>
-                      Click ‘Open’ to add your file(s).
+                      Click “Open” to add your file(s).
                     </HelpListItem>
                   </HelpOrderedList>
                 </HelpListItem>
@@ -126,7 +161,7 @@ export function BlueLine() {
                       Scroll through your collection or search by sequence name or date of entry to select the sequence(s) you wish to add using the checkbox
                     </HelpListItem>
                     <HelpListItem>
-                      Click ‘Add to Project’ to add the selected sequence(s). Click ‘Close’ to close the sequence collection window.
+                      Click “Add to Project” to add the selected sequence(s). Click “Close” to close the sequence collection window.
                     </HelpListItem>
                   </HelpOrderedList>
                 </HelpListItem>
@@ -134,7 +169,7 @@ export function BlueLine() {
                   <strong>Paste Sequence:</strong>
                   <HelpOrderedList type="i">
                     <HelpListItem>
-                      Paste in your FASTA-formatted sequence(s) and press ‘Submit.’
+                      Paste in your FASTA-formatted sequence(s) and press “Submit.”
                     </HelpListItem>
                   </HelpOrderedList>
                 </HelpListItem>
@@ -142,7 +177,7 @@ export function BlueLine() {
                   <strong>GenBank:</strong>
                   <HelpOrderedList type="i">
                     <HelpListItem>
-                      Enter your accession number(s), separated by commas, and click ‘Submit.’
+                      Enter your accession number(s), separated by commas, and click “Submit.”
                     </HelpListItem>
                   </HelpOrderedList>
                 </HelpListItem>
@@ -150,39 +185,168 @@ export function BlueLine() {
                   <strong>BOLD Systems:</strong>
                   <HelpOrderedList type="i">
                     <HelpListItem>
-                      Enter your Process ID(s), separated by commas, and click ‘Submit.’
+                      Enter your Process ID(s), separated by commas, and click “Submit.”
                     </HelpListItem>
                   </HelpOrderedList>
                 </HelpListItem>
               </HelpOrderedList>
             </HelpListItem>
           </HelpOrderedList>
-          <HelpBody><strong><em>Tips</em></strong></HelpBody>
-          <HelpList>
+          <HelpCallout variant="tip" title="Tips">
+            <HelpList>
             <HelpListItem>
-              You may import multiple sequences from multiple sources. If ‘.ab1’ files are used, orientation (forward vs. reverse) can be set later in the Edit stop.
+              You may import multiple sequences from multiple sources. If “.ab1” files are used, orientation (forward vs. reverse) can be set later in the Edit stop.
             </HelpListItem>
             <HelpListItem>
               Under Project Files’ you can see a listing of sequences that will be included in your project. A menu button next to each sequence allows you to delete them from your project, and if you have permission, rename sequences, or save them to your collection.
             </HelpListItem>
+            </HelpList>
+          </HelpCallout>
+          <HelpCallout title="Concept — What Makes a High-Quality Sanger Read?">
+            <HelpBody>
+              Sanger sequencing produces an electropherogram—a graphical representation of the fluorescent peaks corresponding to A, T, C, and G. Early and late regions of a read often contain low-quality base calls due to weaker signal and peak overlap. Phred Scores shows how “confident” an algorithm is about each DNA base in a sequencing read. Higher scores mean higher confidence and fewer mistakes. For example, a score of 20 means about a 1 in 100 chance of being wrong, while a score of 30 means about a 1 in 1,000 chance. See{" "}<a href="https://en.wikipedia.org/wiki/Phred_quality_score">en.wikipedia.org/wiki/Phred_quality_score</a> for more information.
+            </HelpBody>
+            <HelpBody><strong>Key ideas:</strong></HelpBody>
+            <HelpList>
+              <HelpListItem>
+                High-quality regions show clean, non-overlapping peaks.
+              </HelpListItem>
+              <HelpListItem>
+                Trimming poor-quality ends improves BLAST accuracy and alignment performance.
+              </HelpListItem>
+              <HelpListItem>
+                A single high-quality read can provide genus-level identification for many barcode genes (e.g., <em>COI</em>, <em>rbcL</em>).
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
+        </HelpSubsection>
+      </HelpTab>
+      <HelpTab label="Nanopore">
+        <HelpCollapsibleSection title="BASECALLING — Generating FASTQ files from POD5" id="blue-line-nanopore-basecall" expandedId={expandedId} setExpandedId={setExpandedId}>
+          <HelpBody>Basecalling is the process of converting raw Oxford Nanopore signal data (“.pod5” files) into DNA sequence data (“.fastq” files). In DNA Subway, basecalling is provided as an integrated, cloud-based service using the nanopore Dorado basecalling software.</HelpBody>
+          <HelpBody>Because basecalling is computationally intensive, this feature is restricted to faculty educators using nanopore sequencing in a classroom setting. Nanopore basecalling uses machine-learning models to interpret raw electrical signal data and assign nucleotide sequences with associated quality scores. More accurate models require more computation and therefore longer processing times. Access is granted by request and approval.</HelpBody>
+          <HelpBody>Once basecalling is complete, the resulting FASTQ files can be used directly in the Blue Line – Nanopore workflow.</HelpBody>
+          <HelpBody><strong>Planning and Use Considerations</strong></HelpBody>
+          <HelpList>
+            <HelpListItem>This feature is experimental and may occasionally be limited or unavailable.</HelpListItem>
+            <HelpListItem>Access policies and usage limits may change as usage patterns and educational needs are better understood.</HelpListItem>
+            <HelpListItem>Instructors should plan ahead and should not expect basecalling results to be available within minutes.</HelpListItem>
+            <HelpListItem>Courses or activities that rely on basecalled data should allow sufficient buffer time for job completion.</HelpListItem>
           </HelpList>
-          <HelpBody><strong>Concept — What Makes a High-Quality Sanger Read?</strong></HelpBody>
-          <HelpBody>
-            Sanger sequencing produces an electropherogram—a graphical representation of the fluorescent peaks corresponding to A, T, C, and G. Early and late regions of a read often contain low-quality base calls due to weaker signal and peak overlap. Phred Scores shows how ‘confident’ an algorithm is about each DNA base in a sequencing read. Higher scores mean higher confidence and fewer mistakes. For example, a score of 20 means about a 1 in 100 chance of being wrong, while a score of 30 means about a 1 in 1,000 chance. See{" "}<a href="https://en.wikipedia.org/wiki/Phred_quality_score">en.wikipedia.org/wiki/Phred_quality_score</a> for more information.
-          </HelpBody>
-          <HelpBody><strong>Key ideas:</strong></HelpBody>
+          <HelpBody><strong>Access Requirements</strong></HelpBody>
+          <HelpBody>To use the basecalling feature, users must:</HelpBody>
+          <HelpOrderedList>
+            <HelpListItem>Create and log in to a DNA Subway account.</HelpListItem>
+            <HelpListItem>Navigate to Account Settings.</HelpListItem>
+            <HelpListItem>Verify their email address.<br />
+            <HelpCallout variant="note" title="Note">A .edu email domain is strongly recommended.</HelpCallout></HelpListItem>
+            <HelpListItem>Request enhanced permissions for basecalling.</HelpListItem>
+            <HelpListItem>Provide a brief but detailed explanation of how the basecalling feature will be used in an educational setting.</HelpListItem>
+          </HelpOrderedList>
+          <HelpBody>Requests are reviewed before access is granted. Approval is not automatic.</HelpBody>
+          <HelpBody><strong>Running a Basecalling Job</strong></HelpBody>
+          <HelpBody>Once approved, basecalling can be accessed from the Sequences tab.</HelpBody>
+          <HelpOrderedList>
+            <HelpListItem>Navigate to the Sequences tab in your dashboard.</HelpListItem>
+            <HelpListItem>Click New Basecall.</HelpListItem>
+            <HelpListItem>Upload one or more nanopore “.pod5” files.</HelpListItem>
+            <HelpListItem>Enter a name for your output file.</HelpListItem>
+            <HelpListItem>
+              Select a basecalling model:
+              <HelpList>
+                <HelpListItem>Fast</HelpListItem>
+                <HelpListItem>High-Accuracy</HelpListItem>
+                <HelpListItem>Super Accurate</HelpListItem>
+              </HelpList>
+            </HelpListItem>
+            <HelpListItem>Select the sequencing kit used for your nanopore run.</HelpListItem>
+            <HelpListItem>Click Run Basecaller to submit the job.</HelpListItem>
+          </HelpOrderedList>
+          <HelpCallout variant="note" title="Note">The Super Accurate model produces the highest-quality reads but may require hours to days to complete, depending on dataset size.</HelpCallout>
+          <HelpBody><strong>Monitoring and Output</strong></HelpBody>
+          <HelpBody>Submitted jobs are processed asynchronously. You may navigate away from DNA Subway while the job runs. You will receive an email notification when the job completes. Completed basecalled reads will be available as FASTQ files and can be selected in the Blue Line – Nanopore workflow under Basecall Results.</HelpBody>
+        </HelpCollapsibleSection>
+        <HelpSubsection title="SELECT — Importing Nanopore Sequences" id="blue-line-nanopore-select">
+          <HelpBody>At the Select stop, you will choose which DNA sequences to analyze. There are five potential ways to import sequences:</HelpBody>
+          <HelpBody><em>Available import methods:</em></HelpBody>
           <HelpList>
             <HelpListItem>
-              High-quality regions show clean, non-overlapping peaks.
+              <strong>Sample Sets:</strong> These are example datasets provided for users. They are useful for following published tutorials or testing the platform before analyzing your own data.
             </HelpListItem>
             <HelpListItem>
-              Trimming poor-quality ends improves BLAST accuracy and alignment performance.
+              <strong>Sequence Collection:</strong> Use sequences that you have previously saved, or that have been shared with your account by other users.<br />
+              <HelpCallout variant="note" title="Note">You can import both Sanger and nanopore sequences, but Sanger sequences will only be available in the “Analyze” stop for your project.</HelpCallout>
             </HelpListItem>
             <HelpListItem>
-              A single high-quality read can provide genus-level identification for many barcode genes (e.g., <em>COI</em>, <em>rbcL</em>).
+              <strong>Basecall Results:</strong> These are FASTQ sequence files that have been generated from POD5 files using DNA Subway’s basecalling tool. Logged in authorized users may access the Basecalling feature from their account dashboard. You may also use the dashboard to request access to this feature. <br />
+              <HelpCallout variant="note" title="Note">Basecalling is only available to faculty users of DNA Subway using the tool for teaching purposes. Limits apply to the amount of basecalling permitted per user.</HelpCallout>
+            </HelpListItem>
+            <HelpListItem>
+              <strong>Upload nested folders (fastq_pass):</strong> The expected input for this option is a fastq_pass folder containing multiple folders (i.e. barcode01, barcode02,...) which each contain fastq files taken from different barcoded samples. These may be uncompressed (i.e., “.fastq”) or compressed (“.fastq.gz”).
+            </HelpListItem>
+            <HelpListItem>
+              <strong>Upload multiple files (fastq):</strong> The expected input for this option is two or more fastq or fastq.gz files that all originate from the same sample.
             </HelpListItem>
           </HelpList>
+          <HelpCallout variant="note" title="Note">Blue Line analyses using nanopore sequencing assumes that the sample sequenced is a PCR product from a single barcode locus (e.g., rbcL, COI, ITS) from a single sample (i.e., a single species). While it is possible to analyze complex mixtures of DNA and/or amplicons sequenced using nanopore, Blue Line is currently configured for a single locus/single species DNA barcode.</HelpCallout>
+          <HelpOrderedList>
+            <HelpListItem>
+              Follow the directions for your chosen input method.
+              <HelpOrderedList type="a">
+                <HelpListItem>
+                  <strong>Sample Sets:</strong>
+                  <HelpOrderedList type="i">
+                    <HelpListItem>
+                      Choose one or more sample sets and click “+” to add those sequences to your project.
+                    </HelpListItem>
+                  </HelpOrderedList>
+                </HelpListItem>
+                <HelpListItem>
+                  <strong>Sequence Collection:</strong>
+                  <HelpOrderedList type="i">
+                    <HelpListItem>
+                      Scroll through your collection or search by sequence name or date of entry to select the sequence(s) you wish to add using the checkbox.
+                    </HelpListItem>
+                    <HelpListItem>
+                      Click “Add to Project” to add the selected sequence(s). Click “Close” to close the sequence collection window.
+                    </HelpListItem>
+                  </HelpOrderedList>
+                </HelpListItem>
+                <HelpListItem>
+                  <strong>Basecall Results:</strong>
+                  <HelpOrderedList type="i">
+                    <HelpListItem>
+                      If you have used the DNA Subway basecalling feature, select from the completed basecalled jobs you have submitted.
+                    </HelpListItem>
+                  </HelpOrderedList>
+                </HelpListItem>
+                <HelpListItem>
+                  <strong>Upload nested folders (fastq_pass):</strong>
+                  <HelpOrderedList type="i">
+                    <HelpListItem>
+                      Select “Upload nested folders (fastq_pass)” and click “Upload”; select a folder containing individual folders of fastq files to upload to the project.
+                    </HelpListItem>
+                  </HelpOrderedList>
+                  <HelpCallout variant="note" title="Notes">You may upload up to 5GB of data.<br />Older browsers and older mobile devices (especially older iPhones) may not give the option to select a folder. If you see a file picker instead of a folder picker, choose “Upload multiple files (fastq)” instead.</HelpCallout>
+                </HelpListItem>
+                <HelpListItem>
+                  <strong>Upload multiple files (fastq):</strong>
+                  <HelpOrderedList type="i">
+                    <HelpListItem>
+                      Select “Upload multiple files (fastq_pass)”. Enter name for the group of files and click “Upload”; select one or more individual fastq files to upload to the project. 
+                    </HelpListItem>
+                  </HelpOrderedList>
+                  <HelpCallout variant="note" title="Note">You may upload up to 5GB of data</HelpCallout>
+                </HelpListItem>
+              </HelpOrderedList>
+            </HelpListItem>
+          </HelpOrderedList>
+          <HelpCallout variant="tip" title="Tip">Under “Project Files” you can see a listing of sequences that will be included in your project. Because nanopore data may consist of hundreds or thousands of reads, we do not present an option here to examine individual reads. A menu button next to each sequence allows you to delete them from your project, and if you have permission, rename sequences, or save them to your collection.</HelpCallout>
         </HelpSubsection>
+      </HelpTab>
+      </HelpTabs>
+      <HelpTabs headingId="blue-line-edit"  heading="Edit" value={tabValue} onChange={setTabValue}>
+      <HelpTab label="Sanger">
         <HelpSubsection title="EDIT — Trimming and Preparing Reads" id="blue-line-sanger-edit">
           <HelpBody>The Edit stop allows you to clean your sequences before analysis. This improves accuracy in BLAST and alignment results. Generally, it is recommended to trim sequences to remove unreliable base calls.</HelpBody>
           <HelpBody>The Edit stop includes:</HelpBody>
@@ -211,9 +375,9 @@ export function BlueLine() {
           <HelpBody>This approach allows you to individually select and trim sequences.</HelpBody>
           <HelpOrderedList>
             <HelpListItem>
-              Under ‘Select a sequence to trim,’ choose an individual sequence using the dropdown menu.
+              Under “Select a sequence to trim,” choose an individual sequence using the dropdown menu.
             </HelpListItem>
-            <em><strong>Note:</strong> Undetermined bases are designated as ‘n.’ Lower-quality base calls are shown as lowercase nucleotides, while higher-quality base calls are shown as uppercase nucleotides.</em>
+            <em><HelpCallout variant="note" title="Note">Undetermined bases are designated as “n.” Lower-quality base calls are shown as lowercase nucleotides, while higher-quality base calls are shown as uppercase nucleotides.</HelpCallout></em>
             <HelpListItem>
               Click on the nucleotide at the point where you wish to trim the 5’ (beginning) of the sequence. The trace file at that position will be displayed in the ABI Viewer inset. A thin strikethrough line will also appear, indicating which nucleotides will be trimmed.
             </HelpListItem>
@@ -221,58 +385,60 @@ export function BlueLine() {
               Click on the nucleotide at the point where you wish to trim the 3’ (end) of the sequence. The trace file at that position will again be displayed in the ABI Viewer inset. A thin strikethrough line will indicate which nucleotides will be trimmed.
             </HelpListItem>
             <HelpListItem>
-              When you have selected the desired nucleotides to trim, click ‘Save Trim.’
+              When you have selected the desired nucleotides to trim, click “Save Trim.”
             </HelpListItem>
           </HelpOrderedList>
-          <HelpBody><strong><em>Tips:</em></strong></HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Click ‘Clear Selection’ to undo your selections.
-            </HelpListItem>
-            <HelpListItem>
-              Click ‘Revert to Original’ to restore any trims made previously, including those applied using the Auto Trim feature.
-            </HelpListItem>
-            <HelpListItem>
-              Click ‘View Suggested’ to preview a recommended trimming range based on base quality.
-            </HelpListItem>
-          </HelpList>
-        </HelpSubsection>
-        <HelpSubsection title="Concept — Why Trim Sanger Sequences?" id="blue-line-sanger-trim-concept">
-          <HelpBody>
-            Trimming reduces noise created by uncertain base calls. Low-quality regions can mislead BLAST and distort alignments.
-          </HelpBody>
-          <HelpBody>Example:</HelpBody>
-          <HelpList>
-            <HelpListItem>
-              A Phred score of 20 corresponds to a 1% error rate.
-            </HelpListItem>
-            <HelpListItem>
-              Trimming regions below this threshold increases confidence in downstream results.
-            </HelpListItem>
-          </HelpList>
-          <HelpBody>Impact:</HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Higher-quality sequences yield more accurate species matches.
-            </HelpListItem>
-            <HelpListItem>
-              Alignments produced by MUSCLE are more reliable when low-quality ends are removed.
-            </HelpListItem>
-          </HelpList>
+          <HelpCallout variant="tip" title="Tips">
+            <HelpList>
+              <HelpListItem>
+                Click “Clear Selection” to undo your selections.
+              </HelpListItem>
+              <HelpListItem>
+                Click “Revert to Original” to restore any trims made previously, including those applied using the Auto Trim feature.
+              </HelpListItem>
+              <HelpListItem>
+                Click “View Suggested” to preview a recommended trimming range based on base quality.
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
+          <HelpCallout title="Concept — Why Trim Sanger Sequences?" id="blue-line-sanger-trim-concept">
+            <HelpBody>
+              Trimming reduces noise created by uncertain base calls. Low-quality regions can mislead BLAST and distort alignments.
+            </HelpBody>
+            <HelpBody>Example:</HelpBody>
+            <HelpList>
+              <HelpListItem>
+                A Phred score of 20 corresponds to a 1% error rate.
+              </HelpListItem>
+              <HelpListItem>
+                Trimming regions below this threshold increases confidence in downstream results.
+              </HelpListItem>
+            </HelpList>
+            <HelpBody>Impact:</HelpBody>
+            <HelpList>
+              <HelpListItem>
+                Higher-quality sequences yield more accurate species matches.
+              </HelpListItem>
+              <HelpListItem>
+                Alignments produced by MUSCLE are more reliable when low-quality ends are removed.
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
         </HelpSubsection>
         <HelpSubsection title="Pair Sequences — Instructions" id="blue-line-sanger-pair">
           <HelpBody>
             If both forward and reverse Sanger reads were produced from the same sample, pairing them generates a more accurate consensus sequence. At this optional stop, you can pair complementary sequences—those for which you have forward and reverse sequencing reads. Pairing information from two reads allows you to generate a consensus read with an increased certainty than from one read alone.
           </HelpBody>
-          <HelpBody><strong>Tip:</strong></HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Pairing is optional. If only one read direction is available, proceed directly to analysis.
-            </HelpListItem>
-            <HelpListItem>
-              Reference sequence data will generally be in the 5’>3’ orientation. When conducting alignments, you may need to flag your sequence orientation to use in multiple sequence alignments later in your analysis if your read(s) are 3’>5’ oriented.
-            </HelpListItem>
-          </HelpList>
+          <HelpCallout variant="tip" title="Tip">
+            <HelpList>
+              <HelpListItem>
+                Pairing is optional. If only one read direction is available, proceed directly to analysis.
+              </HelpListItem>
+              <HelpListItem>
+                Reference sequence data will generally be in the 5’>3’ orientation. When conducting alignments, you may need to flag your sequence orientation to use in multiple sequence alignments later in your analysis if your read(s) are 3’>5’ oriented.
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
           <HelpBody><strong><em>Auto Pair:</em></strong></HelpBody>
           <HelpOrderedList>
             <HelpListItem>
@@ -300,15 +466,16 @@ export function BlueLine() {
               Click the trash icon next to a paired sequence to remove the pairing.
             </HelpListItem>
           </HelpOrderedList>
-          <HelpBody><strong>Notes:</strong></HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Only files with trace data (i.e., ‘.ab1’ files) will be available in the dropdown menu.
-            </HelpListItem>
-            <HelpListItem>
-              Undetermined bases are designated as ‘n’.
-            </HelpListItem>
-          </HelpList>
+          <HelpCallout variant="note" title="Notes">
+            <HelpList>
+              <HelpListItem>
+                Only files with trace data (i.e., “.ab1” files) will be available in the dropdown menu.
+              </HelpListItem>
+              <HelpListItem>
+                Undetermined bases are designated as “n”.
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
         </HelpSubsection>
         <HelpSubsection title="Edit Consensus — Instructions" id="blue-line-sanger-consensus-edit">
           <HelpBody>
@@ -328,177 +495,48 @@ export function BlueLine() {
               Click “Save Trim” to finalize.
             </HelpListItem>
           </HelpOrderedList>
-          <HelpBody><strong>Notes:</strong></HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Only paired sequences will appear in these menus.
-            </HelpListItem>
-            <HelpListItem>
-              The consensus sequence typically contains fewer errors than either read alone.
-            </HelpListItem>
-            <HelpListItem>
-              In the paired sequences displayed, undetermined bases are designated as ‘n’.
-            </HelpListItem>
-          </HelpList>
+          <HelpCallout variant="note" title="Notes">
+            <HelpList>
+              <HelpListItem>
+                Only paired sequences will appear in these menus.
+              </HelpListItem>
+              <HelpListItem>
+                The consensus sequence typically contains fewer errors than either read alone.
+              </HelpListItem>
+              <HelpListItem>
+                In the paired sequences displayed, undetermined bases are designated as “n”.
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
+          <HelpCallout title="Concept — What Is a Consensus Sequence?" id="blue-line-sanger-consensus-concept">
+            <HelpBody>
+              A consensus sequence represents the most likely true DNA sequence given multiple reads.
+            </HelpBody>
+            <HelpBody>Forward and reverse Sanger reads rarely overlap perfectly:</HelpBody>
+            <HelpList>
+              <HelpListItem>
+                Their high-quality regions may differ.
+              </HelpListItem>
+              <HelpListItem>
+                Peaks may resolve differently.
+              </HelpListItem>
+            </HelpList>
+            <HelpBody>The consensus:</HelpBody>
+            <HelpList>
+              <HelpListItem>
+                Combines information from both reads.
+              </HelpListItem>
+              <HelpListItem>
+                Reduces sequencing errors.
+              </HelpListItem>
+              <HelpListItem>
+                Produces a more reliable barcode sequence for BLAST and phylogenetic analysis.
+              </HelpListItem>
+            </HelpList>
+          </HelpCallout>
         </HelpSubsection>
-        <HelpSubsection title="Concept — What Is a Consensus Sequence?" id="blue-line-sanger-consensus-concept">
-          <HelpBody>
-            A consensus sequence represents the most likely true DNA sequence given multiple reads.
-          </HelpBody>
-          <HelpBody>Forward and reverse Sanger reads rarely overlap perfectly:</HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Their high-quality regions may differ.
-            </HelpListItem>
-            <HelpListItem>
-              Peaks may resolve differently.
-            </HelpListItem>
-          </HelpList>
-          <HelpBody>The consensus:</HelpBody>
-          <HelpList>
-            <HelpListItem>
-              Combines information from both reads.
-            </HelpListItem>
-            <HelpListItem>
-              Reduces sequencing errors.
-            </HelpListItem>
-            <HelpListItem>
-              Produces a more reliable barcode sequence for BLAST and phylogenetic analysis.
-            </HelpListItem>
-          </HelpList>
-        </HelpSubsection>
-      </HelpCollapsibleSection>
-      <HelpCollapsibleSection
-        id="blue-line-nanopore"
-        title="Nanopore Sequencing"
-        expandedId={expandedId}
-        setExpandedId={setExpandedId}
-      >
-        <HelpSubsection title="BASECALLING — Generating FASTQ files from POD5" id="blue-line-nanopore-basecall">
-          <HelpBody>Basecalling is the process of converting raw Oxford Nanopore signal data (‘.pod5’ files) into DNA sequence data (‘.fastq’ files). In DNA Subway, basecalling is provided as an integrated, cloud-based service using the nanopore Dorado basecalling software.</HelpBody>
-          <HelpBody>Because basecalling is computationally intensive, this feature is restricted to faculty educators using nanopore sequencing in a classroom setting. Nanopore basecalling uses machine-learning models to interpret raw electrical signal data and assign nucleotide sequences with associated quality scores. More accurate models require more computation and therefore longer processing times. Access is granted by request and approval.</HelpBody>
-          <HelpBody>Once basecalling is complete, the resulting FASTQ files can be used directly in the Blue Line – Nanopore workflow.</HelpBody>
-          <HelpBody><strong>Planning and Use Considerations</strong></HelpBody>
-          <HelpList>
-            <HelpListItem>This feature is experimental and may occasionally be limited or unavailable.</HelpListItem>
-            <HelpListItem>Access policies and usage limits may change as usage patterns and educational needs are better understood.</HelpListItem>
-            <HelpListItem>Instructors should plan ahead and should not expect basecalling results to be available within minutes.</HelpListItem>
-            <HelpListItem>Courses or activities that rely on basecalled data should allow sufficient buffer time for job completion.</HelpListItem>
-          </HelpList>
-          <HelpBody><strong>Access Requirements</strong></HelpBody>
-          <HelpBody>To use the basecalling feature, users must:</HelpBody>
-          <HelpOrderedList>
-            <HelpListItem>Create and log in to a DNA Subway account.</HelpListItem>
-            <HelpListItem>Navigate to Account Settings.</HelpListItem>
-            <HelpListItem>Verify their email address.<br />
-            <strong>Note:</strong> A .edu email domain is strongly recommended.</HelpListItem>
-            <HelpListItem>Request enhanced permissions for basecalling.</HelpListItem>
-            <HelpListItem>Provide a brief but detailed explanation of how the basecalling feature will be used in an educational setting.</HelpListItem>
-          </HelpOrderedList>
-          <HelpBody>Requests are reviewed before access is granted. Approval is not automatic.</HelpBody>
-          <HelpBody><strong>Running a Basecalling Job</strong></HelpBody>
-          <HelpBody>Once approved, basecalling can be accessed from the Sequences tab.</HelpBody>
-          <HelpOrderedList>
-            <HelpListItem>Navigate to the Sequences tab in your dashboard.</HelpListItem>
-            <HelpListItem>Click New Basecall.</HelpListItem>
-            <HelpListItem>Upload one or more nanopore ‘.pod5’ files.</HelpListItem>
-            <HelpListItem>Enter a name for your output file.</HelpListItem>
-            <HelpListItem>
-              Select a basecalling model:
-              <HelpList>
-                <HelpListItem>Fast</HelpListItem>
-                <HelpListItem>High-Accuracy</HelpListItem>
-                <HelpListItem>Super Accurate</HelpListItem>
-              </HelpList>
-            </HelpListItem>
-            <HelpListItem>Select the sequencing kit used for your nanopore run.</HelpListItem>
-            <HelpListItem>Click Run Basecaller to submit the job.</HelpListItem>
-          </HelpOrderedList>
-          <HelpBody><strong>Note:</strong> The Super Accurate model produces the highest-quality reads but may require hours to days to complete, depending on dataset size.</HelpBody>
-          <HelpBody><strong>Monitoring and Output</strong></HelpBody>
-          <HelpBody>Submitted jobs are processed asynchronously. You may navigate away from DNA Subway while the job runs. You will receive an email notification when the job completes. Completed basecalled reads will be available as FASTQ files and can be selected in the Blue Line – Nanopore workflow under Basecall Results.</HelpBody>
-        </HelpSubsection>
-        <HelpSubsection title="SELECT — Importing Nanopore Sequences" id="blue-line-nanopore-select">
-          <HelpBody>At the Select stop, you will choose which DNA sequences to analyze. There are five potential ways to import sequences:</HelpBody>
-          <HelpBody><em>Available import methods:</em></HelpBody>
-          <HelpList>
-            <HelpListItem>
-              <strong>Sample Sets:</strong> These are example datasets provided for users. They are useful for following published tutorials or testing the platform before analyzing your own data.
-            </HelpListItem>
-            <HelpListItem>
-              <strong>Sequence Collection:</strong> Use sequences that you have previously saved, or that have been shared with your account by other users.
-              <HelpList type="circle">
-                <HelpListItem><strong>Note:</strong> You can import both Sanger and nanopore sequences, but Sanger sequences will only be available in the ‘Analyze’ stop for your project.</HelpListItem>
-              </HelpList>
-            </HelpListItem>
-            <HelpListItem>
-              <strong>Basecall Results:</strong> These are FASTQ sequence files that have been generated from POD5 files using DNA Subway’s basecalling tool. Logged in authorized users may access the Basecalling feature from their account dashboard. You may also use the dashboard to request access to this feature. 
-              <HelpList type="circle">
-                <HelpListItem><strong>Note:</strong> Basecalling is only available to faculty users of DNA Subway using the tool for teaching purposes. Limits apply to the amount of basecalling permitted per user.</HelpListItem>
-              </HelpList>
-            </HelpListItem>
-            <HelpListItem>
-              <strong>Upload nested folders (fastq_pass):</strong> The expected input for this option is a fastq_pass folder containing multiple folders (i.e. barcode01, barcode02,...) which each contain fastq files taken from different barcoded samples. These may be uncompressed (i.e., ‘.fastq’) or compressed (‘.fastq.gz’).
-            </HelpListItem>
-            <HelpListItem>
-              <strong>Upload multiple files (fastq):</strong> The expected input for this option is two or more fastq or fastq.gz files that all originate from the same sample.
-            </HelpListItem>
-          </HelpList>
-          <HelpBody><strong>Note:</strong> Blue Line analayses using nanopore sequencing assumes that the sample sequenced is a PCR product from a single barcode locus (e.g., rbcL, COI, ITS) from a single sample (i.e., a single species). While it is possible to analyze complex mixtures of DNA and/or amplicons sequenced using nanopore, Blue Line is currently configured for a single locus/single species DNA barcode.</HelpBody>
-          <HelpOrderedList>
-            <HelpListItem>
-              Follow the directions for your chosen input method.
-              <HelpOrderedList type="a">
-                <HelpListItem>
-                  <strong>Sample Sets:</strong>
-                  <HelpOrderedList type="i">
-                    <HelpListItem>
-                      Choose one or more sample sets and click ‘+’ to add those sequences to your project.
-                    </HelpListItem>
-                  </HelpOrderedList>
-                </HelpListItem>
-                <HelpListItem>
-                  <strong>Sequence Collection:</strong>
-                  <HelpOrderedList type="i">
-                    <HelpListItem>
-                      Scroll through your collection or search by sequence name or date of entry to select the sequence(s) you wish to add using the checkbox.
-                    </HelpListItem>
-                    <HelpListItem>
-                      Click ‘Add to Project’ to add the selected sequence(s). Click ‘Close’ to close the sequence collection window.
-                    </HelpListItem>
-                  </HelpOrderedList>
-                </HelpListItem>
-                <HelpListItem>
-                  <strong>Basecall Results:</strong>
-                  <HelpOrderedList type="i">
-                    <HelpListItem>
-                      If you have used the DNA Subway basecalling feature, select from the completed basecalled jobs you have submitted.
-                    </HelpListItem>
-                  </HelpOrderedList>
-                </HelpListItem>
-                <HelpListItem>
-                  <strong>Upload nested folders (fastq_pass):</strong>
-                  <HelpOrderedList type="i">
-                    <HelpListItem>
-                      Select ‘Upload nested folders (fastq_pass)’ and click ‘Upload’; select a folder containing individual folders of fastq files to upload to the project.
-                    </HelpListItem>
-                  </HelpOrderedList>
-                  <strong>Note:</strong> You may upload up to 5GB of data<br /><strong>Note:</strong> Older browsers and older mobile devices (especially older iPhones) may not give the option to select a folder. If you see a file picker instead of a folder picker, choose ‘Upload multiple files (fastq)’ instead.
-                </HelpListItem>
-                <HelpListItem>
-                  <strong>Upload multiple files (fastq):</strong>
-                  <HelpOrderedList type="i">
-                    <HelpListItem>
-                      Select ‘Upload multiple files (fastq_pass)’. Enter name for the group of files and click ‘Upload’; select one or more individual fastq files to upload to the project. 
-                    </HelpListItem>
-                  </HelpOrderedList>
-                  <strong>Note:</strong> You may upload up to 5GB of data
-                </HelpListItem>
-              </HelpOrderedList>
-            </HelpListItem>
-          </HelpOrderedList>
-          <HelpBody><strong>Tip:</strong> Under ‘Project Files’ you can see a listing of sequences that will be included in your project. Because nanopore data may consist of hundreds or thousands of reads, we do not present an option here to examine individual reads. A menu button next to each sequence allows you to delete them from your project, and if you have permission, rename sequences, or save them to your collection.</HelpBody>
-        </HelpSubsection>
+      </HelpTab>
+      <HelpTab label="Nanopore">
         <HelpSubsection title="EDIT — Filtering and Preparing Reads" id="blue-line-nanopore-edit-prepare">
           <HelpBody>Nanopore sequencing produces long reads that vary widely in quality. Unlike Sanger, which outputs one high-quality read, nanopore generates hundreds or thousands of reads per sample.</HelpBody>
           <HelpBody>Important characteristics:</HelpBody>
@@ -532,7 +570,7 @@ export function BlueLine() {
             <HelpListItem>
               Run Fastp using your preferred approach:
               <HelpOrderedList type="a">
-                <HelpListItem>Click ‘Fastp All’ to run Fastp with default settings</HelpListItem>
+                <HelpListItem>Click “Fastp All” to run Fastp with default settings</HelpListItem>
                 <HelpListItem>Click <NotStartedOutlined /> to run Fastp on samples individually</HelpListItem>
 		{false && <HelpListItem>Click <Settings /> to run Fastp with your choice of parameter settings</HelpListItem>}
               </HelpOrderedList>
@@ -542,43 +580,44 @@ export function BlueLine() {
           <HelpBody><strong>Fastp Report:</strong> The Fastp documentation gives some explanation of Fastp usage and settings (<a href="https://github.com/OpenGene/fastp">https://github.com/OpenGene/fastp</a>). Some report features to note include:</HelpBody>
           <HelpBody><em>General</em></HelpBody>
           <HelpList>
-            <HelpListItem>‘mean length before filtering’: Average sequence read length before any filtering by Fastp</HelpListItem>
-            <HelpListItem>‘mean length after filtering’: Average sequence read length after any filtering by Fastp</HelpListItem>
-            <HelpListItem>‘total reads’: total number of sequence reads in sample</HelpListItem>
-            <HelpListItem>‘total bases’: total number of bases reads in sample</HelpListItem>
-            <HelpListItem>‘Q20 bases’: total number of bases in sample with a Phred quality score of 20 or greater (more on Q scores at <a href="https://en.wikipedia.org/wiki/Phred_quality_score">https://en.wikipedia.org/wiki/Phred_quality_score</a></HelpListItem>
-            <HelpListItem>‘Q30 bases’: total number of bases in sample with a Phred quality score of 30 or greater (more on Q scores at <a href="https://en.wikipedia.org/wiki/Phred_quality_score">https://en.wikipedia.org/wiki/Phred_quality_score</a></HelpListItem>
+            <HelpListItem>“mean length before filtering”: Average sequence read length before any filtering by Fastp</HelpListItem>
+            <HelpListItem>“mean length after filtering”: Average sequence read length after any filtering by Fastp</HelpListItem>
+            <HelpListItem>“total reads”: total number of sequence reads in sample</HelpListItem>
+            <HelpListItem>“total bases”: total number of bases reads in sample</HelpListItem>
+            <HelpListItem>“Q20 bases”: total number of bases in sample with a Phred quality score of 20 or greater (more on Q scores at <a href="https://en.wikipedia.org/wiki/Phred_quality_score">https://en.wikipedia.org/wiki/Phred_quality_score</a></HelpListItem>
+            <HelpListItem>“Q30 bases”: total number of bases in sample with a Phred quality score of 30 or greater (more on Q scores at <a href="https://en.wikipedia.org/wiki/Phred_quality_score">https://en.wikipedia.org/wiki/Phred_quality_score</a></HelpListItem>
           </HelpList>
           <HelpBody><em>After filtering</em></HelpBody>
           <HelpList>
-            <HelpListItem>‘total reads’: number of reads that passed filter settings; these will be processed next by Porechop and Medaka.</HelpListItem>
+            <HelpListItem>“total reads”: number of reads that passed filter settings; these will be processed next by Porechop and Medaka.</HelpListItem>
           </HelpList>
           <HelpBody><em>Filtering result</em></HelpBody>
           <HelpList>
-            <HelpListItem>‘reads with low quality’: number of reads that did not pass filter settings; these will not be processed further.</HelpListItem>
-            <HelpListItem>‘reads too short’: number of reads that did not pass filter because they did not meet the minimum length (default 15bp or custom setting); these will not be processed further.</HelpListItem>
+            <HelpListItem>“reads with low quality”: number of reads that did not pass filter settings; these will not be processed further.</HelpListItem>
+            <HelpListItem>“reads too short”: number of reads that did not pass filter because they did not meet the minimum length (default 15bp or custom setting); these will not be processed further.</HelpListItem>
           </HelpList>
-          <HelpBody><strong>Tips:</strong></HelpBody>
-          <HelpList>
-            <HelpListItem>Extremely small numbers of remaining reads may indicate problems with amplification, library prep, or sequencing quality.</HelpListItem>
-            <HelpListItem>Higher-quality and more uniform read sets produce more reliable consensus sequences in Medaka.</HelpListItem>
-          </HelpList>
-        </HelpSubsection>
-        <HelpSubsection title="Concept — Why Filter Nanopore Reads?" id="blue-line-nanopore-filter-concept">
-          <HelpBody>Nanopore sequencing is powerful because it generates many long reads, but raw reads often contain:</HelpBody>
-          <HelpList>
-            <HelpListItem>High error rates</HelpListItem>
-            <HelpListItem>Short fragments</HelpListItem>
-            <HelpListItem>Adapter contamination</HelpListItem>
-            <HelpListItem>Non-target amplicons</HelpListItem>
-          </HelpList>
-          <HelpBody>Filtering improves:</HelpBody>
-          <HelpList>
-            <HelpListItem>Signal-to-noise ratio</HelpListItem>
-            <HelpListItem>Accuracy of consensus calling</HelpListItem>
-            <HelpListItem>Quality of downstream BLAST and alignment analyses</HelpListItem>
-          </HelpList>
-          <HelpBody>For DNA barcoding, the goal is a single, clean amplicon sequence representing the species of interest.</HelpBody>
+          <HelpCallout variant="tip" title="Tips">
+            <HelpList>
+              <HelpListItem>Extremely small numbers of remaining reads may indicate problems with amplification, library prep, or sequencing quality.</HelpListItem>
+              <HelpListItem>Higher-quality and more uniform read sets produce more reliable consensus sequences in Medaka.</HelpListItem>
+            </HelpList>
+          </HelpCallout>
+          <HelpCallout title="Concept — Why Filter Nanopore Reads?" id="blue-line-nanopore-filter-concept">
+            <HelpBody>Nanopore sequencing is powerful because it generates many long reads, but raw reads often contain:</HelpBody>
+            <HelpList>
+              <HelpListItem>High error rates</HelpListItem>
+              <HelpListItem>Short fragments</HelpListItem>
+              <HelpListItem>Adapter contamination</HelpListItem>
+              <HelpListItem>Non-target amplicons</HelpListItem>
+            </HelpList>
+            <HelpBody>Filtering improves:</HelpBody>
+            <HelpList>
+              <HelpListItem>Signal-to-noise ratio</HelpListItem>
+              <HelpListItem>Accuracy of consensus calling</HelpListItem>
+              <HelpListItem>Quality of downstream BLAST and alignment analyses</HelpListItem>
+            </HelpList>
+            <HelpBody>For DNA barcoding, the goal is a single, clean amplicon sequence representing the species of interest.</HelpBody>
+          </HelpCallout>
         </HelpSubsection>
         <HelpSubsection title="Porechop" id="blue-line-nanopore-porechop">
           <HelpBody>Porechop finds sequencing adapters and indices (also called barcodes, but unrelated to DNA barcodes for species identification) that were attached to the original DNA sequence. Run Porechop to identify and remove these sequences.</HelpBody>
@@ -586,7 +625,7 @@ export function BlueLine() {
             <HelpListItem>
               Run Porechop using your preferred approach:
               <HelpOrderedList type="a">
-                <HelpListItem>Click ‘Porechop All’ to run Porechop with default settings</HelpListItem>
+                <HelpListItem>Click “Porechop All” to run Porechop with default settings</HelpListItem>
                 <HelpListItem>Click <NotStartedOutlined /> to run Porechop on samples individually</HelpListItem>
               </HelpOrderedList>
             </HelpListItem>
@@ -599,15 +638,15 @@ export function BlueLine() {
           <HelpBody>The adapters in the Porechop database will be listed. The percent identity (%ID) at the start or end of the read will be displayed. Since adapters are short and sequencing errors are present, there may be several partial matches. The best match(es) will be highlighted.</HelpBody>
           <HelpBody><em>Trimming adapters from read ends</em></HelpBody>
           <HelpBody>If adapter(s) are identified, they will be listed here.</HelpBody>
-        </HelpSubsection>
-        <HelpSubsection title="Concept — Why Remove Adapter Sequences?" id="blue-line-nanopore-adapter-concept">
-          <HelpBody>Nanopore library preparation adds adapter sequences to enable DNA to pass through the pore. Indices (also called barcodes) allow labeling of specific samples which might all be combined (multiplexed) in a sequencing reaction.</HelpBody>
-          <HelpBody>These adapters:</HelpBody>
-          <HelpList>
-            <HelpListItem>Are not part of the biological sequence.</HelpListItem>
-            <HelpListItem>Can appear in alignments as mismatches or insertions.</HelpListItem>
-            <HelpListItem>Must be removed to avoid distorting consensus sequences.</HelpListItem>
-          </HelpList>
+          <HelpCallout title="Concept — Why Remove Adapter Sequences?" id="blue-line-nanopore-adapter-concept">
+            <HelpBody>Nanopore library preparation adds adapter sequences to enable DNA to pass through the pore. Indices (also called barcodes) allow labeling of specific samples which might all be combined (multiplexed) in a sequencing reaction.</HelpBody>
+            <HelpBody>These adapters:</HelpBody>
+            <HelpList>
+              <HelpListItem>Are not part of the biological sequence.</HelpListItem>
+              <HelpListItem>Can appear in alignments as mismatches or insertions.</HelpListItem>
+              <HelpListItem>Must be removed to avoid distorting consensus sequences.</HelpListItem>
+            </HelpList>
+          </HelpCallout>
         </HelpSubsection>
         <HelpSubsection title="Medaka" id="blue-line-nanopore-medaka">
           <HelpBody>Medaka is a software tool that builds consensus sequences from nanopore data. These consensus sequences are then visualized using the Integrative Genomics Viewer (IGV).</HelpBody>
@@ -615,7 +654,7 @@ export function BlueLine() {
             <HelpListItem>
               Run Medaka using your preferred approach:
               <HelpOrderedList type="a">
-                <HelpListItem>Click ‘Medaka All’ to run Medaka with default settings</HelpListItem>
+                <HelpListItem>Click “Medaka All” to run Medaka with default settings</HelpListItem>
                 <HelpListItem>Click <NotStartedOutlined /> to run Medaka on samples individually</HelpListItem>
               </HelpOrderedList>
             </HelpListItem>
@@ -623,19 +662,22 @@ export function BlueLine() {
           </HelpOrderedList>
           <HelpBody><strong>Medaka Report:</strong></HelpBody>
           <HelpBody>Medaka will generate an alignment of the provided reads to generate a consensus sequence. The browser shows the position in basepairs, with a consensus read, histogram of read depth, followed by individual aligned reads. By default, colors indicate sequence differences between the consensus and a given read. As you increase the zoom of the visualization, you can see individual sequence differences and the consensus sequence. The calculated consensus sequence will be automatically available in DNA Subway.</HelpBody>
-          <HelpBody><strong>Note:</strong></HelpBody>
-          <HelpList>
-            <HelpListItem>In some cases, your alignment may contain reads that did not map to a single consensus sequence. An extraneous read or reads may generate a separate pileup, and an additional consensus sequence will be output by Medaka.</HelpListItem>
-          </HelpList>
+          <HelpCallout title="Note" variant="note">
+            <HelpList>
+              <HelpListItem>In some cases, your alignment may contain reads that did not map to a single consensus sequence. An extraneous read or reads may generate a separate pileup, and an additional consensus sequence will be output by Medaka.</HelpListItem>
+            </HelpList>
+          </HelpCallout>
         </HelpSubsection>
         <HelpSubsection title="Consensus sequences" id="blue-line-nanopore-consensus">
           <HelpBody>Consensus sequences are the primary output of the edit step. You can view and download your sequences here.</HelpBody>
-          <HelpBody><strong>Note:</strong> If more than one consensus sequence was generated by Medaka, each consensus will appear here appended with the alignment position.</HelpBody>
+          <HelpCallout title="Note" variant="note">If more than one consensus sequence was generated by Medaka, each consensus will appear here appended with the alignment position.</HelpCallout>
           <HelpOrderedList>
             <HelpListItem>The menu button next to each consensus sequence allows you to view the sequence and save it to your collection. From the view menu you may also copy the sequence to the clipboard or download as a fasta or text file.</HelpListItem>
           </HelpOrderedList>
         </HelpSubsection>
-      </HelpCollapsibleSection>
+      </HelpTab>
+      </HelpTabs>
+      <HelpTabLabel heading="Analyze" />
       <HelpSubsection title="ANALYZE — BLAST, MUSCLE, PHYLIP" id="blue-line-analyze">
         <HelpBody>This stop contains the primary analysis tools for the Blue Line. You can search for similar sequences using BLAST, align sequences using MUSCLE, and compute phylogenetic trees using PHYLIP.</HelpBody>
         <HelpBody>Once sequences are cleaned, they are ready for analysis.</HelpBody>
@@ -656,30 +698,32 @@ export function BlueLine() {
           <HelpListItem>Sort columns or view details for each match.</HelpListItem>
           <HelpListItem>Select sequences to import and click “Add to Project;” this enables you to include BLAST hits in subsequent analyses (e.g., MUSCLE and phylogenetic tree construction).</HelpListItem>
         </HelpOrderedList>
-        <HelpBody><strong>Notes:</strong></HelpBody>
-        <HelpList>
-          <HelpListItem>BLAST results indicate similarity, not a definitive identification.</HelpListItem>
-          <HelpListItem>Short or low-quality reads may produce weak or no matches.</HelpListItem>
-        </HelpList>
-        <HelpBody><strong>Tips:</strong></HelpBody>
-        <HelpList>
-          <HelpListItem>Results from your BLAST matches (hits) will appear in the ‘Project Files’ menu of the ‘Select’ stop under the subheading ‘Hit.’ At the ‘Select’ stop you can click on these sequence hits and save them to your sequence collection for future use.</HelpListItem>
-        </HelpList>
-      </HelpSubsection>
-      <HelpSubsection title="Concept — How to Interpret BLAST Results" id="blue-line-blast-concept">
-        <HelpBody>BLAST compares your sequence to millions of known sequences.</HelpBody>
-        <HelpBody><strong>Key values:</strong></HelpBody>
-        <HelpList>
-          <HelpListItem>Percent Identity — How similar your sequence is to the match.</HelpListItem>
-          <HelpListItem>Alignment Length — How much of your sequence aligns to a match.</HelpListItem>
-          <HelpListItem>E-value — A measure of probability that a match observed would occur by chance (i.e., between sequences that don’t share any common ancestry).</HelpListItem>
-        </HelpList>
-        <HelpBody><strong>Interpreting:</strong></HelpBody>
-        <HelpList>
-          <HelpListItem>A high-identity, long alignment usually suggests a close species match.</HelpListItem>
-          <HelpListItem>Short or low-identity hits should be treated cautiously.</HelpListItem>
-          <HelpListItem>Absence of a match may indicate low sequence quality or an unrepresented species.</HelpListItem>
-        </HelpList>
+        <HelpCallout title="Notes" variant="note">
+          <HelpList>
+            <HelpListItem>BLAST results indicate similarity, not a definitive identification.</HelpListItem>
+            <HelpListItem>Short or low-quality reads may produce weak or no matches.</HelpListItem>
+          </HelpList>
+        </HelpCallout>
+        <HelpCallout title="Tips" variant="tip">
+          <HelpList>
+            <HelpListItem>Results from your BLAST matches (hits) will appear in the “Project Files” menu of the “Select” stop under the subheading “Hit.” At the “Select” stop you can click on these sequence hits and save them to your sequence collection for future use.</HelpListItem>
+          </HelpList>
+        </HelpCallout>
+        <HelpCallout title="Concept — How to Interpret BLAST Results" id="blue-line-blast-concept">
+          <HelpBody>BLAST compares your sequence to millions of known sequences.</HelpBody>
+          <HelpBody><strong>Key values:</strong></HelpBody>
+          <HelpList>
+            <HelpListItem>Percent Identity — How similar your sequence is to the match.</HelpListItem>
+            <HelpListItem>Alignment Length — How much of your sequence aligns to a match.</HelpListItem>
+            <HelpListItem>E-value — A measure of probability that a match observed would occur by chance (i.e., between sequences that don’t share any common ancestry).</HelpListItem>
+          </HelpList>
+          <HelpBody><strong>Interpreting:</strong></HelpBody>
+          <HelpList>
+            <HelpListItem>A high-identity, long alignment usually suggests a close species match.</HelpListItem>
+            <HelpListItem>Short or low-identity hits should be treated cautiously.</HelpListItem>
+            <HelpListItem>Absence of a match may indicate low sequence quality or an unrepresented species.</HelpListItem>
+          </HelpList>
+        </HelpCallout>
       </HelpSubsection>
       <HelpSubsection title="MUSCLE — Multiple sequence alignment" id="blue-line-muscle">
         <HelpBody>Use MUSCLE to align sequences for comparison. MUSCLE, aligns across multiple sequences (e.g., imported sequences, consensus sequences, or BLAST hits). The purpose is to examine sequences from the same gene or region of DNA, ideally across diverse samples (i.e., different species) to identify differences and similarities. For example, looking at the same gene across multiple species can reveal which nucleotides have tended to remain the same (conserved) or which nucleotides have changed over time (diverged), including across speciation.</HelpBody>
@@ -690,16 +734,16 @@ export function BlueLine() {
             Review alignment tracks:
             <HelpList>
               <HelpListItem>
-                <strong>‘Sequence Conservation’</strong> shows a histogram of conserved nucleotides. The maximum high of each bar indicates 100% conservation across all sequences in the alignment.
+                <strong>“Sequence Conservation”</strong> shows a histogram of conserved nucleotides. The maximum high of each bar indicates 100% conservation across all sequences in the alignment.
               </HelpListItem>
               <HelpListItem>
-                <strong>‘Sequence Variation’</strong> highlights when a nucleotide at any given position differs from the computed consensus nucleotide. At each position, one or more colors indicate the type of different nucleotide(s) at the position (Green: A, Red: T, Blue: C, Black: G). A single bar may have up to three different colors, indicating that at that position, all nucleotides are represented in the sequences aligned.
+                <strong>“Sequence Variation”</strong> highlights when a nucleotide at any given position differs from the computed consensus nucleotide. At each position, one or more colors indicate the type of different nucleotide(s) at the position (Green: A, Red: T, Blue: C, Black: G). A single bar may have up to three different colors, indicating that at that position, all nucleotides are represented in the sequences aligned.
               </HelpListItem>
               <HelpListItem>
-                <strong>‘Consensus’</strong> shows the most common nucleotide present at each position.
+                <strong>“Consensus”</strong> shows the most common nucleotide present at each position.
               </HelpListItem>
               <HelpListItem>
-                All other tracks are those selected for alignment. Where a ‘.’ appears, the aligned sequence has the same nucleotide as the consensus. Where a ‘-’ appears, that nucleotide is missing in the sequence. The actual nucleotide is only shown when it differs from the consensus. 
+                All other tracks are those selected for alignment. Where a “.” appears, the aligned sequence has the same nucleotide as the consensus. Where a “-” appears, that nucleotide is missing in the sequence. The actual nucleotide is only shown when it differs from the consensus. 
               </HelpListItem>
             </HelpList>
           </HelpListItem>
@@ -707,51 +751,52 @@ export function BlueLine() {
           <HelpListItem>Click “Seq. Similarity Table” to view pairwise percent similarity.</HelpListItem>
           <HelpListItem>Click “Auto Trim” to create a trimmed alignment for PHYLIP; this will restrict the sequence to the portion of the alignment where all sequences have nucleotide data</HelpListItem>
         </HelpOrderedList>
-        <HelpBody><strong>Notes:</strong></HelpBody>
-        <HelpList>
-          <HelpListItem>Significantly shorter sequences may greatly reduce the final alignment length.</HelpListItem>
-        </HelpList>
-      </HelpSubsection>
-      <HelpSubsection title="Concept — Why Align Sequences?" id="blue-line-muscle-concept">
-        <HelpBody>Multiple sequence alignment allows you to compare homologous positions across sequences.</HelpBody>
-        <HelpBody>Alignments reveal:</HelpBody>
-        <HelpList>
-          <HelpListItem>Conserved nucleotides — positions unchanged across speciation.</HelpListItem>
-          <HelpListItem>Variable nucleotides — differences that may indicate species divergence.</HelpListItem>
-          <HelpListItem>Insertions/deletions — represented by gaps (“-”).</HelpListItem>
-        </HelpList>
-        <HelpBody>Good alignments:</HelpBody>
-        <HelpList>
-          <HelpListItem>Ensure that PHYLIP analyzes true homologous positions</HelpListItem>
-          <HelpListItem>Improve visualization of relationships among samples</HelpListItem>
-        </HelpList>
+        <HelpCallout title="Notes" variant="note">
+          <HelpList>
+            <HelpListItem>Significantly shorter sequences may greatly reduce the final alignment length.</HelpListItem>
+          </HelpList>
+        </HelpCallout>
+        <HelpCallout title="Concept — Why Align Sequences?" id="blue-line-muscle-concept">
+          <HelpBody>Multiple sequence alignment allows you to compare homologous positions across sequences.</HelpBody>
+          <HelpBody>Alignments reveal:</HelpBody>
+          <HelpList>
+            <HelpListItem>Conserved nucleotides — positions unchanged across speciation.</HelpListItem>
+            <HelpListItem>Variable nucleotides — differences that may indicate species divergence.</HelpListItem>
+            <HelpListItem>Insertions/deletions — represented by gaps (“-”).</HelpListItem>
+          </HelpList>
+          <HelpBody>Good alignments:</HelpBody>
+          <HelpList>
+            <HelpListItem>Ensure that PHYLIP analyzes true homologous positions</HelpListItem>
+            <HelpListItem>Improve visualization of relationships among samples</HelpListItem>
+          </HelpList>
+        </HelpCallout>
       </HelpSubsection>
       <HelpSubsection title="PHYLIP — Phylogenetic tree construction" id="blue-line-phylip">
         <HelpBody>PHYLIP uses two computational methods—Neighbor Joining (NJ) or Maximum Likelihood (ML) to infer relationships between homologous sequences. Both methods require an alignment from MUSCLE.</HelpBody>
         <HelpBody><em>PHYLIP ML</em></HelpBody>
         <HelpOrderedList>
-          <HelpListItem>Select one sequence to serve as the ‘Outgroup.’</HelpListItem>
-          <HelpListItem>Click ‘Submit’</HelpListItem>
+          <HelpListItem>Select one sequence to serve as the “Outgroup.”</HelpListItem>
+          <HelpListItem>Click “Submit”</HelpListItem>
           <HelpListItem>
             Examine your results:
             <HelpOrderedList type="a">
               <HelpListItem>
-                You can enable branch lengths using the ‘Branch Distance’ toggle.
+                You can enable branch lengths using the “Branch Distance” toggle.
               </HelpListItem>
               <HelpListItem>
-                You can move and adjust the level of zoom using the ‘Interactive Tree’ toggle
+                You can move and adjust the level of zoom using the “Interactive Tree” toggle
               </HelpListItem>
               <HelpListItem>
-                Click the ‘Tidy Tree’ button to view your tree in an interactive application with additional tree manipulation features.
+                Click the “Tidy Tree” button to view your tree in an interactive application with additional tree manipulation features.
               </HelpListItem>
             </HelpOrderedList>
           </HelpListItem>
-          <HelpListItem>You can export your tree by clicking the ‘Download File’ button.</HelpListItem>
+          <HelpListItem>You can export your tree by clicking the “Download File” button.</HelpListItem>
         </HelpOrderedList>
         <HelpBody><em>PHYLIP NJ</em></HelpBody>
         <HelpOrderedList>
-          <HelpListItem>Select one sequence to serve as the ‘Outgroup.’</HelpListItem>
-          <HelpListItem>Click ‘Submit’</HelpListItem>
+          <HelpListItem>Select one sequence to serve as the “Outgroup.”</HelpListItem>
+          <HelpListItem>Click “Submit”</HelpListItem>
           <HelpListItem>
             Examine your results:
             <HelpOrderedList type="a">
@@ -759,35 +804,36 @@ export function BlueLine() {
                 You can enable branch bootstrap values using the Bootstrap Value toggle.
               </HelpListItem>
               <HelpListItem>
-                You can move and adjust the level of zoom using the ‘Interactive Tree’ toggle
+                You can move and adjust the level of zoom using the “Interactive Tree” toggle
               </HelpListItem>
               <HelpListItem>
-                Click the ‘Tidy Tree’ button to view your tree in an interactive application with additional tree manipulation features.
+                Click the “Tidy Tree” button to view your tree in an interactive application with additional tree manipulation features.
               </HelpListItem>
             </HelpOrderedList>
           </HelpListItem>
-          <HelpListItem>You can export your tree by clicking the ‘Download File’ button.</HelpListItem>
+          <HelpListItem>You can export your tree by clicking the “Download File” button.</HelpListItem>
         </HelpOrderedList>
-        <HelpBody><strong>Notes:</strong></HelpBody>
-        <HelpList>
-          <HelpListItem>DNA Subway is configured to create a ‘rooted’ phylogenetic tree using your outgroup selection. You may choose any sequence to serve as your outgroup. If you have prior knowledge of how your sequences may be related (i.e. you hypothesize that one sequence is ancestral to all other sequences) it may be helpful to select this sequence as your outgroup.</HelpListItem>
-        </HelpList>
-      </HelpSubsection>
-      <HelpSubsection title="Concept — What Can Phylogenetic Trees Tell Us?" id="blue-line-phylip-concept">
-        <HelpBody>Phylogenetic trees represent hypothesized relationships among sequences.</HelpBody>
-        <HelpBody>Important ideas:</HelpBody>
-        <HelpList>
-          <HelpListItem>Branch length may reflect genetic distance.</HelpListItem>
-          <HelpListItem>Clades represent groups of closely related sequences.</HelpListItem>
-          <HelpListItem>Bootstrap values estimate the confidence in branches.</HelpListItem>
-        </HelpList>
-        <HelpBody>Interpretation cautions:</HelpBody>
-        <HelpList>
-          <HelpListItem>Trees are hypotheses, not proofs of relatedness.</HelpListItem>
-          <HelpListItem>Poor-quality or non-homologous sequences distort topology.</HelpListItem>
-          <HelpListItem>Inclusion of distant or misaligned sequences can create misleading branches.</HelpListItem>
-        </HelpList>
-        <HelpBody>When used carefully, phylogenetic trees help visualize how your samples relate to known species.</HelpBody>
+        <HelpCallout variant="note" title="Note">
+          <HelpList>
+            <HelpListItem>DNA Subway is configured to create a “rooted” phylogenetic tree using your outgroup selection. You may choose any sequence to serve as your outgroup. If you have prior knowledge of how your sequences may be related (i.e. you hypothesize that one sequence is ancestral to all other sequences) it may be helpful to select this sequence as your outgroup.</HelpListItem>
+          </HelpList>
+        </HelpCallout>
+        <HelpCallout title="Concept — What Can Phylogenetic Trees Tell Us?" id="blue-line-phylip-concept">
+          <HelpBody>Phylogenetic trees represent hypothesized relationships among sequences.</HelpBody>
+          <HelpBody>Important ideas:</HelpBody>
+          <HelpList>
+            <HelpListItem>Branch length may reflect genetic distance.</HelpListItem>
+            <HelpListItem>Clades represent groups of closely related sequences.</HelpListItem>
+            <HelpListItem>Bootstrap values estimate the confidence in branches.</HelpListItem>
+          </HelpList>
+          <HelpBody>Interpretation cautions:</HelpBody>
+          <HelpList>
+            <HelpListItem>Trees are hypotheses, not proofs of relatedness.</HelpListItem>
+            <HelpListItem>Poor-quality or non-homologous sequences distort topology.</HelpListItem>
+            <HelpListItem>Inclusion of distant or misaligned sequences can create misleading branches.</HelpListItem>
+          </HelpList>
+          <HelpBody>When used carefully, phylogenetic trees help visualize how your samples relate to known species.</HelpBody>
+        </HelpCallout>
       </HelpSubsection>
       <HelpSubsection title="Glossary" id="blue-line-glossary">
         <HelpList>
