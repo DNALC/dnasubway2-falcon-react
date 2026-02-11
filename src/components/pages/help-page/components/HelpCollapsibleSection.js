@@ -29,8 +29,8 @@ function CollapseToggle({
         py: isFixed ? 0 : 2,
         zIndex: isFixed ? 1300 : 1,
         background: isFixed
-          ? "none"
-          : "linear-gradient(to top, rgba(255,255,255,1), rgba(255,255,255,0))",
+          ? "#f9fbff"
+          : "#f9fbff",
       }}
     >
       <Button
@@ -159,6 +159,7 @@ export function HelpCollapsibleSection({
         sx={{
           mb: 1,
           border: "1px solid rgba(0,0,0,0.12) !important",
+          background: "#f9fbff",
           p: 1,
         }}
         TransitionProps={{
