@@ -58,6 +58,7 @@ export function HelpTabs({ heading, children, value, onChange, headingId }) {
   }, [value]);
 
   const handleChange = (_, newValue) => {
+    window.history.pushState("", document.title, window.location.pathname + window.location.search);
     onChange(newValue);
   };
 
