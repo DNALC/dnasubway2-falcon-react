@@ -1,9 +1,9 @@
 import React from "react";
 
 import { Typography } from "@mui/material";
-export function HelpListItem({ children, noBullet=0 }) {
+export function HelpListItem({ children }) {
   return (
-    <Typography component={"li"} variant="body1" color="text.primary" sx={{listStyleType: noBullet ? "none" : "initial"}}>
+    <Typography component={"li"} variant="body1" color="text.primary">
       {children}
     </Typography>
   );
