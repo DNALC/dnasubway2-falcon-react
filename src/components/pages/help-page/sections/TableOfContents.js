@@ -132,7 +132,7 @@ export function TableOfContents() {
         borderColor: "divider",
         p: 2,
         bgcolor: "grey.50",
-        maxHeight: "calc(100vh - 2em)",
+        maxHeight: "90vh",
         overflowY: "auto",
         alignSelf: "flex-start", // important for sticky in flex layouts
       }}
