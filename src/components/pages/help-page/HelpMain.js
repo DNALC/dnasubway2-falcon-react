@@ -5,6 +5,7 @@ import { Intro } from "./sections/Intro";
 import Devices from "./sections/Devices";
 import Accounts from "./sections/Accounts";
 import { BlueLine } from "./sections/BlueLine";
+import { Training } from "./sections/Training";
 import { TableOfContents } from "./sections/TableOfContents";
 
 export default function HelpMain() {
@@ -38,6 +39,7 @@ export default function HelpMain() {
 	<Box sx={{ display: "flex", gap: 4 }}>
           <TableOfContents />
 	  <Box sx={{ flex: 1 }}>
+            <Training />
             <Intro />
             <Devices />
             <Accounts />
