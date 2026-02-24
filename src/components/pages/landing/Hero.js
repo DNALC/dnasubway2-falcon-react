@@ -265,6 +265,62 @@ export function Hero() {
           component={motion.div}
           initial={itemVariants.hidden}
           whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
+          viewport={{ amount: 0.4, once: true }}
+          sx={{
+            columnGap: 10,
+            rowGap: 3,
+          }}
+          direction={{
+            md: "row-reverse",
+            lg: "row-reverse",
+            xl: "row-reverse",
+          }}
+        >
+          <Stack sx={{ width: "100%", gap: 3 }}>
+            <Typography
+              variant="h5"
+              sx={{ color: darkBlue, textWrap: "pretty", fontWeight: 600 }}
+            >
+              TODAY! <em>DNA Subway 2.0</em> Educator Webinar
+            </Typography>
+            <Typography variant="body1" sx={{ color: darkBlue, lineHeight: 2 }}>
+              Join Jason Williams on Tuesday, February 24<sup>th</sup> for a virtual demonstration of <em>DNA Subway 2.0</em>, with a walk-through of the new interface, enhanced Blue Line analysis tools, and more. This is your chance to ask questions, troubleshoot, and receive personalized guidance on how to integrate <em>DNA Subway 2.0</em> into your teaching.
+            </Typography>
+            <Box><Button href="https://cshl-dnalc.zoom.us/webinar/register/WN_31dQAQ_qSFKkdhZO4Gi9hA#/registration" target="_blank" variant="contained">REGISTER</Button></Box>
+          </Stack>
+
+          <Box
+            sx={{
+              width: "100%",
+              maxHeight: "280px",
+              minHeight: "200px",
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <Box
+              sx={{
+                display: "contents",
+                width: "100%",
+              }}
+            >
+              <img
+                style={{
+                  width: "100%",
+                  maxHeight: "100%",
+                  objectFit: "cover",
+                  borderRadius: "4px",
+                }}
+                alt="student doing nanopore sequencing"
+                src="https://dnalc.cshl.edu/assets/images/feature-DNA-Subway-2.jpg"
+              />
+            </Box>
+          </Box>
+        </Stack>
+        <Stack
+          component={motion.div}
+          initial={itemVariants.hidden}
+          whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
           viewport={{ amount: 0.2, once: true }}
           sx={{
             columnGap: 10,
