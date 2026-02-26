@@ -10,9 +10,9 @@ export default function FooterContainer(){
         <Stack
         component='footer'
         role='contentinfo'
-        sx={{width:'100%', height:'300px', background:darkBlue, p:4,justifyContent:'end'}}
+        sx={{width:'100%', background:darkBlue, p:4,justifyContent:'end'}}
         >
-            <Logo></Logo>
+            <Logo type="footer"></Logo>
         </Stack>
     )
 }
