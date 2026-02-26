@@ -12,7 +12,7 @@ export function Training() {
       <HelpBody>
         With the legacy platform retiring in June 2025, this webinar guides viewers through the essential transition to <em>DNA Subway 2.0</em>. It includes a walkthrough of the new mobile-first interface, demonstration of expanded Blue Line capabilities for Oxford Nanopore sequencing, and discussion of practical steps for migrating curriculum.
       </HelpBody>
-      <Box><Button href="https://example.com" target="_blank" variant="outlined">View on YouTube</Button></Box>
+      <Box><Button href="https://www.youtube.com/watch?v=zynQhhtjT-s" target="_blank" variant="outlined">View on YouTube</Button></Box>
     </HelpCollapsibleSection>
   );
 }
