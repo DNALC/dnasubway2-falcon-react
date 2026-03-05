@@ -3,6 +3,7 @@ import React, { Fragment } from "react";
 import whiteSubwayMap from "assets/img/white-subway-map.jpeg";
 import studentNanopore from "assets/img/student-nanopore.png";
 import gloveNanopore from "assets/img/nanopore-glove.webp";
+import { MenuButton } from "components/pages/AppBarMui";
 
 import { useNavigate } from "react-router-dom";
 //import { Link, useRoutes } from 'react-router-dom';
@@ -44,18 +45,19 @@ const Buttons = (props) => {
 
   const yesProfileButtons = (
     <Fragment>
-      <Button
-        aria-describedby={id}
-        onClick={() => navigate("/create/blue")}
-        size="medium"
-        sx={{
-          textTransform: "capitalize",
-          textDecoration: "underline",
-          fontFamily: "poppins",
-        }}
-      >
-        Create Project
-      </Button>
+      <MenuButton
+        noColor={true}
+        label="Create Project"
+        id="create-project"
+        links={[
+          { id: "blue-line", page: "Blue Line", link: "/create/blue" },
+          {
+            id: "purple-line",
+            page: "Purple Line (beta)",
+            link: "/create/purple",
+          },
+        ]}
+      />
       <Button
         onClick={logout}
         size="medium"

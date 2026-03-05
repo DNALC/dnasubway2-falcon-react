@@ -113,7 +113,7 @@ export default function AppBarMui() {
                 { id: "blue-line", page: "Blue Line", link: "/create/blue" },
                 {
                   id: "purple-line",
-                  page: "Purple Line",
+                  page: "Purple Line (beta)",
                   link: "/create/purple",
                 },
               ]}
@@ -311,8 +311,8 @@ export default function AppBarMui() {
     </AppBar>
   );
 }
-function MenuButton(props) {
-  const { label, links, id } = props;
+export function MenuButton(props) {
+  const { label, links, id, noColor } = props;
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [open, setOpen] = React.useState(false);
   const buttonRef = React.useRef(null);
@@ -346,7 +346,7 @@ function MenuButton(props) {
           my: 0,
           mx: 2,
           flexWrap: "nowrap",
-          color: offWhite,
+          color: noColor ? 'auto' : offWhite,
           textTransform: "none",
           fontFamily: "poppins",
           fontSize: "0.9rem",

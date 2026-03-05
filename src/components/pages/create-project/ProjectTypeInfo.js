@@ -82,7 +82,7 @@ export default function ProjectTypeInfo(props) {
       ],
     },
     purple: {
-      title: "Purple Line:",
+      title: "Purple Line (beta):",
       subtitle: "Metabarcoding Analysis",
       steps: [
         {
