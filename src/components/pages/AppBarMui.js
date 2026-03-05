@@ -103,6 +103,7 @@ export default function AppBarMui() {
           ]
         : [
             <NavButton key="help" link="/help" page="Help" />,
+            <NavButton key="feedback" link="/feedback" page="Contact Us" />,
             <NavButton key="4" link="/dashboard" page="Dashboard" />,
             <MenuButton
               key="5"
@@ -114,11 +115,9 @@ export default function AppBarMui() {
                   id: "purple-line",
                   page: "Purple Line",
                   link: "/create/purple",
-                  disabled: true,
                 },
               ]}
             />,
-            // <NavButton key="5" link="/create/blue" page="Create Project" />,
             <ActionButton key="6" action={handleConfirmOpen} page="Sign Out" />,
           ],
     [profileState, logout, guestLogin]

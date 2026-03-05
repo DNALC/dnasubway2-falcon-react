@@ -48,6 +48,7 @@ const allPaths = {
   widgets: "/widgets",
   home: "/user-dash",
   signIn: "/sign-in",
+  feedback: "/feedback",
   forgot: "/forgot",
   settings: "/settings",
   latestJobs: "/latest-jobs",

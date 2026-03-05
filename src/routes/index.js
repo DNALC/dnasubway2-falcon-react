@@ -31,6 +31,7 @@ import VerifyEmail from "components/pages/verification/VerifyEmail";
 import VerifyCompleted from "components/pages/verification/VerifyCompleted";
 import ForgotPassword from "components/pages/ForgotPassword";
 import ResetPassword from "components/pages/ResetPassword";
+import Feedback from "components/pages/Feedback";
 import SettingsMain from "components/pages/settings/SettingsMain";
 import LatestTapisJobs from "components/pages/admin/LatestTapisJobs";
 import GenbankPage from "components/pages/user-dashboard/Genbank/GenbankPage";
@@ -73,12 +74,16 @@ const routes = [
             ],
           },
           {
-            path: "sign-in",
+            path: paths.signIn,
             element: <SignIn />,
           },
           {
-            path: "forgot",
+            path: paths.forgot,
             element: <ForgotPassword />,
+          },
+          {
+            path: paths.feedback,
+            element: <Feedback />,
           },
           {
             path: paths.settings,

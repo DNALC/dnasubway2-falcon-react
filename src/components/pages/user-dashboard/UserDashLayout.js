@@ -110,7 +110,7 @@ const panelInfo = [
       <CreateProjectButton
         links={[
           { page: "Blue Line", link: "/create/blue" },
-          { page: "Purple Line", link: "/create/purple", disabled: true },
+          { page: "Purple Line", link: "/create/purple" },
         ]}
       />
     ),
@@ -242,31 +242,32 @@ export default function UserDashLayout() {
         </Box>
       </Stack>
       <TabsContext.Provider value={{ value, setValue }}>
-        <CustomTabs
-          variant="fullWidth"
-          value={value}
-          onChange={handleChange}
-          aria-label="dashboard view tabs"
-        >
-          <CustomTab
-            label="Overview"
-            iconPosition="start"
-            icon={<Dashboard color="primary" fontSize="small" />}
-            {...a11yProps(0)}
-          ></CustomTab>
-          <CustomTab
-            label="Projects"
-            iconPosition="start"
-            icon={<ViewList color="primary" fontSize="small" />}
-            {...a11yProps(1)}
-          ></CustomTab>
-          <CustomTab
-            label="Sequences"
-            iconPosition="start"
-            icon={<TurnedIn color="primary" fontSize="small" />}
-            {...a11yProps(2)}
-          ></CustomTab>
-        </CustomTabs>
+        <div role="region" aria-label="Dashboard view tabs">
+          <CustomTabs
+            variant="fullWidth"
+            value={value}
+            onChange={handleChange}
+          >
+            <CustomTab
+              label="Overview"
+              iconPosition="start"
+              icon={<Dashboard color="primary" fontSize="small" />}
+              {...a11yProps(0)}
+            ></CustomTab>
+            <CustomTab
+              label="Projects"
+              iconPosition="start"
+              icon={<ViewList color="primary" fontSize="small" />}
+              {...a11yProps(1)}
+            ></CustomTab>
+            <CustomTab
+              label="Sequences"
+              iconPosition="start"
+              icon={<TurnedIn color="primary" fontSize="small" />}
+              {...a11yProps(2)}
+            ></CustomTab>
+          </CustomTabs>
+        </div>
         <Box sx={{ backgroundColor: "white", flexGrow: 1, minHeight: "200px" }}>
           <CustomTabPanel value={value} index={0}>
             <OverviewMain handleChange={handleChange} />

@@ -264,7 +264,14 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
         endIcon={<Icon icon='next'></Icon>}
 
         >
-          Create Project
+          Create Blue Line Project
+        </Button>
+        <Button
+        onClick={()=>navigate('/create/purple')}
+        endIcon={<Icon icon='next'></Icon>}
+
+        >
+          Create Purple Line Project
         </Button>
       </Stack>
       </DialogContent>

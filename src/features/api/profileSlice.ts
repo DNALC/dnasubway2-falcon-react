@@ -47,6 +47,13 @@ export const profileAPI=api.injectEndpoints({
                 body:body,
             }),
         }),
+        sendFeedback: builder.mutation({
+            query:(body)=>({
+                url:'feedback',
+                method:'POST',
+                body:body,
+            }),
+        }),
             signIn:builder.mutation({
             query:(body)=>({
                 url:'login',
@@ -67,6 +74,7 @@ export const {
     useUpdateProfileMutation,
     useCreateAccountMutation,
     useForgotPasswordMutation,
+    useSendFeedbackMutation,
     useSignInMutation,
 
 }=profileAPI
