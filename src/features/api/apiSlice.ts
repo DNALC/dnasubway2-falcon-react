@@ -198,7 +198,7 @@ export const api = createApi({
           dada2: response.project.dada2,
           rarefaction: response.project.rarefaction,
           coremetrics: response.project.coremetrics,
-          gneiss: response.project.gneiss,
+          ancom: response.project.ancom,
           used_coremetrics_metadata: response.project.used_coremetrics_metadata,
           analysis: {
             muscleJob: response.project.muscle_job,

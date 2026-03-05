@@ -375,7 +375,7 @@ export function Hero() {
           </Box>
         </Stack>
       </Stack>
-      <DescriptionSection></DescriptionSection>
+      {false && <DescriptionSection />}
     </Stack>
   );
 }

@@ -126,9 +126,9 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
-    gneiss: builder.mutation({
+    ancom: builder.mutation({
       query: (body) => ({
-        url: "gneiss",
+        url: "ancom",
         method: "POST",
         body: body,
       }),
@@ -194,7 +194,7 @@ export const {
   useDada2Mutation,
   useRarefactionMutation,
   useCoremetricsMutation,
-  useGneissMutation,
+  useAncomMutation,
   useSetJobPrimaryMutation,
   useStopJobMutation,
   useSaveMetadataMutation,

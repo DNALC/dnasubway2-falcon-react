@@ -19,7 +19,7 @@ import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
-import { useGneissMutation } from "features/api/purpleSlice.ts";
+import { useAncomMutation } from "features/api/purpleSlice.ts";
 
 export default function DifferentialCard() {
   return (
@@ -65,10 +65,10 @@ function Content() {
   const [openResultType, setOpenResultType] = useState("Heatmap");
   const [selectedResults, setSelectedResults] = useState({});
   const [pollingInterval, setPollingInterval] = useState(0);
-  const [gneiss] = useGneissMutation();
+  const [ancom] = useAncomMutation();
   const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
-  const gneissData = data?.gneiss;
-  const isRunning = gneissData && Object.keys(gneissData).length > 0 && gneissData?.running;
+  const ancomData = data?.ancom;
+  const isRunning = ancomData && Object.keys(ancomData).length > 0 && ancomData?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const hasFinishedCoreMetricsJob = !!data?.coremetrics?.jobs?.some(
@@ -136,7 +136,7 @@ function Content() {
     };
 
     try {
-      await gneiss(payload).unwrap();
+      await ancom(payload).unwrap();
       dispatch(showSnackbar("Job submitted successfully", "success"));
       setPollingInterval(10000);
     } catch (err) {
@@ -156,7 +156,7 @@ function Content() {
         {open && (
           <Qiime2ResultsDialog
             open={open}
-            jobType="gneiss"
+            jobType="ancom"
             jobIndex={openJobIndex ?? 0}
             resultType={openResultType}
             listView
@@ -165,8 +165,8 @@ function Content() {
         )}
         {/* Existing finished jobs dropdowns */}
         <Qiime2Selector
-          jobName={"gn"}
-          data={gneissData}
+          jobName={"an"}
+          data={ancomData}
           selectedResults={selectedResults}
           setSelectedResults={setSelectedResults}
           setOpen={setOpen}

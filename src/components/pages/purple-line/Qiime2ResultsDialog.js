@@ -57,6 +57,7 @@ export default function Qiime2ResultsDialog(props) {
       case "dada2":
       case "rarefaction":
       case "coremetrics":
+      case "ancom":
       case "gneiss": {
         const section = data?.[jobType];
 
@@ -71,6 +72,7 @@ export default function Qiime2ResultsDialog(props) {
             rarefaction: "Alpha Rarefaction",
             coremetrics: "Core Metrics",
             gneiss: "Gneiss",
+            ancom: "Ancom",
           };
           const prettyName = prettyNames[jobType] || jobType;
 
