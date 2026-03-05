@@ -86,6 +86,8 @@ function InfoDrawer() {
           <ul>
             <li>Pielou's Evenness is a measure of community evenness.</li>
             <li>Faith's Phylogenetic Diversity is a qualitiative measure of community richness that incorporates phylogenetic relationships between the features.</li>
+            <li>Observed Features is a qualitative measure of community richness.</li>
+            <li>Shannon’s diversity index is a a quantitative measure of community richness.</li>
           </ul>
         </InfoBody>
       </Stack>

@@ -81,8 +81,7 @@ function InfoDrawer() {
           You may have beta diversity results based on your core metrics job(s).
           <br />
           <br />
-          You can explore the microbial composition of the
-          samples in the context of the sample metadata:
+          You can explore the microbial composition of the samples in the context of the sample metadata. This includes via Emperor to explore principal coordinates (PCoA) plots in the context of sample metadata and via Bioenv to find the subsets of variables in metadata whose Euclidean distances are maximally rank-correlated with distance matrix:
           <ul>
             <li>Bray-Curtis Distance is a quantitative measure of community dissimilarity.</li>
             <li>Jaccard Distance is a qualitative measure of community dissimilarity.</li>
