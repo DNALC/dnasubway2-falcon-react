@@ -27,20 +27,27 @@ import {
 } from "features/api/purpleSlice.ts";
 
 export default function TrimCard() {
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const dada2Data = data?.dada2;
+  const hasFinishedDada2 = dada2Data?.jobs?.some((job) => job?.status === "FINISHED");
+  const isRunning = dada2Data && Object.keys(dada2Data).length > 0 && dada2Data?.running;
+  const iconType = isRunning ? "running" : hasFinishedDada2 ? "finished" : "not-started";
   return (
     <ContentCard
       title="Trim with DADA2"
-      content={<Content />}
+      iconType={iconType}
+      content={<Content data={data} dada2Data={dada2Data} hasFinishedDada2={hasFinishedDada2} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} />}
       infoDrawer={{ title: "Trim (DADA2)", body: <InfoDrawer /> }}
     />
   );
 }
 
-function Content() {
+function Content({data, dada2Data, isRunning, pollingInterval, setPollingInterval, hasFinishedDada2}) {
   return (
     <Stack gap={2}>
       <Box>
-        <NewJob />
+        <NewJob data={data} dada2Data={dada2Data} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} hasFinishedDada2={hasFinishedDada2} />
       </Box>
     </Stack>
   );
@@ -99,264 +106,15 @@ function InfoDrawer() {
     </Fragment>
   );
 }
-/*const metadataFiles = [
-  { value: "file1", label: "File 1", validated: true },
-  { value: "file2", label: "File 2", validated: true },
-  { value: "file3", label: "File 3", validated: false },
-];*/
-/*function OldNewJob() {
-  const selectRef = useRef(null);
-  const pid = selectProjectId() || "";
-  const [open, setOpen] = useState(false);
-  const [dada2] = useDada2Mutation();
-  const { data } = useGetProjectQuery();
-  const dada2Data = data?.dada2;
-  console.log(dada2Data);
-  const dispatch = useAppDispatch();
-  const isProjectOwner = selectIsProjectOwner();
-  const metadataInfo = useAppSelector(selectMetadata) || {};
-  const metadataFiles = Object.entries(metadataInfo).map(([id, info]) => ({
-    value: id,
-    label: info[0],
-    validated: info[1],
-  }));
-  const [chosenMetadata, setChosenMetadata] = useState("");
-  const [trimValues, setTrimValues] = useState({
-    trimLeft: 0,
-    truncLen: 0,
-    trimLeftF: 0,
-    truncLenF: 0,
-    trimLeftR: 0,
-    truncLenR: 0,
-  });
-  const handleChange = (key) => (e) => {
-    const value = Number(e.target.value);
-    setTrimValues((prev) => ({ ...prev, [key]: value }));
-  };
-  const handleMetadataChange = (option) => {
-    setChosenMetadata(option);
-  };*/
-  /*const readType = selectReadType();*/
-  //const [selected, setSelected] = useState(null);
-  //const pairedReads = false;
-  /*const handleChange = (metadataSelect) => {
-    setSelected(metadataSelect.value);
-  };*/
 
-  /*const handleSubmitJob = async () => {
-    const {
-      trimLeft,
-      truncLen,
-      trimLeftF,
-      truncLenF,
-      trimLeftR,
-      truncLenR,
-    } = trimValues;
-    const allTrim = [trimLeft, trimLeftF, trimLeftR];
-    const allTrunc = [truncLen, truncLenF, truncLenR];
-    if (allTrim.some(v => v < 0 || v > 50)) {
-      dispatch(showSnackbar("Trim value must be between 0 and 50.", "error"));
-      return;
-    }
-    if (allTrunc.some(v => v < 0 || v > 300)) {
-      dispatch(showSnackbar("Truncation length must be between 0 and 300.", "error"));
-      return;
-    }
-    const pairs = [
-      [trimLeft, truncLen],
-      [trimLeftF, truncLenF],
-      [trimLeftR, truncLenR],
-    ];
-    for (const [trim, trunc] of pairs) {
-      if (trim > 0 && trim >= trunc) {
-        dispatch(showSnackbar("If trim value is greater than 0, it must be smaller than its truncation length.", "error"));
-        return;
-      }
-    }
-    if (!chosenMetadata || !chosenMetadata.validated) {
-      dispatch(showSnackbar("Metadata file must be selected and validated.", "error"));
-      return;
-    }
-    const payload = {
-      pid,
-      trimLeft,
-      truncLen,
-      trimLeftF,
-      truncLenF,
-      trimLeftR,
-      truncLenR,
-      metadata_file_id: chosenMetadata.value,
-    };
-    try {
-      const resp = await dada2(payload).unwrap();
-      dispatch(showSnackbar("Job submitted successfully", "success"));
-    } catch (err) {
-      dispatch(showSnackbar(err?.data?.error || "Job submission failed", "error"));  
-    }
-  }
-
-  return isProjectOwner && (
-    <Stack gap={2} pb={2}>
-      <Qiime2ResultsDialog
-        open={open}
-        jobType="dada2"
-        jobIndex={0}
-        resultType="table"
-        listView
-        onClose={() => setOpen(false)}
-      />
-      <Stack>
-        <SelectLabel>Select Metadata File</SelectLabel>
-        <Stack sx={{ maxWidth: "400px" }}>
-          <Select
-            styles={{
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-              }),
-              container: (base) => ({
-                ...base,
-                fontFamily: "poppins",
-                width: "100%",
-                color: darkBlue,
-              }),
-              control: (base) => ({
-                ...base,
-                minHeight: "44px",
-              }),
-              placeholder: (base) => ({
-                ...base,
-              }),
-              valueContainer: (base) => ({
-                ...base,
-                maxWidth: "100%",
-                overflow: "hidden",
-                height: "100%",
-              }),
-            }}
-            theme={(theme) => ({
-              ...theme,
-              colors: {
-                ...theme.colors,
-                primary: darkBlue,
-              },
-            })}
-            ref={selectRef}
-            name="metadataSelect"
-            isClearable={false}
-            onChange={handleMetadataChange}
-            options={metadataFiles}
-            isOptionDisabled={(option) => option.validated === false}
-            hideSelectedOptions={false}
-          ></Select>
-        </Stack>
-      </Stack>
-      <Stack direction="column" gap={3}>
-        {readType === "single" ? (
-          <Stack direction="row" gap={2} flexWrap="wrap">
-            <Box maxWidth="200px">
-              <TextField
-                label="Trim Left"
-                variant="standard"
-                type="number"
-                value={trimValues.trimLeft}
-                onChange={handleChange("trimLeft")}
-                InputLabelProps={{ shrink: true }}
-                inputProps={{ min: 0 }}
-              />
-            </Box>
-
-            <Box maxWidth="200px">
-              <TextField
-                label="Truncation Length"
-                variant="standard"
-                type="number"
-                value={trimValues.truncLen}
-                onChange={handleChange("truncLen")}
-                InputLabelProps={{ shrink: true }}
-                inputProps={{ min: 0 }}
-              />
-            </Box>
-          </Stack>
-        ) : (
-          <>
-            <Typography variant="subtitle2">Forward Reads</Typography>
-            <Stack direction="row" gap={2} flexWrap="wrap">
-              <Box maxWidth="200px">
-                <TextField
-                  label="Trim Left Forward"
-                  variant="standard"
-                  type="number"
-                  value={trimValues.trimLeftF}
-                  onChange={handleChange("trimLeftF")}
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ min: 0 }}
-                />
-              </Box>
-
-              <Box maxWidth="200px">
-                <TextField
-                  label="Truncation Length Forward"
-                  variant="standard"
-                  type="number"
-                  value={trimValues.truncLenF}
-                  onChange={handleChange("truncLenF")}
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ min: 0 }}
-                />
-              </Box>
-            </Stack>
-
-            <Typography variant="subtitle2" sx={{ mt: 2 }}>
-              Reverse Reads
-            </Typography>
-            <Stack direction="row" gap={2} flexWrap="wrap">
-              <Box maxWidth="200px">
-                <TextField
-                  label="Trim Left Reverse"
-                  variant="standard"
-                  type="number"
-                  value={trimValues.trimLeftR}
-                  onChange={handleChange("trimLeftR")}
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ min: 0 }}
-                />
-              </Box>
-
-              <Box maxWidth="200px">
-                <TextField
-                  label="Truncation Length Reverse"
-                  variant="standard"
-                  type="number"
-                  value={trimValues.truncLenR}
-                  onChange={handleChange("truncLenR")}
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ min: 0 }}
-                />
-              </Box>
-            </Stack>
-          </>
-        )}
-      </Stack>
-      <Box>
-        <Button onClick={handleSubmitJob}>Submit Job</Button>
-      </Box>
-    </Stack>
-  );
-}*/
-
-function NewJob() {
+function NewJob({data, dada2Data, isRunning, pollingInterval, setPollingInterval, hasFinishedDada2}) {
   const selectRef = useRef(null);
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("table");
   const [selectedResults, setSelectedResults] = useState({});
-  const [pollingInterval, setPollingInterval] = useState(0);
   const [dada2] = useDada2Mutation();
-  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
-  const dada2Data = data?.dada2;
-  const isRunning = dada2Data && Object.keys(dada2Data).length > 0 && dada2Data?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const readType = selectReadType();
@@ -598,7 +356,7 @@ function NewJob() {
         {isProjectOwner && demuxRun && hasAtLeastOneMetadata && !hasAtLeastOneValidated && (
           'You must go back to the Manage step and validate a metadata file before running DADA2.'
         )}
-        {!isRunning && !isProjectOwner && (
+        {!isRunning && !isProjectOwner && !hasFinishedDada2 && (
           'Job not yet run.'
         )}
       </Stack>

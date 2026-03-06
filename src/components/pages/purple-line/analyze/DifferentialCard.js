@@ -22,15 +22,22 @@ import Qiime2Selector from "../Qiime2Selector";
 import { useAncomMutation } from "features/api/purpleSlice.ts";
 
 export default function DifferentialCard() {
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const ancomData = data?.ancom;
+  const hasFinishedAncom = ancomData?.jobs?.some((job) => job?.status === "FINISHED");
+  const isRunning = ancomData && Object.keys(ancomData).length > 0 && ancomData?.running;
+  const iconType = isRunning ? "running" : hasFinishedAncom ? "finished" : "not-started";
   return (
     <ContentCard
       title="Differential Abundance"
-      content={<Content />}
+      iconType={iconType}
+      content={<Content data={data} ancomData={ancomData} hasFinishedAncom={hasFinishedAncom} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} />}
       infoDrawer={{ title: "Differential Abundance", body: <InfoDrawer /> }}
     />
   );
 }
-function Content() {
+function Content({data, ancomData, isRunning, pollingInterval, setPollingInterval, hasFinishedAncom}) {
   const reservedNames = [
     "id",
     "sampleid",
@@ -64,11 +71,7 @@ function Content() {
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("Heatmap");
   const [selectedResults, setSelectedResults] = useState({});
-  const [pollingInterval, setPollingInterval] = useState(0);
   const [ancom] = useAncomMutation();
-  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
-  const ancomData = data?.ancom;
-  const isRunning = ancomData && Object.keys(ancomData).length > 0 && ancomData?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const hasFinishedCoreMetricsJob = !!data?.coremetrics?.jobs?.some(
@@ -220,7 +223,7 @@ function Content() {
       {!canRun && isProjectOwner && !isRunning && (
         'Differential Analysis cannot run until Core Metrics has run.'
       )}
-      {!isRunning && !isProjectOwner && (
+      {!isRunning && !isProjectOwner && !hasFinishedAncom && (
         'Job not yet run.'
       )}
     </Stack>

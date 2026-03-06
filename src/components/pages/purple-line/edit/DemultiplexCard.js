@@ -14,39 +14,41 @@ import { UnfinishedJobsAccordion} from "../Qiime2Selector";
 import JobDetailsModal from "../JobDetailsModal";
 
 export default function DemultiplexCard() {
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const demuxData = data?.demux;
+  const isFinished = demuxData?.status === "FINISHED";
+  const isRunning = Object.keys(demuxData).length > 0 && !["FINISHED", "CANCELLED", "FAILED", "STOPPED"].includes(demuxData.status);
+  const iconType = isRunning ? "running" : isFinished ? "finished" : "not-started";
   return (
     <ContentCard
       title="Demultiplex"
-      content={<Content />}
+      iconType={iconType}
+      content={<Content data={data} demuxData={demuxData} isFinished={isFinished} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} />}
       infoDrawer={{ title: "Demultiplexing", body: <InfoDrawer /> }}
     />
   );
 }
-function Content() {
+function Content({data, demuxData, isRunning, pollingInterval, setPollingInterval, isFinished}) {
   return (
     <Stack gap={2}>
       <Box>
-        <NewJob />
+        <NewJob data={data} demuxData={demuxData} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} isFinished={isFinished} />
       </Box>
     </Stack>
   );
 }
-function NewJob() {
+function NewJob({data, demuxData, isRunning, pollingInterval, setPollingInterval, isFinished}) {
   const [randSamples, setRandSamples] = useState(1000);
   const [open, setOpen] = useState(false);
   const [jobDetailsOpen, setJobDetailsOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState(null);
-  const [pollingInterval, setPollingInterval] = useState(0);
   const [demux] = useDemuxMutation();
-  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
   const pid = selectProjectId() || "";
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const canRun = isProjectOwner && data?.metabarcoding && Object.keys(data?.metabarcoding).length > 0;
-  const demuxData = data?.demux;
-  const isFinished = demuxData?.status === "FINISHED";
   const demuxRunningOrFailed = demuxData?.status && demuxData?.status !== "FINISHED" && demuxData?.status !== "STARTING";
-  const isRunning = Object.keys(demuxData).length > 0 && !["FINISHED", "CANCELLED", "FAILED", "STOPPED"].includes(demuxData.status);
   useEffect(() => {
     if (pollingInterval > 0 && !isRunning) {
       setPollingInterval(0);

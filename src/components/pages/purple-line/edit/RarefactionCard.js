@@ -11,34 +11,37 @@ import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 
 export default function RarefactionCard() {
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const rarefactionData = data?.rarefaction;
+  const hasFinishedRarefaction = rarefactionData?.jobs?.some((job) => job?.status === "FINISHED");
+  const isRunning = rarefactionData && Object.keys(rarefactionData).length > 0 && rarefactionData?.running;
+  const iconType = isRunning ? "running" : hasFinishedRarefaction ? "finished" : "not-started";
   return (
     <ContentCard
       title="Alpha Rarefaction"
-      content={<Content />}
+      iconType={iconType}
+      content={<Content data={data} rarefactionData={rarefactionData} hasFinishedRarefaction={hasFinishedRarefaction} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} />}
       infoDrawer={{ title: "Alpha Rarefaction", body: <InfoDrawer /> }}
     />
   );
 }
-function Content() {
+function Content({data, rarefactionData, isRunning, pollingInterval, setPollingInterval, hasFinishedRarefaction}) {
   return (
     <Stack gap={2}>
       <Box>
-        <NewJob />
+        <NewJob data={data} rarefactionData={rarefactionData} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} hasFinishedRarefaction={hasFinishedRarefaction} />
       </Box>
     </Stack>
   );
 }
-function NewJob() {
+function NewJob({data, rarefactionData, isRunning, pollingInterval, setPollingInterval, hasFinishedRarefaction}) {
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("plot");
   const [selectedResults, setSelectedResults] = useState({});
-  const [pollingInterval, setPollingInterval] = useState(0);
   const [rarefaction] = useRarefactionMutation();
-  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
-  const rarefactionData = data?.rarefaction;
-  const isRunning = rarefactionData && Object.keys(rarefactionData).length > 0 && rarefactionData?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const hasFinishedDada2Job = !!data?.dada2?.jobs?.some(
@@ -167,7 +170,7 @@ function NewJob() {
       {!canRun && isProjectOwner && !isRunning && (
         'Alpha Rarefaction cannot run until DADA2 has run.'
       )}
-      {!isRunning && !isProjectOwner && (
+      {!isRunning && !isProjectOwner && !hasFinishedRarefaction && (
         'Job not yet run.'
       )}
     </Stack>

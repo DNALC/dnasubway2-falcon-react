@@ -12,26 +12,29 @@ import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 
 export default function CoreMetricsCard() {
+  const [pollingInterval, setPollingInterval] = useState(0);
+  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
+  const coremetricsData = data?.coremetrics;
+  const hasFinishedCoremetrics = coremetricsData?.jobs?.some((job) => job?.status === "FINISHED");
+  const isRunning = coremetricsData && Object.keys(coremetricsData).length > 0 && coremetricsData?.running;
+  const iconType = isRunning ? "running" : hasFinishedCoremetrics ? "finished" : "not-started";
   return (
     <ContentCard
       title="Core Metrics"
-      content={<Content />}
+      iconType={iconType}
+      content={<Content data={data} coremetricsData={coremetricsData} hasFinishedCoremetrics={hasFinishedCoremetrics} isRunning={isRunning} pollingInterval={pollingInterval} setPollingInterval={setPollingInterval} />}
       infoDrawer={{ title: "Core Metrics", body: <InfoDrawer /> }}
     />
   );
 }
 
-function Content() {
+function Content({data, coremetricsData, isRunning, pollingInterval, setPollingInterval, hasFinishedCoremetrics}) {
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("Heatmap");
   const [selectedResults, setSelectedResults] = useState({});
-  const [pollingInterval, setPollingInterval] = useState(0);
   const [coremetrics] = useCoremetricsMutation();
-  const { data } = useGetProjectQuery(undefined, { pollingInterval: pollingInterval, skipPollingIfUnfocused: true });
-  const coremetricsData = data?.coremetrics;
-  const isRunning = coremetricsData && Object.keys(coremetricsData).length > 0 && coremetricsData?.running;
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const hasFinishedDada2Job = !!data?.dada2?.jobs?.some(
@@ -144,7 +147,7 @@ function Content() {
       {!canRun && isProjectOwner && !isRunning && (
         'Core Metrics cannot run until DADA2 has run.'
       )}
-      {!isRunning && !isProjectOwner && (
+      {!isRunning && !isProjectOwner && !hasFinishedCoremetrics && (
         'Job not yet run.'
       )}
     </Stack>

@@ -7,9 +7,15 @@ import {
 } from "@mui/material";
 import React from "react";
 import { InfoDrawer } from "../InfoDrawer";
+import { CheckCircleOutline, HourglassTop } from '@mui/icons-material';
 
 export default function ContentCard(props) {
-  const { title, subtitle, content, infoDrawer } = props;
+  const { title, subtitle, iconType, content, infoDrawer } = props;
+  const iconMap = {
+    "running": <HourglassTop />,
+    "finished": <CheckCircleOutline />,
+    "not-started": "",
+  }
   return (
     <Stack sx={{}}>
       <Card
@@ -22,7 +28,7 @@ export default function ContentCard(props) {
       >
         <Stack sx={{ flexWrap: "wrap", px: 2, pt: 2 }}>
           <Stack direction={"row"} justifyContent="space-between" sx={{}}>
-            <Typography variant="h6">{title}</Typography>
+            <Typography variant="h6">{title} {iconMap[iconType]}</Typography>
             {infoDrawer && (
               <InfoDrawer title={infoDrawer.title || ""}>
                 {infoDrawer.body || ""}
