@@ -92,11 +92,12 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
 
   const metadataId = data?.used_coremetrics_metadata;
   const { data: metadata, error, isLoading } = useGetMetadataContentQuery(metadataId, {skip: !metadataId});
-  const { header_data, load_data } = metadata || { header_data: [], load_data: [] };
+  const { header_data, load_data, types } = metadata || { header_data: [], load_data: [], types: [] };
   const metadataHeaders = header_data.filter(h =>
     !exactReservedNames.includes(h) &&
     !reservedNames.some(r => r.toLowerCase() === h.toLowerCase())
   );
+  const categoricalMetadataHeaders = metadataHeaders.length === types.length ? metadataHeaders.filter((value, index) => types[index] !== "numeric") : metadataHeaders;
   const handleToggle = (item) => {
     setSelectedHeaders((prev) => {
       let newValues;
@@ -180,7 +181,7 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
       <Box sx={{ maxWidth: "300px" }}>
         <SelectLabel>Group By</SelectLabel>
         <FormGroup>
-          {metadataHeaders.map((item, index) => (
+          {categoricalMetadataHeaders.map((item, index) => (
             <FormControlLabel
               key={index}
               control={<Checkbox color="secondary.main" checked={selectedHeaders.includes(item)} onChange={() => handleToggle(item)} />}
