@@ -379,6 +379,7 @@ const ImportFiles = () => {
     setOpen2(false);
   };
   const [current, setCurrent] = React.useState(false);
+  const [rowParams, setRowParams] = React.useState(null);
   const handleCurrent = (props) => {
     setCurrent(true);
   };
@@ -556,7 +557,12 @@ const ImportFiles = () => {
                 DNALC Trace Files
               </Typography>
               <Typography style={{ fontSize: ".8em" }}>
-                Click on an order to view trace files
+                {!rowParams && (
+                  'Click on an order to view trace files'
+		)}
+                {rowParams && (
+                  'Select sequences to add to project'
+		)}
               </Typography>
             </Stack>
           </DialogTitle>}
@@ -572,7 +578,7 @@ const ImportFiles = () => {
           >
             <CloseOutlined></CloseOutlined>
           </IconButton>
-          <DNALCGrid stackTitleRef={stackTitleRef} hideTitleRef={hideTitleRef} handleClose={handleClose} triggerRender={triggerRender} />
+          <DNALCGrid stackTitleRef={stackTitleRef} hideTitleRef={hideTitleRef} handleClose={handleClose} triggerRender={triggerRender} rowParams={rowParams} setRowParams={setRowParams} />
         </Dialog>
         <ImportFilesDialog
           open={open2}

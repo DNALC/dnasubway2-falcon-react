@@ -340,10 +340,9 @@ function ListViewCell(params) {
  * - Integrates with Redux for dispatching notifications and mutations.
  */
 export default function DNALCGrid(props) {
-  const { handleClose, hideTitleRef, stackTitleRef, triggerRender } = props;
+  const { handleClose, hideTitleRef, stackTitleRef, triggerRender, rowParams, setRowParams } = props;
   const theme = useTheme();
   const largeScreen = useMediaQuery(theme.breakpoints.up("md"));
-  const [rowParams, setRowParams] = React.useState(null);
   const [selectedFiles, setSelectedFiles] = React.useState([]);
   const [fileQuality, setFileQuality] = React.useState({});
   const [anySelected, setAnySelected] = useState(false);
