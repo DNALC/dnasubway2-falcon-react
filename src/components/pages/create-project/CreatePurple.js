@@ -143,7 +143,7 @@ export default function CreatePurple() {
               label: "Sequencing Type",
               options: [
                 { label: "Illumina", value: "illumina" },
-                { label: "Nanopore", value: "nanopore", disabled: true },
+                { label: "Nanopore (coming soon)", value: "nanopore", disabled: true },
               ],
             },
             {
