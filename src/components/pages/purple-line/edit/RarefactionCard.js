@@ -3,7 +3,7 @@ import ContentCard from "../ContentCard";
 import { Box, Button, CircularProgress, FormControl, InputLabel, MenuItem, Select as MUISelect, Stack, TextField, Typography } from "@mui/material";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
-import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectSequencingType } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { useRarefactionMutation } from "features/api/purpleSlice.ts";
@@ -44,10 +44,14 @@ function NewJob({data, rarefactionData, isRunning, pollingInterval, setPollingIn
   const [rarefaction] = useRarefactionMutation();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  const seqType = selectSequencingType();
   const hasFinishedDada2Job = !!data?.dada2?.jobs?.some(
     job => job.status === "FINISHED"
   );
-  const canRun = isProjectOwner && hasFinishedDada2Job;
+  const hasFinishedPronameRefineJob = !!data?.pronameRefine?.jobs?.some(
+    job => job.status === "FINISHED"
+  );
+  const canRun = isProjectOwner && (hasFinishedDada2Job || hasFinishedPronameRefineJob);
   const maxRarefactionDepth = data?.project?.max_rarefaction_depth ?? 100000;
   const [depthValues, setDepthValues] = useState({
     minDepth: Math.min(1, maxRarefactionDepth),
@@ -168,7 +172,10 @@ function NewJob({data, rarefactionData, isRunning, pollingInterval, setPollingIn
         <Button onClick={handleSubmitJob}>Submit Job</Button>
       </Box>)}
       {!canRun && isProjectOwner && !isRunning && (
-        'Alpha Rarefaction cannot run until DADA2 has run.'
+        <Fragment>
+          Alpha Rarefaction cannot run until{" "}
+          {seqType === "nanopore" ? "Refine Reads": "DADA2"} has run.
+        </Fragment>
       )}
       {!isRunning && !isProjectOwner && !hasFinishedRarefaction && (
         'Job not yet run.'

@@ -40,6 +40,7 @@ export default function FormRadioButtons(props) {
               key={option.value}
               checked={value === option.value}
               value={option.value}
+              disabled={option.disabled || false}
               sx={{
                 mr: 0,
               }}

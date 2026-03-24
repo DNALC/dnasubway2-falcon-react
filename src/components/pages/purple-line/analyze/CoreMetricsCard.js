@@ -5,7 +5,7 @@ import { useGetUbiomeClassifiersQuery, useCoremetricsMutation } from "features/a
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import Select from "react-select";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
-import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectSequencingType } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
@@ -37,10 +37,14 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
   const [coremetrics] = useCoremetricsMutation();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  const seqType = selectSequencingType();
   const hasFinishedDada2Job = !!data?.dada2?.jobs?.some(
     job => job.status === "FINISHED"
   );
-  const canRun = isProjectOwner && hasFinishedDada2Job;
+  const hasFinishedPronameRefineJob = !!data?.pronameRefine?.jobs?.some(
+    job => job.status === "FINISHED"
+  );
+  const canRun = isProjectOwner && (hasFinishedDada2Job || hasFinishedPronameRefineJob);
   const { data: classifierArray, error, isLoading } = useGetUbiomeClassifiersQuery();
   const classifiers = classifierArray?.map(x => ({ value: x, label: x }));
   const [classifier, setClassifier] = useState("");
@@ -145,7 +149,10 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
         <Button onClick={handleSubmitJob}>Submit Job</Button>
       </Box>)}
       {!canRun && isProjectOwner && !isRunning && (
-        'Core Metrics cannot run until DADA2 has run.'
+        <Fragment>
+          Core Metrics cannot run until{" "}
+          {seqType === "nanopore" ? "Refine Reads": "DADA2"} has run.
+        </Fragment>
       )}
       {!isRunning && !isProjectOwner && !hasFinishedCoremetrics && (
         'Job not yet run.'

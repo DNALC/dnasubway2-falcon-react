@@ -199,6 +199,9 @@ export const api = createApi({
           rarefaction: response.project.rarefaction,
           coremetrics: response.project.coremetrics,
           ancom: response.project.ancom,
+          pronameImport: response.project.proname_import,
+          pronameFilter: response.project.proname_filter,
+          pronameRefine: response.project.proname_refine,
           used_coremetrics_metadata: response.project.used_coremetrics_metadata,
           analysis: {
             muscleJob: response.project.muscle_job,

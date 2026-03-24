@@ -23,6 +23,8 @@ import {
 //import CancelIcon from "@mui/icons-material/Cancel";
 import React from "react";
 import { Card } from "react-bootstrap";
+import { selectSequencingType } from "features/api/apiSlice.ts";
+import { NanoViewGrid } from "../../BlueLine/nanopore/nano-select/NanoViewGrid";
 
 //import { blue, offWhite } from "../../BlueLine/components/Colors";
 /*import {
@@ -157,6 +159,7 @@ import { apiBlueLine } from "features/api/blueSlice.ts";*/
  * @returns JSX Element for the ViewSeqsDataGrid component
  */
 export default function ViewSeqsDataGrid() {
+  const seqType = selectSequencingType();
   return (
     // <ThemeProvider theme={theme}>
     <Stack gap={2}>
@@ -168,7 +171,8 @@ export default function ViewSeqsDataGrid() {
           <div className="h5">Project Files</div>
         </Card.Header>
         <Card.Body>
-          <SequenceViewGrid />
+	  {seqType !== "nanopore" && <SequenceViewGrid />}
+	  {seqType === "nanopore" && <NanoViewGrid />}
 
           {/* {currentFiles && 
             

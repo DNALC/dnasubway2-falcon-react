@@ -110,6 +110,38 @@ export const apiPurpleLine = api.injectEndpoints({
       }),
       invalidatesTags: ["Project"],
     }),
+    pronameImport: builder.mutation({
+      query: (body) => ({
+        url: "proname_import",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    pronameFilter: builder.mutation({
+      query: (body) => ({
+        url: "proname_filter",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    pronameRefine: builder.mutation({
+      query: (body) => ({
+        url: "proname_refine",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
+    pronameTaxonomy: builder.mutation({
+      query: (body) => ({
+        url: "proname_taxonomy",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     rarefaction: builder.mutation({
       query: (body) => ({
         url: "rarefaction",
@@ -192,6 +224,10 @@ export const {
   useValidateMetadataMutation,
   useDemuxMutation,
   useDada2Mutation,
+  usePronameImportMutation,
+  usePronameFilterMutation,
+  usePronameRefineMutation,
+  usePronameTaxonomyMutation,
   useRarefactionMutation,
   useCoremetricsMutation,
   useAncomMutation,

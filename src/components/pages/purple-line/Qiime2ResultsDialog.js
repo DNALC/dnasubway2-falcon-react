@@ -7,6 +7,13 @@ import {
   Stack,
   Typography,
   useMediaQuery,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TableContainer,
+  Paper,
 } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { dynamicURL, useGetProjectQuery } from "features/api/apiSlice.ts";
@@ -31,11 +38,64 @@ function waitForElm(selector: string) {
   });
 }
 
+function TsvViewer({ tsvSrc }) {
+  const [data, setData] = useState([]);
+
+  useEffect(() => {
+    const url = `${dynamicURL()}${tsvSrc.startsWith("/") ? "" : "/"}${tsvSrc}`;
+
+    fetch(url)
+      .then((res) => res.text())
+      .then((text) => {
+        const rows = text
+          .trim()
+          .split("\n")
+          .map((row) => row.split("\t"));
+
+        setData(rows);
+      })
+      .catch((err) => {
+        console.error("Failed to load TSV:", err);
+        setData([]);
+      });
+  }, [tsvSrc]);
+
+  if (!data.length) return null;
+
+  const headers = data[0];
+  const body = data.slice(1);
+
+  return (
+    <TableContainer component={Paper} sx={{ height: "100%" }}>
+      <Table size="small" stickyHeader>
+        <TableHead>
+          <TableRow>
+            {headers.map((h, i) => (
+              <TableCell key={i}>{h}</TableCell>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {body.map((row, i) => (
+            <TableRow key={i}>
+              {row.map((cell, j) => (
+                <TableCell key={j}>{cell}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+}
+
 export default function Qiime2ResultsDialog(props) {
   const { listView, onClose, jobType, jobIndex = 0, resultType, ...other } = props;
   const { data } = useGetProjectQuery();
   const [header, setHeader] = useState("");
   const [iframeSrc, setIframeSrc] = useState("");
+  const [pngSrc, setPngSrc] = useState("");
+  const [tsvSrc, setTsvSrc] = useState("");
 
   useEffect(() => {
     if (!data) return;
@@ -58,6 +118,9 @@ export default function Qiime2ResultsDialog(props) {
       case "rarefaction":
       case "coremetrics":
       case "ancom":
+      case "pronameImport":
+      case "pronameFilter":
+      case "pronameRefine":
       case "gneiss": {
         const section = data?.[jobType];
 
@@ -73,6 +136,9 @@ export default function Qiime2ResultsDialog(props) {
             coremetrics: "Core Metrics",
             gneiss: "Gneiss",
             ancom: "Ancom",
+            pronameImport: "Proname Import",
+            pronameFilter: "Filter Reads",
+            pronameRefine: "Refine Reads",
           };
           const prettyName = prettyNames[jobType] || jobType;
 
@@ -89,11 +155,22 @@ export default function Qiime2ResultsDialog(props) {
 
     if (path) {
       setHeader(title);
-      setIframeSrc(createView(path));
-      waitForElm("iframe[title='qiime2-iframe']");
+      if (path.endsWith("qza") || path.endsWith("qzv")) {
+        setIframeSrc(createView(path));
+        waitForElm("iframe[title='qiime2-iframe']");
+      } else if (path.endsWith(".png")) {
+        console.log("png");
+        console.log(path);
+        setPngSrc(path);
+      } else if (path.endsWith(".tsv")) {
+        setTsvSrc(path);
+      }
     } else {
       setHeader("");
       setIframeSrc("");
+      setTsvSrc("");
+      console.log("No png");
+      setPngSrc("");
     }
   }, [data, jobType, jobIndex, resultType]);
 
@@ -128,6 +205,14 @@ export default function Qiime2ResultsDialog(props) {
           src={iframeSrc}
           style={{ border: 0 }}
         />
+      ) : pngSrc ? (
+        <img
+          src={`${dynamicURL()}${pngSrc.startsWith("/") ? "" : "/"}${pngSrc}`}
+          alt="result"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+        />
+      ) : tsvSrc ? (
+        <TsvViewer tsvSrc={tsvSrc} />
       ) : (
         <Stack alignItems="center" justifyContent="center" sx={{ height: "100%" }}>
           <Typography variant="body1" color="text.secondary">

@@ -137,6 +137,20 @@ export default function Qiime2Selector({
           formula: job?.formula,
           category: job?.category,
           taxalevel: job?.taxalevel,
+          kit: job?.kit,
+          hasDuplex: job?.has_duplex,
+          trimAdapters: job?.trim_adapters,
+          trimPrimers: job?.trim_primers,
+          forwardPrimer: job?.trim_primers ? job?.forward_primer : null,
+          reversePrimer: job?.trim_primers ? job?.reverse_primer : null,
+          dataType: job?.data_type,
+          filtMinLen: job?.filt_min_length,
+          filtMaxLen: job?.filt_max_length,
+          filtMinQual: job?.filt_min_qual,
+          clusteringIdentity: job?.cluster_id,
+          chimeraDB: job?.chimera_db,
+          clusteringMethod: job?.clustering_method,
+          medakaModel: job?.medaka_model,
         };
 
         // Filter only the parameters that actually exist

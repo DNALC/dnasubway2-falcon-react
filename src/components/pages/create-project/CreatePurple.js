@@ -140,6 +140,13 @@ export default function CreatePurple() {
           lineType="purple"
           radios={[
             {
+              label: "Sequencing Type",
+              options: [
+                { label: "Illumina", value: "illumina" },
+                { label: "Nanopore", value: "nanopore", disabled: true },
+              ],
+            },
+            {
               label: "Read Type",
               options: [
                 { label: "Single End Reads", value: "single" },

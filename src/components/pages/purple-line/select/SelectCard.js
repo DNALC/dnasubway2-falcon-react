@@ -6,13 +6,18 @@ import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import { CloudUpload } from "@mui/icons-material";
 import { useDropzone } from "react-dropzone";
 import { showSnackbar } from "features/api/snackbarActions";
-import { selectProjectId, selectIsProjectOwner, useGetProjectQuery } from "features/api/apiSlice.ts";
+import { selectProjectId, selectIsProjectOwner, useGetProjectQuery, selectSequencingType } from "features/api/apiSlice.ts";
 import { useUploadMetabarcodingMutation } from "features/api/purpleSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import CyverseUploadDialog from "./CyverseUploadDialog";
+import NanoImport from "../../BlueLine/nanopore/nano-select/NanoImport";
 
 export default function SelectCard() {
   const isProjectOwner = selectIsProjectOwner();
+  const seqType = selectSequencingType();
+  if (seqType === "nanopore") {
+      return isProjectOwner && <NanoImport />;
+  }
   return isProjectOwner && <ContentCard title="Select Sequences" content={<Content />} infoDrawer={{ title: "Metabarcoding Upload", body: <InfoDrawer /> }} />;
 }
 function Content() {

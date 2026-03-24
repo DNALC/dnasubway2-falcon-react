@@ -17,7 +17,7 @@ import {
   useDeleteMetadataMutation,
   useValidateMetadataMutation,
 } from "features/api/purpleSlice.ts";
-import { selectProjectId, selectMetadata, selectIsProjectOwner, useGetProjectQuery, dynamicURL } from "features/api/apiSlice.ts";
+import { selectProjectId, selectMetadata, selectIsProjectOwner, selectNanoporeSeqs, useGetProjectQuery, dynamicURL } from "features/api/apiSlice.ts";
 import CyverseUploadDialog from "./CyverseUploadDialog";
 
 const VisuallyHiddenInput = styled("input")({
@@ -302,6 +302,7 @@ function Content() {
   const [openCyverse, setOpenCyverse] = React.useState(false);
   const { data: projectData } = useGetProjectQuery();
   const hasMetabarcoding = projectData?.metabarcoding && Object.keys(projectData?.metabarcoding).length > 0;
+  const nanoSeqs = selectNanoporeSeqs();
   const handleOpenCyverse = () => {
     setOpenCyverse(true);
   };
@@ -397,7 +398,7 @@ function Content() {
           Add From Cyverse
         </Button>
       </Box>
-      {hasMetabarcoding && (<Box>
+      {(hasMetabarcoding || nanoSeqs) && (<Box>
         <Button onClick={handleCreateNew}>
           Create New
         </Button>
