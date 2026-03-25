@@ -159,8 +159,6 @@ export default function Qiime2ResultsDialog(props) {
         setIframeSrc(createView(path));
         waitForElm("iframe[title='qiime2-iframe']");
       } else if (path.endsWith(".png")) {
-        console.log("png");
-        console.log(path);
         setPngSrc(path);
       } else if (path.endsWith(".tsv")) {
         setTsvSrc(path);
@@ -169,7 +167,6 @@ export default function Qiime2ResultsDialog(props) {
       setHeader("");
       setIframeSrc("");
       setTsvSrc("");
-      console.log("No png");
       setPngSrc("");
     }
   }, [data, jobType, jobIndex, resultType]);
