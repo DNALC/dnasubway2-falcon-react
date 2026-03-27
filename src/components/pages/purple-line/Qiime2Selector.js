@@ -85,7 +85,7 @@ export default function Qiime2Selector({
     }
   }
   const allowedIncludesByJobType = {
-    alphadiversity: ["correlation.qzv", "group-significance.qzv"],
+    alphadiversity: ["correlation.qzv", "group-significance.qzv", "raincloud.qzv"],
     betadiversity: ["bioenv.qzv", "emperor.qzv"],
     taxonomicdiversity: ["taxa-bar-plots.qzv", "taxonomy.qzv"],
   };
