@@ -64,6 +64,7 @@ function getRows(projects) {
     date: item.created_date,
     id: item.id,
     description: item.description,
+    owner: item.username,
     username: item.username,
     seqType: item.sequencing_type,
     readType: item.read_type,
@@ -243,6 +244,12 @@ export default function DataGridMain({ pagination, listView }) {
           );
         },
       },
+      viewPublic && {
+        field: "owner",
+        headerName: "Owner",
+
+        flex: 1,
+      },
       {
         field: "description",
         headerName: "Description",
@@ -269,7 +276,7 @@ export default function DataGridMain({ pagination, listView }) {
         valueFormatter: formatDate,
       },
 
-      {
+      !viewPublic && {
         field: "public",
         type: "singleSelect",
         headerName: "Status",
@@ -326,7 +333,7 @@ export default function DataGridMain({ pagination, listView }) {
           ];
         },
       },
-    ],
+    ].filter(Boolean),
     [
       // handleDelete,
       handleModalOpen,
