@@ -495,7 +495,7 @@ export default function ConsensusComposite(props) {
         {base}
       </CompositeItem>
     ));
-  }, [consensusArray, baseColors, handleTrim, mismatches]);
+  }, [consensusArray, handleTrim, mismatches]);
   const dispatch = useAppDispatch();
   const [undoTrim] = useUndoTrimMutation();
   const [trimSequence, ...other] = useTrimSequenceMutation();
