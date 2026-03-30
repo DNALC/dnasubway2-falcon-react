@@ -90,7 +90,7 @@ function PageContent({ type }) {
                     color: type === "blue" ? blue : type === "purple" ? purple : medGrey,
                   }}
                 >
-                  {type.charAt(0).toUpperCase() + type.slice(1)} Line:
+                  {type.charAt(0).toUpperCase() + type.slice(1)} Line{type === "purple" ? " (Beta)" : ""}:
                 </Typography>
                 <Typography
                   variant={matches ? "subtitle1" : "h5"}
