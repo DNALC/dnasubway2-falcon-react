@@ -2,59 +2,41 @@ import {
   Box,
   Collapse,
   Dialog,
-  DialogActions,
-  DialogContent,
   DialogTitle,
   GlobalStyles,
   IconButton,
   Typography,
-  Modal,
-  Paper,
-  Portal,
   Stack,
   TextField,
   useMediaQuery,
 } from "@mui/material";
 import Flex from "components/common/Flex";
 
-import React, { createContext, Fragment, useContext, useState } from "react";
+import React, { createContext, Fragment, useState } from "react";
 import {
   Card,
-  Row,
-  Col,
   ButtonGroup,
-  AccordionCollapse,
   Accordion,
-  useAccordionButton,
-  AccordionContext,
 } from "react-bootstrap";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import Divider from "components/common/Divider";
 import {
-  createTheme,
   styled,
-  ThemeProvider,
   useTheme,
 } from "@mui/material/styles";
 import Button from "@mui/material/Button";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import {
-  Add,
   Bookmark,
   CloseOutlined,
   ContentPaste,
   KeyboardArrowDown,
   KeyboardArrowUp,
   ManageSearch,
-  PostAdd,
-  Remove,
   TravelExplore,
 } from "@mui/icons-material";
 import PasteFiles from "./PasteFiles";
 
 import DNALCGrid from "./DNALCGrid";
-import { blue, darkBlue, offWhite, textSecondary } from "./Colors";
+import { textSecondary } from "./Colors";
 
 import ImportFilesDialog from "./ImportFilesDialog";
 import { selectProjectId } from "features/api/apiSlice.ts";
@@ -68,8 +50,6 @@ import { showSnackbar } from "features/api/snackbarActions";
 import SampleOverlay from "../sanger/select/SelectSample";
 import SelectLabel from "./SelectLabel";
 
-const ExpandContext = createContext(null);
-const boldSystems = "BOLD\u00A0Systems";
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
@@ -98,77 +78,13 @@ const VisuallyHiddenInput = styled("input")({
 const ImportFiles = () => {
   const pid = selectProjectId() || "";
 
-  const [expand, setExpand] = React.useState(false);
+  const [expand, setExpand] = useState(false);
   const expandClick = () => {
     setExpand(!expand);
   };
   const [clickDisplay, setClickDisplay] = useState("");
-  const theme = createTheme({
-    palette: {
-      primary: {
-        main: blue,
-      },
-    },
-    typography: {
-      fontFamily: "poppins",
-      textTranform: "none",
-      button: {
-        textTransform: "none",
-        fontFamily: "poppins",
-      },
-    },
-    components: {
-      MuiButton: {
-        defaultProps: {
-          disableFocusRipple: true,
-          variant: "outlined",
-        },
-        styleOverrides: {
-          root: {
-            boxShadow: "none",
-            textWrap: "nowrap",
-          },
-          text: {
-            "&.Mui-focusVisible": {
-              backgroundColor: `${blue} !important`,
-              color: `${offWhite}`,
-            },
-          },
-          contained: {
-            "&:disabled": {
-              color: "darkgrey",
-            },
-            "&.Mui-focusVisible, &:hover": {
-              backgroundColor: `${darkBlue} !important`,
-              color: `${offWhite}`,
-            },
-          },
-          outlined: {
-            color: blue,
-            borderColor: blue,
-            "&:disabled": {
-              borderColor: "grey",
-              color: "grey",
-            },
-            "&.Mui-focusVisible, &:hover": {
-              backgroundColor: `${blue} !important`,
-              color: `${offWhite}`,
-            },
-          },
-          disabled: {},
-        },
-      },
-    },
-  });
 
-  function CustomToggle({ children, eventKey, callback }) {
-    const { activeEventKey } = useContext(AccordionContext);
-    const decoratedOnClick = useAccordionButton(
-      eventKey,
-      () => callback && callback(eventKey)
-    );
-    const isCurrentEventKey = activeEventKey === eventKey;
-
+  function CustomToggle({ children }) {
     return (
       <Button
         style={{ marginTop: 10 }}
@@ -183,7 +99,7 @@ const ImportFiles = () => {
     );
   }
 
-  function PasteToggle({}) {
+  function PasteToggle() {
     return (
       <Button
         startIcon={<ContentPaste />}
@@ -211,9 +127,7 @@ const ImportFiles = () => {
       </Button>
     );
   }
-  function BOLDToggle({}) {
-    const [currentExpand, setCurrentExpand] = useState(ExpandContext);
-
+  function BOLDToggle() {
     return (
       <Button
         sx={{
@@ -232,8 +146,7 @@ const ImportFiles = () => {
   function GenBankDisplay() {
     const dispatch = useAppDispatch();
     const [accessionNumber, setAccessionNumber] = useState("");
-    const [uploadGenbankData, { ...genbankOther }] =
-      useUploadGenbankDataMutation();
+    const [uploadGenbankData] = useUploadGenbankDataMutation();
     // Handle the text field value change
     const handleInputChange = (event) => {
       setAccessionNumber(event.target.value);
@@ -328,41 +241,12 @@ const ImportFiles = () => {
     );
   }
 
-  function ExpandDisplay() {
-    const { currentExpand } = useState(ExpandContext);
-
-    if (currentExpand === "paste") {
-      return <PasteFiles></PasteFiles>;
-    } else if (currentExpand === "genbank") {
-      return <GenBankDisplay></GenBankDisplay>;
-    } else if (currentExpand === "boldsystems") {
-      return <BoldDisplay />;
-    }
-  }
   const dispatch = useAppDispatch();
 
   const [uploadSangerFiles, { ...sangerOther }] =
     useUploadSangerFilesMutation();
-  const [currentExpand, setCurrentExpand] = useState(null);
-  const style = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
 
-    bgcolor: "background.paper",
-    border: "2px solid #000",
-    boxShadow: 24,
-    p: 4,
-  };
-
-  const [show, setShow] = React.useState(false);
-  const container = React.useRef(null);
-  const handleClick = () => {
-    setShow(!show);
-  };
-
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -370,7 +254,7 @@ const ImportFiles = () => {
   const handleClose = () => {
     setOpen(false);
   };
-  const [open2, setOpen2] = React.useState(false);
+  const [open2, setOpen2] = useState(false);
 
   const handleClickOpen2 = () => {
     setOpen2(true);
@@ -378,13 +262,8 @@ const ImportFiles = () => {
   const handleClose2 = (event, reason) => {
     setOpen2(false);
   };
-  const [current, setCurrent] = React.useState(false);
-  const [rowParams, setRowParams] = React.useState(null);
-  const handleCurrent = (props) => {
-    setCurrent(true);
-  };
+  const [rowParams, setRowParams] = useState(null);
 
-  const fileReader = new FileReader();
   const [uploadLoading, setUploadLoading] = useState(false);
   // Helper function to encode ArrayBuffer to Base64
   const arrayBufferToBase64 = (buffer) => {
@@ -448,7 +327,7 @@ const ImportFiles = () => {
   const fullScreen = useMediaQuery(dialogTheme.breakpoints.down("md"));
   const hideTitleRef = React.useRef(false);
   const stackTitleRef = React.useRef(false);
-  const [, forceUpdate] = React.useState(0);
+  const [, forceUpdate] = useState(0);
 
   // Debounced function to update the render
   const triggerRender = React.useCallback(() => {

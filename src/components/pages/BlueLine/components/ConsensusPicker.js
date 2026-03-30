@@ -54,7 +54,7 @@
  * @returns {JSX.Element} The rendered consensus picker.
  */
 import Flex from "components/common/Flex";
-import React, { Fragment } from "react";
+import React, { useMemo } from "react";
 
 import Select from "react-select";
 import { blue } from "./Colors";
@@ -77,16 +77,9 @@ import ConsensusComposite from "./ConsensusComposite";
 import SelectLabel from "./SelectLabel";
 import InfoAlert from "./InfoAlert";
 import { ConsensusTour } from "./ConsensusTour";
-import { useAppSelector } from "app/hooks.ts";
-import { selectSequenceById, sequences } from "features/api/apiSlice.ts";
-import {
-  InfoBody,
-  InfoDrawer,
-  InfoHeader,
-  InfoSubheader,
-} from "components/pages/InfoDrawer";
+import { sequences } from "features/api/apiSlice.ts";
 import { downloadFASTA, downloadTextFile } from "helpers/downloadFasta";
-import { AspectRatio, Close, ContentCopy, Info, SaveAlt } from "@mui/icons-material";
+import { Close, ContentCopy, Info, SaveAlt } from "@mui/icons-material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 
 async function writeClipboardText(text) {
@@ -99,31 +92,8 @@ async function writeClipboardText(text) {
   }
 }
 
-function ConsensusInfoDrawer() {
-  return (
-    <InfoDrawer>
-      <Stack gap={2}>
-        <InfoHeader>Consenus</InfoHeader>
-        <InfoBody>
-          The consensus is a sequence that is generated from the paired
-          sequences. It is used to represent the most common bases at each
-          position across the paired sequences. The consensus can be trimmed by
-          clicking on the base in the consensus row of the display that you
-          would like to trim up to.
-          <br />
-        </InfoBody>
-        <InfoSubheader>Guidelines for Consensus Trimming</InfoSubheader>
-        <InfoBody></InfoBody>
-      </Stack>
-    </InfoDrawer>
-  );
-}
-
 function ConsensusViewerDialog(props) {
-  const { sequence, name, open, onClose, isBelowMd, ...other } = props;
-  // console.log(params?.row)
-
-  // console.log(newArray)
+  const { sequence, name, open, onClose, isBelowMd } = props;
 
   return (
     <Dialog
@@ -270,14 +240,13 @@ function ConsensusSelector() {
       </Typography>
     );
   };
-  const selected = useAppSelector((state) => selectSequenceById(state, value));
 
   const consensusSequences = seqs?.filter((seq) => seq.read_type === "C");
   const consensusOptions = consensusSequences?.map((item) => ({
     value: item.file_id,
     label: item.display_name,
   }));
-  const SelectOutputMemo = React.useMemo(() => {
+  const SelectOutputMemo = useMemo(() => {
     return <SelectOutput value={value}></SelectOutput>;
   }, [value]);
   return (
@@ -339,7 +308,6 @@ function SelectOutput(props) {
     const selectedSeq = seqs?.find((seq) => seq.file_id === value);
     const selectedArray = Array.from(selectedSeq?.sequence || []);
     const displayName = selectedSeq?.display_name || "";
-    const text = selectedArray.join("");
 
     return (
       <Box>

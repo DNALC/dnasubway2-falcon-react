@@ -1,16 +1,13 @@
 import React, {
   Fragment,
-  useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import {
   DataGridPro,
   GridToolbarContainer,
   GridToolbarQuickFilter,
-  useGridApiContext,
   useGridApiRef,
 } from "@mui/x-data-grid-pro";
 import { useLazyGetAzentaFileQualityQuery } from "features/api/blueSlice.ts";
@@ -26,9 +23,7 @@ import {
   DialogActions,
   DialogContent,
   FormControlLabel,
-  GlobalStyles,
   IconButton,
-  Pagination as MuiPagination,
   Stack,
   Tabs,
   Tab,
@@ -112,10 +107,8 @@ function DetailPage(props) {
     handleClearSelection,
     files,
     fileQuality,
-    setFileQuality,
     isFilesLoading,
   } = props;
-  const [checked, setChecked] = React.useState();
 
   if (!rowParams || isFilesLoading) {
     return (
@@ -247,9 +240,8 @@ function DetailPage(props) {
   );
 }
 function ListViewCell(params) {
-  const { handleClick, ...other } = params;
+  const { handleClick } = params;
   const date = formatDate(params.row.date);
-  const apiRef = useGridApiContext();
 
   return (
     <Stack
@@ -361,7 +353,7 @@ export default function DNALCGrid(props) {
         <ListViewCell {...params} handleClick={handleRowClick} />
       ),
     }),
-    []
+    [handleRowClick]
   );
 
   useEffect(() => {
@@ -375,8 +367,7 @@ export default function DNALCGrid(props) {
   const { data: files, isLoading: isFilesLoading, isFetching: isFilesFetching } = useGetAzentaFilesQuery(
     rowParams?.id
   );
-  const [getQuality, { fileData, error, isLoading }] =
-    useLazyGetAzentaFileQualityQuery();
+  const [getQuality] = useLazyGetAzentaFileQualityQuery();
   useEffect(() => {
     const fetchQualityData = async () => {
       if (files && Object.keys(files).length && rowParams?.id) {
@@ -395,7 +386,7 @@ export default function DNALCGrid(props) {
       }
     };
     fetchQualityData();
-  }, [files, rowParams]);
+  }, [files, rowParams, getQuality]);
   const handleClearSelection = () => {
     apiRef.current.setRowSelectionModel({
       type: "include",
@@ -403,21 +394,20 @@ export default function DNALCGrid(props) {
     });
     setSelectedFiles([]);
   };
-  const [importDNALC, { ...dnalcOther }] = useImportDNALCMutation();
+  const [importDNALC] = useImportDNALCMutation();
   const pid = selectProjectId();
 
   const addToProject = async () => {
     try {
-      let resp;
       if (anySelected) {
-        resp = await importDNALC({
+        await importDNALC({
           o: rowParams.id.toString(),
           f: selectedFiles,
           pid: pid,
         });
         dispatch(showSnackbar("DNALC files added to project.", "success"));
       } else {
-        resp = await importDNALC({
+        await importDNALC({
           o: rowParams.id.toString(),
           f: Object.keys(files),
           pid: pid,
@@ -428,11 +418,10 @@ export default function DNALCGrid(props) {
   };
   const addHighQuality = async () => {
     const filteredObj = Object.fromEntries(
-      Object.entries(fileQuality).filter(([key, value]) => value == false)
+      Object.entries(fileQuality).filter(([key, value]) => value === false)
     );
     try {
-      let resp;
-      resp = await importDNALC({
+      await importDNALC({
         o: rowParams.id.toString(),
         f: Object.keys(filteredObj),
         pid: pid,
@@ -499,7 +488,7 @@ export default function DNALCGrid(props) {
 
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [rowParams]);
+  }, [rowParams, hideTitleRef, stackTitleRef, triggerRender]);
 
   return (
     <Fragment>

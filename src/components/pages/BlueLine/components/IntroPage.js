@@ -3,14 +3,10 @@
  */
 import {
   Box,
-  Button,
-  ButtonBase,
   createTheme,
-  Divider,
   FormControl,
   FormControlLabel,
   FormLabel,
-  Input,
   Radio,
   RadioGroup,
   Stack,
@@ -23,13 +19,11 @@ import {
   blue,
   purple,
   darkBlue,
-  darkPurple,
   medGrey,
   offWhite,
 } from "./Colors";
 import { Icon } from "components/pages/Icons";
 import {
-  api,
   useCreateProjectMutation,
   useGetUserProjectsQuery,
 } from "features/api/apiSlice.ts";
@@ -132,9 +126,9 @@ let theme = createTheme({
   },
 });
 theme = responsiveFontSizes(theme);
-const StyledFormControlLabel = styled((props) => (
-  <FormControlLabel {...props} />
-))(({ theme, lineType }) => ({
+const StyledFormControlLabel = styled(FormControlLabel, {
+  shouldForwardProp: (prop) => prop !== "lineType",
+})(({ theme, lineType }) => ({
   borderRadius: "4px",
   paddingRight: "16px",
   marginLeft: 0,
@@ -159,153 +153,108 @@ const StyledFormControlLabel = styled((props) => (
     },
   ],
 }));
-function TypePurpleRadio() {
-  const [value, setValue] = React.useState("paired");
-
-  const handleChange = (event) => {
-    setValue(event.target.value);
-  };
-  return (
-    <FormControl>
-      <FormLabel
-        id="project-type-label"
-        sx={{ color: darkBlue, "&.Mui-focused": { color: darkBlue } }}
-      >
-        Project Type
-      </FormLabel>
-      <RadioGroup
-        row
-        id="projectType"
-        aria-labelledby="project-type-label"
-        name="project-type-group"
-        value={value}
-        onChange={handleChange}
-        sx={{
-          justifyContent: { md: "start", sm: "center", xs: "center" },
-        }}
-      >
-        <StyledFormControlLabel
-          lineType="purple"
-          checked={value === "single"}
-          label={
-            <Typography fontWeight={500} fontFamily={"poppins"}>
-              Single End Reads
-            </Typography>
-          }
-          value="single"
-          control={
-            <Radio
-              disableFocusRipple={true}
-              disableRipple={true}
-              sx={{
-                paddingY: 0,
-
-                "&.Mui-checked": {
-                  color: purple,
-                },
-              }}
-            />
-          }
-        ></StyledFormControlLabel>
-        <StyledFormControlLabel
-          lineType="purple"
-          checked={value === "paired"}
-          label={
-            <Typography fontWeight={500} fontFamily={"poppins"}>
-              Paired End Reads
-            </Typography>
-          }
-          value="paired"
-          control={
-            <Radio
-              disableFocusRipple={true}
-              disableRipple={true}
-              sx={{
-                "&.Mui-checked": {
-                  color: purple,
-                },
-              }}
-            />
-          }
-        ></StyledFormControlLabel>
-      </RadioGroup>
-    </FormControl>
+function SequencingOptions({ lineType }) {
+  const [seqType, setSeqType] = React.useState(
+    lineType === "blue" ? "sanger" : "illumina"
   );
-}
-function TypeRadio() {
-  const [value, setValue] = React.useState("sanger");
+  const [readType, setReadType] = React.useState("paired");
 
-  const handleChange = (event) => {
-    setValue(event.target.value);
-  };
+  const isPurple = lineType === "purple";
+
   return (
-    <FormControl>
-      <FormLabel
-        id="sequencing-type-label"
-        sx={{ color: darkBlue, "&.Mui-focused": { color: darkBlue } }}
-      >
-        Sequencing Type
-      </FormLabel>
-      <RadioGroup
-        row
-        id="seqType"
-        aria-labelledby="sequencing-type-label"
-        name="sequencing-type-group"
-        value={value}
-        onChange={handleChange}
-        sx={{
-          justifyContent: { md: "start", sm: "center", xs: "center" },
-        }}
-      >
-        <StyledFormControlLabel
-          checked={value === "sanger"}
-          label={
-            <Typography fontWeight={500} fontFamily={"poppins"}>
-              Sanger
-            </Typography>
-          }
-          value="sanger"
-          control={
-            <Radio
-              disableFocusRipple={true}
-              disableRipple={true}
-              sx={{
-                paddingY: 0,
+    <Stack gap={2}>
+      {/* Sequencing Type */}
+      <FormControl>
+        <FormLabel sx={{ color: darkBlue, "&.Mui-focused": { color: darkBlue } }}>
+          Sequencing Type
+        </FormLabel>
 
-                "&.Mui-checked": {
-                  color: blue,
-                },
-              }}
+        <RadioGroup
+          row
+          name="sequencing-type-group"
+          value={seqType}
+          onChange={(e) => setSeqType(e.target.value)}
+          sx={{ justifyContent: { md: "start", sm: "center", xs: "center" } }}
+        >
+          {/* Blue: Sanger | Purple: Illumina */}
+          <StyledFormControlLabel
+            lineType={lineType}
+            value={isPurple ? "illumina" : "sanger"}
+            checked={seqType === (isPurple ? "illumina" : "sanger")}
+            label={
+              <Typography fontWeight={500} fontFamily="poppins">
+                {isPurple ? "Illumina" : "Sanger"}
+              </Typography>
+            }
+            control={<Radio disableRipple />}
+          />
+
+          {/* Nanopore */}
+          <StyledFormControlLabel
+            lineType={lineType}
+            value="nanopore"
+            checked={seqType === "nanopore"}
+            label={
+              <Typography fontWeight={500} fontFamily="poppins">
+                {isPurple ? "Nanopore (coming soon)" : "Nanopore"}
+              </Typography>
+            }
+            control={
+              <Radio
+                disableRipple
+                disabled={isPurple} // 🚫 disabled for purple
+              />
+            }
+          />
+        </RadioGroup>
+      </FormControl>
+
+      {/* Read Type (ONLY purple) */}
+      {isPurple && (
+        <FormControl>
+          <FormLabel sx={{ color: darkBlue }}>
+            Read Type
+          </FormLabel>
+
+          <RadioGroup
+            row
+            name="read-type-group"
+            value={readType}
+            onChange={(e) => setReadType(e.target.value)}
+            sx={{ justifyContent: { md: "start", sm: "center", xs: "center" } }}
+          >
+            <StyledFormControlLabel
+              lineType="purple"
+              value="single"
+              checked={readType === "single"}
+              label={
+                <Typography fontWeight={500} fontFamily="poppins">
+                  Single End Reads
+                </Typography>
+              }
+              control={<Radio disableRipple />}
             />
-          }
-        ></StyledFormControlLabel>
-        <StyledFormControlLabel
-          checked={value === "nanopore"}
-          label={
-            <Typography fontWeight={500} fontFamily={"poppins"}>
-              Nanopore
-            </Typography>
-          }
-          value="nanopore"
-          control={
-            <Radio
-              disableFocusRipple={true}
-              disableRipple={true}
-              sx={{
-                "&.Mui-checked": {
-                  color: blue,
-                },
-              }}
+
+            <StyledFormControlLabel
+              lineType="purple"
+              value="paired"
+              checked={readType === "paired"}
+              label={
+                <Typography fontWeight={500} fontFamily="poppins">
+                  Paired End Reads
+                </Typography>
+              }
+              control={<Radio disableRipple />}
             />
-          }
-        ></StyledFormControlLabel>
-      </RadioGroup>
-    </FormControl>
+          </RadioGroup>
+        </FormControl>
+      )}
+    </Stack>
   );
 }
 const IntroPage = ({ lineType }) => {
   const navigate = useNavigate();
-  const [create, { ...createOther }] = useCreateProjectMutation();
+  const [create] = useCreateProjectMutation();
   const [error, setError] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -321,16 +270,10 @@ const IntroPage = ({ lineType }) => {
       [e.target.name]: e.target.value,
     });
   };
-  const handleToggle = (e, newType) => {
-    setFormData({
-      ...formData,
-      type: newType,
-    });
-  };
   useEffect(() => {
     const match = projectNames.includes(formData.title);
     setError(match);
-  }, [formData.title]);
+  }, [formData.title, projectNames]);
   const dispatch = useAppDispatch();
   const projectTypeCodes = {
     blue: "PHY",
@@ -343,11 +286,15 @@ const IntroPage = ({ lineType }) => {
     const sequencing_type = document.querySelector(
       'input[name="sequencing-type-group"]:checked'
     )?.value;
+    const read_type = document.querySelector(
+      'input[name="read-type-group"]:checked'
+    )?.value;
     const data = {
       title: title,
       description: description,
       sequencing_type: sequencing_type,
       project_type: projectTypeCodes[lineType],
+      ...(lineType === "purple" && { read_type }),
     };
     let resp;
     try {
@@ -406,8 +353,7 @@ const IntroPage = ({ lineType }) => {
           </Stack>
 
           {/* <TextField id="title" required label="Project Title" variant="filled" sx={{backgroundColor:'white', borderRadius:1, fontFamily:'poppins'}}></TextField> */}
-          {lineType === "blue" && <TypeRadio></TypeRadio>}
-          {lineType === "purple" && <TypePurpleRadio />}
+	  <SequencingOptions lineType={lineType} />
         </Stack>
         <Box mt={2}>
           <ButtonTooltip

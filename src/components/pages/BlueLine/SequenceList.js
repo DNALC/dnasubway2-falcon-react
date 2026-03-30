@@ -1,20 +1,10 @@
 import {
-  ArrowForward,
-  ArrowForwardIos,
   Edit,
-  Info,
   InfoOutlined,
-  KeyboardArrowRight,
-  Remove,
 } from "@mui/icons-material";
 import {
   Box,
-  Button,
-  FormControlLabel,
   IconButton,
-  Paper,
-  Slide,
-  Switch,
   Table,
   TableCell,
   TableContainer,
@@ -22,25 +12,11 @@ import {
   TableRow,
 } from "@mui/material";
 import Flex from "components/common/Flex";
-import React from "react";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { sequences } from "features/api/apiSlice.ts";
 
 export default function SequenceList() {
   const seqs = sequences() || [];
-  const [checked, setChecked] = React.useState(false);
-
-  const handleChange = () => {
-    setChecked((prev) => !prev);
-  };
-  const [open, setOpen] = React.useState(false);
-
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
-  const handleClose = () => {
-    setOpen(false);
-  };
 
   const view = (
     <Box>

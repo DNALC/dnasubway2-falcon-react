@@ -1,35 +1,24 @@
 import {
-  ArrowBack,
-  ArrowForward,
   AutoAwesome,
   Check,
   CheckCircleOutline,
-  Checklist,
-  CircleOutlined,
   Close,
   Delete,
-  ExpandMore,
   HighlightOff,
   Info,
-  MoreVert,
 } from "@mui/icons-material";
 import {
   Box,
   Button,
   ButtonBase,
   Checkbox,
-  Chip,
   ClickAwayListener,
   darken,
-  debounce,
   Dialog,
   DialogActions,
   DialogContent,
   IconButton,
   lighten,
-  ListItem,
-  Menu,
-  MenuItem,
   Stack,
   styled,
   TextField,
@@ -39,17 +28,11 @@ import {
   toggleButtonGroupClasses,
   Tooltip,
   Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+} from "@mui/material"; 
 import {
   DataGridPro,
-  GRID_DETAIL_PANEL_TOGGLE_COL_DEF,
-  gridDetailPanelExpandedRowIdsSelector,
-  gridDetailPanelExpandedRowsContentCacheSelector,
   gridRowCountSelector,
   gridRowsLookupSelector,
-  GridToolbar,
   GridToolbarContainer,
   GridToolbarQuickFilter,
   gridRowSelectionCountSelector,
@@ -60,21 +43,19 @@ import {
 } from "@mui/x-data-grid-pro";
 import { Icon } from "components/pages/Icons";
 import {
+  api,
   selectProjectId,
   selectIsProjectOwner,
-  sequences,
 } from "features/api/apiSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import React, {
   Fragment,
-  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { darkBlue, offWhite } from "./Colors";
-import { red } from "@mui/material/colors";
 import {
   useAutoPairSequencesMutation,
   usePairSequenceMutation,
@@ -87,16 +68,6 @@ import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/P
 // possible icons:
 // ImportExport, Compress, Expand, SwapHoriz, SyncAlt
 
-const getReverseComplement = (seq) => {
-  // Define the complement map for each nucleotide
-  const complementMap = { A: "T", T: "A", C: "G", G: "C" };
-  // Get the reverse complement by reversing the string and mapping each character to its complement
-  return seq
-    ?.split("")
-    ?.reverse()
-    ?.map((nucleotide) => complementMap[nucleotide] || nucleotide)
-    .join("");
-};
 const getBackgroundColor = (color, theme, coefficient) => ({
   backgroundColor: darken(color, coefficient),
   ...theme.applyStyles("light", {
@@ -176,7 +147,8 @@ function getRows(seqs) {
 //read type= C returns consensus rows
 //consId not null returns already paired
 const useGridRows = () => {
-  const seqs = sequences() || [];
+  const { data } = api.endpoints.getProject.useQueryState() || {};
+  const seqs = useMemo(() => data?.sequences || [], [data?.sequences]);
 
   const [rows, setRows] = useState(getRows(seqs));
   useEffect(() => {
@@ -185,11 +157,6 @@ const useGridRows = () => {
   return rows;
 };
 function CustomCheckbox(props) {
-  const apiRef = useGridApiContext();
-  const selectedRows = useGridSelector(apiRef, gridRowSelectionIdsSelector);
-  const selectedCount = useGridSelector(apiRef, gridRowSelectionCountSelector);
-
-  const id = apiRef.current;
   // console.log(props, selectedRows);
   return props.disabled ? (
     <IconButton>
@@ -244,16 +211,6 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
       borderLeft: `1px solid ${darkBlue}`,
     },
 }));
-const predefinedFilters = [
-  {
-    label: "All",
-    filterModel: { items: [] },
-  },
-  {
-    label: "Hide Pairs",
-    filterModel: { items: [] },
-  },
-];
 /**
  * PairDataGrid is a React component that displays a data grid for managing sequence pairs.
  *
@@ -277,30 +234,25 @@ const predefinedFilters = [
  * @returns {JSX.Element} The rendered PairDataGrid component.
  */
 export function PairDataGrid() {
-  const theme = useTheme();
   const pid = selectProjectId();
-  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   const apiRef = useGridApiRef();
   const rows = useGridRows();
   const initRowsRef = useRef(rows);
-  const [selected, setSelected] = useState({
+  const selected = {
     seq1: undefined,
     seq2: undefined,
-  });
+  };
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
-  const [openViewer, setOpenViewer] = useState(false);
   const [toggleState, setToggleState] = useState(
     Object.fromEntries(rows.map((row) => [row.id, null]))
   );
   const [viewerParams, setViewerParams] = useState(null);
   const [pairLabel, setPairLabel] = useState("");
-  // console.log(toggleState)
-  const [pairSequence, { ...pairOther }] = usePairSequenceMutation();
-  const [undoPair, { ...undoPairOther }] = useUndoPairMutation();
+  const [pairSequence] = usePairSequenceMutation();
+  const [undoPair] = useUndoPairMutation();
   const dispatch = useAppDispatch();
 
-  const filtered = rows?.filter((item) => item.source === "consensus");
   useEffect(() => {
     if (rows !== initRowsRef.current) {
       apiRef.current.updateRows(rows);
@@ -335,8 +287,7 @@ export function PairDataGrid() {
     );
 
     try {
-      let resp;
-      resp = await pairSequence({
+      await pairSequence({
         pid: pid,
         file1_id: files[0][0],
         file2_id: files[1][0],
@@ -355,12 +306,8 @@ export function PairDataGrid() {
     }
   };
   const handleUndoPair = async (id) => {
-    let resp;
     try {
-      resp = await undoPair({ pid: pid, consensus_id: id }).unwrap();
-      //  {apiRef &&
-      //   apiRef.current.updateRows([{ id: id, _action: 'delete' }]);
-      //  }
+      await undoPair({ pid: pid, consensus_id: id }).unwrap();
     } catch (err) {
       console.error(err);
     }
@@ -399,7 +346,7 @@ export function PairDataGrid() {
       field: "readType",
       headerName: "",
     },
-  ]);
+  ], [count, open, toggleState, setCount, setOpen, setViewerParams, setToggleState, handleUndoPair]);
   return (
     <Fragment>
       <Box height={"570px"}>
@@ -504,163 +451,30 @@ export function PairDataGrid() {
     </Fragment>
   );
 }
-// function CustomToggle(props) {
-//   const { id } = props;
-//   const apiRef = useGridApiContext();
-//     const contentCache = useGridSelector(
-//     apiRef,
-//     gridDetailPanelExpandedRowsContentCacheSelector,
-//   );
-//    const expandedRowIds = useGridSelector(
-//     apiRef,
-//     gridDetailPanelExpandedRowIdsSelector,
-//   );
-//     const isExpanded = expandedRowIds.includes(id);
-//     const hasDetail = React.isValidElement(contentCache[id]);
-//     return (
-//     <IconButton
-//       size="small"
-//       tabIndex={-1}
-//       disabled={!hasDetail}
-//       aria-label={isExpanded ? 'Close' : 'Open'}
-//       sx={{display:!hasDetail?'none':''}}
-//     >
-//       <ExpandMore
-//         sx={(theme) => ({
-//           transform: `rotateZ(${isExpanded ? 180 : 0}deg)`,
-//           transition: theme.transitions.create('transform', {
-//             duration: theme.transitions.duration.shortest,
-//           }),
-//         })}
-//         fontSize="inherit"
-//       />
-//     </IconButton>
-//   );
-// }
-function PairedChip(props) {
-  const { name, id } = props;
-  return (
-    <ListItem key={id}>
-      <Chip
-        variant="outlined"
-        size="small"
-        label={name}
-        sx={{
-          borderRadius: 50,
-          backgroundColor: offWhite,
-          color: darkBlue,
-          border: `1px solid ${darkBlue}`,
-        }}
-      ></Chip>
-    </ListItem>
-  );
-}
-
-function CellButtons(props) {
-  const {
-    params,
-    direction,
-    setDirection,
-    handleClick,
-    id,
-    currentClickState,
-    ...other
-  } = props;
-
-  const handleDirection = () => {
-    if (direction === "") setDirection();
-  };
-  // console.log(handleClick)
-  const forward = (
-    <IconButton
-      key="forward"
-      onClick={() => handleClick(id)}
-      sx={{ display: currentClickState == 1 ? "" : "none" }}
-    >
-      <ArrowForward />
-    </IconButton>
-  );
-  const reverse = (
-    <IconButton
-      key="reverse"
-      onClick={() => handleClick(id)}
-      sx={{ display: currentClickState == 2 ? "" : "none" }}
-    >
-      <ArrowBack></ArrowBack>
-    </IconButton>
-  );
-  const none = (
-    <IconButton
-      key="none"
-      onClick={() => handleClick(id)}
-      sx={{ display: currentClickState == 0 ? "" : "none" }}
-    >
-      <CircleOutlined />
-    </IconButton>
-  );
-
-  const buttonArray = [none, forward, reverse];
-  const DeleteButton = (
-    <IconButton>
-      <HighlightOff />
-    </IconButton>
-  );
-  return (
-    <Box>
-      {direction === "C" ? <Box>{DeleteButton}</Box> : <Box>{buttonArray}</Box>}
-    </Box>
-  );
-}
 
 function AlternateButtons(props) {
   const {
     direction,
     open,
-    setOpen,
     params,
     id,
     toggleState,
     setToggleState,
     handleUndoPair,
-    ...other
   } = props;
-  const [toggle, setToggle] = useState("");
   const apiRef = useGridApiContext();
   const isProjectOwner = selectIsProjectOwner();
 
-  const handleOpen = () => {
-    setOpen(true);
-  };
   const handleChange = (event, newToggle) => {
     setToggleState((prevToggleState) => ({
       ...prevToggleState,
       [id]: newToggle,
     }));
-    setToggle(newToggle);
 
     newToggle !== null
       ? apiRef.current.selectRow(id, true, false)
       : apiRef.current.selectRow(id, false, false);
   };
-  const handleClick = (direction) => {
-    setToggle();
-  };
-
-  const DeleteButton = (
-    <Button
-      variant="outlined"
-      size="small"
-      onClick={() => handleUndoPair(id)}
-      sx={{
-        borderRadius: 50,
-        backgroundColor: offWhite,
-        color: darkBlue,
-        border: `1px solid ${darkBlue}`,
-      }}
-    >
-      Unpair
-    </Button>
-  );
 
   return (
     <Stack direction="row" gap={1}>
@@ -688,47 +502,11 @@ function AlternateButtons(props) {
     </Stack>
   );
 }
-function ActionMenu(props) {
-  const { id } = props;
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-  const handleClick = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-  return (
-    <Box>
-      <IconButton
-        aria-label="pair actions"
-        id="pair-actions-button"
-        aria-controls={open ? "pair-actions-menu" : undefined}
-        aria-expanded={open ? "true" : undefined}
-        aria-haspopup="true"
-        onClick={handleClick}
-      >
-        <MoreVert />
-      </IconButton>
-
-      <Menu
-        id="pair-actions-menu"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-      >
-        <MenuItem>Undo Pair</MenuItem>
-      </Menu>
-    </Box>
-  );
-}
 function PairViewerDialog(props) {
-  const { params, open, onClose, ...other } = props;
-  // console.log(params?.row)
+  const { params, open, onClose } = props;
   const newArray = params?.row?.sequenceRead
     ? Array.from(params?.row?.sequenceRead)
     : [];
-  // console.log(newArray)
 
   return (
     <Dialog
@@ -794,13 +572,11 @@ function CustomCell(props) {
     setToggleState,
     handleUndoPair,
     setViewerParams,
-    ...other
   } = props;
-  const pid = selectProjectId() || "";
   const isProjectOwner = selectIsProjectOwner();
   const apiRef = useGridApiContext();
   const params = apiRef.current.getCellParams(id, field);
-  const [direction, setDirection] = useState(params.row.readType);
+  const direction = params.row.readType;
   const ids = apiRef.current.getAllRowIds();
   const isPair = direction === "C";
   const clickState = ids.reduce((array, id, index) => {
@@ -808,7 +584,6 @@ function CustomCell(props) {
     return array;
   }, {});
   const [openTooltip, setOpenTooltip] = useState(false);
-  const [undoLoading, setUndoLoading] = useState(false);
 
   const handleTooltipClose = () => {
     setOpenTooltip(false);
@@ -825,20 +600,6 @@ function CustomCell(props) {
     }
   }, [openTooltip]);
 
-  const [currentClickState, setCurrentClickState] = useState(clickState);
-
-  const handleClick = (id) => {
-    console.log(currentClickState[id]);
-    if (currentClickState[id] === 2) {
-      setCurrentClickState({ ...currentClickState, [id]: 0 });
-    } else {
-      setCurrentClickState((prevCurrentClickState) => ({
-        ...prevCurrentClickState,
-        [id]: prevCurrentClickState[id] + 1,
-      }));
-    }
-  };
-
   return (
     <Stack direction={"row"} sx={{ height: "100%" }} gap={1}>
       <AlternateButtons
@@ -849,7 +610,6 @@ function CustomCell(props) {
         toggleState={toggleState}
         setToggleState={setToggleState}
       ></AlternateButtons>
-      {/* <CellButtons id={id} handleClick={handleClick} setCurrentClickState={setCurrentClickState} currentClickState={currentClickState[id]} params={params} direction={direction} setDirection={setDirection}></CellButtons> */}
       {isPair ? (
         <Stack
           sx={{ flex: 1, alignContent: "center", alignItems: "baseline" }}
@@ -959,17 +719,11 @@ function CustomToolbar() {
 
   const [autoPairSequences, { ...autoPairOther }] =
     useAutoPairSequencesMutation();
-  const [count, setCount] = useState(0);
-  const [enableAuto, setEnableAuto] = useState(true);
   const [loading, setLoading] = useState(false);
   const handleAutoPair = async () => {
     setLoading(true);
     try {
-      let resp;
-      resp = await autoPairSequences({ pid: pid }).unwrap();
-      const rowCount = gridRowCountSelector(apiRef);
-      // console.log(rowCount, resp?.paired_count, rowCount-resp?.paired_count);
-      setCount(rowCount - resp?.paired_count);
+      await autoPairSequences({ pid: pid }).unwrap();
     } catch (err) {
       console.error(err);
     }
@@ -977,16 +731,7 @@ function CustomToolbar() {
   const allPaired = Object.values(data)
     .map((row) => row.readType)
     .every((readType) => readType === "C");
-  // console.log(allPaired)
   const rowCount = gridRowCountSelector(apiRef);
-  // console.log(rowCount);
-  useEffect(() => {
-    if (allPaired) {
-      setEnableAuto(false);
-    } else {
-      setEnableAuto(true);
-    }
-  }, [allPaired]);
   useEffect(() => {
     if (loading) {
       const timer = setTimeout(() => {

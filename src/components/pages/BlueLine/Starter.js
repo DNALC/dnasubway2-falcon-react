@@ -1,16 +1,10 @@
 import React, {
-  useCallback,
   useEffect,
-  useState,
-  useRef,
-  createContext,
   useMemo,
   Fragment,
 } from "react";
-import { isEqual } from "lodash";
 
 import AppBarMui from "../AppBarMui";
-//import { CircularProgress, Stack, Typography } from "@mui/material";
 import {
   Button,
   createTheme,
@@ -18,9 +12,7 @@ import {
   ThemeProvider,
   Typography,
 } from "@mui/material";
-import { darkBlue, medGrey, offWhite } from "./components/Colors";
-//import AlertSnackbar from "./components/AlertSnackbar";
-//import { LoadingBox } from "./BlueLineMain";
+import { medGrey, offWhite } from "./components/Colors";
 import { BlueLineMain, LoadingBox } from "./BlueLineMain";
 import { useAppDispatch } from "app/hooks.ts";
 import { api, useGetProjectQuery } from "features/api/apiSlice.ts";
@@ -151,10 +143,9 @@ export const projectTypes = {
 //container that holds the main content of the page (AppBarMui,BlueLineMain , FooterContainer)
 export function Starter() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   useEffect(() => {
     dispatch(api.util.prefetch("getProject", undefined, { force: true }));
-  }, []);
+  }, [dispatch]);
   const data = useGetProjectQuery();
   const lineType = useMemo(
     () => projectTypes[data.data?.projectInfo?.projectType],
@@ -171,13 +162,7 @@ export function Starter() {
   };
   const display = useMemo(() => {
     return lineDisplays[lineType] || null;
-  }, [lineType]);
-  // useEffect(()=>{
-  //   if (data.isError){
-  //     navigate('/')
-  //   }
-  // },[data])
-  // console.log("data", data, "lineType", lineType);
+  }, [lineDisplays, lineType]);
   return (
     <div style={{ minHeight: "100dvh", backgroundColor: medGrey }}>
       <AppBarMui />

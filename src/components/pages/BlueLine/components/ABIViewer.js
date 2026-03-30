@@ -14,7 +14,6 @@
 import React, { useMemo, useState, useRef, useLayoutEffect } from "react";
 import { useGetAbiDataQuery } from "features/api/blueSlice.ts";
 import {
-  Box,
   Button,
   CssBaseline,
   ThemeProvider,
@@ -168,7 +167,7 @@ function TitleWithBackground({
         svgRef.current.setAttribute("width", neededWidth.toString());
       }
     }
-  }, [bbox, svgRef]);
+  }, [padding, bbox, svgRef]);
 
   return (
     <>
@@ -411,19 +410,6 @@ export default function ABIViewer({
 
   const positionToValue = (pos) => 59.5 - (pos / 10) * 2.5; 
 
-  const sliderToY = (pos) => {
-    // Example mapping: 0 → 59.5, 60 → 44.5
-    const val = 59.5 - (pos / 10) * 2.5;
-
-    // Convert to SVG coordinate system (you’ll tweak these based on your layout)
-    const svgMinY = 50;   // lowest point (for val = 44.5)
-    const svgMaxY = 300;  // highest point (for val = 59.5)
-    const y = svgMaxY - ((val - 44.5) / (59.5 - 44.5)) * (svgMaxY - svgMinY);
-
-    return y;
-  };
-
-
   const preparedData = useMemo(() => {
     if (!data) return null;
 
@@ -432,7 +418,7 @@ export default function ABIViewer({
     let baseLocations = data.base_locations || [];
 
     const rawTraceValues = data.trace_values || {};
-    const file_id = data.file_id || 1;
+    //const file_id = data.file_id || 1;
     const displayId = data.seq_display_id?.replace(".abi", "") || "unnamed";
 
     const begin = pos ? Math.max(0, pos - 3) : 0;

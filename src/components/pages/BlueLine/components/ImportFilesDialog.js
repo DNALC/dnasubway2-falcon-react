@@ -44,8 +44,7 @@ export default function ImportFilesDialog(props) {
  * @returns {JSX.Element} The rendered DialogContainer component.
  */
 function DialogContainer(props) {
-  //const {onClose, open, ...other}=props
-  const { onClose, ...otherProps } = props;
+  const { onClose } = props;
   const pid = selectProjectId();
   const reduxUid = useAppSelector(
     (state) => selectProjectResult(state).data.user.uid
@@ -54,23 +53,20 @@ function DialogContainer(props) {
   //const uid = useAppSelector(selectProjectResult).data.user.uid;
   const [searchBy, setSearchBy] = useState("email");
   const [query, setQuery] = useState("");
-  const [duplicate, { ...other }] = useDuplicateFileMutation();
-  const [getUserId, { data, error, isLoading }] = useGetUserIdMutation();
+  const [duplicate] = useDuplicateFileMutation();
+  const [getUserId] = useGetUserIdMutation();
   const dispatch = useAppDispatch();
 
   //const [selectionModel, setSelecteionModel]=useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
   const handleDuplicateSequences = async () => {
-    console.log(selectedIds);
     try {
-      let resp;
-      resp = await duplicate({ datafile_id: selectedIds, pid: pid }).unwrap();
+      await duplicate({ datafile_id: selectedIds, pid: pid }).unwrap();
       dispatch(
         showSnackbar("Saved sequence successfully added to project.", "success")
       );
     } catch (err) {
-      console.error(err.data);
       const message = err.data.warnings[0]
         ? `${err.data.error} ${err.data.warnings[0]}`
         : err.data.error;

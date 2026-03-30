@@ -76,56 +76,29 @@ function PageContent({ type }) {
               margin={{ sm: "2", md: "auto" }}
               sx={{ flex: 1, width: { sm: "100%", md: "60%" } }}
             >
-              {type === "blue" && (
-                <Stack
-                  direction={"column"}
-                  gap={0.5}
-                  mb={3}
-                  textAlign={{ md: "left", sm: "center", xs: "center" }}
+              <Stack
+                direction={"column"}
+                gap={0.5}
+                mb={3}
+                textAlign={{ md: "left", sm: "center", xs: "center" }}
+              >
+                <Typography
+                  variant={matches ? "h6" : "h5"}
+                  sx={{
+                    fontWeight: "bold",
+                    fontFamily: "poppins",
+                    color: type === "blue" ? blue : type === "purple" ? purple : medGrey,
+                  }}
                 >
-                  <Typography
-                    variant={matches ? "h6" : "h5"}
-                    sx={{
-                      fontWeight: "bold",
-                      fontFamily: "poppins",
-                      color: blue,
-                    }}
-                  >
-                    Blue Line:
-                  </Typography>
-                  <Typography
-                    variant={matches ? "subtitle1" : "h5"}
-                    sx={{ fontFamily: "poppins", color: blue }}
-                  >
-                    Determine Sequence Relationships
-                  </Typography>
-                </Stack>
-              )}
-              {type === "purple" && (
-                <Stack
-                  direction={"column"}
-                  gap={0.5}
-                  mb={3}
-                  textAlign={{ md: "left", sm: "center", xs: "center" }}
+                  {type.charAt(0).toUpperCase() + type.slice(1)} Line:
+                </Typography>
+                <Typography
+                  variant={matches ? "subtitle1" : "h5"}
+                  sx={{ fontFamily: "poppins", color: type === "blue" ? blue : type === "purple" ? purple : medGrey }}
                 >
-                  <Typography
-                    variant={matches ? "h6" : "h5"}
-                    sx={{
-                      fontWeight: "bold",
-                      fontFamily: "poppins",
-                      color: purple,
-                    }}
-                  >
-                    Purple Line:
-                  </Typography>
-                  <Typography
-                    variant={matches ? "subtitle1" : "h5"}
-                    sx={{ fontFamily: "poppins", color: purple }}
-                  >
-                    Metabarcoding Analysis
-                  </Typography>
-                </Stack>
-              )}
+                  { type === "blue" ? "Determine Sequence Relationships" : type === "purple" ? "Metabarcoding Analysis" : "" }
+                </Typography>
+              </Stack>
               <IntroComponent lineType={type} />
             </Stack>
             <Stack

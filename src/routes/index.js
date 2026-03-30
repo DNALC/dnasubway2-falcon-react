@@ -35,7 +35,6 @@ import Feedback from "components/pages/Feedback";
 import SettingsMain from "components/pages/settings/SettingsMain";
 import LatestTapisJobs from "components/pages/admin/LatestTapisJobs";
 import GenbankPage from "components/pages/user-dashboard/Genbank/GenbankPage";
-import CreatePurple from "components/pages/create-project/CreatePurple";
 import CreateGreen from "components/pages/create-project/CreateGreen";
 import HelpMain from "components/pages/help-page/HelpMain";
 
@@ -117,7 +116,7 @@ const routes = [
               },
               {
                 path: paths.createPurple,
-                element: <CreatePurple />,
+                element: <ProjectIntro type="purple" />,
               },
               {
                 path: paths.createGreen,

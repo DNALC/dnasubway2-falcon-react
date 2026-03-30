@@ -1,24 +1,18 @@
-import React, { Fragment, useContext, useEffect, useState } from "react";
-import AppBarMui from "../AppBarMui";
+import React, { useState } from "react";
 import VerticalLinearStepper from "./components/VerticalLinearStepper";
 import {
   Box,
   Button,
   CircularProgress,
   createTheme,
-  Divider,
-  IconButton,
   Stack,
   ThemeProvider,
   Typography,
   useTheme,
 } from "@mui/material";
-import { backgroundGrey, blue, darkBlue, offWhite } from "./components/Colors";
-import { ProjectIcon } from "../user-dashboard/GridUserProjects/ProjectIcon";
-import { Info, InfoOutlined } from "@mui/icons-material";
+import { blue, offWhite } from "./components/Colors";
 import { ProjectInfoDrawer } from "./ProjectInfoDrawer";
-import { Icon } from "../Icons";
-import { api, useGetProjectQuery } from "features/api/apiSlice.ts";
+import { useGetProjectQuery } from "features/api/apiSlice.ts";
 
 export function LoadingBox() {
   return (
@@ -60,7 +54,6 @@ export function LoadingBox() {
 
 export function BlueLineMain() {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
   const theme = useTheme();
   const blueTheme = createTheme(theme, {
     palette: {

@@ -1,10 +1,9 @@
 import Logo from "components/common/Logo";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
 import Menu from "@mui/material/Menu";
 import MenuIcon from "@mui/icons-material/Menu";
 import Container from "@mui/material/Container";
@@ -14,9 +13,9 @@ import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 //import AdbIcon from '@mui/icons-material/Adb';
 //import { Divider, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { darkBlue, offWhite } from "./BlueLine/components/Colors.js";
-import { api, useGetProfileQuery } from "features/api/apiSlice.ts";
+import { api } from "features/api/apiSlice.ts";
 import {
   useGuestLoginMutation,
   useLogoutMutation,
@@ -62,9 +61,8 @@ function getUrl() {
  * @returns {JSX.Element} The rendered AppBar component.
  */
 export default function AppBarMui() {
-  const [data, setData] = useState(null);
-  const [guestLogin, { ...guestOther }] = useGuestLoginMutation();
-  const [logout, { ...logoutOther }] = useLogoutMutation();
+  const [guestLogin] = useGuestLoginMutation();
+  const [logout] = useLogoutMutation();
   const [confirmOpen, setConfirmOpen] = useState(false);
   //const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -120,59 +118,13 @@ export default function AppBarMui() {
             />,
             <ActionButton key="6" action={handleConfirmOpen} page="Sign Out" />,
           ],
-    [profileState, logout, guestLogin]
+    [profileState, logout, guestLogin, handleGuestLogin]
   );
   const [open, setOpen] = useState(false);
-  const [anchorElNav, setAnchorElNav] = React.useState(null);
 
-  //const [anchorElUser, setAnchorElUser] = React.useState(null);
   const handleOpenNavMenu = () => {
     setOpen(true);
   };
-  /*const handleOpenUserMenu = (event) => {
-        //setAnchorElUser(event.currentTarget);
-      };*/
-
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
-    // if (link) {
-    //   navigate(link);
-    // }
-  };
-  const handleClick = (link) => {
-    if (link && typeof link === "string") {
-      navigate(link);
-    } else if (link) {
-      link();
-      // document.location.href = "/";
-    }
-    setAnchorElNav(null);
-  };
-
-  //const [mobileOpen, setMobileOpen] = React.useState(false);
-
-  /*const handleDrawerToggle = () => {
-        //setMobileOpen((prevState) => !prevState);
-      };*/
-
-  /*const drawer = (
-        <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
-          <Typography variant="h6" sx={{ my: 2 }}>
-            MUI
-          </Typography>
-          <Divider />
-          <List>
-            {pages.map((item) => (
-              <ListItem key={item} disablePadding>
-                <ListItemButton sx={{ textAlign: 'center' }}>
-                  <ListItemText primary={item} />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-        </Box>
-      );*/
-
   getUrl();
 
   return (
@@ -313,7 +265,6 @@ export default function AppBarMui() {
 }
 export function MenuButton(props) {
   const { label, links, id, noColor } = props;
-  const [anchorEl, setAnchorEl] = React.useState(null);
   const [open, setOpen] = React.useState(false);
   const buttonRef = React.useRef(null);
   const handleClick = (event) => {

@@ -1,27 +1,18 @@
-import React, { createContext, useContext, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Card } from "react-bootstrap";
 
 import ImportFiles from "./components/ImportFiles";
-import SelectSampleSet from "./components/SelectSampleSet";
 
 import NanoSelect from "./nanopore/nano-select/NanoSelect";
-import { Divider, Stack } from "@mui/material";
+import { Stack } from "@mui/material";
 
 import { ViewSeqsDataGrid } from "./sanger/select/ViewSeqsDataGrid";
 
 import {
   api,
-  selectSequencingType,
   selectIsProjectOwner,
 } from "features/api/apiSlice.ts";
-import { useAppDispatch } from "app/hooks.ts";
 
-function usePrefetch({ endpoint, arg, options }) {
-  const dispatch = useAppDispatch();
-  useEffect(() => {
-    dispatch(api.util.prefetch(endpoint, arg, options));
-  }, []);
-}
 function SangerSelect() {
   const isProjectOwner = selectIsProjectOwner();
   return (

@@ -1,4 +1,3 @@
-import { InfoOutlined } from "@mui/icons-material";
 import { FormHelperText, Stack } from "@mui/material";
 import { Icon } from "components/pages/Icons";
 import React from "react";

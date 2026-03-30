@@ -4,15 +4,12 @@ import React, {
   useRef,
   createRef,
   useMemo,
-  useEffect,
 } from "react";
 import {
   Composite,
   CompositeItem,
   useCompositeStore,
   CompositeProvider,
-  CompositeGroup,
-  useStoreState,
 } from "@ariakit/react";
 import {
   Box,
@@ -23,7 +20,6 @@ import {
   Skeleton,
   Stack,
   Table,
-  TableBody,
   TableCell,
   TableContainer,
   TableHead,
@@ -31,11 +27,9 @@ import {
   ThemeProvider,
   Typography,
 } from "@mui/material";
-import { Tab } from "react-bootstrap";
 import { blue, darkBlue } from "./Colors";
 import ABIViewer from "./ABIViewer";
 
-import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import { Icon } from "components/pages/Icons";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import {
@@ -301,7 +295,7 @@ export default function ConsensusComposite(props) {
         });
       }
     },
-    [consensusArray?.length]
+    [consensusArray?.length, forwardArray, forwardSeq, reverseArray, reverseSeq, selectedSeq?.forward_align, selectedSeq?.reverse_align, selectedSeq?.trim_end, selectedSeq?.trim_start]
   );
   const theme = createTheme({
     components: {
@@ -422,7 +416,7 @@ export default function ConsensusComposite(props) {
           </TableCell>
         );
       }),
-    [forwardArray]
+    [forwardArray, forwardOffset, forwardSeq, mismatches]
   );
 
   /**
@@ -477,7 +471,7 @@ export default function ConsensusComposite(props) {
           </TableCell>
         );
       }),
-    [reverseArray]
+    [reverseArray, mismatches, reverseOffset, reverseSeq]
   );
 
   const consensusCells = useMemo(
@@ -501,11 +495,11 @@ export default function ConsensusComposite(props) {
           {base}
         </CompositeItem>
       )),
-    [consensusArray]
+    [consensusArray, baseColors, handleTrim, mismatches]
   );
   const dispatch = useAppDispatch();
-  const [undoTrim, { ...undoOther }] = useUndoTrimMutation();
-  const [trimSequence, { ...trimOther }] = useTrimSequenceMutation();
+  const [undoTrim] = useUndoTrimMutation();
+  const [trimSequence, ...other] = useTrimSequenceMutation();
   const projectState = api.endpoints.getProject.useQueryState();
 
   if (!selectedSeq) {
@@ -728,7 +722,7 @@ export default function ConsensusComposite(props) {
                   </ButtonTooltip>
                   <ButtonTooltip
                     enableConditions
-                    loading={trimOther.isLoading}
+                    loading={other.isLoading}
                     conditionTest={leftTrim > 0 || rightTrim > 0}
                     onClick={handleSaveTrim}
                     tooltipProps={{
@@ -761,7 +755,6 @@ export default function ConsensusComposite(props) {
 
 function StatsSection(props) {
   const {
-    selectedSeq,
     forwardSeq,
     reverseSeq,
     consensusArray,

@@ -1,15 +1,10 @@
-import Flex from "components/common/Flex";
 import React, { useCallback } from "react";
-import { Row } from "react-bootstrap";
 import { useDropzone } from "react-dropzone";
 import {
   useUploadNanoFilesMutation,
-  useUploadNanoDirectoryMutation,
 } from "features/api/blueSlice.ts";
-import cloudUpload from "assets/img/icons/cloud-upload.svg";
-import { TextField, Box, FormHelperText, Button, Stack } from "@mui/material";
+import { TextField, Button, Stack } from "@mui/material";
 import {
-  CloudUpload,
   DriveFolderUpload,
   UploadFile,
 } from "@mui/icons-material";
@@ -29,9 +24,8 @@ import SelectLabel from "./SelectLabel.js";
  * @returns {JSX.Element} The rendered Dropzone component.
  */
 function MyDropzone({ directory = false, projectData }) {
-  const [uploadFiles, { ...uploadFilesOther }] = useUploadNanoFilesMutation();
-  const [uploadDirectory, { ...uploadDirectoryOther }] =
-    useUploadNanoFilesMutation();
+  const [uploadFiles] = useUploadNanoFilesMutation();
+  const [uploadDirectory] = useUploadNanoFilesMutation();
   function arrayBufferToBase64(buffer) {
     let binary = "";
     const bytes = new Uint8Array(buffer);
@@ -68,21 +62,13 @@ function MyDropzone({ directory = false, projectData }) {
         folder: folderName,
         pid: projectData?.project?.id,
       });
-      console.log(folderName);
-      console.log(fileContents);
     }
-  }, []);
+  }, [directory, projectData?.project?.id, uploadDirectory, uploadFiles]);
   const dropzoneOptions = directory
     ? { onDrop, useFsAccessApi: false }
     : { onDrop };
   const { acceptedFiles, getRootProps, getInputProps } =
     useDropzone(dropzoneOptions);
-
-  const files = acceptedFiles.map((file) => (
-    <li key={file.path}>
-      {file.path} - {file.size} bytes
-    </li>
-  ));
 
   return (
     <>

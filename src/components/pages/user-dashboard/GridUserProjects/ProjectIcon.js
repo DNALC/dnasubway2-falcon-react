@@ -33,7 +33,7 @@ export function ProjectIcon(props){
         aria-label="nanopore"
         overlap='rectangular'
         badgeContent='N'
-        invisible={seqType==='sanger'}
+        invisible={seqType!=='nanopore'}
         color='primary'
         sx={{
             fill:offWhite,

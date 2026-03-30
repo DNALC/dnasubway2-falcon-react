@@ -4,15 +4,11 @@
 
 import { Circle, ModeEdit, Add, Troubleshoot } from "@mui/icons-material";
 import {
-  Avatar,
   Box,
-  Container,
   createTheme,
-  Paper,
   Stack,
   Step,
   StepContent,
-  StepIcon,
   StepLabel,
   Stepper,
   ThemeProvider,
@@ -20,7 +16,6 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import React from "react";
-import { Row } from "react-bootstrap";
 import { blue, purple, darkBlue } from "./Colors";
 
 const CustomStepIcon = ({ icon, active, lineType }) => {
@@ -146,7 +141,7 @@ export default function IntroComponent({ lineType }) {
     <ThemeProvider theme={lineType === "purple" ? purpleTheme : theme}>
       <Box
         sx={{
-          WebkitTextFillColor: blue,
+          WebkitTextFillColor: lineType === "purple" ? purple : blue,
           alignContent: "center",
           borderRadius: 4,
         }}
@@ -170,8 +165,7 @@ export default function IntroComponent({ lineType }) {
               {!matches && (
                 <StepContent>
                   <p>
-                    Add DNA sequences to your project from several source
-                    options{" "}
+		    {lineType === "purple" ? "Metadata and quality control" : "Add DNA sequences to your project from several source options "}
                   </p>
                 </StepContent>
               )}
@@ -183,14 +177,13 @@ export default function IntroComponent({ lineType }) {
                 )}
               >
                 <Typography variant={matches ? "subtitle1" : "h6"}>
-                  Edit
+                  {lineType === "purple" ? "Refine" : "Edit"}
                 </Typography>
               </StepLabel>
               {!matches && (
                 <StepContent>
                   <p>
-                    View sequences and sequence traces, trim sequences, pair
-                    forward and reverse reads, and generate consensus sequences
+                    {lineType === "purple" ? "Clustering sequences" : "View sequences and sequence traces, trim sequences, pair forward and reverse reads, and generate consensus sequences"}
                   </p>
                 </StepContent>
               )}
@@ -208,8 +201,7 @@ export default function IntroComponent({ lineType }) {
               {!matches && (
                 <StepContent>
                   <p>
-                    Analyze sequences with bioinformatics tools including
-                    MUSCLE, BLASTN, and PHYLIP
+                    {lineType === "purple" ? "Alpha and beta diversity" : "Analyze sequences with bioinformatics tools including MUSCLE, BLASTN, and PHYLIP"}
                   </p>
                 </StepContent>
               )}

@@ -1,30 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import is from "is_js";
 import { Outlet } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { Chart as ChartJS, registerables } from "chart.js";
 import { CloseButton } from "components/common/Toast";
-import SettingsToggle from "components/settings-panel/SettingsToggle";
-import SettingsPanel from "components/settings-panel/SettingsPanel";
 import { useAppContext } from "providers/AppProvider";
 import "react-datepicker/dist/react-datepicker.css";
 import "react-toastify/dist/ReactToastify.css";
-import { MotionConfig } from "framer-motion";
 import {
   QueryClient,
   QueryClientProvider,
-  useQuery,
 } from "@tanstack/react-query";
-import { useShepherd, ShepherdJourneyProvider } from "react-shepherd";
+import { ShepherdJourneyProvider } from "react-shepherd";
 import { createTheme, GlobalStyles, ThemeProvider } from "@mui/material";
 import { LicenseInfo } from "@mui/x-license";
 import Clarity from "@microsoft/clarity";
 import {
   darkBlue,
-  offWhite,
   blue as blueColor,
 } from "components/pages/BlueLine/components/Colors";
-import { Steps } from "intro.js-react";
 import "intro.js/introjs.css";
 import "shepherd.js/dist/css/shepherd.css";
 import SuccessSnackbar from "components/pages/SuccessSnackbar";
@@ -72,15 +66,7 @@ const App = () => {
       HTMLClassList.add("double-top-nav-layout");
     }
     return () => HTMLClassList.remove("double-top-nav-layout");
-  }, [navbarPosition]);
-  const inputGlobalStyles = (
-    <GlobalStyles
-      styles={{
-        button: { boxShadow: "none", textTransform: "none" },
-        p: { fontFamily: "poppins" },
-      }}
-    ></GlobalStyles>
-  );
+  }, [HTMLClassList, navbarPosition]);
 
   let mainTheme = createTheme({
     palette: {
@@ -336,7 +322,6 @@ const App = () => {
         <ShepherdJourneyProvider>
           <ThemeProvider theme={mainTheme}>
             <Outlet />
-            {/* {inputGlobalStyles} */}
 
             <ToastContainer
               closeButton={CloseButton}

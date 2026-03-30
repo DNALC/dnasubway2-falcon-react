@@ -1,16 +1,14 @@
 import {
   Drawer,
   Stack,
-  ThemeProvider,
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import React, { Fragment, useContext } from "react";
+import React, { Fragment } from "react";
 import { DrawerHeader } from "../user-dashboard/GridUserProjects/ProjectDrawer";
 import { formatDate } from "../user-dashboard/GridUserProjects/DateFormatter";
 import { PROJECT_TYPE_ICON } from "../user-dashboard/GridUserProjects/ProjectIcon";
 import {
-  selectProjectInfo,
   selectProjectResult,
 } from "features/api/apiSlice.ts";
 import { useAppSelector } from "app/hooks.ts";

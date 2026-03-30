@@ -1,5 +1,4 @@
 import {
-  Button,
   IconButton,
   ListItemIcon,
   Menu,
@@ -7,8 +6,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import React, { Children, useState } from "react";
-import { Icon } from "../Icons";
+import React, { useState } from "react";
 import { MoreVert } from "@mui/icons-material";
 
 /**
@@ -28,7 +26,7 @@ import { MoreVert } from "@mui/icons-material";
  * @returns {JSX.Element} The rendered CustomGridMenu component.
  */
 export function CustomGridMenu(props) {
-  const { children, items, ...other } = props;
+  const { children, items } = props;
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   const handleClick = (event) => {
@@ -83,7 +81,7 @@ export function CustomGridMenu(props) {
   );
 }
 export function CustomMenuItem(props) {
-  const { icon, label, onClick, onClose } = props;
+  const { label, onClick, onClose } = props;
   const clickHandler = () => {
     onClick();
     onClose();

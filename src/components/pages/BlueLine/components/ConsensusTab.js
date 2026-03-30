@@ -1,4 +1,3 @@
-import React, { useContext, useState } from "react";
 import ConsensusPicker from "./ConsensusPicker";
 import { ReactComponent as ConsIcon } from "./Icons/icon_Consensus.svg";
 import {
