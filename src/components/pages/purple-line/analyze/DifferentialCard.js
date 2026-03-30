@@ -57,7 +57,6 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
   ];
 
   const taxonomyLevels = [
-    "0. Domain",
     "1. Kingdom",
     "2. Phylum",
     "3. Class",
