@@ -1,5 +1,6 @@
 import React, {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -341,9 +342,9 @@ export default function DNALCGrid(props) {
   const dispatch = useAppDispatch();
   const apiRef = useGridApiRef();
 
-  const handleRowClick = (params) => {
+  const handleRowClick = useCallback((params) => {
     setRowParams(params.row);
-  };
+  }, []);
 
   const listColDef = useMemo(
     () => ({

@@ -67,7 +67,7 @@ function MyDropzone({ directory = false, projectData }) {
   const dropzoneOptions = directory
     ? { onDrop, useFsAccessApi: false }
     : { onDrop };
-  const { acceptedFiles, getRootProps, getInputProps } =
+  const { getRootProps, getInputProps } =
     useDropzone(dropzoneOptions);
 
   return (

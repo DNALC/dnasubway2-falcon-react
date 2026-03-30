@@ -151,18 +151,18 @@ export function Starter() {
     () => projectTypes[data.data?.projectInfo?.projectType],
     [data.data?.projectInfo?.projectType]
   );
-  const lineDisplays = {
-    blue: <BlueLineMain />,
-    purple: (
-      <ThemeProvider theme={purpleTheme}>
-        <PurpleLineMain />
-      </ThemeProvider>
-    ),
-    green: <div>Green Line Main</div>,
-  };
   const display = useMemo(() => {
+    const lineDisplays = {
+      blue: <BlueLineMain />,
+      purple: (
+        <ThemeProvider theme={purpleTheme}>
+          <PurpleLineMain />
+        </ThemeProvider>
+      ),
+      green: <div>Green Line Main</div>,
+  };
     return lineDisplays[lineType] || null;
-  }, [lineDisplays, lineType]);
+  }, [lineType]);
   return (
     <div style={{ minHeight: "100dvh", backgroundColor: medGrey }}>
       <AppBarMui />

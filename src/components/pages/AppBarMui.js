@@ -118,7 +118,7 @@ export default function AppBarMui() {
             />,
             <ActionButton key="6" action={handleConfirmOpen} page="Sign Out" />,
           ],
-    [profileState, logout, guestLogin, handleGuestLogin]
+    [profileState, handleGuestLogin]
   );
   const [open, setOpen] = useState(false);
 

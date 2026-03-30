@@ -12,7 +12,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { ShepherdJourneyProvider } from "react-shepherd";
-import { createTheme, GlobalStyles, ThemeProvider } from "@mui/material";
+import { createTheme, ThemeProvider } from "@mui/material";
 import { LicenseInfo } from "@mui/x-license";
 import Clarity from "@microsoft/clarity";
 import {

@@ -18,11 +18,6 @@ import { sequences } from "features/api/apiSlice.ts";
 export default function SequenceList() {
   const seqs = sequences() || [];
 
-  const view = (
-    <Box>
-      <h5>Sequence Info</h5>
-    </Box>
-  );
   const map = seqs?.map((seq, i) => (
     <TableRow className="flex-fill">
       <TableCell align="left">

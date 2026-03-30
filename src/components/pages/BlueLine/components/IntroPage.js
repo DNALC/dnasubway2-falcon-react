@@ -262,8 +262,6 @@ const IntroPage = ({ lineType }) => {
     type: "",
   });
   const projectsResponse = useGetUserProjectsQuery();
-  const projectNames =
-    projectsResponse?.data?.projects?.map((item) => item.title) || [];
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -271,9 +269,11 @@ const IntroPage = ({ lineType }) => {
     });
   };
   useEffect(() => {
+    const projectNames =
+      projectsResponse?.data?.projects?.map((item) => item.title) || [];
     const match = projectNames.includes(formData.title);
     setError(match);
-  }, [formData.title, projectNames]);
+  }, [formData.title]);
   const dispatch = useAppDispatch();
   const projectTypeCodes = {
     blue: "PHY",

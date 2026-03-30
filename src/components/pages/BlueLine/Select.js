@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { Card } from "react-bootstrap";
 
 import ImportFiles from "./components/ImportFiles";

@@ -139,13 +139,6 @@ export default function ConsensusComposite(props) {
   const pid = selectProjectId();
   const composite = useCompositeStore({ focusLoop: true });
   const baseRefs = useRef(consensusArray?.map(() => createRef()));
-  const baseColors = {
-    A: "green",
-    T: "red",
-    G: "black",
-    C: "blue",
-    N: "dimgrey",
-  };
   const clearLeftTrim = () => {
     const midpoint = Math.floor((consensusArray?.length - 1) / 2);
     baseRefs.current.forEach((ref, index) => {
@@ -474,29 +467,35 @@ export default function ConsensusComposite(props) {
     [reverseArray, mismatches, reverseOffset, reverseSeq]
   );
 
-  const consensusCells = useMemo(
-    () =>
-      consensusArray?.map((base, id) => (
-        <CompositeItem
-          id={id}
-          key={id}
-          padding={"none"}
-          className={id <= 15 ? `cons-tour-item-${id}` : ""}
-          style={{
-            color: baseColors[base],
-            backgroundColor: mismatches[id],
-            cursor: "pointer",
-            fontFamily: '"Courier", monospace',
-            fontSize: "18px",
-          }}
-          render={<TableCell onClick={handleTrim} height="50px"></TableCell>}
-          ref={(el) => (baseRefs.current[id] = el)}
-        >
-          {base}
-        </CompositeItem>
-      )),
-    [consensusArray, baseColors, handleTrim, mismatches]
-  );
+  const consensusCells = useMemo(() => {
+    const baseColors = {
+      A: "green",
+      T: "red",
+      G: "black",
+      C: "blue",
+      N: "dimgrey",
+    };
+
+    return consensusArray?.map((base, id) => (
+      <CompositeItem
+        id={id}
+        key={id}
+        padding={"none"}
+        className={id <= 15 ? `cons-tour-item-${id}` : ""}
+        style={{
+          color: baseColors[base],
+          backgroundColor: mismatches[id],
+          cursor: "pointer",
+          fontFamily: '"Courier", monospace',
+          fontSize: "18px",
+        }}
+        render={<TableCell onClick={handleTrim} height="50px"></TableCell>}
+        ref={(el) => (baseRefs.current[id] = el)}
+      >
+        {base}
+      </CompositeItem>
+    ));
+  }, [consensusArray, baseColors, handleTrim, mismatches]);
   const dispatch = useAppDispatch();
   const [undoTrim] = useUndoTrimMutation();
   const [trimSequence, ...other] = useTrimSequenceMutation();
