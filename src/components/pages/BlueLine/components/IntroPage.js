@@ -24,6 +24,7 @@ import {
 } from "./Colors";
 import { Icon } from "components/pages/Icons";
 import {
+  api,
   useCreateProjectMutation,
   useGetUserProjectsQuery,
 } from "features/api/apiSlice.ts";
@@ -160,6 +161,13 @@ function SequencingOptions({ lineType }) {
   const [readType, setReadType] = React.useState("paired");
 
   const isPurple = lineType === "purple";
+  const { username, superuser } = api?.endpoints?.getProfile?.useQueryState()?.data || {};
+  const authorizedUsers = [
+    "icohen1",
+    "redida01",
+  ];
+  const isAuthorized = superuser || authorizedUsers.includes(username);
+  const isUnauthorizedPurple = !isAuthorized && isPurple;
 
   return (
     <Stack gap={2}>
@@ -196,13 +204,13 @@ function SequencingOptions({ lineType }) {
             checked={seqType === "nanopore"}
             label={
               <Typography fontWeight={500} fontFamily="poppins">
-                {isPurple ? "Nanopore (coming soon)" : "Nanopore"}
+                {isUnauthorizedPurple ? "Nanopore (coming soon)" : "Nanopore"}
               </Typography>
             }
             control={
               <Radio
                 disableRipple
-                disabled={isPurple} // 🚫 disabled for purple
+                disabled={isUnauthorizedPurple} // 🚫 disabled for purple
               />
             }
           />
