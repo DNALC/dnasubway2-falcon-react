@@ -19,7 +19,6 @@ import {
   KeyboardDoubleArrowUp,
   LiveHelp,
   Map,
-  MoreVert,
   NavigateBefore,
   NavigateNext,
   OpenInNew,

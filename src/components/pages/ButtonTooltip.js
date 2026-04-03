@@ -1,51 +1,8 @@
-import { Button, createTheme, ThemeProvider, Tooltip } from "@mui/material";
-//import { Box, styled, useThemeProps } from "@mui/material";
+import { Button, Tooltip } from "@mui/material";
 import React, { forwardRef, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { blue, darkBlue } from "./BlueLine/components/Colors";
-//import { Edit } from "@mui/icons-material";
-
-const theme = createTheme({
-  palette: {
-    primary: {
-      main: blue,
-    },
-  },
-  typography: {
-    fontFamily: "poppins",
-    textTranform: "none",
-    button: {
-      textTransform: "none",
-      fontFamily: "poppins",
-    },
-  },
-  components: {
-    MuiButtonBase: {
-      styleOverrides: {
-        root: {},
-      },
-    },
-    MuiButton: {
-      defaultProps: {
-        variant: "contained",
-        size: "medium",
-        disableElevation: true,
-        disableFocusRipple: true,
-      },
-      styleOverrides: {
-        root: {
-          "&:focus-within": {
-            outline: `2px solid black`,
-            backgroundColor: darkBlue,
-          },
-        },
-      },
-    },
-  },
-});
 
 const CustomTooltip = forwardRef((props, ref) => {
-  //const {children, title='Provide title prop', open, onOpen, onClose, sx, ...other}=props
   const {
     children,
     title = "Provide title prop",
@@ -82,7 +39,6 @@ const CustomTooltip = forwardRef((props, ref) => {
   );
 });
 const CustomButton = forwardRef((props, ref) => {
-  //const {children, sx, onClick, loading, label, ...other}=props
   const { children, sx, onClick, loading, label } = props;
   const actionRef = useRef();
   return (
@@ -190,7 +146,6 @@ const ButtonTipComponent = forwardRef(function ButtonTipComponent(props, ref) {
 });
 
 export function ButtonTooltip(props) {
-  //const {children, ...other}=props
   const { children } = props;
   return <ButtonTipComponent {...props}>{children}</ButtonTipComponent>;
 }
@@ -203,24 +158,3 @@ ButtonTooltip.propTypes = {
   buttonProps: PropTypes.object,
   children: PropTypes.node.isRequired,
 };
-/*function ButtonTooltipExample(){
-    const example=4
-    const conditionTest=example>2;
-    
-     return(
-        <div>
-<ButtonTipComponent
-
-tooltipProps={{title:"Need a bigger number"}} 
-buttonProps={{variant:'contained'}}
-enableConditions
-conditionTest={conditionTest}
-onClick={()=>console.log(example)}
->
-    Message
-    </ButtonTipComponent>
-            
-        </div>
-        
-     )
-};*/

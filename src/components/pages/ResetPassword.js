@@ -9,7 +9,6 @@ import {
 import { Fragment, useEffect, useState } from "react";
 import AppBarMui from "./AppBarMui";
 import { useNavigate, useParams } from "react-router-dom";
-import { offWhite } from "./BlueLine/components/Colors";
 import {
   useResetPasswordInfoQuery,
   useResetPasswordMutation,
@@ -27,15 +26,6 @@ const atLeastOneNumber = (password) =>
   new RegExp(/(?=.*?[0-9])/).test(password);
 const atLeastOneSpecialChar = (password) =>
   new RegExp(/(?=.*?[!@#$%^&*()/\\[\]\-,.?;:{}|<>_+=~`'])/).test(password);
-const verify = (password) => {
-  return (
-    atLeastMinimumLength(password) &&
-    atLeastOneUppercaseLetter(password) &&
-    atLeastOneLowercaseLetter(password) &&
-    atLeastOneNumber(password) &&
-    atLeastOneSpecialChar(password)
-  );
-};
 const passwordValidator = (value) => {
   if (!atLeastMinimumLength(value))
     return "Password must be at least 8 characters";
@@ -73,7 +63,7 @@ function SuccessDisplay() {
 export default function ResetPassword() {
   const { token } = useParams();
   const navigate = useNavigate();
-  const { data, isError, isSuccess, error } = useResetPasswordInfoQuery({
+  const { data, isError, isSuccess } = useResetPasswordInfoQuery({
     token,
   });
   const dispatch = useAppDispatch();
@@ -125,7 +115,7 @@ export default function ResetPassword() {
   }, 500);
   useEffect(() => {
     debounceValidate();
-  }, [passwords.resetPassword, passwords.confirmPassword]);
+  }, [passwords.resetPassword, passwords.confirmPassword, debounceValidate]);
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
     setPasswords((prev) => ({

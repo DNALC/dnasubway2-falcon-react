@@ -1,22 +1,15 @@
 import {
   Box,
   Button,
-  createTheme,
-  FormHelperText,
   Stack,
   TextField,
-  ThemeProvider,
   Typography,
 } from "@mui/material";
 import React, { Fragment } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import paths from "routes/paths";
 import { useForgotPasswordMutation } from "features/api/profileSlice.ts";
-import {
-  backgroundGrey,
-  darkBlue,
-  offWhite,
-} from "./BlueLine/components/Colors";
+import { offWhite } from "./BlueLine/components/Colors";
 import AppBarMui from "./AppBarMui";
 import { Icon } from "./Icons";
 import { useAppDispatch } from "app/hooks.ts";
@@ -24,7 +17,7 @@ import { showSnackbar } from "features/api/snackbarActions";
 import { KeyboardArrowLeft } from "@mui/icons-material";
 
 export default function ForgotPassword() {
-  const [forgotPassword, { ...forgotOther }] = useForgotPasswordMutation();
+  const [forgotPassword] = useForgotPasswordMutation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const handleSubmit = async (e) => {
@@ -35,15 +28,13 @@ export default function ForgotPassword() {
       e.target.reportValidity();
       return;
     }
-    let resp;
     try {
-      resp = await forgotPassword(formDataObj).unwrap();
+      await forgotPassword(formDataObj).unwrap();
       dispatch(
         showSnackbar("Password reset link sent to your email.", "success")
       );
     } catch (err) {
       dispatch(showSnackbar(err.data.error, "error"));
-      console.error(err);
       return;
     }
   };

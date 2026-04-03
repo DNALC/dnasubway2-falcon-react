@@ -1,7 +1,5 @@
 import {
   Add,
-  ExitToApp,
-  IosShare,
   KeyboardArrowLeft,
   KeyboardArrowRight,
   ModeEdit,
@@ -11,8 +9,6 @@ import React from "react";
 import Select from "./BlueLine/Select";
 import Edit from "./BlueLine/sanger/edit/Edit";
 import Analyze from "./BlueLine/sanger/analyze/Analyze";
-import NanoSelect from "./BlueLine/nanopore/nano-select/NanoSelect";
-import { NanoEdit } from "./BlueLine/nanopore/nano-edit/NanoEdit";
 import {
   Box,
   Button,
@@ -22,7 +18,6 @@ import {
   Step,
   StepButton,
   StepContent,
-  StepLabel,
   Stepper,
   styled,
   SvgIcon,
@@ -30,7 +25,6 @@ import {
   useTheme,
 } from "@mui/material";
 import { Link } from "react-router-dom";
-import SelectCard from "./purple-line/select/SelectCard";
 import PurpleSelectMain from "./purple-line/select/PurpleSelectMain";
 import PurpleEditMain from "./purple-line/edit/PurpleEditMain";
 import PurpleAnalyzeMain from "./purple-line/analyze/PurpleAnalyzeMain";
@@ -110,25 +104,12 @@ export default function ProjectStepper(props) {
   const [activeStep, setActiveStep] = React.useState(0);
   const labelRefs = React.useRef({});
 
-  const theme = useTheme();
-  const iconFormat = {
-    borderRadius: 50,
-    p: 0.75,
-    backgroundColor: theme.palette.secondary.main,
-    width: "24px",
-    height: "24px",
-  };
   const handleStep = (step) => () => {
     setActiveStep(step);
   };
-  const handleScroll = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  //   console.log("steps", steps[lineType]);
   return (
     <Stack
       sx={{
-        width: "100%",
         maxWidth: "1300px",
         margin: "auto",
         width: "95dvw",
@@ -180,7 +161,7 @@ export default function ProjectStepper(props) {
 }
 
 function CustomStepButton(props) {
-  const { lineType, step, index, onClick, labelRefs, activeStep } = props;
+  const { step, index, onClick, labelRefs, activeStep } = props;
   const theme = useTheme();
   return (
     <StepButton

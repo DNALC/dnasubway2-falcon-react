@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   MenuItem,
   Stack,
@@ -29,7 +28,6 @@ export default function Feedback() {
 
   const isGuest = !!username && !email;
   const isAnonymous = !username && !email;
-  const isLoggedIn = !!username && !!email;
 
   const regex = /https?:|bit\.ly/i;
 

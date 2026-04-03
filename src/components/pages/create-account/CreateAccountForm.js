@@ -15,7 +15,7 @@ import {  NavigateNext } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "../Icons";
 import { useCreateAccountMutation } from "features/api/profileSlice.ts";
-import { api, useLazyValidateAccountQuery } from "features/api/apiSlice.ts";
+import { api } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
@@ -292,7 +292,6 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     );*/
     const [open, setOpen]=useState(false)
     const [createAccount]=useCreateAccountMutation();
-    const [trigger] = useLazyValidateAccountQuery({});
     const dispatch=useAppDispatch();
     const handleOpen=()=>{
       setOpen(true)

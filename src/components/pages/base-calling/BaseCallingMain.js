@@ -93,7 +93,6 @@ import {
 import {
   Close,
   CloudUpload,
-  ExpandMore,
   KeyboardArrowRight,
 } from "@mui/icons-material";
 import BaseCallGrid from "./BaseCallGrid";
@@ -161,7 +160,7 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 function FileDisplay(props) {
-  const { title, file, handleDelete } = props;
+  const { file, handleDelete } = props;
 
   return (
     file && (

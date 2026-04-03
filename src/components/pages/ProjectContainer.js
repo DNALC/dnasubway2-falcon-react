@@ -1,13 +1,12 @@
 import { Button, Stack, Typography, useTheme } from "@mui/material";
-import { api, useGetProjectQuery } from "features/api/apiSlice.ts";
-import React, { Children, useState } from "react";
+import { api } from "features/api/apiSlice.ts";
+import React, { useState } from "react";
 import { LoadingBox } from "./BlueLine/BlueLineMain";
 import { offWhite } from "./BlueLine/components/Colors";
 import { ProjectInfoDrawer } from "./BlueLine/ProjectInfoDrawer";
 
 export default function ProjectContainer({ children }) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
   const theme = useTheme();
   const { data, isLoading, isError, error } =
     api.endpoints.getProject.useQueryState(undefined, {

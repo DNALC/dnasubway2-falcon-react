@@ -12,7 +12,7 @@ import { Icon } from "./Icons";
 import { AutoStories } from "@mui/icons-material";
 
 function DrawerContent(props) {
-  const { children, title, setOpen, ...other } = props;
+  const { children, title, setOpen } = props;
   return (
     <Fragment>
       <Stack pt={1} sx={{ overflowY: "auto" }}>
@@ -50,7 +50,7 @@ function DrawerContent(props) {
   );
 }
 export function InfoHeader(props) {
-  const { children, ...other } = props;
+  const { children } = props;
   return <Typography variant="h6">{children}</Typography>;
 }
 
@@ -82,7 +82,6 @@ export function InfoBody(props) {
   );
 }
 export function InfoDrawer(props) {
-  const { ...other } = props;
   const [open, setOpen] = useState(false);
   const wideScreen = useMediaQuery((theme) => theme.breakpoints.up("sm"));
   return (

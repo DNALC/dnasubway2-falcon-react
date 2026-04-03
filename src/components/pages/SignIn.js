@@ -2,12 +2,10 @@ import React, { useRef } from "react";
 import {
   Box,
   Button,
-  createTheme,
   Divider,
   FormHelperText,
   Stack,
   TextField,
-  ThemeProvider,
   Typography,
 } from "@mui/material";
 import Logo from "components/common/Logo";
@@ -19,100 +17,14 @@ import { useSignInMutation } from "features/api/profileSlice.ts";
 import {
   api,
   useLazyValidateAccountQuery,
-  useValidateAccountQuery,
 } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
-import { showSnackbar } from "features/api/snackbarActions";
 import { KeyboardArrowRight } from "@mui/icons-material";
 import blackLogoPng from "assets/img/dna-logo-black.png";
 
-const theme = createTheme({
-  components: {
-    MuiButton: {
-      defaultProps: {
-        variant: "contained",
-      },
-      styleOverrides: {
-        contained: {
-          backgroundColor: darkBlue,
-        },
-        outlined: {
-          borderColor: darkBlue,
-          color: darkBlue,
-        },
-        root: {
-          boxShadow: "none",
-          fontFamily: "poppins",
-          textTransform: "none",
-
-          fontSize: "16px",
-        },
-      },
-    },
-    MuiMenuItem: {
-      styleOverrides: {
-        root: {
-          fontFamily: "poppins",
-        },
-      },
-    },
-    MuiTextField: {
-      defaultProps: {
-        fullWidth: true,
-        variant: "outlined",
-
-        slotProps: {
-          select: {
-            MenuProps: {
-              sx: {
-                maxHeight: "50vh",
-              },
-            },
-          },
-          inputLabel: {
-            variant: "filled",
-            shrink: true,
-            sx: {
-              fontFamily: "poppins",
-              fontSize: "18px",
-
-              mb: "2px",
-            },
-          },
-          htmlInput: {
-            sx: {
-              paddingTop: "26px",
-              paddingBottom: "8px",
-              className: "form-control",
-              fontSize: "16px",
-            },
-          },
-          input: {
-            label: "",
-
-            sx: {
-              fontFamily: "poppins",
-              fontSize: "16px",
-            },
-          },
-          formHelperText: {
-            sx: {
-              mx: "2px",
-            },
-          },
-        },
-      },
-      styleOverrides: {
-        root: {},
-      },
-    },
-  },
-});
-
 export default function SignIn() {
-  const [signIn, { ...other }] = useSignInMutation();
-  const [email, setEmail] = React.useState("");
-  const [trigger, result, lastPromiseInfo] = useLazyValidateAccountQuery({});
+  const [signIn] = useSignInMutation();
+  const [trigger] = useLazyValidateAccountQuery({});
   const [errorMessage, setErrorMessage] = React.useState("");
   const emailPattern =
     /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
@@ -123,22 +35,20 @@ export default function SignIn() {
   const handleValidateEmail = async (e) => {
     const email = e.target.value;
     const validEmail = emailPattern.test(email);
-    {
-      !validEmail
-        ? setErrorMessage("Please enter a valid email address.")
-        : await trigger({ email: email })
-            .unwrap()
-            .then((data) => {
-              if (!data.registered) {
-                setErrorMessage("This email is not registered.");
-              } else {
-                setErrorMessage("");
-              }
-            })
-            .catch((error) => {
-              console.error(error);
-            });
-    }
+    !validEmail
+      ? setErrorMessage("Please enter a valid email address.")
+      : await trigger({ email: email })
+          .unwrap()
+          .then((data) => {
+            if (!data.registered) {
+              setErrorMessage("This email is not registered.");
+            } else {
+              setErrorMessage("");
+            }
+          })
+          .catch((error) => {
+            console.error(error);
+          });
   };
 
   const handleSubmit = (e) => {
