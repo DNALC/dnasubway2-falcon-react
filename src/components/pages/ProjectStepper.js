@@ -144,6 +144,7 @@ export default function ProjectStepper(props) {
         {steps[lineType].map((step, index) => (
           <Step key={step.label}>
             <CustomStepButton
+              lineType={lineType}
               step={step}
               index={index}
               onClick={handleStep(index)}
@@ -179,7 +180,7 @@ export default function ProjectStepper(props) {
 }
 
 function CustomStepButton(props) {
-  const { step, index, onClick, labelRefs, activeStep } = props;
+  const { lineType, step, index, onClick, labelRefs, activeStep } = props;
   const theme = useTheme();
   return (
     <StepButton

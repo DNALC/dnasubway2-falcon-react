@@ -10,7 +10,7 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import ProjectTypeInfo from "./ProjectTypeInfo";
-import { darkBlue, offWhite } from "../BlueLine/components/Colors";
+import { darkBlue, offWhite, purple } from "../BlueLine/components/Colors";
 import ProjectForm from "./ProjectForm";
 import { blue, purple } from "@mui/material/colors";
 import { ArrowBackIos } from "@mui/icons-material";
@@ -22,7 +22,7 @@ const purpleTheme = createTheme(theme, {
     MuiStepContent: {
       styleOverrides: {
         root: {
-          borderLeft: `3px solid ${theme.palette.secondary.main}`,
+          borderLeft: `3px solid ${purple}`,
           marginLeft: "12px",
         },
         last: { borderLeft: "none" },
@@ -31,7 +31,7 @@ const purpleTheme = createTheme(theme, {
     MuiStepConnector: {
       styleOverrides: {
         root: {
-          borderLeft: `3px solid ${theme.palette.secondary.main}`,
+          borderLeft: `3px solid ${purple}`,
           marginLeft: "12px",
           ":first-of-type": {
             borderLeft: "none",
@@ -40,7 +40,7 @@ const purpleTheme = createTheme(theme, {
         horizontal: { marginLeft: 0, marginTop: 0 },
         lineVertical: { borderLeftWidth: 0 },
         lineHorizontal: {
-          borderColor: theme.palette.secondary.main,
+          borderColor: purple,
           borderWidth: "3px",
         },
       },
@@ -55,7 +55,7 @@ const purpleTheme = createTheme(theme, {
         root: {
           width: "24px",
           height: "24px",
-          fill: theme.palette.secondary.main,
+          fill: purple,
         },
       },
     },
@@ -68,12 +68,12 @@ const purpleTheme = createTheme(theme, {
         root: {
           boxShadow: "none",
           "&.Mui-focusVisible": {
-            outline: `2px solid ${blue[400]}`,
+            //outline: `2px solid ${blue[400]}`,
           },
         },
         contained: {
           color: "white",
-          backgroundColor: theme.palette.secondary.main,
+          backgroundColor: purple,
           "&:disabled": {
             color: "darkGrey",
           },
@@ -88,14 +88,14 @@ const purpleTheme = createTheme(theme, {
           },
         },
         outlined: {
-          color: theme.palette.secondary.main,
-          borderColor: theme.palette.secondary.main,
+          color: purple,
+          borderColor: purple,
           "&:disabled": {
             borderColor: "grey",
             color: "grey",
           },
           "&.Mui-focusVisible": {
-            outline: `2px solid  ${blue[400]}`,
+            //outline: `2px solid  ${blue[400]}`,
           },
           "&:hover": {
             boxShadow: "none",
@@ -119,7 +119,7 @@ export default function CreatePurple() {
           size={"small"}
           sx={{
             m: { xs: 2, sm: 4 },
-            color: theme.palette.secondary.main,
+            color: purple,
             textTransform: "none",
             fontFamily: "poppins",
             position: matches ? "absolute" : "relative",

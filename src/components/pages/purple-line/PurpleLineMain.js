@@ -14,7 +14,8 @@ import React from "react";
 import ProjectContainer from "../ProjectContainer";
 //import VerticalLinearStepper from "../BlueLine/components/VerticalLinearStepper";
 import ProjectStepper from "../ProjectStepper";
-import { purple } from "@mui/material/colors";
+import { purple } from "../BlueLine/components/Colors";
+import { purple as MUIpurple } from "@mui/material/colors";
 
 export default function PurpleLineMain() {
   //const [open, setOpen] = useState(false);
@@ -32,10 +33,10 @@ export default function PurpleLineMain() {
   const purpleTheme = createTheme(theme, {
     palette: {
       secondary: {
-        main: purple[700],
+        main: purple,
       },
       button: {
-        main: purple[700],
+        main: purple,
       },
     },
     components: {
@@ -44,21 +45,31 @@ export default function PurpleLineMain() {
           ...theme.components.MuiButton?.styleOverrides,
           root: {
             ...theme.components.MuiButton?.styleOverrides?.root,
+            "&.Mui-focusVisible": {
+              outline: `2px solid ${purple}`,
+            },
           },
           contained: {
             ...theme.components.MuiButton?.styleOverrides?.contained,
-            backgroundColor: purple[700],
+            backgroundColor: purple,
             color: "white",
-            "&:hover": { backgroundColor: purple[900] },
+            "&:hover": { backgroundColor: MUIpurple[900] },
           },
           outlined: {
             ...theme.components.MuiButton?.styleOverrides?.outlined,
-            borderColor: purple[700],
-            color: purple[700],
+            borderColor: purple,
+            color: purple,
+            "&.Mui-focusVisible": {
+              outline: `2px solid  ${purple}`,
+            },
+            "&:hover": {
+              boxShadow: "none",
+              outline: `1px solid ${purple}`,
+            },
           },
-          text: {
-            ...theme.components.MuiButton?.styleOverrides?.text,
-            color: purple[700],
+          "&:hover": {
+            boxShadow: "none",
+            outline: `1px solid ${purple}`,
           },
         },
       },

@@ -78,12 +78,12 @@ const StyledFormControlLabel = styled((props) => (
   backgroundColor: offWhite,
   color: darkBlue,
   ".Mui-checked": {
-    color: theme.palette.secondary.main,
+    //color: theme.palette.secondary.main,
   },
   ":focus-within": {
     // backgroundColor:blue,
     // color:offWhite,
-    outline: `solid 2px ${theme.palette.secondary.main}`,
+    //outline: `solid 2px ${theme.palette.secondary.main}`,
   },
   variants: [
     {

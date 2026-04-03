@@ -12,7 +12,7 @@ import {
   ThemeProvider,
   Typography,
 } from "@mui/material";
-import { medGrey, offWhite } from "./components/Colors";
+import { purple, medGrey, offWhite } from "./components/Colors";
 import { BlueLineMain, LoadingBox } from "./BlueLineMain";
 import { useAppDispatch } from "app/hooks.ts";
 import { api, useGetProjectQuery } from "features/api/apiSlice.ts";
@@ -20,13 +20,12 @@ import FooterContainer from "./Footer";
 import { useNavigate } from "react-router-dom";
 import PurpleLineMain from "../purple-line/PurpleLineMain";
 import { theme } from "../create-project/Theme";
-import { purple } from "@mui/material/colors";
 
 //import { useLoaderData } from "react-router-dom";
 const purpleTheme = createTheme(theme, {
   palette: {
     secondary: {
-      main: purple[700],
+      main: purple,
       contrastText: offWhite,
     },
   },
@@ -65,7 +64,7 @@ const purpleTheme = createTheme(theme, {
         root: {
           width: "24px",
           height: "24px",
-          fill: purple[700],
+          fill: purple,
           boxSizing: "content-box",
         },
       },

@@ -137,12 +137,12 @@ const StyledFormControlLabel = styled(FormControlLabel, {
   backgroundColor: offWhite,
   color: darkBlue,
   ".Mui-checked": {
-    color: lineType === "purple" ? purple : blue,
+    color: lineType === "purple" ? `${purple} !important` : `${blue} !important`,
   },
   ":focus-within": {
     // backgroundColor:blue,
     // color:offWhite,
-    outline: `solid 2px ${lineType === "purple" ? purple : blue}`,
+    outline: `solid 2px ${lineType === "purple" ? purple : blue} !important`,
   },
   variants: [
     {

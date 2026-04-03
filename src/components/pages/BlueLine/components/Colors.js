@@ -1,5 +1,5 @@
 export const blue='#0039A6';
-export const purple='#B933AD';
+export const purple='#84287B';
 export const green='#00933C';
 export const grey='#474555';
 export const white='#EFEFEF';

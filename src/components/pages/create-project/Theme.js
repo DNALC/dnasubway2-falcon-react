@@ -1,4 +1,4 @@
-import { blue, grey, purple } from "@mui/material/colors";
+import { blue, grey } from "@mui/material/colors";
 import { darkBlue, offWhite } from "../BlueLine/components/Colors";
 import { createTheme } from "@mui/material";
 
@@ -50,7 +50,7 @@ export const theme = createTheme({
 
           "&:hover": {
             boxShadow: "none",
-            // backgroundColor: `#555C69 !important`,
+            backgroundColor: `#555C69 !important`,
           },
         },
         outlined: {
