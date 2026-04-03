@@ -97,6 +97,31 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
     !reservedNames.some(r => r.toLowerCase() === h.toLowerCase())
   );
   const categoricalMetadataHeaders = metadataHeaders.length === types.length ? metadataHeaders.filter((value, index) => types[index] !== "numeric") : metadataHeaders;
+  // 1. First, define which headers are not entirely empty
+  const nonEmptyHeaders = categoricalMetadataHeaders.filter(header => {
+    const colIndex = header_data.indexOf(header);
+    const columnValues = load_data.map(row => row[colIndex]);
+
+    // Returns true if at least one cell has content
+    return columnValues.some(v => v !== null && String(v).trim() !== "");
+  });
+
+  // 2. Try to filter the non-empty headers further by removing "all unique" columns
+  const nonUniqueHeaders = nonEmptyHeaders.filter(header => {
+    const colIndex = header_data.indexOf(header);
+    const columnValues = load_data.map(row => row[colIndex]);
+
+    // Clean values for accurate comparison
+    const cleanedValues = columnValues.map(v => String(v).trim());
+    const uniqueValues = new Set(cleanedValues);
+
+    // Returns true if there are duplicate values (not all unique)
+    return uniqueValues.size < cleanedValues.length;
+  });
+
+  // 3. Final Selection:
+  // Use the non-unique list UNLESS it's empty, then fall back to non-empty
+  const filteredCategoricalHeaders = nonUniqueHeaders.length > 0 ? nonUniqueHeaders : nonEmptyHeaders;
   const handleToggle = (item) => {
     setSelectedHeaders((prev) => {
       let newValues;
@@ -180,7 +205,7 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
       <Box sx={{ maxWidth: "300px" }}>
         <SelectLabel>Group By</SelectLabel>
         <FormGroup>
-          {categoricalMetadataHeaders.map((item, index) => (
+          {filteredCategoricalHeaders.map((item, index) => (
             <FormControlLabel
               key={index}
               control={<Checkbox color="secondary.main" checked={selectedHeaders.includes(item)} onChange={() => handleToggle(item)} />}
