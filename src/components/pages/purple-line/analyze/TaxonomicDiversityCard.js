@@ -2,8 +2,7 @@ import React, { useState, Fragment } from "react";
 import ContentCard from "../ContentCard";
 import { Stack } from "@mui/material";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
-import { useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
-import { useAppDispatch } from "app/hooks.ts";
+import { useGetProjectQuery } from "features/api/apiSlice.ts";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 

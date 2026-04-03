@@ -6,12 +6,8 @@ import { HelpBody } from "../components/HelpBody";
 import { HelpList } from "../components/HelpList";
 import { HelpListItem } from "../components/HelpListItem";
 import { HelpOrderedList } from "../components/HelpOrderedList";
-import { KeyboardArrowRight } from "@mui/icons-material";
-import { Box, Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
 
 export default function Accounts() {
-  const navigate = useNavigate();
   return (
     <HelpSection title="Accounts & Registration" id="accounts">
       <HelpSubsection title="Guest Accounts" id="guest-accounts">

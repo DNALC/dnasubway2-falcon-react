@@ -15,7 +15,6 @@ import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 import { Fragment, useState, useEffect } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
-import { medGrey } from "components/pages/BlueLine/components/Colors";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";

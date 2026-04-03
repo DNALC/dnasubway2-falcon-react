@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Fragment } from "react";
 import ContentCard from "../ContentCard";
-import { Box, Button, CircularProgress, MenuItem, Stack, TextField } from "@mui/material";
+import { Box, Button, CircularProgress, Stack, TextField } from "@mui/material";
 import { useGetUbiomeClassifiersQuery, useCoremetricsMutation } from "features/api/purpleSlice.ts";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import Select from "react-select";
@@ -8,7 +8,6 @@ import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectSequencingType } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 
 export default function CoreMetricsCard() {
@@ -30,9 +29,9 @@ export default function CoreMetricsCard() {
 
 function Content({data, coremetricsData, isRunning, pollingInterval, setPollingInterval, hasFinishedCoremetrics}) {
   const pid = selectProjectId() || "";
-  const [open, setOpen] = useState(false);
-  const [openJobIndex, setOpenJobIndex] = useState(null);
-  const [openResultType, setOpenResultType] = useState("Heatmap");
+  const [_open, setOpen] = useState(false);
+  const [_openJobIndex, setOpenJobIndex] = useState(null);
+  const [_openResultType, setOpenResultType] = useState("Heatmap");
   const [selectedResults, setSelectedResults] = useState({});
   const [coremetrics] = useCoremetricsMutation();
   const dispatch = useAppDispatch();
@@ -45,7 +44,7 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
     job => job.status === "FINISHED"
   );
   const canRun = isProjectOwner && (hasFinishedDada2Job || hasFinishedPronameRefineJob);
-  const { data: classifierArray, error, isLoading } = useGetUbiomeClassifiersQuery();
+  const { data: classifierArray } = useGetUbiomeClassifiersQuery();
   const classifiers = classifierArray?.map(x => ({ value: x, label: x }));
   const [classifier, setClassifier] = useState("");
   const handleClassifierChange = (option) => {
@@ -59,7 +58,7 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
   const handleSubmitJob = async () => {
     if (sdepth < 10 || sdepth > 20000) {
       dispatch(showSnackbar("Sampling depth must be between 10 and 20000.", "error"));

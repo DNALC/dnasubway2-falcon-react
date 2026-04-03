@@ -229,7 +229,6 @@ export default function Qiime2ResultsDialog(props) {
 
 function Qiime2DataGridOverlay(props) {
   const { children, anchor, ...other } = props;
-  const isTouch = useMediaQuery("(hover: none)");
 
   return (
     <Dialog

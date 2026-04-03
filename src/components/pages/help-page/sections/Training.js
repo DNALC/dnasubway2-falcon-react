@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { Box, Button } from "@mui/material";
 import { HelpCollapsibleSection } from "../components/HelpCollapsibleSection";
 import { HelpBody } from "../components/HelpBody";
-import { HelpList } from "../components/HelpList";
-import { HelpListItem } from "../components/HelpListItem";
 
 export function Training() {
   const [expandedId, setExpandedId] = useState(null);

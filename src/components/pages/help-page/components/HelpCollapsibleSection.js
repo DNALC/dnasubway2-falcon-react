@@ -61,12 +61,7 @@ export function HelpCollapsibleSection({
   const [headerVisible, setHeaderVisible] = useState(true);
   const [contentVisible, setContentVisible] = useState(false);
   const [endVisible, setEndVisible] = useState(false);
-  const [debouncedEndVisible, setDebouncedEndVisible] = useState(false);
   const pendingScrollRef = useRef(null);
-  useEffect(() => {
-    const id = setTimeout(() => setDebouncedEndVisible(endVisible), 10);
-    return () => clearTimeout(id);
-  }, [endVisible]);
   const handleToggle = () => {
     setExpandedId(expanded ? null : id);
   };

@@ -1,7 +1,5 @@
 import React from "react";
 import { HelpBody } from "../components/HelpBody";
-import { HelpList } from "../components/HelpList";
-import { HelpListItem } from "../components/HelpListItem";
 import { HelpSection } from "../components/HelpSection";
 export function Intro() {
   return (

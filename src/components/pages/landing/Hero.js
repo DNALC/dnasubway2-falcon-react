@@ -37,7 +37,7 @@ import {
 //Top section of landing page with intro text and buttons to create project/sign in
 
 const Buttons = (props) => {
-  const { id, itemVariants } = props;
+  const { itemVariants } = props;
   const navigate = useNavigate();
   const profileState = api.endpoints.getProfile.useQueryState().isError;
   const [guestLogin] = useGuestLoginMutation();
@@ -145,7 +145,6 @@ export function Hero() {
   //const navigate = useNavigate();
   const profileInfo = api.endpoints.getProfile.useQueryState().data;
 
-  console.log(profileInfo);
   //const [data, setData] = useState(null);
   //const [signedIn, setSignedIn] = useState(false);
 

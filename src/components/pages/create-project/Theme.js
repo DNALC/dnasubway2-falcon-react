@@ -1,5 +1,5 @@
 import { blue, grey } from "@mui/material/colors";
-import { darkBlue, offWhite } from "../BlueLine/components/Colors";
+import { darkBlue } from "../BlueLine/components/Colors";
 import { createTheme } from "@mui/material";
 
 export const theme = createTheme({
