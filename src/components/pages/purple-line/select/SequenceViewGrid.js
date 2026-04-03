@@ -139,8 +139,7 @@ function CustomCell(props) {
     //apiRef.current.updateRows([{ id: id, _action: "delete" }]);
     //dispatch(showSnackbar("Delete not yet implemented, can't delete " + id + ".", "error"));
     try {
-      let resp;
-      resp = await deleteMetabarcoding({ pid: pid, metabarcoding_file_id: id }).unwrap();
+      await deleteMetabarcoding({ pid: pid, metabarcoding_file_id: id }).unwrap();
       dispatch(showSnackbar("File removed from project.", "success"));
     } catch (err) {
       dispatch(
