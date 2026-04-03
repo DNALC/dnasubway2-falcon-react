@@ -119,7 +119,7 @@ export default function LatestTapisJobs() {
           </TableHead>
           <TableBody>
             {jobs.map((job) => (
-              <TableRow key={job.uuid}>
+              <TableRow key={job.jid}>
                 <TableCell>
                   <Stack spacing={0.5}>
                     <Typography variant="body2">
