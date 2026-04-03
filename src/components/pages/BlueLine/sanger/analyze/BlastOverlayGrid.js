@@ -1,6 +1,5 @@
 import {
   Badge,
-  Box,
   Button,
   ButtonBase,
   ClickAwayListener,
@@ -21,11 +20,9 @@ import { blue } from "@mui/material/colors";
 import {
   DataGridPro,
   GRID_CHECKBOX_SELECTION_FIELD,
-  GridCheckIcon,
   gridClasses,
   GridToolbarContainer,
   useGridApiRef,
-  GridToolbarColumnsButton,
   useGridApiContext,
   useGridSelector,
   gridColumnDefinitionsSelector,
@@ -45,12 +42,10 @@ import {
 import { useUploadBlastMutation } from "features/api/blueSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
-import React, { Fragment, useEffect, useMemo, useState } from "react";
+import React, { Fragment, useState } from "react";
 import BlastInfo from "./BlastInfo";
 import { InfoDrawer } from "components/pages/InfoDrawer";
 import { CheckBox, CheckBoxOutlineBlank, SwapVert } from "@mui/icons-material";
-import { ToolbarButton } from "components/pages/user-dashboard/GridUserProjects/ToolbarButton";
-import { type } from "os";
 
 const StyledGrid = styled(DataGridPro)(({ theme }) => ({
   "& .MuiTablePagination-displayedRows": {
@@ -94,14 +89,14 @@ const StyledGrid = styled(DataGridPro)(({ theme }) => ({
  * @returns {JSX.Element} The rendered BlastOverlayGrid component.
  */
 export default function BlastOverlayGrid(props) {
-  const { handleOpen, blastResults, ...other } = props;
+  const { handleOpen, blastResults } = props;
   const seqs = sequences() || [];
   const pid = selectProjectId();
   const isProjectOwner = selectIsProjectOwner();
 
   const apiRef = useGridApiRef();
   const dispatch = useAppDispatch();
-  const [uploadBlast, { ...blastOther }] = useUploadBlastMutation();
+  const [uploadBlast] = useUploadBlastMutation();
   const inProject = seqs
     ?.filter((seq) => seq.source === "hit")
     .map((seq) => seq.display_name);
@@ -119,21 +114,6 @@ export default function BlastOverlayGrid(props) {
     }
     return true;
   };
-  const allDisabled = document.querySelectorAll(
-    ".MuiDataGrid-checkboxInput.Mui-disabled svg"
-  );
-  // console.log(allDisabled, 'console')
-  // console.log(CheckBox)
-  // useEffect(()=>{
-  //     if (allDisabled){
-
-  //         allDisabled.forEach((item)=>{
-  //     item.replaceWith(GridCheckIcon)
-  // })
-  //     }
-  // },
-  // [allDisabled]
-  // )
 
   const handleAdd = async () => {
     console.log(rowSelectionModel);
@@ -297,23 +277,8 @@ function CustomToolbar() {
     </GridToolbarContainer>
   );
 }
-function ListCell(params) {
-  console.log(params);
-  return (
-    <Stack>
-      <Typography variant="body1">{params.row.bitscore}</Typography>
-      <Typography variant="body1">{params.row.evalue}</Typography>
-      <Typography variant="body1">{params.row.details}</Typography>
-    </Stack>
-  );
-}
-// function DetailPanelContent(){
-//     return(
-
-//     )
-// }
 function DetailsCell(params) {
-  const { handleOpen, ...other } = params;
+  const { handleOpen } = params;
   return (
     <ButtonBase
       focusVisibleClassName="process-focused"
@@ -340,7 +305,6 @@ function DetailsCell(params) {
 }
 
 function SortButton() {
-  const [open, setOpen] = React.useState(false);
   const apiRef = useGridApiContext();
   const fields = useGridSelector(apiRef, gridColumnDefinitionsSelector);
   const sortModel = useGridSelector(apiRef, gridSortModelSelector);

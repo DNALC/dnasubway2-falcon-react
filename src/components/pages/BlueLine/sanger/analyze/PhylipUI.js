@@ -1,7 +1,7 @@
+import React, { useRef, useEffect, useState } from "react";
 import {
   Box,
   Button,
-  ButtonGroup,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -9,21 +9,17 @@ import {
   MenuItem,
   Stack,
   styled,
-  SvgIcon,
   Switch,
-  ToggleButton,
-  Tooltip,
   Typography,
 } from "@mui/material";
 //import { Alert, FormControl, FormHelperText, InputLabel, Typography } from "@mui/material";
-import React, { useRef, useEffect, useState } from "react";
 //import { useLayoutEffect } from "react";
 //import { phylotree } from 'phylotree';
-import { blue, darkBlue, offWhite } from "../../components/Colors";
+import { blue } from "../../components/Colors";
 import "../../../../../../node_modules/phylotree/dist/phylotree.css";
 import Select from "react-select";
 import SelectLabel from "../../components/SelectLabel";
-import { OpenInNew, SaveAlt, ZoomIn } from "@mui/icons-material";
+import { OpenInNew, SaveAlt } from "@mui/icons-material";
 //import { InfoOutlined } from "@mui/icons-material";
 import InfoAlert from "../../components/InfoAlert";
 import {
@@ -32,10 +28,6 @@ import {
 } from "features/api/blueSlice.ts";
 import { Link as RouterLink } from "react-router-dom";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import { ReactComponent as DragIcon } from "../../components/Icons/drag-pan.svg";
-import { useAppDispatch } from "app/hooks.ts";
-import { selection, zoom, zoomIdentity } from "d3";
-import { Icon } from "components/pages/Icons";
 import {
   api,
   selectProjectId,
@@ -175,18 +167,12 @@ function attachAriaSummaryToSVG(svgElement, narrationArray) {
         simulateMouseEvent("wheel", 0, zoomAmount);
         e.preventDefault();
         break;
+      default:
+        break;
     }
   });
 }
 
-const CustomToggle = styled(ToggleButton)(({ theme }) => ({
-  color: blue,
-  border: `solid 1px ${blue}`,
-  "&.Mui-selected, &.Mui-selected:hover": {
-    backgroundColor: blue,
-    color: offWhite,
-  },
-}));
 const CustomSwitch = styled(Switch)(({ theme }) => ({
   padding: 8,
 
@@ -268,7 +254,6 @@ const TidyTreeChart = (props) => {
 
   useEffect(() => {
     let tidyTreeInstance = null;
-    let tree = null;
     const observers = [];
     function stripTouchActionFromTree() {
       const svgs = window.d3?.selectAll(".phylip-tree > svg")?.nodes?.() || [];
@@ -296,16 +281,14 @@ const TidyTreeChart = (props) => {
     if (window.TidyTree && treeContainerRef.current) {
       setLoading(true);
       window.d3.select(treeContainerRef.current).selectAll("*");
-      {
-        !zoomState &&
-          window.d3
-            .selectAll(".phylip-tree > svg")
-            .call(window.d3.zoom().filter(() => zoomState));
-      }
+      !zoomState &&
+        window.d3
+          .selectAll(".phylip-tree > svg")
+          .call(window.d3.zoom().filter(() => zoomState));
       try {
         if (newick) {
           // window.d3.select(treeContainerRef.current).selectAll('*').remove();
-          tree = new window.TidyTree(newick, {
+          new window.TidyTree(newick, {
             parent: treeContainerRef.current,
             leafLabels: true,
             branchDistances: branchDistance,
@@ -320,12 +303,10 @@ const TidyTreeChart = (props) => {
           tidyTreeInstance = treeContainerRef.current;
           const narration = summarizeNewickForScreenReader(newick, type);
           attachAriaSummaryToSVG(tidyTreeInstance.firstElementChild, narration);
-          {
-            !zoomState &&
-              window.d3
-                .selectAll(".phylip-tree > svg")
-                .call(window.d3.zoom().filter(() => zoomState));
-          }
+          !zoomState &&
+            window.d3
+              .selectAll(".phylip-tree > svg")
+              .call(window.d3.zoom().filter(() => zoomState));
 
           if (sampleRoot) {
             //const nodeList = tidyTreeInstance.getNodeGUIDs(true, (node) => getRootNode(node, sampleRoot));
@@ -353,7 +334,7 @@ const TidyTreeChart = (props) => {
         tidyTreeInstance.textContent = ""; // Clean up any instance
       }
     };
-  }, [newick, vw, type, sampleRoot, zoomState, branchDistance]);
+  }, [newick, vw, type, sampleRoot, zoomState, branchDistance, setLoading]);
 
   const cloneSVGToBlobURL = () => {
     const svgElement = treeContainerRef.current.firstElementChild;
@@ -373,10 +354,6 @@ const TidyTreeChart = (props) => {
     // Serialize the SVG to a string
     const serializer = new XMLSerializer();
     const svgString = serializer.serializeToString(clone);
-    // Add XML namespace if missing
-    const svgWithNamespace = svgString.includes("xmlns")
-      ? svgString
-      : svgString.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
 
     // Create a Blob from the SVG string
     const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
@@ -759,8 +736,8 @@ export default function PhylipUI() {
     setSequenceNameML(selected.value);
   };
 
-  const [phylipNJ, { ...NJother }] = usePhylipNJMutation();
-  const [phylipML, { ...MLother }] = usePhylipMLMutation();
+  const [phylipNJ] = usePhylipNJMutation();
+  const [phylipML] = usePhylipMLMutation();
   // Poll PHYLIP NJ status if job is running but data not yet available
   useEffect(() => {
     if (phylipNJJob && !phylipNJData) {
@@ -770,7 +747,7 @@ export default function PhylipUI() {
 
       return () => clearInterval(interval);
     }
-  }, [phylipNJJob, phylipNJData]);
+  }, [phylipNJJob, phylipNJData, refetch]);
 
   // Poll PHYLIP ML status if job is running but data not yet available
   useEffect(() => {
@@ -781,7 +758,7 @@ export default function PhylipUI() {
 
       return () => clearInterval(interval);
     }
-  }, [phylipMLJob, phylipMLData]);
+  }, [phylipMLJob, phylipMLData, refetch]);
 
   return (
     <Stack>

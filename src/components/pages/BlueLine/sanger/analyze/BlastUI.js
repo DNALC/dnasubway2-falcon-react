@@ -1,82 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
 
-import Select, { components, MenuListProps } from "react-select";
-
-import { Box, Button, Stack, useTheme } from "@mui/material";
-import { blue, darkBlue, medGrey } from "../../components/Colors.js";
-
+import Select from "react-select";
+import { Box, Stack } from "@mui/material";
+import { darkBlue, medGrey } from "../../components/Colors.js";
 import SelectLabel from "../../components/SelectLabel.js";
 import InfoAlert from "../../components/InfoAlert.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
 import { BlastViewGrid } from "./BlastViewGrid.js";
-import { Icon } from "components/pages/Icons.js";
 import {
-  selectNano,
   selectProjectId,
   sequences,
   selectIsProjectOwner,
 } from "features/api/apiSlice.ts";
-import { createSelector } from "@reduxjs/toolkit";
-import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { useAppDispatch } from "app/hooks.ts";
 import {
   useBlastSequenceMutation,
-  useGetRefsQuery,
 } from "features/api/blueSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions.js";
-
-function MenuList(props) {
-  // const ref=useRef(null);
-  const [childRefs, setChildRefs] = useState([]);
-  const [nodesArray, setNodesArray] = useState([]);
-
-  const children = props?.children;
-
-  const ids = props?.children?.map((item) => item?.key);
-  const element = document.getElementById("react-select-7-listbox");
-
-  const scroll = (e) => {
-    const index = 1;
-    e.stopPropagation();
-    e.preventDefault();
-    document.body.style.position = "fixed!important";
-    const node = element.querySelector(`#${ids[index]}-heading`);
-    console.log(node);
-    if (node) {
-      node.scrollIntoView({
-        behavior: "smooth",
-        inline: "center",
-        block: "center",
-      });
-    }
-  };
-
-  // console.log(childrenWithRefs)
-
-  const nodes = document.querySelector(`#${ids[0]}-heading`);
-
-  // console.log(nodes)
-  // console.log(ids)
-  return (
-    <div>
-      <div style={{ position: "sticky" }}>MenuList </div>
-      <Button onClick={scroll} tabIndex={-1} sx={{}}>
-        Sample
-      </Button>
-      <components.MenuList {...props}>{props.children}</components.MenuList>
-    </div>
-  );
-}
-function Group(props) {
-  return (
-    <div>
-      <components.Group {...props}></components.Group>
-    </div>
-  );
-}
-
-function GroupHeading(props) {
-  return <components.GroupHeading {...props} />;
-}
 
 /**
  * BlastUI is a React component that provides a user interface for selecting and running BLAST (Basic Local Alignment Search Tool) jobs on DNA sequence reads.
@@ -94,26 +34,27 @@ function GroupHeading(props) {
  */
 export default function BlastUI() {
   const [selected, setSelected] = useState([]);
-  const theme = useTheme();
-  const [loading, setLoading] = useState();
+  const [loading, setLoading] = useState(false);
   const pid = selectProjectId();
   const isProjectOwner = selectIsProjectOwner();
   const seqs = sequences();
-  const nano = useAppSelector(selectNano) || [];
-
-  const [blastSequence, { ...other }] = useBlastSequenceMutation();
-  const dispatch = useAppDispatch();
-  const handleChange = (blastSelect) => {
-    setSelected(blastSelect.map((item) => item.value));
-  };
   const selectRef = useRef(null);
+
+  const [blastSequence] = useBlastSequenceMutation();
+  const dispatch = useAppDispatch();
   const clearValue = () => {
     selectRef.current?.clearValue();
   };
+  const loadingClear = () => {
+    setLoading(false);
+    clearValue();
+  };
+  const handleChange = (blastSelect) => {
+    setSelected(blastSelect.map((item) => item.value));
+  };
   const handleBlast = async () => {
-    let resp;
     try {
-      resp = await blastSequence({ pid: pid, file_id: selected });
+      await blastSequence({ pid: pid, file_id: selected });
     } catch (err) {
       dispatch(showSnackbar("Failed: An error occurred."));
     }
@@ -137,9 +78,6 @@ export default function BlastUI() {
         }))
     : {};
 
-  const refOptions = blastOptions?.filter(
-    (item) => item.source === "reference"
-  );
   const sampleOptions = blastOptions?.filter(
     (item) => item.source === "sample"
   );
@@ -172,9 +110,6 @@ export default function BlastUI() {
     { label: "Bold", options: boldOptions },
     { label: "GenBank", options: genbankOptions },
   ];
-  // console.log(blastOptions, nanoporeOptions)
-
-  const selectedId = selected?.length === 1 ? selected[0] : undefined;
   const allSelectedRun =
     selected && selected?.length > 0
       ? selected.every((id) => {
@@ -189,24 +124,17 @@ export default function BlastUI() {
           return selection?.blast_results ?? false;
         })
       : false;
-  const currentSequence = seqs.find((item) => item.file_id === selectedId);
-  const loadingClear = () => {
-    setLoading(false);
-    clearValue();
-  };
+
   useEffect(() => {
-    {
-      !allSelectedDone && allSelectedRun
-        ? setLoading(true)
-        : allSelectedDone
-        ? loadingClear()
-        : setLoading(false);
+    if (!allSelectedDone && allSelectedRun) {
+      setLoading(true);
+    } else if (allSelectedDone) {
+      loadingClear();
+    } else {
+      setLoading(false);
     }
-
-    setLoading(false);
-  }, [allSelectedDone, allSelectedRun]);
+  }, [allSelectedDone, allSelectedRun, loadingClear]);
   const conditionTest = selected?.length > 0;
-
   if (!isProjectOwner) return <BlastViewGrid />;
 
   return (

@@ -1,21 +1,8 @@
-import Section from "components/common/Section";
-import React, { createContext, useContext, useState } from "react";
-import {
-  Accordion,
-  Button,
-  Row,
-  Col,
-  Card,
-  useAccordionButton,
-  AccordionContext,
-  AccordionButton,
-} from "react-bootstrap";
+import { Card } from "react-bootstrap";
 import MuscleUI from "./MuscleUI";
 import {
-  createTheme,
   Stack,
   SvgIcon,
-  ThemeProvider,
   Typography,
 } from "@mui/material";
 import { ReactComponent as PhyIcon } from "../../components/Icons/icon_Phylip.svg";
@@ -23,27 +10,12 @@ import { ReactComponent as MusIcon } from "../../components/Icons/icon_Muscle.sv
 import PhylipUI from "./PhylipUI";
 import BlastUI from "./BlastUI";
 import AnalyzeIcon from "../../components/Icons/AnalyzeIcon";
-import { blue, textSecondary } from "../../components/Colors";
+import { textSecondary } from "../../components/Colors";
 import { InfoDrawer } from "components/pages/InfoDrawer";
 import { PhylipInfo } from "./PhylipInfo";
 import MuscleInfo from "./MuscleInfo";
 import BlastInfo from "./BlastInfo";
 
-const theme = createTheme({
-  palette: {
-    primary: {
-      main: blue,
-    },
-  },
-  typography: {
-    fontFamily: "poppins",
-    textTranform: "none",
-    button: {
-      textTransform: "none",
-      fontFamily: "poppins",
-    },
-  },
-});
 function PhylipIcon(props) {
   return (
     <SvgIcon {...props} inheritViewBox>

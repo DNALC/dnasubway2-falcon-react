@@ -1,16 +1,8 @@
 import {
-  Box,
-  Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogContent,
   IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  ListSubheader,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -18,11 +10,10 @@ import {
 } from "@mui/material";
 import React, { Fragment, useMemo, useState } from "react";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
-import { Add, AddCircleOutline, Check, Close, ExpandMore } from "@mui/icons-material";
-import { apiBlueLine, useGetRefsQuery } from "features/api/blueSlice.ts";
+import { Add, Check, Close, ExpandMore } from "@mui/icons-material";
+import { apiBlueLine } from "features/api/blueSlice.ts";
 import {
   DataGridPro,
-  useGridApiContext,
   useGridApiRef,
 } from "@mui/x-data-grid-pro";
 import {
@@ -61,8 +52,7 @@ function OverlayContainer(props) {
   );
 }
 
-function OverlayContent(props) {
-  const { onClose } = props;
+function OverlayContent() {
   return (
     <Fragment>
       <DialogContent>
@@ -74,7 +64,7 @@ function OverlayContent(props) {
 
 //Dialog overlay for adding reference data to the project
 export function AddRefOverlay(props) {
-  const { onClose, ...other } = props;
+  const { onClose } = props;
   return (
     <OverlayContainer {...props}>
       <DrawerHeader>
@@ -90,7 +80,7 @@ export function AddRefOverlay(props) {
           </IconButton>
         </Stack>
       </DrawerHeader>
-      <OverlayContent {...props}></OverlayContent>
+      <OverlayContent />
     </OverlayContainer>
   );
 }
@@ -150,14 +140,12 @@ function RefGrid() {
       return child;
     })
     .flat();
-  const [uploadReferenceSet, { isLoading, error, isSuccess, isError }] =
-    useUploadReferenceSetMutation();
+  const [uploadReferenceSet] = useUploadReferenceSetMutation();
   const dispatch = useAppDispatch();
   const handleAdd = async (id) => {
-    let resp;
     try {
       apiRef.current?.updateRows([{ id: id, inProject: true }]);
-      resp = await uploadReferenceSet({ pid: pid, reference_id: id }).unwrap();
+      await uploadReferenceSet({ pid: pid, reference_id: id }).unwrap();
       dispatch(showSnackbar("Reference data added to project.", "success"));
     } catch (err) {
       console.error(err);
@@ -196,14 +184,9 @@ function RefGrid() {
       groups: EXPANDABLE_GROUPS,
       openState: openGroups,
     });
-  }, [filteredFinalList, openGroups]);
+  }, [filteredFinalList, openGroups, EXPANDABLE_GROUPS]);
 
   const [type, setType] = useState("All");
-  const handleChange = (event, newType) => {
-    if (newType != null) {
-      setType(newType);
-    }
-  };
   const predefinedFilters = [
     { label: "All", filterModel: { items: [] } },
     ...getUniqueValues(finalList.map((item) => item.type)).map((item) => ({
@@ -223,7 +206,7 @@ function RefGrid() {
     {
       field: "type",
     },
-  ]);
+  ], []);
   function ListViewCell(params) {
     if (params.row.isGroupParent) {
       const open = openGroups[params.row.groupId];
@@ -368,19 +351,5 @@ function RefGrid() {
         ></DataGridPro>
       </div>
     </Stack>
-  );
-}
-
-function RefListItem(props) {
-  const { value, name, ...other } = props;
-  return (
-    <ListItem key={value}>
-      <ListItemButton>
-        <IconButton aria-label="add to project">
-          <Add />
-        </IconButton>
-        <ListItemText>{name}</ListItemText>
-      </ListItemButton>
-    </ListItem>
   );
 }

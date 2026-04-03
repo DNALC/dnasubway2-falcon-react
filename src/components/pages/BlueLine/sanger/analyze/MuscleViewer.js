@@ -22,8 +22,6 @@ import { SaveAlt } from "@mui/icons-material";
 import { blue } from "../../components/Colors";
 //import { TableChart, TableChartOutlined, Undo } from '@mui/icons-material';
 import {
-  KeyboardArrowLeft,
-  KeyboardArrowRight,
   Undo,
   ZoomIn,
   ZoomOut,
@@ -158,8 +156,8 @@ export default function MuscleViewer(props) {
     setRemoveBg(true);
   };
   const dispatch = useAppDispatch();
-  const [trimMuscleSave, { ...trimOther }] = useTrimMuscleMutation();
-  const [undoTrim, { ...undoOther }] = useUndoMuscleTrimMutation();
+  const [trimMuscleSave] = useTrimMuscleMutation();
+  const [undoTrim] = useUndoMuscleTrimMutation();
   const sequenceData = data?.sequences;
   const trimMuscle = async () => {
     let firstIndex = -1;
@@ -183,10 +181,9 @@ export default function MuscleViewer(props) {
       setTrimStart(-1);
       setTrimEnd(-1);
     }
-    let resp;
     if (firstIndex > 0 || lastIndex > 0) {
       try {
-        resp = await trimMuscleSave({
+        await trimMuscleSave({
           left_trim: firstIndex,
           right_trim: length - lastIndex - 1,
           muscle_data_id: data.id,
@@ -197,7 +194,7 @@ export default function MuscleViewer(props) {
       }
     } else {
       try {
-        resp = await undoTrim({ muscle_data_id: data.id });
+        await undoTrim({ muscle_data_id: data.id });
         dispatch(showSnackbar("MUSCLE trim has been undone."));
       } catch (err) {
         dispatch(showSnackbar("Failed: An error occurred.", "error"));

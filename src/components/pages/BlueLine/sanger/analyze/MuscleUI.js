@@ -7,16 +7,14 @@ import { blue, darkBlue, medGrey, offWhite } from "../../components/Colors.js";
 import MuscleViewer from "./MuscleViewer.js";
 import SelectLabel from "../../components/SelectLabel.js";
 import Select from "react-select";
-import InfoAlert from "../../components/InfoAlert.js";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
-import { Add, FormatListBulleted } from "@mui/icons-material";
+import { FormatListBulleted } from "@mui/icons-material";
 import { AddRefOverlay } from "./AddRefOverlay.js";
 import {
   api,
   selectProjectId,
   selectIsProjectOwner,
   sequences,
-  useGetProjectQuery,
 } from "features/api/apiSlice.ts";
 import { useRunMuscleMutation } from "features/api/blueSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
@@ -58,7 +56,6 @@ function useFilterBySource(data, source) {
  * @returns {JSX.Element} The rendered MuscleUI component.
  */
 export default function MuscleUI() {
-  const [pollingInterval, setPollingInterval] = useState(0);
   const [minimumSeqs, setMinimumSeqs] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = React.useState([]);
@@ -67,10 +64,6 @@ export default function MuscleUI() {
   const pid = selectProjectId();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
-  const { projectData, isError, isLoading, refetch } = useGetProjectQuery(
-    undefined,
-    { pollingInterval: pollingInterval, skipPollingIfUnfocused: true }
-  );
 
   const data = api.endpoints.getProject.useQueryState().data;
   const analysis = data.analysis;
@@ -82,7 +75,7 @@ export default function MuscleUI() {
     () => analysis?.muscleJob ?? undefined,
     [analysis]
   );
-  const [runMuscle, { ...other }] = useRunMuscleMutation();
+  const [runMuscle] = useRunMuscleMutation();
   const handleRefClick = () => {
     dispatch(api.util.prefetch("getRefs", undefined, { force: true }));
     handleOpen();
@@ -93,11 +86,9 @@ export default function MuscleUI() {
     setSelected(muscleSelect.map((item) => item.value));
   };
   const handleClick = async () => {
-    let resp;
     try {
-      resp = await runMuscle({ pid: pid, file_ids: selected });
+      await runMuscle({ pid: pid, file_ids: selected });
       setLoading(true);
-      setPollingInterval(7000);
     } catch (err) {
       console.error(err);
     }
@@ -144,9 +135,7 @@ export default function MuscleUI() {
   useEffect(() => {
     if (muscle_job && !muscle_data) {
       setLoading(true);
-      setPollingInterval(7000);
     } else {
-      setPollingInterval(0);
       setLoading(false);
     }
     const timeout = setTimeout(() => {

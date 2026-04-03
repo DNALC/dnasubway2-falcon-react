@@ -1,57 +1,23 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import {
-  MaterialReactTable,
-  MRT_ExpandButton,
-  MRT_GlobalFilterTextField,
-  MRT_TablePagination,
-  MRT_ToolbarAlertBanner,
-  useMaterialReactTable,
-  MRT_ColumnDef,
-  MRT_ToggleGlobalFilterButton,
-  MRT_ShowHideColumnsMenu,
-  MRT_ShowHideColumnsButton,
-} from "material-react-table";
+import { Fragment, useState } from "react";
 import React from "react";
 //import {Worker as JestWorker} from 'jest-worker';
 import {
   Box,
-  Button,
-  ButtonBase,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   IconButton,
   ImageList,
   ImageListItem,
   Link,
-  Modal,
   Stack,
   Typography,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import { blue } from "../../components/Colors.js";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer.js";
 import { Close } from "@mui/icons-material";
-import { useParams, useSearchParams } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "app/hooks.ts";
-import { useSelector } from "react-redux";
 import {
-  api,
-  selectAllProjects,
-  selectProjectId,
-  selectSequencesBySource,
   sequences,
-  useGetProjectQuery,
 } from "features/api/apiSlice.ts";
-import { InfoDrawer } from "components/pages/InfoDrawer.js";
-import BlastInfo from "./BlastInfo.js";
-import { useUploadBlastMutation } from "features/api/blueSlice.ts";
-import { showSnackbar } from "features/api/snackbarActions.js";
-import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
-import { externalApi, useGetSearchQuery } from "features/api/externalSlice.ts";
+import { externalApi } from "features/api/externalSlice.ts";
 import BlastOverlayGrid from "./BlastOverlayGrid.js";
 
 function limitIntroText(text) {
@@ -86,29 +52,18 @@ const BlastData = ({ currentId }) => {
   const [open, setOpen] = useState(false); // Track modal state
   const [modalContent, setModalContent] = useState({});
   const [searchData, setSearchData] = useState(null); // For Google search images
-  const blastSeqs = useAppSelector((state) =>
-    selectSequencesBySource(state, "hit")
-  );
-  const dispatch = useAppDispatch();
   const seqs = sequences();
-  const [uploadBlast, { ...blastOther }] = useUploadBlastMutation();
-  const [googleData, { googleOther }] =
-    externalApi.endpoints.getSearch.useLazyQuery();
-  const [wikiData, { wikiOther }] =
-    externalApi.endpoints.getWiki.useLazyQuery();
-  const [eolData, { eolOther }] = externalApi.endpoints.getEOL.useLazyQuery();
+  const [googleData] = externalApi.endpoints.getSearch.useLazyQuery();
+  const [wikiData] = externalApi.endpoints.getWiki.useLazyQuery();
+  const [eolData] = externalApi.endpoints.getEOL.useLazyQuery();
 
   //to determine if blast result is in the project already based on if there is a matching accession number in the sequence names
-  const existingAccessions = blastSeqs?.map((seq) => seq?.name?.split("|"));
-  const pid = selectProjectId();
   const handleOpen = (blastDescription) => {
     // Parse the blastDescription to extract the search term for Wikipedia and EOL
 
     const wikiSearchTerm = parseTerm(blastDescription);
 
     if (wikiSearchTerm) {
-      const query = encodeURIComponent(wikiSearchTerm);
-
       getWikipediaIntro(wikiSearchTerm);
       getEOLData(wikiSearchTerm);
       getGoogleImages(wikiSearchTerm);
@@ -129,9 +84,6 @@ const BlastData = ({ currentId }) => {
   };
 
   async function getEOLData(taxon) {
-    const eolApiUrl = `https://eol.org/api/search/1.0.json?q=${encodeURIComponent(
-      taxon
-    )}&page=1&per_page=10`;
     try {
       let data;
       data = await eolData(taxon).unwrap();
@@ -148,9 +100,6 @@ const BlastData = ({ currentId }) => {
   }
 
   function getWikipediaIntro(term) {
-    const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(
-      term
-    )}&prop=extracts&format=json&exintro=&explaintext=&redirects=true&origin=*`;
     wikiData(term)
       .unwrap()
       .then((data) => {
@@ -207,7 +156,6 @@ const BlastData = ({ currentId }) => {
   }
   async function getGoogleImages(searchQuery) {
     // Fetch the data from your API (adjust the URL as needed)
-    const query = encodeURIComponent(searchQuery);
     try {
       let resp;
       resp = await googleData(searchQuery).unwrap();
@@ -253,7 +201,6 @@ const BlastData = ({ currentId }) => {
   };
 
   //should be memoized or stable
-  const ref = useRef(null);
   const blastResults =
     seqs?.find((seq) => seq.file_id === currentId)?.blast_results || [];
 
