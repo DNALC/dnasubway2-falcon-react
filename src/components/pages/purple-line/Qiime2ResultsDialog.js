@@ -6,7 +6,6 @@ import {
   IconButton,
   Stack,
   Typography,
-  useMediaQuery,
   Table,
   TableBody,
   TableCell,

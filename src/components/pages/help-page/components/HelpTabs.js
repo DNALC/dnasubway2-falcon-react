@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { Tabs, Tab, Typography, Box } from "@mui/material";
 
 export function HelpTabs({ heading, children, value, onChange, headingId }) {
@@ -29,7 +29,7 @@ export function HelpTabs({ heading, children, value, onChange, headingId }) {
     window.addEventListener("hashchange", findTabForHash);
     return () =>
       window.removeEventListener("hashchange", findTabForHash);
-  }, []);
+  }, [findTabForHash]);
 
   useEffect(() => {
     if (!shouldScrollRef.current) return;

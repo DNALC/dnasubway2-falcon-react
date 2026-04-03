@@ -27,18 +27,17 @@ import {
   useAdminUpdatePermissionMutation,
 } from "features/api/apiSlice.ts";
 import React from "react";
-import AppBarMui from "../AppBarMui";
 import { offWhite } from "../BlueLine/components/Colors";
 import { Check, CheckCircleOutline, Sync } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminMain() {
   const navigate = useNavigate();
-  const { superuser, ...other } =
+  const { superuser } =
     api?.endpoints?.getProfile?.useQueryState().data || {};
   const { requests } = useAdminRequestListQuery().data || { requests: [] };
 
-  const [updatePermission, { ...updateOther }] =
+  const [updatePermission] =
     useAdminUpdatePermissionMutation();
   const handleApprove = async (token) => {
     try {

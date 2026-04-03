@@ -63,9 +63,6 @@
  * @returns {JSX.Element}
  */
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Box,
   Button,
   Chip,
@@ -84,7 +81,7 @@ import {
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import React, { Children, Fragment, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { DrawerHeader } from "../user-dashboard/GridUserProjects/ProjectDrawer";
 import SelectLabel from "../BlueLine/components/SelectLabel";
 import Select from "react-select";
@@ -92,18 +89,13 @@ import {
   blue,
   darkBlue,
   medGrey,
-  offWhite,
 } from "../BlueLine/components/Colors";
 import {
-  Add,
   Close,
   CloudUpload,
   ExpandMore,
   KeyboardArrowRight,
-  Upload,
-  UploadFile,
 } from "@mui/icons-material";
-import FalconDropzone from "components/common/FalconDropzone";
 import BaseCallGrid from "./BaseCallGrid";
 import { useDropzone } from "react-dropzone";
 import { Link } from "react-router-dom";
@@ -169,7 +161,7 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 function FileDisplay(props) {
-  const { title, file, handleDelete, ...other } = props;
+  const { title, file, handleDelete } = props;
 
   return (
     file && (
@@ -272,46 +264,8 @@ export default function BaseCallingMain() {
     </Fragment>
   );
 }
-function AccordionBase() {
-  const [expanded, setExpanded] = useState(false);
-  const [loading, setLoading] = useState(false);
-  setTimeout(() => {
-    if (loading) {
-      setLoading(false);
-    }
-  }, 5000);
-  return (
-    <Box>
-      <Accordion
-        elevation={0}
-        sx={{
-          border: `solid 1px ${darkBlue}`,
-          borderRadius: 2,
-        }}
-      >
-        <AccordionSummary
-          expandIcon={<ExpandMore />}
-          aria-controls="basecalling-content"
-          id="basecalling-header"
-        >
-          Basecalling
-        </AccordionSummary>
-        <AccordionDetails>
-          {loading ? (
-            <Loading></Loading>
-          ) : (
-            <BasecallingContent
-              loading={loading}
-              setLoading={setLoading}
-            ></BasecallingContent>
-          )}
-        </AccordionDetails>
-      </Accordion>
-    </Box>
-  );
-}
 function Dropzone(props) {
-  const { handleFileChange, baseFile, setBaseFile } = props;
+  const { baseFile, setBaseFile } = props;
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 100,
 
@@ -374,9 +328,8 @@ function BasecallingContent(props) {
   const [refSeq, setRefSeq] = useState(null);
   const [baseFile, setBaseFile] = useState([]);
   const dispatch = useAppDispatch();
-  const [basecall, { ...basecallOther }] = useBasecallMutation();
-  const [uploadPod5, { ...uploadPod5Other }] = useUploadPod5Mutation();
-  const reader = new FileReader();
+  const [basecall] = useBasecallMutation();
+  const [uploadPod5] = useUploadPod5Mutation();
   const handleOutputNameChange = (e) => {
     setOutputName(e.target.value);
   };
@@ -396,14 +349,6 @@ function BasecallingContent(props) {
   };
   const handleDelete = () => {
     setRefSeq(null);
-  };
-  const handleBaseFile = (e) => {
-    const file = e.target.files;
-
-    setBaseFile(file);
-  };
-  const handleBaseFileDelete = () => {
-    setBaseFile(undefined);
   };
   const handleUpload = async () => {
     if (
@@ -627,7 +572,7 @@ function BasecallingContent(props) {
 }
 
 function DialogContainer(props) {
-  const { onClose, ...other } = props;
+  const { onClose } = props;
   return (
     <Dialog
       {...props}

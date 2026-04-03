@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem, useMediaQuery, DialogContent, Dialog, DialogTitle } from "@mui/material";
+import { Autocomplete, Box, Stack, TextField, createTheme, ThemeProvider, Button, Typography, MenuItem, useMediaQuery, DialogContent, Dialog } from "@mui/material";
 //import { ALL_US_COLLEGES } from "us-colleges";
 //import { FormControl, InputLabel, OutlinedInput, FormHelperText, InputBase, Input } from "@mui/material";
 import React, {useRef, useState} from "react";
@@ -10,10 +10,9 @@ import { AnimatePresence, motion } from "framer-motion";
 //import Logo from "components/common/Logo";
 import country from "i18n-iso-countries";
 import enLocale from 'i18n-iso-countries/langs/en.json'
-import { blue, darkBlue } from "../BlueLine/components/Colors.js";
-import { ArrowBackIos, NavigateNext } from "@mui/icons-material";
+import { darkBlue } from "../BlueLine/components/Colors.js";
+import {  NavigateNext } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import Logo from "components/common/Logo";
 import { Icon } from "../Icons";
 import { useCreateAccountMutation } from "features/api/profileSlice.ts";
 import { api, useLazyValidateAccountQuery } from "features/api/apiSlice.ts";
@@ -291,40 +290,15 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
     const filteredOptions = allCollegesArrayWithLabel.filter((college) =>
       college.label.toLowerCase().includes(inputValue.toLowerCase())
     );*/
-    const [multiple, setMultiple]=useState([]);
     const [open, setOpen]=useState(false)
-    const [createAccount, {...other}]=useCreateAccountMutation();
-    const [trigger, result, lastPromiseInfo] = useLazyValidateAccountQuery({});
-    const [errorMessage, setErrorMessage]=useState('')
-    const handleValidateUsername=async(e)=>{
-      const username=e.target.value;
-      if (username.length<6) return;
-      await trigger({'username':username}).unwrap()
-      .then((data)=>{
-        if (data.registered){
-          setErrorMessage('This username is already taken.');
-        } else {
-          setErrorMessage('');
-        }
-      })
-      .catch((error)=>{
-        console.error(error);
-      });
-    }
+    const [createAccount]=useCreateAccountMutation();
+    const [trigger] = useLazyValidateAccountQuery({});
     const dispatch=useAppDispatch();
-    let navigate=useNavigate();
     const handleOpen=()=>{
       setOpen(true)
     }
     const handleClose=()=>{
       setOpen(false)
-    }
-    const handleMultiple=(e)=>{
-      const{
-        target:{value},
-
-      }=e;
-      setMultiple(typeof value === 'string' ? value.split(',') : value,)
     }
     const handleSubmit = (e) => {
       e.preventDefault();
@@ -599,7 +573,6 @@ const ValidatedTextField = ({ label, validator, onChange, id, type, pattern, max
 }
 export default function CreateAccountForm(){
 const [current, setCurrent]=useState('form1')
-const matches=useMediaQuery(theme.breakpoints.down('md'));
  
 //const [isVisible, setVisible]=useState([true, false]);
    

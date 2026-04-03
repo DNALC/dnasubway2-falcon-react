@@ -1,8 +1,6 @@
 import { Alert, Snackbar } from "@mui/material";
-import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { useAppDispatch } from "app/hooks.ts";
 import { clearSnackbar } from "features/api/snackbarActions";
-import { useDispatch } from "react-redux";
-import AlertSnackbar from "./BlueLine/components/AlertSnackbar";
 import { useSelector } from "react-redux";
 
 export default function SuccessSnackbar(){

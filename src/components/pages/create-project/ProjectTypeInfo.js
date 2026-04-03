@@ -1,14 +1,10 @@
-import { icon } from "@fortawesome/fontawesome-svg-core";
 import {
   Add,
-  ArrowBackIos,
-  Circle,
   ModeEdit,
   Troubleshoot,
 } from "@mui/icons-material";
 import {
   Box,
-  Button,
   Stack,
   Step,
   StepContent,
@@ -18,12 +14,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { green } from "@mui/material/colors";
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import allPaths, { rootPaths } from "routes/paths";
-const betterPurple = "#67009E";
-const blueIcons = [<Add />, <ModeEdit />, <Troubleshoot />];
 const CustomStepIcon = ({ icon, active }) => {
   const theme = useTheme();
   // Define custom styles here
@@ -52,7 +43,6 @@ export default function ProjectTypeInfo(props) {
   const { lineType } = props;
   const matches = useMediaQuery((theme) => theme.breakpoints.down("md"));
   const theme = useTheme();
-  const navigate = useNavigate();
   const lineInfo = {
     blue: {
       title: "Blue Line:",

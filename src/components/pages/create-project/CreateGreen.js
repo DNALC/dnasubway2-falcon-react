@@ -1,8 +1,7 @@
 import React from "react";
-import { CreateProjectContainer } from "./CreateProjectContainer";
-import { createTheme, Stack, ThemeProvider, Typography } from "@mui/material";
+import { createTheme, Stack, ThemeProvider } from "@mui/material";
 import ProjectTypeInfo from "./ProjectTypeInfo";
-import { darkBlue, green, purple } from "../BlueLine/components/Colors";
+import { darkBlue, green } from "../BlueLine/components/Colors";
 import { theme } from "./Theme";
 import { blue } from "@mui/material/colors";
 

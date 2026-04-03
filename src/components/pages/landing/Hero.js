@@ -143,7 +143,6 @@ export function Hero() {
   const theme = useTheme();
   const smallScreen = useMediaQuery(theme.breakpoints.down("sm"));
   //const navigate = useNavigate();
-  const profileInfo = api.endpoints.getProfile.useQueryState().data;
 
   //const [data, setData] = useState(null);
   //const [signedIn, setSignedIn] = useState(false);
