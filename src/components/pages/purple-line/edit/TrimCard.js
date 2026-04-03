@@ -2,13 +2,9 @@ import {
   Box,
   Button,
   CircularProgress,
-  MenuItem,
   Stack,
   TextField,
   Typography,
-  Select as MUISelect,
-  FormControl,
-  InputLabel,
 } from "@mui/material";
 import ContentCard from "../ContentCard";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
@@ -146,7 +142,7 @@ function NewJob({data, dada2Data, isRunning, pollingInterval, setPollingInterval
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
 
   const handleChange = (key) => (e) => {
     const value = Number(e.target.value);

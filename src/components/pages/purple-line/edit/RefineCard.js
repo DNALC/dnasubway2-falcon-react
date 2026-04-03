@@ -1,16 +1,11 @@
 import {
   Box,
   Button,
-  Checkbox,
   CircularProgress,
   MenuItem,
   Stack,
   TextField,
   Typography,
-  Select as MUISelect,
-  FormControl,
-  FormControlLabel,
-  InputLabel,
   Grid,
   Slider,
 } from "@mui/material";
@@ -18,12 +13,11 @@ import ContentCard from "../ContentCard";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 import MedakaModelSelect, { rawModels } from "./MedakaModelSelect";
-import { Fragment, useRef, useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
-import CreatableSelect from "react-select/creatable";
 import Select from "react-select";
-import { darkBlue, medGrey } from "components/pages/BlueLine/components/Colors";
+import { darkBlue } from "components/pages/BlueLine/components/Colors";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectMetadata } from "features/api/apiSlice.ts";
@@ -118,7 +112,6 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
   const handleMetadataChange = (option) => {
     setChosenMetadata(option);
   };
-  const [errors, setErrors] = useState({});
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
@@ -131,10 +124,6 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
     job => job.status === "FINISHED"
   );
   const canRun = isProjectOwner && hasAtLeastOneMetadata && hasAtLeastOneValidated && hasFinishedPronameFilterJob;
-  const handleChange = (field) => (event) => {
-    const value = event.target.value;
-    setForm((prev) => ({ ...prev, [field]: value }));
-  };
   useEffect(() => {
     if (pollingInterval > 0 && !isRunning) {
       setPollingInterval(0);
@@ -142,7 +131,7 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
 
   const handleSubmitJob = async () => {
     if (!chosenMetadata || !chosenMetadata.validated) {
@@ -164,7 +153,6 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
     if (!isValidIdentity) {
       newErrors.identity = "Clustering Percent Identity must be a number between 0.0 and 1.0";
     }
-    setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
       dispatch(showSnackbar(newErrors?.medakaModel || newErrors?.chimeraDb || newErrors?.clusteringMethod || newErrors?.identity || "Bad data", "error"));
       return;

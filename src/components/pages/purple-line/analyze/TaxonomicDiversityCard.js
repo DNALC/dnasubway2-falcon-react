@@ -1,13 +1,9 @@
-import React, { useEffect, useState, Fragment } from "react";
+import React, { useState, Fragment } from "react";
 import ContentCard from "../ContentCard";
-import { Box, Button, CircularProgress, MenuItem, Stack, TextField } from "@mui/material";
-import { useGetUbiomeClassifiersQuery, useCoremetricsMutation } from "features/api/purpleSlice.ts";
-import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
-import Select from "react-select";
+import { Stack } from "@mui/material";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
-import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
+import { useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
-import { showSnackbar } from "features/api/snackbarActions";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
 
@@ -29,15 +25,11 @@ export default function TaxonomicDiversityCard() {
 }
 
 function Content({data}) {
-  const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("Taxonomic Diversity Taxonomy");
   const [selectedResults, setSelectedResults] = useState({});
   const coremetricsData = data?.coremetrics;
-  const isRunning = coremetricsData && Object.keys(coremetricsData).length > 0 && coremetricsData?.running;
-  const dispatch = useAppDispatch();
-  const isProjectOwner = selectIsProjectOwner();
   const handleClose = () => {
     setOpen(false);
     setOpenJobIndex(null);

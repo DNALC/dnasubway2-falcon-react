@@ -1,29 +1,22 @@
 import {
   Box,
   Button,
-  Checkbox,
   CircularProgress,
   MenuItem,
   Stack,
-  Switch,
   TextField,
-  Typography,
   Select as MUISelect,
   FormControl,
-  FormControlLabel,
   InputLabel,
   Grid,
 } from "@mui/material";
 import ContentCard from "../ContentCard";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
 import Qiime2Selector from "../Qiime2Selector";
-import { Fragment, useRef, useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
-import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
-import CreatableSelect from "react-select/creatable";
-import Select from "react-select";
-import { darkBlue, medGrey } from "components/pages/BlueLine/components/Colors";
-import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { medGrey } from "components/pages/BlueLine/components/Colors";
+import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import {
@@ -101,7 +94,7 @@ function NewJob({data, pronameFilterData, isRunning, pollingInterval, setPolling
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
 
   const handleSubmitJob = async () => {
     const newErrors = {};

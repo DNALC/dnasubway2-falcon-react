@@ -195,7 +195,7 @@ function InfoDrawer() {
       <Stack gap={2}>
         <InfoHeader>Metabarcoding Upload</InfoHeader>
         <InfoBody>
-          If you have an account in <a href="https://cyverse.org/" target="_blank">
+          If you have an account in <a href="https://cyverse.org/" rel="noreferrer" target="_blank">
           CyVerse</a>, you can choose to add FASTQ.GZ files stored in the CyVerse
           Data Store by clicking the "Add From Cyverse" button. If you have not
           used that functionality in the last few hours, you will be prompted for
@@ -208,7 +208,7 @@ function InfoDrawer() {
         <InfoBody>
           The FASTQ.GZ files must be in Illumina file format, and must follow the&nbsp;
           <a href="https://help.basespace.illumina.com/files-used-by-basespace/fastq-files#naming"
-          target="_blank">Illumina Naming Convention</a>. If they do not you will
+          target="_blank" rel="noreferrer">Illumina Naming Convention</a>. If they do not you will
           see the error "Invalid filename format".
         </InfoBody>
       </Stack>

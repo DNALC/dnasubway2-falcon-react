@@ -589,7 +589,6 @@ function FormContent(props) {
         fullWidth
         name="longitude"
         value={inputData.longitude}
-        onChange={handleChange}
         onChange={handleLongitudeChange}
         error={!!longitudeError}
         helperText={longitudeError}

@@ -45,7 +45,7 @@ export default function MedakaModelSelect({ value, onChange }) {
       value: model,
       label: formatModelName(model),
     }));
-  }, [value]);
+  }, []);
 
   return (
     <Autocomplete

@@ -87,10 +87,10 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
 
   const metadataId = data?.used_coremetrics_metadata;
-  const { data: metadata, error, isLoading } = useGetMetadataContentQuery(metadataId, {skip: !metadataId});
+  const { data: metadata } = useGetMetadataContentQuery(metadataId, {skip: !metadataId});
   const { header_data, load_data, types } = metadata || { header_data: [], load_data: [], types: [] };
   const metadataHeaders = header_data.filter(h =>
     !exactReservedNames.includes(h) &&

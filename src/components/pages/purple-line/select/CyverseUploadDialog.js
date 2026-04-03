@@ -212,7 +212,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
   // -------------------------
   useEffect(() => {
     if (jwt && path) loadFiles(path);
-  }, [jwt]);
+  }, [jwt, path]);
 
   // -------------------------
   // Breadcrumb generator

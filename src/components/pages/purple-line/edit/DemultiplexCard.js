@@ -56,11 +56,14 @@ function NewJob({data, demuxData, isRunning, pollingInterval, setPollingInterval
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
+  const handleChange = (e) => {
+    const value = Number(e.target.value);
+    setRandSamples(value);
+  };
   const handleDemux = async () => {
     try {
-      let resp;
-      resp = await demux({ pid: pid, randSamples: randSamples }).unwrap();
+      await demux({ pid: pid, randSamples: randSamples }).unwrap();
       dispatch(showSnackbar("Demux job submitted.", "success"));
       setPollingInterval(10000);
     } catch (err) {
@@ -126,6 +129,7 @@ function NewJob({data, demuxData, isRunning, pollingInterval, setPollingInterval
             slots={{ inputLabel: SelectLabel }}
             slotProps={{ input: { min: 0 }, inputLabel: { shrink: true } }}
             defaultValue={1000}
+            onChange={handleChange}
           />
         </Box></>)}
         <JobDetailsModal

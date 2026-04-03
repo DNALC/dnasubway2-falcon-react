@@ -3,15 +3,9 @@ import {
   Button,
   Checkbox,
   CircularProgress,
-  MenuItem,
   Stack,
-  Switch,
-  TextField,
   Typography,
-  Select as MUISelect,
-  FormControl,
   FormControlLabel,
-  InputLabel,
 } from "@mui/material";
 import ContentCard from "../ContentCard";
 import Qiime2ResultsDialog from "../Qiime2ResultsDialog";
@@ -22,7 +16,7 @@ import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import CreatableSelect from "react-select/creatable";
 import Select from "react-select";
 import { darkBlue, medGrey } from "components/pages/BlueLine/components/Colors";
-import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectNanoporeSeqs } from "features/api/apiSlice.ts";
 import {
@@ -218,7 +212,6 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
   const [fwd, setFwd] = useState("");
   const [rev, setRev] = useState("");
   const [primerErrors, setPrimerErrors] = useState({});
-  const selectRef = useRef(null);
   const pid = selectProjectId() || "";
   const [open, setOpen] = useState(false);
   const [openJobIndex, setOpenJobIndex] = useState(null);
@@ -277,7 +270,7 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
 
   const handleSubmitJob = async () => {
     if (!kit || !kit.value) {
@@ -400,7 +393,7 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
             options={options}
             name="kitSelect"
             isValidNewOption={(inputValue) =>
-              /^([a-zA-Z0-9-\.]+)$/.test(inputValue)
+              /^([a-zA-Z0-9-.]+)$/.test(inputValue)
             }
             isClearable
           />

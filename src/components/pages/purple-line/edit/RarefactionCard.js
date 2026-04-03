@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Fragment } from "react";
 import ContentCard from "../ContentCard";
-import { Box, Button, CircularProgress, FormControl, InputLabel, MenuItem, Select as MUISelect, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Stack, TextField, Typography } from "@mui/material";
 import { InfoBody, InfoHeader } from "components/pages/InfoDrawer";
 import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectSequencingType } from "features/api/apiSlice.ts";
@@ -68,7 +68,7 @@ function NewJob({data, rarefactionData, isRunning, pollingInterval, setPollingIn
     if (pollingInterval === 0 && isRunning) {
       setPollingInterval(10000);
     }
-  }, [isRunning, pollingInterval]);
+  }, [isRunning, pollingInterval, setPollingInterval]);
 
   const handleSubmitJob = async () => {
     const { minDepth, maxDepth } = depthValues;

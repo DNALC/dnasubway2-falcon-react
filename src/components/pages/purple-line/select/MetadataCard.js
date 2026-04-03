@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from "react";
 import ContentCard from "../ContentCard";
 import MetadataEdit from "./MetadataEdit.tsx";
-import { Box, Button, Chip, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, Typography, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
+import { Box, Button, Chip, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
 import { CloudUpload, Download } from "@mui/icons-material";
 import {
   styled,
@@ -31,15 +31,6 @@ const VisuallyHiddenInput = styled("input")({
   whiteSpace: "nowrap",
   width: 1,
 });
-
-const buttons = [
-  {
-    name: "Create New",
-    onClick: () => {
-      alert("Start From Scratch");
-    },
-  },
-];
 
 export default function MetadataCard() {
   const isProjectOwner = selectIsProjectOwner();
@@ -122,7 +113,6 @@ const MetadataSelector = ({ metadataFiles, projectData }) => {
       if (data.error) errors.push(data.error);
       if (Array.isArray(data.missing_files)) errors.push(...data.missing_files);
       if (Array.isArray(data.extraneous_files)) errors.push(...data.extraneous_files);
-      const errorMessage = err?.data?.error || "An error occurred while validating.";
       dispatch(showSnackbar(errors.length ? errors : ["An error occurred while validating."], "error"));
     }
   };
@@ -333,7 +323,6 @@ function Content() {
     const reader = new FileReader();
     reader.readAsText(file);
     reader.addEventListener("load", async (event) => {
-      const fileContent = event.target.result;
       let resp;
       try {
         const formData = new FormData();
@@ -425,7 +414,7 @@ function InfoDrawer() {
           Metadata provides the key to gaining biological insight from your data. In QIIME 2, sample metadata may include technical details, such as the DNA barcodes that were used for each sample in a multiplexed sequencing run, or descriptions of the samples, such as which subject, time point, and body site each sample came from in a human microbiome time series.
         </InfoBody>
         <InfoBody>
-          If you have an account in <a href="https://cyverse.org/" target="_blank">
+          If you have an account in <a href="https://cyverse.org/" target="_blank" rel="noreferrer">
           CyVerse</a>, you can choose to add metadata files stored in the CyVerse
           Data Store by clicking the "Add From Cyverse" button. If you have not
           used that functionality in the last few hours, you will be prompted for
@@ -445,7 +434,7 @@ function InfoDrawer() {
         <InfoBody>
           For rules about the metadata file, see <a
           href="https://use.qiime2.org/en/latest/references/metadata.html"
-          target="_blank">this link</a>.
+          target="_blank" rel="noreferrer">this link</a>.
         </InfoBody>
       </Stack>
     </Fragment>
