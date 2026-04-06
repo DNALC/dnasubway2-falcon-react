@@ -2,8 +2,6 @@ import React, {
   useCallback,
   useMemo,
   useState,
-  useEffect,
-  useRef,
   createRef,
 } from "react";
 import {
@@ -13,12 +11,9 @@ import {
   CompositeProvider,
 } from "@ariakit/react";
 import {
-  Button,
   Box,
   Stack,
-  useTheme,
   Typography,
-  Tooltip,
   IconButton,
   ThemeProvider,
   CssBaseline,
@@ -27,7 +22,6 @@ import {
 import { blue, darkBlue } from "./Colors.js";
 import ABIViewer from "./ABIViewer";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
-import { size } from "@floating-ui/react";
 import { Icon } from "components/pages/Icons.js";
 import {
   useSuggestTrimMutation,
@@ -36,7 +30,6 @@ import {
 } from "features/api/blueSlice.ts";
 import {
   api,
-  selectProjectId,
   selectIsProjectOwner,
 } from "features/api/apiSlice.ts";
 
@@ -57,15 +50,17 @@ export default function TrimComposite(props) {
   const [leftTrim, setLeftTrim] = useState(0);
   const [rightTrim, setRightTrim] = useState(0);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const sequenceArray = selectedData ? Array.from(selectedData?.sequence) : [];
-  const [undoTrim, { ...undoOther }] = useUndoTrimMutation();
-  const [suggestTrim, { ...suggestOther }] = useSuggestTrimMutation();
-  const [trimSequence, { ...trimOther }] = useTrimSequenceMutation();
+  const sequenceArray = useMemo(() => {
+    return selectedData ? Array.from(selectedData.sequence) : [];
+  }, [selectedData]);
+  const [undoTrim] = useUndoTrimMutation();
+  const [suggestTrim] = useSuggestTrimMutation();
+  const [trimSequence] = useTrimSequenceMutation();
   const pid = api.endpoints.getProject.useQueryState().data.id;
   const isProjectOwner = selectIsProjectOwner();
   const baseRefs = useMemo(
     () => sequenceArray.map(() => createRef()),
-    [sequenceArray.length]
+    [sequenceArray]
   );
   const baseColors = {
     A: "green",
@@ -85,7 +80,7 @@ export default function TrimComposite(props) {
           ref.current.style.textDecorationLine = "";
       }
     });
-  }, []);
+  }, [baseRefs]);
 
   const applyTrimById = useCallback(
     (id) => {
@@ -126,7 +121,7 @@ export default function TrimComposite(props) {
   const handleTrim = useCallback((event) => {
     const id = parseInt(event.currentTarget.id);
     applyTrimById(id);
-  }, []);
+  }, [applyTrimById]);
 
   const getPosition = () => {
     if (!selectedData) return null;
@@ -141,19 +136,11 @@ export default function TrimComposite(props) {
 
     return selectedData.trim_start;
   };
-  const [noSuggestion, setNoSuggestion] = useState(false);
-  const handleTooltipOpen = () => {
-    setNoSuggestion(true);
-  };
-  const handleTooltipClose = () => {
-    setNoSuggestion(false);
-  };
 
   const handleRevertOriginal = async () => {
     resetTrims();
-    let resp;
     try {
-      resp = await undoTrim({
+      await undoTrim({
         pid: pid,
         file_id: selectedData?.file_id,
       }).unwrap();
@@ -177,16 +164,14 @@ export default function TrimComposite(props) {
         if (leftIndex !== null) applyTrimById(leftIndex);
         if (rightIndex !== null) applyTrimById(rightIndex);
 
-        if (!leftIndex && !rightIndex) setNoSuggestion(true);
       }
     } catch (err) {
       console.error("Failed to suggest trim:", err);
     }
-  }, [pid, selectedData?.file_id, sequenceArray.length]);
+  }, [pid, selectedData?.file_id, sequenceArray.length, applyTrimById, suggestTrim]);
   const handleTrimSequence = async () => {
     try {
-      let resp;
-      resp = await trimSequence({
+      await trimSequence({
         pid: pid,
         file_id: selectedData?.file_id,
         left_trim: leftTrim,
