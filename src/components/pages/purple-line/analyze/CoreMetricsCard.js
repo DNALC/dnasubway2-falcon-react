@@ -29,9 +29,9 @@ export default function CoreMetricsCard() {
 
 function Content({data, coremetricsData, isRunning, pollingInterval, setPollingInterval, hasFinishedCoremetrics}) {
   const pid = selectProjectId() || "";
-  const [_open, setOpen] = useState(false);
-  const [_openJobIndex, setOpenJobIndex] = useState(null);
-  const [_openResultType, setOpenResultType] = useState("Heatmap");
+  const [, setOpen] = useState(false);
+  const [, setOpenJobIndex] = useState(null);
+  const [, setOpenResultType] = useState("Heatmap");
   const [selectedResults, setSelectedResults] = useState({});
   const [coremetrics] = useCoremetricsMutation();
   const dispatch = useAppDispatch();

@@ -1,59 +1,25 @@
-import Flex from "components/common/Flex";
-import React, {
-  createContext,
-  Fragment,
-  useContext,
-  useEffect,
-  useRef,
-} from "react";
+import React, { Fragment } from "react";
 
 import Select from "react-select";
 
 import { useState } from "react";
 import {
   Typography,
-  Divider,
   IconButton,
   Stack,
   Box,
-  Button,
   buttonClasses,
   Tooltip,
 } from "@mui/material";
-import { set } from "react-hook-form";
 import { blue, darkBlue, medGrey } from "./Colors.js";
 import TrimComposite from "./TrimComposite.js";
 import SelectLabel from "./SelectLabel.js";
 import InfoAlert from "./InfoAlert.js";
 import { Icon } from "components/pages/Icons.js";
-import introJs from "intro.js";
-import { Steps } from "intro.js-react";
 import { useShepherd } from "react-shepherd";
 import { offset } from "@floating-ui/react";
 import { sequences, selectIsProjectOwner } from "features/api/apiSlice.ts";
 
-const steps = [
-  {
-    element: ".trim-helper",
-    intro: "Trim help",
-  },
-  {
-    element: ".trim-tour-item",
-    intro: "Click on a base to trim.",
-  },
-  {
-    element: ".trim-tour-clear",
-    intro: "Clear your current trim.",
-  },
-  {
-    element: ".trim-tour-suggest",
-    intro: "View the automatic trim suggestion for this read.",
-  },
-  {
-    element: ".trim-tour-save",
-    intro: "Save your trim.",
-  },
-];
 const tourOptions = {
   defaultStepOptions: {
     cancelIcon: {
@@ -63,39 +29,9 @@ const tourOptions = {
   tourName: "trimming",
   useModalOverlay: true,
 };
-const shepSteps = [
-  {
-    id: "trim1",
-    attachTo: {
-      element: ".trim-tour-item",
-      on: "top",
-    },
-    modalOverlayOpeningRadius: 2,
-    modalOverlayOpeningPadding: 0,
-    extraHighlights: [".trim-tour-item"],
-    title: "Trimming Tour",
-    buttons: [
-      {
-        text: "Next",
-      },
-      {
-        text: "Back",
-        type: "back",
-      },
-    ],
-  },
-  {
-    id: "trim2",
-    attachTo: {
-      element: ".trim-tour-item",
-      on: "bottom",
-    },
-  },
-];
 
 //Button to start tour of the trimming interface
-function ShepherdButton(props) {
-  const { selectedData } = props;
+function ShepherdButton() {
   const Shepherd = useShepherd();
   const tour = new Shepherd.Tour({
     ...tourOptions,
@@ -374,21 +310,11 @@ export default function TrimVisual() {
   const selectedData = seqs?.find((itm) => itm.file_id === selectedSeq);
   const isProjectOwner = selectIsProjectOwner();
 
-  const [hovered, setHovered] = useState(false);
-  const [key, setKey] = useState();
-  const [color, setColor] = useState(null);
-  const [indexClick, setIndexClick] = useState([0]);
-  const [indexClick2, setIndexClick2] = useState([10000]);
-  const handleMouseEnter = (e) => {
-    e.target.style.textDecoration = "line-through";
-  };
   const handleChange = (trimSelected) => {
     setSelectedSeq(trimSelected.value);
   };
 
   function TrimManualDisplay(props) {
-    const scrollRef = useRef();
-
     // selectedData?.sequence?.forEach((element) => <span>{element}</span>)
     return (
       <Stack direction={"column"} px={0}>
@@ -399,7 +325,7 @@ export default function TrimVisual() {
               up to
             </InfoAlert>
             <Box alignContent={"center"}>
-              <ShepherdButton selectedData={selectedData}></ShepherdButton>
+              <ShepherdButton />
             </Box>
           </Stack>
         )}
@@ -419,7 +345,6 @@ export default function TrimVisual() {
     source: item.source,
     lowQuality: item.low_quality,
   }));
-  const refOptions = trimOptions?.filter((item) => item.source === "reference");
   const sampleOptions = trimOptions?.filter((item) => item.source === "sample");
   const importOptions = trimOptions?.filter((item) => item.source === "import");
   const uploadOptions = trimOptions?.filter((item) => item.source === "upload");

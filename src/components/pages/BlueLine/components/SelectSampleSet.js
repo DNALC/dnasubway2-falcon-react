@@ -1,3 +1,4 @@
+import React, { useState, useMemo } from "react";
 import {
   FormControl,
   Select,
@@ -8,35 +9,12 @@ import {
   Box,
   Button,
 } from "@mui/material";
-import React, { useState, useContext, useMemo } from "react";
-import {
-  Card,
-  Row,
-  Col,
-  ButtonGroup,
-  ToggleButton,
-  ToggleButtonGroup,
-  useAccordionButton,
-  AccordionContext,
-  AccordionButton,
-  AccordionCollapse,
-  Accordion,
-} from "react-bootstrap";
-import {
-  ArrowDownward,
-  ArrowForward,
-  ArrowForwardIos,
-  BorderColor,
-  Expand,
-  ExpandMore,
-} from "@mui/icons-material";
+import { Card } from "react-bootstrap";
 import Flex from "components/common/Flex.js";
 import SelectReactSelect from "./SelectReactSelect.js";
 import { blue, textSecondary } from "./Colors.js";
-import SelectLabel from "./SelectLabel.js";
 import InfoAlert from "./InfoAlert.js";
 import { selectSequencingType } from "features/api/apiSlice.ts";
-import SelectSample from "../sanger/select/SelectSample.js";
 import SampleOverlay from "../sanger/select/SelectSample.js";
 
 const theme = createTheme({
@@ -62,34 +40,7 @@ const theme = createTheme({
  * Old display for selecting sample sets
  */
 function SelectSampleSet() {
-  const [radioValue, setRadioValue] = useState("1");
-  const [transform, setTransform] = useState("rotate(0deg)");
-
   const type = selectSequencingType() || "";
-  function CustomToggle({ children, eventKey, callback }) {
-    const { activeEventKey } = useContext(AccordionContext);
-    const isCurrentEventKey = activeEventKey === eventKey;
-    const decoratedOnClick = useAccordionButton(
-      eventKey,
-      () => callback && callback(eventKey)
-    );
-    isCurrentEventKey
-      ? setTransform("rotate(90deg)")
-      : setTransform("rotate(0deg)");
-
-    const text = { isCurrentEventKey } ? "open" : "close";
-    return (
-      <Card.Header
-        style={{
-          backgroundColor: isCurrentEventKey ? "bg-secondary-subtle" : "",
-        }}
-        className="my-0 mx-0 px-3 flex-fill align-items-center justify-content-start text-start"
-        onClick={decoratedOnClick}
-      >
-        {children}
-      </Card.Header>
-    );
-  }
 
   return (
     <ThemeProvider theme={theme}>

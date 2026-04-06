@@ -1,26 +1,19 @@
+import React, { useEffect } from "react";
 import {
   Box,
   Button,
-  Container,
-  Grid,
-  Paper,
-  RadioGroup,
   Stack,
-  TextField,
   ThemeProvider,
   Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import Flex from "components/common/Flex";
-import React, { useEffect, useState } from "react";
 import IntroPage from "./IntroPage";
 import { api } from "features/api/apiSlice.ts";
 import IntroComponent from "./IntroComponent";
-import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
+import { ArrowBackIos } from "@mui/icons-material";
 import { blue, purple, medGrey, offWhite } from "./Colors";
 import { useNavigate } from "react-router-dom";
-import AppBarMui from "../../AppBarMui";
 
 /**
  * Renders the main content for the Blue Line or Purple Line project introduction page.
@@ -129,7 +122,7 @@ export default function ProjectIntro({ type }) {
     if (profileState) {
       navigate("/sign-in");
     }
-  }, [profileState]);
+  }, [profileState, navigate]);
   return (
     <div
       style={{

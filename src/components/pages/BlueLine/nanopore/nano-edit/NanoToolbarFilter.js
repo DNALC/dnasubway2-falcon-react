@@ -1,11 +1,8 @@
+import React from "react";
 import { Button, Stack } from "@mui/material";
 import {
-  gridFilterActiveItemsSelector,
-  GridLogicOperator,
   useGridApiContext,
-  useGridSelector,
 } from "@mui/x-data-grid-pro";
-import React, { useState } from "react";
 
 const filters = [
   {
@@ -34,24 +31,8 @@ const filters = [
  * @returns {JSX.Element} The rendered toolbar filter component.
  */
 export function NanoToolbarFilter(props) {
-  // const { listView} = props;
-  const [open, setOpen] = useState(false);
   const apiRef = useGridApiContext();
 
-  const activeFilters = useGridSelector(apiRef, gridFilterActiveItemsSelector);
-
-  const currentStatus = activeFilters.filter(
-    (filter) => filter.field === "fastpResult"
-  );
-  console.log(currentStatus);
-  const clearFilters = () => {
-    apiRef.current.setFilterModel.apply({
-      items: [],
-    });
-  };
-  const [filterModel, setFilterModel] = useState({
-    items: [],
-  });
   return (
     <Stack>
       {filters.map(({ label, filterModel }, index) => {

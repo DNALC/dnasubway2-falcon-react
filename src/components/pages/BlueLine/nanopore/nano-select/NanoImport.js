@@ -1,8 +1,8 @@
+import React, { useEffect, useState, useRef } from "react";
 import {
   Box,
   Button,
   Collapse,
-  createTheme,
   Dialog,
   DialogActions,
   DialogContent,
@@ -10,18 +10,13 @@ import {
   FormControl,
   FormControlLabel,
   IconButton,
-  Menu,
-  MenuItem,
   Radio,
   RadioGroup,
   Stack,
   styled,
   TextField,
   Typography,
-  useRadioGroup,
 } from "@mui/material";
-import React, { useEffect, useState, useRef } from "react";
-import PropTypes from "prop-types";
 import { Card } from "react-bootstrap";
 import { blue, textSecondary } from "../../components/Colors";
 import { Bookmark, Close, DriveFolderUpload } from "@mui/icons-material";
@@ -69,22 +64,6 @@ const StyledFormControlLabel = styled((props) => (
     },
   ],
 }));
-function BasecallDataGrid(props) {
-  const { basecallData, isLoading } = props;
-  console.log(basecallData);
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  return (
-    <div>
-      <Typography variant="h6">Basecalls</Typography>
-
-      {basecallData &&
-        basecallData.map((item) => <div key={item.id}>{item.name}</div>)}
-    </div>
-  );
-}
 
 //Dialog for selecting sequences from the sequence collection to add to project
 
@@ -93,14 +72,11 @@ function SequenceRepoDialog(props) {
   const uid = useAppSelector(selectProjectResult).data.user.uid;
   const { data: basecallData, isLoading } = useBasecallOutputsQuery();
 
-  const type =
-    useAppSelector(selectProjectResult).data.projectInfo.sequencingType;
   const elevatedAccess =
     api.endpoints.getProfile.useQueryState().data.elevated_access;
-  const [uploadBasecall, { ...other }] = useUploadBasecallOutputMutation();
-  const [duplicate, { ...duplicateother }] = useDuplicateFileMutation();
+  const [uploadBasecall] = useUploadBasecallOutputMutation();
+  const [duplicate] = useDuplicateFileMutation();
   const dispatch = useAppDispatch();
-  const [basecallView, setBasecallView] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedNanoRowIds, setSelectedNanoRowIds] = useState([]);
   const [selectedNanoporeIds, setSelectedNanoporeIds] = useState([]);
@@ -108,8 +84,7 @@ function SequenceRepoDialog(props) {
     console.log(selectedIds);
     if (selectedIds.length > 0) {
       try {
-        let resp;
-        resp = await duplicate({ datafile_id: selectedIds, pid: pid }).unwrap();
+        await duplicate({ datafile_id: selectedIds, pid: pid }).unwrap();
         dispatch(
           showSnackbar(
             "Sanger sequences successfully added to project, you may use them in 'Analyze'.",
@@ -194,12 +169,6 @@ function SequenceRepoDialog(props) {
               </Button>
             </Box>
           )} */}
-          {elevatedAccess && basecallView && (
-            <BasecallDataGrid
-              basecallData={basecallData}
-              isLoading={isLoading}
-            />
-          )}
 
           <SavedSequences
             uid={uid}
@@ -265,7 +234,7 @@ export default function NanoImport() {
     setDialogOpen(false);
   };
   const dispatch = useAppDispatch();
-  const [uploadFiles, { ...filesOther }] = useUploadNanoFilesMutation();
+  const [uploadFiles] = useUploadNanoFilesMutation();
   const [uploadDirectory, { ...directoryOther }] =
     useUploadNanoDirectoryMutation();
   const pid = selectProjectId();
@@ -294,7 +263,7 @@ export default function NanoImport() {
     return () => {
       fileInput.removeEventListener("cancel", onCancel);
     };
-  }, [fileInputRef.current]);
+  }, []);
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };

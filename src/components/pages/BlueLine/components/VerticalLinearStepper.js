@@ -1,5 +1,4 @@
 import * as React from "react";
-import Box from "@mui/material/Box";
 import Stepper from "@mui/material/Stepper";
 import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
@@ -12,113 +11,17 @@ import Edit from "../sanger/edit/Edit";
 
 import Analyze from "../sanger/analyze/Analyze";
 import { ButtonGroup, Row } from "react-bootstrap";
-import { Button, createTheme, StepButton } from "@mui/material";
+import { Button, StepButton } from "@mui/material";
 import {
   Add,
   KeyboardArrowLeft,
   KeyboardArrowRight,
   ModeEdit,
   Troubleshoot,
-  WidthWide,
 } from "@mui/icons-material";
 import { Link } from "react-router-dom";
-import ProjectHeader from "./ProjectHeader";
-import Drawer from "./Drawer";
-import NanoSelect from "../nanopore/nano-select/NanoSelect";
-import { NanoEdit } from "../nanopore/nano-edit/NanoEdit";
-import { blue, darkBlue, offWhite } from "./Colors";
-import {
-  useGetNanoSamplesQuery,
-  useGetRefsQuery,
-  useGetSamplesQuery,
-} from "features/api/blueSlice.ts";
-import { selectSequencingType } from "features/api/apiSlice.ts";
+import { blue } from "./Colors";
 
-const theme = createTheme({
-  palette: {
-    primary: {
-      main: blue,
-    },
-  },
-  typography: {
-    fontFamily: "poppins",
-    textTranform: "none",
-    button: {
-      textTransform: "none",
-      fontFamily: "poppins",
-    },
-  },
-  components: {
-    MuiStepContent: {
-      styleOverrides: {
-        root: { borderLeft: `3px solid ${blue}`, marginLeft: "17px" },
-        last: { borderLeft: "none" },
-      },
-    },
-    MuiStepConnector: {
-      styleOverrides: {
-        root: { borderLeft: `3px solid ${blue}`, marginLeft: "17px" },
-        lineVertical: { borderLeftWidth: 0 },
-      },
-    },
-    MuiStepLabel: {
-      styleOverrides: {
-        vertical: {
-          paddingTop: 0,
-          paddingBottom: 0,
-          flex: "flex-fill",
-          width: "100%",
-          boxSizing: "content-box",
-        },
-      },
-    },
-    MuiStepIcon: {
-      styleOverrides: {
-        root: {
-          width: "24px",
-          height: "24px",
-          fill: blue,
-          boxSizing: "content-box",
-        },
-      },
-    },
-    MuiStepButton: {
-      styleOverrides: {
-        root: {},
-      },
-    },
-    MuiSvgIcon: {
-      styleOverrides: {
-        root: {
-          boxSizing: "content-box",
-        },
-      },
-    },
-    MuiButton: {
-      defaultProps: {
-        variant: "contained",
-        disableFocusRipple: true,
-        size: "medium",
-        disableElevation: true,
-      },
-      styleOverrides: {
-        root: {
-          borderRadius: 6,
-          "&:focus-within": {
-            outline: `1px solid black`,
-            backgroundColor: darkBlue,
-            color: offWhite,
-            textDecoration: "underline",
-          },
-        },
-        contained: {
-          backgroundColor: blue,
-          color: offWhite,
-        },
-      },
-    },
-  },
-});
 const icons = [
   <Add
     htmlColor="white"
@@ -164,7 +67,6 @@ const icons = [
  */
 
 export default function VerticalLinearStepper() {
-  const type = selectSequencingType() || "Type";
   const labelRefs = React.useRef({});
 
   const steps = [
@@ -186,19 +88,6 @@ export default function VerticalLinearStepper() {
   ];
   const [activeStep, setActiveStep] = React.useState(0);
 
-  const handleNext = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-    handleScroll();
-  };
-
-  const handleBack = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep - 1);
-    handleScroll();
-  };
-
-  const handleReset = () => {
-    setActiveStep(0);
-  };
   const handleStep = (step) => () => {
     setActiveStep(step);
   };
@@ -253,8 +142,6 @@ export default function VerticalLinearStepper() {
               steps={steps}
               index={index}
               setActiveStep={setActiveStep}
-              activeStep={activeStep}
-              labelRefs={labelRefs}
             />
           </Step>
         ))}
@@ -276,7 +163,7 @@ export default function VerticalLinearStepper() {
 }
 
 function InnerStepContent(props) {
-  const { step, steps, index, setActiveStep, activeStep, labelRefs } = props;
+  const { step, steps, index, setActiveStep } = props;
   const handleNext = () => {
     setActiveStep((prevActiveStep) => prevActiveStep + 1);
     handleScroll();

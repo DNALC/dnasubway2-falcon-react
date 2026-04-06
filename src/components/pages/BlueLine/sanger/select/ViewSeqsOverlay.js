@@ -1,4 +1,4 @@
-import { Close, Notes, SsidChart } from "@mui/icons-material";
+import React, { Fragment, useState } from "react";
 import {
   Box,
   Dialog,
@@ -12,12 +12,10 @@ import {
   Button,
   DialogActions,
 } from "@mui/material";
-//import { toggleButtonGroupClasses } from "@mui/material";
+import { Close, Notes, SsidChart } from "@mui/icons-material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
-import React, { Fragment, useContext, useState } from "react";
 import ABIViewer from "../../components/ABIViewer";
 import { blue } from "../../components/Colors";
-import { Icon } from "components/pages/Icons";
 import { sequences } from "features/api/apiSlice.ts";
 import { useLazyGetAbiFileQuery } from "features/api/blueSlice.ts";
 
@@ -35,7 +33,6 @@ import { useLazyGetAbiFileQuery } from "features/api/blueSlice.ts";
  */
 export function ViewSeqsOverlay(props) {
   const { params, selectedId, onClose, isBelowMd, ...other } = props;
-  //const seqName=params?.row?.name
 
   return (
     <ViewSeqsOverlayContainer
@@ -284,8 +281,6 @@ function TextViewer(props) {
   );
 }
 function ViewSeqsOverlayContainer(props) {
-  //container
-  //const { children, anchor, width = 320, ...other } = props;
   const { children, anchor, ...other } = props;
   return (
     <Dialog

@@ -1,28 +1,14 @@
-import { Check, FilterAlt } from "@mui/icons-material";
+import React, { useEffect, useRef } from "react";
 import {
   Box,
-  Button,
-  buttonClasses,
-  iconButtonClasses,
-  outlinedInputClasses,
   Stack,
-  Tooltip,
-  Typography,
 } from "@mui/material";
 
 import {
   GridToolbarContainer,
-  GridToolbarQuickFilter,
-  gridRowSelectionCountSelector,
-  gridRowSelectionIdsSelector,
   useGridApiContext,
-  useGridSelector,
 } from "@mui/x-data-grid-pro";
-import React, { Fragment, useEffect, useRef, useState } from "react";
-import AlertSnackbar from "../../components/AlertSnackbar";
-import { NanoToolbarFilter } from "./NanoToolbarFilter";
-import { blue, darkBlue } from "../../components/Colors";
-import { MedakaIcon, PorechopIcon } from "./NanoEdit";
+import { blue } from "../../components/Colors";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import { useAppSelector } from "app/hooks.ts";
 import {
@@ -51,19 +37,12 @@ import {
  * @returns {JSX.Element} The rendered toolbar component for nanopore sequence editing.
  */
 export function NanoEditToolbar() {
-  const [runFastp, { ...fastpOther }] = useRunFastpMutation();
-  const [runPorechop, { ...porechopOther }] = useRunPorechopMutation();
-  const [runMedaka, { ...medakaOther }] = useRunMedakaMutation();
+  const [runFastp] = useRunFastpMutation();
+  const [runPorechop] = useRunPorechopMutation();
+  const [runMedaka] = useRunMedakaMutation();
   const seqs = useAppSelector(selectNano) || [];
   const apiRef = useGridApiContext();
-  const selectedRows = useGridSelector(apiRef, gridRowSelectionIdsSelector);
-  const selectionCount = selectedRows.size;
-  const showSelectionOptions = selectionCount > 0;
-  const selected = Array.from(selectedRows.keys());
-  const selectedId =
-    selected && selected.length === 1 ? selected[0] : undefined;
   const allIds = apiRef.current.getAllRowIds();
-  const [allRows, setAllRows] = useState(true);
   const pid = selectProjectId();
   const isProjectOwner = selectIsProjectOwner();
   const pidRef = useRef(pid);

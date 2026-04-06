@@ -1,87 +1,38 @@
 import {
   Box,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Typography,
   Stack,
-  Chip,
-  Drawer,
-  SvgIcon,
-  ToggleButton,
-  ToggleButtonGroup,
   createTheme,
   ThemeProvider,
-  Slide,
   Collapse,
-  ListItemIcon,
-  Checkbox,
-  ListItemText,
   Button,
   Divider,
-  Icon,
   FormHelperText,
   ButtonBase,
   Link,
-  buttonBaseClasses,
   CssBaseline,
   useTheme,
 } from "@mui/material";
-import DownloadIcon from "@mui/icons-material/Download";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Card } from "react-bootstrap";
 
-import { ReactComponent as MedIcon } from "../../components/Icons/icon_Consensus-nano.svg";
-import { ReactComponent as PoreIcon } from "../../components/Icons/icon_Remove-adapters.svg";
-
-import { ReactComponent as ConsIcon } from "../../components/Icons/icon_Consensus.svg";
 import {
-  ArrowForward,
-  ArrowForwardIos,
   FilterAlt,
-  FilterAltOutlined,
   InfoOutlined,
   SaveAlt,
-  Visibility,
-  VisibilityOutlined,
   ContentCopy,
 } from "@mui/icons-material";
-import { number } from "yup";
 import { blue, textSecondary } from "../../components/Colors";
 import { NanoEditDataGrid } from "./NanoEditDataGrid";
 import { sequences } from "features/api/apiSlice.ts";
 import NanoConsensusGrid from "./NanoConsensusGrid";
 
-export function ConsensusIcon(props) {
-  return (
-    <SvgIcon {...props} inheritViewBox>
-      <ConsIcon />
-    </SvgIcon>
-  );
-}
-export function MedakaIcon(props) {
-  return (
-    <SvgIcon {...props} inheritViewBox>
-      <MedIcon />
-    </SvgIcon>
-  );
-}
-
-export function PorechopIcon(props) {
-  return (
-    <SvgIcon {...props} inheritViewBox>
-      <PoreIcon />
-    </SvgIcon>
-  );
-}
 const processInfo = [
   {
     title: "Filter Reads",
     description:
       "Fastp is a software tool designed to streamline preprocessing and quality control of FastQ data.",
     tool: "Fastp",
-    icon: <FilterAlt htmlColor="black" />,
     number: "1",
     url: "https://github.com/OpenGene/fastp",
   },
@@ -90,7 +41,6 @@ const processInfo = [
     description:
       "Porechop is a software tool that automates the alignment and removal of adapters from Nanopore reads.",
     tool: "Porechop",
-    icon: <PorechopIcon />,
     number: "2",
     url: "https://github.com/rrwick/Porechop",
   },
@@ -99,7 +49,6 @@ const processInfo = [
     description:
       "Medaka is a software tool that builds consensus sequences from Nanopore data. These consensuses are then visualized using the Integrative Genomics Viewer (IGV).",
     tool: "Medaka",
-    icon: <MedakaIcon />,
     number: "3",
     url: "https://github.com/nanoporetech/medaka",
   },
@@ -108,7 +57,7 @@ const processInfo = [
 //Accordions for each process in nanopore editing, each accordion can be expanded to show more information about the process (Fastp, Porechop, Medaka)
 
 function Processes(props) {
-  const { title, number, description, icon, tool, url } = props;
+  const { title, number, description, tool, url } = props;
 
   const [open, setOpen] = useState(false);
 
@@ -258,29 +207,11 @@ export function NanoEdit() {
       },
     },
   });
-  const [selected, setSelected] = useState([]);
 
   const seqs = sequences() || [];
 
-  const MenuProps = {
-    PaperProps: {
-      style: {
-        maxHeight: 250,
-      },
-    },
-  };
   const [index, setIndex] = useState();
-  const [open, setOpen] = React.useState(false);
-  const [toggle, setToggle] = useState("");
-  const handleToggleChange = (event, newToggle) => {
-    setToggle(newToggle);
-  };
-  const toggleDrawer = (newOpen) => () => {
-    setOpen(newOpen);
-  };
-  const selectedData = seqs?.find((itm) => itm.file_id === toggle);
-  const currentSequence = seqs?.find((item) => item.file_id === selected);
-  const reads = seqs?.map((set) => set?.sequence);
+  const selectedData = seqs?.find((itm) => itm.file_id === "");
 
   async function writeClipboardText(text) {
     try {
@@ -294,8 +225,6 @@ export function NanoEdit() {
   function SequenceView() {
     const newArray = selectedData ? Array.from(selectedData?.sequence) : [];
     const newTitle = selectedData ? selectedData.display_name : "";
-    const title = index ? seqs[index]?.display_name : "";
-    const readsArray = reads && index ? Array.from(reads[index]) : [];
     const handleDownload = () => {
       const content = `>${selectedData?.display_name.replace(
         /[^\w.-]/g,
@@ -485,7 +414,7 @@ export function NanoEdit() {
               </Box> */}
             </Card.Header>
             <Collapse
-              in={toggle ? true : false}
+              in={false}
               timeout={800}
               easing={{ enter: "800", exit: "800" }}
             >

@@ -1,40 +1,27 @@
 import {
   Box,
-  Button,
-  FormHelperText,
-  GlobalStyles,
   Stack,
   Typography,
 } from "@mui/material";
 import React, {
   useRef,
   useState,
-  useEffect,
   forwardRef,
-  useContext,
-  useMemo,
 } from "react";
 import Select from "react-select";
-import { blue, darkBlue, lightGrey, medGrey } from "./Colors";
+import { darkBlue, medGrey } from "./Colors";
 import SelectLabel from "./SelectLabel";
 import AlertSnackbar from "./AlertSnackbar";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import { PlaylistAdd } from "@mui/icons-material";
 import {
-  api,
   useUploadReferenceSetMutation,
-  useGetProjectQuery,
   selectSequencingType,
   selectProjectId,
 } from "features/api/apiSlice.ts";
 import {
   apiBlueLine,
-  useGetNanoSamplesQuery,
-  useGetRefsQuery,
-  useGetSamplesQuery,
   useUploadNanoSampleSetMutation,
 } from "features/api/blueSlice.ts";
-import { useSelector } from "react-redux";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 
@@ -45,7 +32,7 @@ import { showSnackbar } from "features/api/snackbarActions";
  */
 
 const TypeSelect = forwardRef((props, ref) => {
-  const { handleTypeChange, typeOptions, ...other } = props;
+  const { handleTypeChange, typeOptions } = props;
   return (
     <div>
       <SelectLabel children="Select Project Type"></SelectLabel>
@@ -94,7 +81,7 @@ const noOptionsMessage = () => {
   );
 };
 const SampleSelect = forwardRef((props, ref) => {
-  const { handleSelectClick, handleSampleChange, groupedOptions, ...other } =
+  const { handleSelectClick, handleSampleChange, groupedOptions } =
     props;
   const currentOptions = groupedOptions;
 
@@ -155,7 +142,6 @@ const SampleNanoSelect = forwardRef((props, ref) => {
     handleSelectClick,
     handleSampleChange,
     nanoGroupedOptions,
-    ...other
   } = props;
   const currentOptions = nanoGroupedOptions;
 
@@ -220,25 +206,11 @@ export default function SelectReactSelect() {
   const seqType = selectSequencingType();
   const pid = selectProjectId();
 
-  const [loading, setLoading] = useState(true);
   const [selectedType, setSelectedType] = useState("");
   const [selectedSamples, setSelectedSamples] = useState([]);
   const [selectedRefs, setSelectedRefs] = useState([]);
   const [selectedNano, setSelectedNano] = useState([]);
   const [open, setOpen] = React.useState(false);
-  const [severity, setSeverity] = useState("");
-  const [children, setChildren] = useState("");
-  const [key, setKey] = useState(null);
-  const handleOpen = () => {
-    setOpen(true);
-  };
-  const handleClose = (event, reason) => {
-    if (reason === "clickaway") {
-      return;
-    }
-
-    setOpen(false);
-  };
 
   // const searchParams = new URLSearchParams(document.location.search);
   // const pid = searchParams.get("pid");
@@ -259,10 +231,8 @@ export default function SelectReactSelect() {
   const typeOptions = allTypes.map((item) => ({ value: item, label: item }));
   const dispatch = useAppDispatch();
 
-  const [uploadReferenceSet, { isLoading, error, isSuccess, isError }] =
-    useUploadReferenceSetMutation();
-  const [uploadNanoSampleSet, { isLoadingNano }] =
-    useUploadNanoSampleSetMutation();
+  const [uploadReferenceSet] = useUploadReferenceSetMutation();
+  const [uploadNanoSampleSet] = useUploadNanoSampleSetMutation();
   const onClick = async () => {
     let resp;
 
@@ -403,28 +373,6 @@ export default function SelectReactSelect() {
       options: refOptions,
     },
   ];
-  const options = {
-    sanger: [
-      {
-        label: "Sample Sets",
-        options: sampleOptions,
-      },
-      {
-        label: "Reference Data",
-        options: refOptions,
-      },
-    ],
-    nanopore: [
-      {
-        label: "Nanopore Sample Sets",
-        options: nanoOptions,
-      },
-      {
-        label: "Reference Data",
-        options: refOptions,
-      },
-    ],
-  };
 
   // const value=groupedOptions.find((opt)=> opt.value===selectedRefs||opt.vaule===selectedSamples)
   // const nanoValue=nanoGroupedOptions.find((opt)=>opt.value===selectedNano || opt.value===selectedRefs)
@@ -487,13 +435,11 @@ export default function SelectReactSelect() {
         </Box>
       </Stack>
       <AlertSnackbar
-        severity={severity}
+        severity={""}
         open={open}
         setOpen={setOpen}
-        key={key}
-      >
-        {children}
-      </AlertSnackbar>
+        key={null}
+      />
     </div>
   );
 }

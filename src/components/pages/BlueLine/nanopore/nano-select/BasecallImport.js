@@ -1,3 +1,4 @@
+import React, { Fragment, useMemo } from "react";
 import { Close } from "@mui/icons-material";
 import {
   Box,
@@ -15,8 +16,6 @@ import {
   DataGridPro,
   gridClasses,
   useGridApiRef,
-  gridRowSelectionManagerSelector,
-  createRowSelectionManager,
 } from "@mui/x-data-grid-pro";
 import { useAppDispatch } from "app/hooks.ts";
 import { formatDate } from "components/pages/user-dashboard/GridUserProjects/DateFormatter";
@@ -26,20 +25,19 @@ import {
   useUploadBasecallOutputMutation,
 } from "features/api/apiSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import React, { Fragment, useMemo } from "react";
 
 export default function BasecallImport() {
   const [open, setOpen] = React.useState(false);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
   const isBelowMd = useMediaQuery((theme) => theme.breakpoints.down("md"));
-  const [uploadBasecall, { ...other }] = useUploadBasecallOutputMutation();
+  const [uploadBasecall] = useUploadBasecallOutputMutation();
   const dispatch = useAppDispatch();
   const pid = api?.endpoints?.getProject?.useQueryState()?.data?.id;
   const [selectedIds, setSelectedIds] = React.useState([]);
   const access =
     api?.endpoints?.getProfile?.useQueryState()?.data?.elevated_access || false;
-  const { data: basecallData, isLoading } = useBasecallingJobsQuery();
+  const { data: basecallData } = useBasecallingJobsQuery();
 
   const handleUpload = async (selectedIds) => {
     const sequenceIds = [...selectedIds].map((id) => {
@@ -47,8 +45,7 @@ export default function BasecallImport() {
       return item?.sequence_ids;
     });
     try {
-      let resp;
-      resp = await uploadBasecall({
+      await uploadBasecall({
         seq_ids: sequenceIds.flat(Infinity),
         pid: pid,
       });

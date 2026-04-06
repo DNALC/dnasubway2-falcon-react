@@ -1,3 +1,4 @@
+import React, { Fragment, useCallback, useMemo, useState } from "react";
 import {
   Chip,
   Dialog,
@@ -8,7 +9,6 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import React, { Fragment, useMemo, useState } from "react";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import { Add, Check, Close, ExpandMore } from "@mui/icons-material";
 import { apiBlueLine } from "features/api/blueSlice.ts";
@@ -184,7 +184,7 @@ function RefGrid() {
       groups: EXPANDABLE_GROUPS,
       openState: openGroups,
     });
-  }, [filteredFinalList, openGroups]);
+  }, [filteredFinalList, openGroups, isForensicProject]);
 
   const [type, setType] = useState("All");
   const predefinedFilters = [
@@ -207,7 +207,7 @@ function RefGrid() {
       field: "type",
     },
   ], [ListViewCell]);
-  function ListViewCell(params) {
+  const ListViewCell = useCallback((params) => {
     if (params.row.isGroupParent) {
       const open = openGroups[params.row.groupId];
       return (
@@ -253,7 +253,7 @@ function RefGrid() {
         <Typography>{params.row.name}</Typography>
       </Stack>
     );
-  }
+  }, [openGroups, toggleGroup, handleAdd]);
 
   function buildExpandableRows({
     rows,

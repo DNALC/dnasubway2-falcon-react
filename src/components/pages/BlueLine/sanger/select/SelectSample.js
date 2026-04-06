@@ -1,6 +1,5 @@
 import {
   Add,
-  AddCircleOutline,
   Check,
   Close,
   FormatListBulleted,
@@ -16,12 +15,11 @@ import {
   Typography,
 } from "@mui/material";
 import { DataGridPro, useGridApiRef } from "@mui/x-data-grid-pro";
-import { useAppDispatch, useAppSelector } from "app/hooks.ts";
+import { useAppDispatch } from "app/hooks.ts";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import {
   api,
   selectProjectId,
-  sequences,
   useUploadReferenceSetMutation,
 } from "features/api/apiSlice.ts";
 import {
@@ -29,13 +27,8 @@ import {
   useUploadNanoSampleSetMutation,
 } from "features/api/blueSlice.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import React, { Fragment, useEffect, useMemo, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { blue } from "../../components/Colors";
-import { useNavigate } from "react-router-dom";
-
-function getUniqueValues(arr) {
-  return [...new Set(arr)];
-}
 
 function OverlayContainer(props) {
   const { children, anchor, onClose, open, ...other } = props;
@@ -65,7 +58,6 @@ function OverlayContainer(props) {
 }
 
 function OverlayContent(props) {
-  const { onClose } = props;
   return (
     <Fragment>
       <DialogContent>
@@ -97,7 +89,7 @@ export default function SampleOverlay() {
       dispatch(api.util.prefetch("getSamples", undefined, { force: true }));
     else if (type === "nanopore")
       dispatch(api.util.prefetch("getNanoSamples", undefined, { force: true }));
-  }, [type]);
+  }, [type, dispatch]);
   return (
     <Fragment>
       <Button
@@ -186,29 +178,18 @@ function SampleSetGrid() {
       setTypeList(value);
     }
   }, [data, type, sangerSamples, nanoSamples, sangerSeqs, nanoSeqs]);
-  const predefinedFilters = [
-    { label: "All", filterModel: { items: [] } },
-    ...getUniqueValues(typeList.map((item) => item.type)).map((item) => ({
-      label: item,
-      filterModel: {
-        items: [{ field: "type", operator: "contains", value: item }],
-      },
-    })),
-  ];
-  const [uploadSanger, { ...sangerOther }] = useUploadReferenceSetMutation();
-  const [uploadNanopre, { ...nanoporeOther }] =
-    useUploadNanoSampleSetMutation();
+  const [uploadSanger] = useUploadReferenceSetMutation();
+  const [uploadNanopore] = useUploadNanoSampleSetMutation();
   const dispatch = useAppDispatch();
   const handleAdd = async (id) => {
-    let resp;
     try {
       type === "sanger"
-        ? (resp = await uploadSanger({
+        ? (await uploadSanger({
             pid: pid,
             reference_id: [],
             sample_id: [id],
           }).unwrap())
-        : (resp = await uploadNanopre({ pid: pid, set_id: [id] }).unwrap());
+        : (await uploadNanopore({ pid: pid, set_id: [id] }).unwrap());
       dispatch(showSnackbar("Sample set uploaded successfully.", "success"));
     } catch (err) {
       dispatch(showSnackbar("Error uploading sample set.", "error"));
@@ -225,13 +206,13 @@ function SampleSetGrid() {
     {
       field: "type",
     },
-  ]);
+  ], [ListViewCell]);
 
   const listColDef = {
     field: "listColumn",
     renderCell: ListViewCell,
   };
-  function ListViewCell(params) {
+  const ListViewCell = useCallback((params) => {
     return (
       <Stack
         direction={"row"}
@@ -261,7 +242,7 @@ function SampleSetGrid() {
         </Stack>
       </Stack>
     );
-  }
+  }, [handleAdd, blue])
   return (
     <Box
       style={{

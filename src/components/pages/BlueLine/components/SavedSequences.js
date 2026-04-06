@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 //import Box from "@mui/material/Box";
 import PropTypes from "prop-types";
 
@@ -10,9 +10,6 @@ import {
   GridToolbarQuickFilter,
   gridClasses,
   useGridApiRef,
-  useGridApiContext,
-  gridRowSelectionIdsSelector,
-  createRowSelectionManager,
 } from "@mui/x-data-grid-pro";
 //import { Stack, Typography } from "@mui/material";
 import { Box, Typography, Tabs, Tab, Stack } from "@mui/material";
@@ -23,17 +20,6 @@ import {
   useGetUserNanoporeSeqsQuery,
 } from "features/api/apiSlice.ts";
 
-const columns = [
-  {
-    field: "id",
-    headerName: "Sequence Collection",
-    display: "flex",
-    flex: 1,
-    renderCell: (params) => <CustomCell {...params}></CustomCell>,
-  },
-  { field: "date", headerName: "Date" },
-  { field: "title", headerName: "Title" },
-];
 /*
 
 const rows=[
@@ -93,7 +79,6 @@ function DataGridWrapper({
   rows,
   columns,
   loading,
-  rowSelectionModel,
   onRowSelectionModelChange,
   initialState = {},
 }) {
@@ -101,10 +86,6 @@ function DataGridWrapper({
   const [selectionModel, setSelectionModel] = useState({
     type: "include",
     ids: new Set(),
-  });
-  const rowSelectionManager = createRowSelectionManager({
-    type: "include",
-    ids: new Set(rowSelectionModel),
   });
   const handleRowSelectionModelChange = (newModel) => {
     const newSelectionModel = {
@@ -163,11 +144,8 @@ function DataGridWrapper({
  * @param {Object} props - Component props
  * @param {string|number} props.uid - User ID for fetching sequence files.
  * @param {string} props.type - Type of sequences to display (e.g., "nanopore").
- * @param {Array<string|number>} props.selectedNanoporeIds - Selected nanopore sequence IDs.
  * @param {Function} props.setSelectedNanoporeIds - Setter for selected nanopore sequence IDs.
- * @param {Array<string|number>} props.selectedNanoRowIds - Selected row IDs in the nanopore results table.
  * @param {Function} props.setSelectedNanoRowIds - Setter for selected nanopore row IDs.
- * @param {Array<string|number>} props.selectedIds - Selected sequence file IDs.
  * @param {Function} props.setSelectedIds - Setter for selected sequence file IDs.
  * @returns {JSX.Element} The rendered SavedSequences component.
  */
@@ -175,11 +153,8 @@ export default function SavedSequences({
   uid,
   other_user,
   type,
-  selectedNanoporeIds,
   setSelectedNanoporeIds,
-  selectedNanoRowIds,
   setSelectedNanoRowIds,
-  selectedIds,
   setSelectedIds,
 }) {
   const [tabValue, setTabValue] = useState(0);
@@ -277,8 +252,6 @@ export default function SavedSequences({
   };*/
   const access =
     api?.endpoints?.getProfile?.useQueryState()?.data?.elevated_access || false;
-  const selectedSet = new Set(selectedIds);
-  const selectedNanoSet = new Set(selectedNanoRowIds);
   return (
     <Box sx={{ width: "100%", minWidth: "300px" }}>
       {access && type === "nanopore" && (
@@ -295,7 +268,6 @@ export default function SavedSequences({
           rows={rows}
           columns={columns}
           loading={isLoading}
-          rowSelectionModel={selectedIds}
           onRowSelectionModelChange={setSelectedIds}
           initialState={{
             columns: {
@@ -315,7 +287,6 @@ export default function SavedSequences({
           rows={nanoporeFlattenedRows}
           columns={nanoporeColumns}
           loading={isNanoporeSequencesLoading}
-          rowSelectionModel={selectedNanoRowIds}
           onRowSelectionModelChange={handleNanoporeSelectionChange}
           initialState={{
             columns: {

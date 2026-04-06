@@ -343,7 +343,7 @@ export function PairDataGrid() {
         headerName: "",
       },
     ];
-  }, [count, toggleState, setCount, setViewerParams, setToggleState]);
+  }, [count, toggleState, setCount, setViewerParams, setToggleState, pid, undoPair]);
   return (
     <Fragment>
       <Box height={"570px"}>

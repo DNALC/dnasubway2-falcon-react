@@ -4,47 +4,9 @@ import TrimTab from "../../components/TrimTab";
 import PairTab from "../../components/PairTab";
 import ConsensusTab from "../../components/ConsensusTab";
 
-import { createTheme, Stack, ThemeProvider } from "@mui/material";
-import { blue } from "../../components/Colors";
-import { api, selectSequencingType } from "features/api/apiSlice.ts";
+import { Stack } from "@mui/material";
+import { selectSequencingType } from "features/api/apiSlice.ts";
 import { NanoEdit } from "../../nanopore/nano-edit/NanoEdit";
-const theme = createTheme({
-  palette: {
-    primary: {
-      main: blue,
-    },
-  },
-  typography: {
-    fontFamily: "poppins",
-    textTranform: "none",
-    button: {
-      textTransform: "none",
-      fontFamily: "poppins",
-    },
-  },
-  components: {
-    MuiAccordionSummary: {
-      styleOverrides: {
-        expandIconWrapper: {
-          "&.Mui-expanded": {
-            transform: "rotate(90deg)",
-          },
-        },
-      },
-    },
-    MuiAccordion: {
-      styleOverrides: {
-        root: {
-          border: "none !important",
-          borderRadius: "6px",
-          "&::before": {
-            backgroundColor: "transparent",
-          },
-        },
-      },
-    },
-  },
-});
 const TrimTabMemo = React.memo(TrimTab);
 const PairTabMemo = React.memo(PairTab);
 const ConsensusTabMemo = React.memo(ConsensusTab);

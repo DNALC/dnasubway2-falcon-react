@@ -96,9 +96,8 @@ function CustomCell(props) {
     )?.sample_set === false
   );
   const [inputValue, setInputValue] = useState(value);
-  const [name, setName] = useState(params.row.name);
-  const [renameNanopore, { ...renameOther }] = useRenameNanoporeFileMutation();
-  const [toggleRepo, { ...repoOther }] = useToggleSequenceRepoMutation();
+  const [renameNanopore] = useRenameNanoporeFileMutation();
+  const [toggleRepo] = useToggleSequenceRepoMutation();
   const [open, setOpen] = useState(false);
   const handleRepo = () => {
     const currentVal = row?.inRepo;
@@ -115,13 +114,11 @@ function CustomCell(props) {
     const newName = inputValue;
     if (newName !== value && row.source === "nanopore") {
       try {
-        let resp;
-        resp = await renameNanopore({
+        await renameNanopore({
           pid: pid,
           seqName: newName,
           nanoporeSeqId: row.sourceOrigin,
         });
-        setName(newName);
         apiRef.current.updateRows([{ id: id, name: newName }]);
       } catch (err) {
         console.error(err);

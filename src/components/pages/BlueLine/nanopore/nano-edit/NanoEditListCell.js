@@ -1,6 +1,5 @@
-import { Box, Checkbox, Stack, Typography } from "@mui/material";
-import { useGridApiContext } from "@mui/x-data-grid-pro";
 import React from "react";
+import { Box, Checkbox, Stack, Typography } from "@mui/material";
 
 function Card(props) {
   const { children, ...other } = props;
@@ -53,41 +52,12 @@ function CardContent(props) {
     </Stack>
   );
 }
-function CardDetailList(props) {
-  const { children, ...other } = props;
-  return (
-    <Stack
-      direction={{ xs: "column", sm: "row" }}
-      flexWrap="wrap"
-      columnGap={1}
-      {...other}
-    >
-      {children}
-    </Stack>
-  );
-}
-
-function CardDetail(props) {
-  const { children, ...other } = props;
-  return (
-    <Typography
-      variant="caption"
-      textOverflow={"ellipsis"}
-      width={"100%"}
-      fontFamily={"poppins"}
-      {...other}
-    >
-      {children}
-    </Typography>
-  );
-}
 
 //List cell for the NanoEdit DataGrid that displays the sequence name and date
 //This is used in the NanoEditDataGrid component to render each row of the grid
 
 export function NanoEditListCell(props) {
   const { ...params } = props;
-  const apiRef = useGridApiContext();
   return (
     <Card>
       <CardContent>

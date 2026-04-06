@@ -8,6 +8,7 @@ import React, { Fragment, useState, useCallback } from "react";
 import {
   Button,
   Divider,
+  Link,
   Paper,
   Stack,
   Table,
@@ -120,62 +121,68 @@ export default function LatestTapisJobs() {
                 <TableCell>
                   <Stack spacing={0.5}>
                     <Typography variant="body2">
-                      <a
-                        href="#"
+                      <Link
+                        component="button"
                         onClick={(e) => {
                           e.preventDefault();
                           updateQuery("username", job.username);
                         }}
                       >
                         {job.username}
-                      </a>
+                      </Link>
                     </Typography>
                     <Typography variant="body2">
-                      <a href={`mailto:${job.email}?body=Hi ${job.first_name} ${job.last_name},`}>
+                      <Link
+                        href={`mailto:${job.email}?body=Hi ${job.first_name} ${job.last_name},`}
+                      >
                         {job.first_name} {job.last_name}
-                      </a>
+                      </Link>
                     </Typography>
                   </Stack>
                 </TableCell>
                 <TableCell>
                   <Stack spacing={0.5}>
                     <Typography variant="body2">
-                      <a href={`/pages/starter?pid=${job.project_id}`}>{job.project_id}</a>
+                      <Link
+                        href={`/pages/starter?pid=${job.project_id}`}
+                      >
+                        {job.project_id}
+                      </Link>
                     </Typography>
                     <Typography variant="body2">
-                      <a
-                        href="#"
+                      <Link
+                        component="button"
                         onClick={(e) => {
                           e.preventDefault();
                           updateQuery("project_id", job.project_id);
                         }}
                       >
                         {job.project_name}
-                      </a>
+                      </Link>
                     </Typography>
                   </Stack>
                 </TableCell>
                 <TableCell>
-                  <a
-                    href="#"
+                  <Link
+                    component="button"
                     onClick={(e) => {
                       e.preventDefault();
                       updateQuery("task", job.task_name);
                     }}
                   >
                     {job.task_name}
-                  </a>
+                  </Link>
                 </TableCell>
                 <TableCell>
-                  <a
-                    href="#"
+                  <Link
+                    component="button"
                     onClick={(e) => {
                       e.preventDefault();
                       updateQuery("status", job.status);
                     }}
                   >
                     {job.status}
-                  </a>
+                  </Link>
                 </TableCell>
                 <TableCell>
                   <Button

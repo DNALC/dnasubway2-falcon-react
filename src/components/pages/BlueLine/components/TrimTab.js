@@ -1,10 +1,7 @@
 import React, {
-  createContext,
-  useContext,
   useState,
   useMemo,
   Fragment,
-  useEffect,
 } from "react";
 
 import {
@@ -13,28 +10,19 @@ import {
   AccordionSummary,
   Box,
   Button,
-  ButtonBase,
-  createTheme,
   Divider,
   Stack,
-  ThemeProvider,
   Typography,
 } from "@mui/material";
 import { ReactComponent as TIcon } from "./Icons/icons_Trim.svg";
 import { SvgIcon } from "@mui/material";
-import Flex from "components/common/Flex";
 import {
-  ArrowDownward,
-  ArrowForward,
   ArrowForwardIos,
   AutoAwesome,
   Check,
   Close,
-  ExpandMore,
 } from "@mui/icons-material";
-import TrimComposite from "./TrimComposite";
-import { blue, textSecondary } from "./Colors";
-import { ButtonTooltip } from "components/pages/ButtonTooltip";
+import { textSecondary } from "./Colors";
 import { InfoBody, InfoDrawer, InfoHeader } from "components/pages/InfoDrawer";
 import {
   selectProjectId,
@@ -79,9 +67,8 @@ const TrimTab = () => {
 
   const handleClick = async () => {
     setLoading(true);
-    let resp;
     try {
-      resp = await trimAll({ pid: pid });
+      await trimAll({ pid: pid });
     } catch (err) {
       console.error(err);
     }
