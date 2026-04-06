@@ -11,6 +11,7 @@ import {
   selectProjectId,
   sequences,
   selectIsProjectOwner,
+  useGetProjectQuery,
 } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
 import {
@@ -33,12 +34,17 @@ import { showSnackbar } from "features/api/snackbarActions.js";
  * @returns {JSX.Element} The rendered BlastUI component.
  */
 export default function BlastUI() {
+  const [pollingInterval, setPollingInterval] = useState(0);
   const [selected, setSelected] = useState([]);
   const [loading, setLoading] = useState(false);
   const pid = selectProjectId();
   const isProjectOwner = selectIsProjectOwner();
   const seqs = sequences();
   const selectRef = useRef(null);
+  useGetProjectQuery(
+    undefined,
+    { pollingInterval: pollingInterval, skipPollingIfUnfocused: true }
+  );
 
   const [blastSequence] = useBlastSequenceMutation();
   const dispatch = useAppDispatch();
@@ -55,6 +61,7 @@ export default function BlastUI() {
   const handleBlast = async () => {
     try {
       await blastSequence({ pid: pid, file_id: selected });
+      setPollingInterval(7000);
     } catch (err) {
       dispatch(showSnackbar("Failed: An error occurred."));
     }
@@ -128,10 +135,13 @@ export default function BlastUI() {
   useEffect(() => {
     if (!allSelectedDone && allSelectedRun) {
       setLoading(true);
+      setPollingInterval(7000);
     } else if (allSelectedDone) {
       loadingClear();
+      setPollingInterval(0);
     } else {
       setLoading(false);
+      setPollingInterval(0);
     }
   }, [allSelectedDone, allSelectedRun, loadingClear]);
   const conditionTest = selected?.length > 0;
