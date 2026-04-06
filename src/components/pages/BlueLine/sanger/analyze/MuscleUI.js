@@ -66,7 +66,7 @@ export default function MuscleUI() {
   const pid = selectProjectId();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
-  const { projectData, isError, isLoading, refetch } = useGetProjectQuery(
+  useGetProjectQuery(
     undefined,
     { pollingInterval: pollingInterval, skipPollingIfUnfocused: true }
   );
