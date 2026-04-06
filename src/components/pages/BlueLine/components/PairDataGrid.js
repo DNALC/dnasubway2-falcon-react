@@ -302,46 +302,48 @@ export function PairDataGrid() {
       handleClose();
     }
   };
-  const handleUndoPair = async (id) => {
-    try {
-      await undoPair({ pid: pid, consensus_id: id }).unwrap();
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
-  const columns = useMemo(() => [
-    {
-      field: "id",
-      headerName: "Pairs & Sequences",
-      flex: 1,
-      renderCell: (params) => (
-        <CustomCell
-          count={count}
-          setCount={setCount}
-          setViewerParams={setViewerParams}
-          toggleState={toggleState}
-          setToggleState={setToggleState}
-          handleUndoPair={handleUndoPair}
-          {...params}
-        />
-      ),
-    },
-    {
-      field: "name",
-      headerName: "",
-    },
-    {
-      field: "forwardName",
-      headerName: "",
-      sortable: true,
-      sortComparator: (a, b) => (a == null ? 1 : b == null ? -1 : a.localeCompare(b)),
-    },
-    {
-      field: "readType",
-      headerName: "",
-    },
-  ], [count, toggleState, setCount, setViewerParams, setToggleState, handleUndoPair]);
+  const columns = useMemo(() => {
+    const handleUndoPair = async (id) => {
+      try {
+        await undoPair({ pid: pid, consensus_id: id }).unwrap();
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    return [
+      {
+        field: "id",
+        headerName: "Pairs & Sequences",
+        flex: 1,
+        renderCell: (params) => (
+          <CustomCell
+            count={count}
+            setCount={setCount}
+            setViewerParams={setViewerParams}
+            toggleState={toggleState}
+            setToggleState={setToggleState}
+            handleUndoPair={handleUndoPair}
+            {...params}
+          />
+        ),
+      },
+      {
+        field: "name",
+        headerName: "",
+      },
+      {
+        field: "forwardName",
+        headerName: "",
+        sortable: true,
+        sortComparator: (a, b) => (a == null ? 1 : b == null ? -1 : a.localeCompare(b)),
+      },
+      {
+        field: "readType",
+        headerName: "",
+      },
+    ];
+  }, [count, toggleState, setCount, setViewerParams, setToggleState]);
   return (
     <Fragment>
       <Box height={"570px"}>

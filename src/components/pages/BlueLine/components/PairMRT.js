@@ -109,13 +109,14 @@ export default function PairMRT({ titleRefs }) {
 
   const [pairSequence] = usePairSequenceMutation();
   const [undoPair, { isLoading }] = useUndoPairMutation();
+  const rawSeqs = sequences();
   const data = useMemo(() => {
-    const seqs = sequences() || [];
+    const seqs = rawSeqs || [];
     return seqs?.filter(
       (seq) =>
         seq.read_type === "F" || seq.read_type === "R" /*&& !seq.paired_id*/
     );
-  }, []);
+  }, [rawSeqs]);
   //const data = useMemo(()=>projectData?.project?.sequences?.filter((seq) => ((seq.read_type === "F" || seq.read_type === "R") && !seq.paired_id)))
 
   const [open, setOpen] = React.useState(false);

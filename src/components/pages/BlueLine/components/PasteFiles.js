@@ -1,17 +1,5 @@
-import { Button, Box, Stack, TextareaAutosize, TextField } from "@mui/material";
-import Flex from "components/common/Flex";
-import React, { useContext, useState } from "react";
-import {
-  Card,
-  Row,
-  Col,
-  Form,
-  useAccordionButton,
-  AccordionContext,
-  Accordion,
-  AccordionCollapse,
-} from "react-bootstrap";
-import { blue } from "./Colors";
+import { Button, Box, Stack, TextareaAutosize } from "@mui/material";
+import React, { useState } from "react";
 import { useAppDispatch } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
 import { selectProjectId } from "features/api/apiSlice.ts";
@@ -28,7 +16,7 @@ import { usePasteFileMutation } from "features/api/blueSlice.ts";
 const PasteFiles = () => {
   const [fastaContent, setFastaContent] = useState("");
   const pid = selectProjectId();
-  const [pasteFile, { ...pasteOther }] = usePasteFileMutation();
+  const [pasteFile] = usePasteFileMutation();
   const dispatch = useAppDispatch();
   const handleSubmit = async () => {
     try {

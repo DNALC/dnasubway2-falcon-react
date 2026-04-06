@@ -1,38 +1,18 @@
-import React, { useContext, useState, useMemo, useRef, Fragment } from "react";
-import {
-  AccordionCollapse,
-  AccordionContext,
-  Card,
-  Col,
-  Nav,
-  Row,
-  Tab,
-  TabContainer,
-  useAccordionButton,
-} from "react-bootstrap";
+import React, { Fragment } from "react";
 
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Box,
-  Button,
-  ButtonBase,
-  createTheme,
-  Divider,
   Stack,
-  ThemeProvider,
   Typography,
 } from "@mui/material";
 import { ReactComponent as PIcon } from "./Icons/icon_Pair.svg";
 import { SvgIcon } from "@mui/material";
-import PairMRT from "./PairMRT";
-import { ArrowForwardIos, AutoAwesome, Check } from "@mui/icons-material";
+import { ArrowForwardIos } from "@mui/icons-material";
 
-import { blue, textSecondary } from "./Colors";
-import { ButtonTooltip } from "components/pages/ButtonTooltip";
-import { useAutoPairSequencesMutation } from "features/api/blueSlice.ts";
-import { selectProjectId, sequences } from "features/api/apiSlice.ts";
+import { textSecondary } from "./Colors";
 import { InfoBody, InfoDrawer, InfoHeader } from "components/pages/InfoDrawer";
 import { PairDataGrid } from "./PairDataGrid";
 
@@ -56,25 +36,6 @@ function PairIcon(props) {
  * @returns {JSX.Element} The rendered PairTab component.
  */
 const PairTab = () => {
-  const [autoPairSequences, { ...autoPairOther }] =
-    useAutoPairSequencesMutation();
-  const pid = selectProjectId();
-  const seqs = useMemo(() => sequences() || [], []);
-  const data = useMemo(() => {
-    return seqs?.filter(
-      (seq) =>
-        (seq.read_type === "F" || seq.read_type === "R") && !seq.consensus_id
-    );
-  }, [seqs]);
-  const allData = useMemo(() => {
-    return seqs?.filter(
-      (seq) => seq.read_type === "F" || seq.read_type === "R"
-    );
-  }, [seqs]);
-  const autoPair = () => {
-    autoPairSequences({ pid: pid });
-  };
-
   return (
     <Accordion disableGutters elevation={0} sx={{ py: 1, px: 0 }}>
       <AccordionSummary

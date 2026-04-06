@@ -1,6 +1,5 @@
-import { ExpandMore, InfoOutlined } from "@mui/icons-material";
-import { Box, Button, ButtonBase, Typography } from "@mui/material";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext } from "react";
+import { Box, ButtonBase, Typography } from "@mui/material";
 import {
   Accordion,
   AccordionCollapse,
@@ -17,7 +16,6 @@ function CustomToggle({ children, eventKey, callback }) {
     () => callback && callback(eventKey)
   );
   const isCurrentEventKey = activeEventKey === eventKey;
-  const text = { isCurrentEventKey } ? "open" : "close";
 
   return (
     <ButtonBase
