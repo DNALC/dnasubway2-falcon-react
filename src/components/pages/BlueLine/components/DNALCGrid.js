@@ -344,7 +344,7 @@ export default function DNALCGrid(props) {
 
   const handleRowClick = useCallback((params) => {
     setRowParams(params.row);
-  }, []);
+  }, [setRowParams]);
 
   const listColDef = useMemo(
     () => ({
@@ -522,7 +522,7 @@ export default function DNALCGrid(props) {
           loading={isDataLoading || isFetching}
           //rowHeight={60}
           // getRowHeight={() => "auto"}
-          //pageSizeOptions={[9]}
+          pageSizeOptions={[paginationModel.pageSize]}
           /*initialState={{
             pagination: {
               paginationModel: { pageSize: 9, page: 0 },

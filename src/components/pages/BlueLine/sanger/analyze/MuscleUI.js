@@ -15,6 +15,7 @@ import {
   selectProjectId,
   selectIsProjectOwner,
   sequences,
+  useGetProjectQuery,
 } from "features/api/apiSlice.ts";
 import { useRunMuscleMutation } from "features/api/blueSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
@@ -56,6 +57,7 @@ function useFilterBySource(data, source) {
  * @returns {JSX.Element} The rendered MuscleUI component.
  */
 export default function MuscleUI() {
+  const [pollingInterval, setPollingInterval] = useState(0);
   const [minimumSeqs, setMinimumSeqs] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = React.useState([]);
@@ -64,6 +66,10 @@ export default function MuscleUI() {
   const pid = selectProjectId();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  const { projectData, isError, isLoading, refetch } = useGetProjectQuery(
+    undefined,
+    { pollingInterval: pollingInterval, skipPollingIfUnfocused: true }
+  );
 
   const data = api.endpoints.getProject.useQueryState().data;
   const analysis = data.analysis;
@@ -89,6 +95,7 @@ export default function MuscleUI() {
     try {
       await runMuscle({ pid: pid, file_ids: selected });
       setLoading(true);
+      setPollingInterval(7000);
     } catch (err) {
       console.error(err);
     }
@@ -135,7 +142,9 @@ export default function MuscleUI() {
   useEffect(() => {
     if (muscle_job && !muscle_data) {
       setLoading(true);
+      setPollingInterval(7000);
     } else {
+      setPollingInterval(0);
       setLoading(false);
     }
     const timeout = setTimeout(() => {

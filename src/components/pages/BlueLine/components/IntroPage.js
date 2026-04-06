@@ -281,7 +281,7 @@ const IntroPage = ({ lineType }) => {
       projectsResponse?.data?.projects?.map((item) => item.title) || [];
     const match = projectNames.includes(formData.title);
     setError(match);
-  }, [formData.title]);
+  }, [formData.title, projectsResponse?.data?.projects]);
   const dispatch = useAppDispatch();
   const projectTypeCodes = {
     blue: "PHY",

@@ -1,34 +1,24 @@
 //NOT USED
 
-import React, { createContext, useContext, useRef } from "react";
-import { useEffect, useMemo, useState } from "react";
+import React, { createContext, useEffect, useMemo, useState } from "react";
 
 import {
-  getIsRowSelected,
-  getMRT_RowSelectionHandler,
   MaterialReactTable,
-  MRT_GlobalFilterTextField,
-  MRT_TablePagination,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
+  MRT_GlobalFilterTextField as GlobalFilterTextField,
+  MRT_TablePagination as TablePagination,
+  MRT_ToggleGlobalFilterButton as ToggleGlobalFilterButton,
   useMaterialReactTable,
 } from "material-react-table";
 import {
   Box,
   Button,
-  ButtonBase,
   Dialog,
   createTheme,
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
-  Paper,
   Stack,
   Table,
-  TableCell,
-  TableHead,
-  TableRow,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -37,12 +27,9 @@ import {
   useTheme,
   ThemeProvider,
   IconButton,
-  FormHelperText,
 } from "@mui/material";
 
-import Flex from "components/common/Flex";
-
-import { blue, darkBlue } from "./Colors.js";
+import { blue } from "./Colors.js";
 import { Delete } from "@mui/icons-material";
 import SelectLabel from "./SelectLabel";
 import { Icon } from "components/pages/Icons";
@@ -51,7 +38,6 @@ import {
   useUndoPairMutation,
 } from "features/api/blueSlice.ts";
 import { selectProjectId, sequences } from "features/api/apiSlice.ts";
-const DialogContext = createContext(null);
 export const SelectedContext = createContext(null);
 
 const newTheme = createTheme({
@@ -116,75 +102,6 @@ const newTheme = createTheme({
 });
 
 const target = {};
-function PairQuestion(props) {
-  const [currentDialog, setCurrentDialog] = useState(null);
-  return (
-    <DialogContext.Provider
-      value={{
-        currentDialog,
-        setCurrentDialog,
-      }}
-    >
-      <DialogDisplay />
-    </DialogContext.Provider>
-  );
-  function DialogDisplay() {
-    const { currentDialog, setCurrentDialog } = useContext(DialogContext);
-    if (currentDialog === "yes") {
-      return (
-        <Box>
-          <Flex direction="row" className="align-items-center my-2 mx-3">
-            Label Your Pair (optional):
-            <TextField
-              id="pairLabel"
-              name="pairLabel"
-              type="text"
-              size="small"
-              sx={{ mx: 1 }}
-            ></TextField>
-          </Flex>
-        </Box>
-      );
-    }
-    if (currentDialog === "no") {
-    }
-    return (
-      <Box>
-        <Box>Pair?</Box>
-        <Box>
-          <Button
-            value="yes"
-            onClick={() => {
-              setCurrentDialog("yes");
-            }}
-          >
-            Yes
-          </Button>
-          <Button
-            value="no"
-            onClick={() => {
-              setCurrentDialog("no");
-            }}
-          >
-            No
-          </Button>
-        </Box>
-      </Box>
-    );
-  }
-
-  //     return(
-  // <Box>
-  //     <Typography>Give pair a title</Typography>
-  // <TextField id='name-pair' variant='outlined' label='Pair Name'></TextField>
-  // </Box>
-  //     );
-  // }else if (e.target.value==='no'){
-
-  // }
-  //     }
-}
-
 const confirmedPairs = {};
 export default function PairMRT({ titleRefs }) {
   const theme = useTheme();
@@ -192,8 +109,8 @@ export default function PairMRT({ titleRefs }) {
   const seqs = sequences() || [];
   const pid = selectProjectId();
 
-  const [pairSequence, { ...pairOther }] = usePairSequenceMutation();
-  const [undoPair, { ...undoPairOther }] = useUndoPairMutation();
+  const [pairSequence] = usePairSequenceMutation();
+  const [undoPair, { isLoading }] = useUndoPairMutation();
   const data = useMemo(() => {
     return seqs?.filter(
       (seq) =>
@@ -205,15 +122,12 @@ export default function PairMRT({ titleRefs }) {
   const [open, setOpen] = React.useState(false);
 
   function PairDialog() {
-    const [pair, setPair] = useState({
+    const pair = {
       sequence1: selectedRows[0]?.original,
       sequence2: selectedRows[1]?.original,
-    });
+    };
     const file1_sequence = selectedRows[0]?.original.sequence;
     const file2_sequence = selectedRows[1]?.original.sequence;
-    const handleClickOpen = () => {
-      setOpen(true);
-    };
 
     const handleClose = () => {
       setOpen(false);
@@ -245,7 +159,7 @@ export default function PairMRT({ titleRefs }) {
               const formJson = Object.fromEntries(formData.entries());
               const allPairs = {};
               handleClose();
-              const newPairs = Object.assign(allPairs, formJson, pair);
+              Object.assign(allPairs, formJson, pair);
 
               const file1_read_type =
                 directions[selectedRows[0]?.original.file_id] || "F";
@@ -420,7 +334,7 @@ export default function PairMRT({ titleRefs }) {
         ),
       },
     ],
-    [directions]
+    [directions, largeScreen, titleRefs]
   );
 
   const handleDirection = (row, newDirection) => {
@@ -440,7 +354,6 @@ export default function PairMRT({ titleRefs }) {
     const newRowColors = [];
     let previousConsensusId = null;
     let colorToggle = false; // Toggle between lightgrey and dimgrey
-    let consecutiveCount = 0;
 
     data.forEach((row, index) => {
       const consensusId = parseInt(row.consensus_id);
@@ -448,16 +361,13 @@ export default function PairMRT({ titleRefs }) {
       if (!consensusId) {
         newRowColors.push(""); // No color for rows without a valid consensus_id
         previousConsensusId = null;
-        consecutiveCount = 0;
       } else if (consensusId === previousConsensusId) {
         // Continue the current group
-        consecutiveCount++;
         newRowColors.push(colorToggle ? "lightgrey" : "#bfd8ff");
       } else {
         // Start a new group with alternating colors
         previousConsensusId = consensusId;
         colorToggle = !colorToggle;
-        consecutiveCount = 1;
         newRowColors.push(colorToggle ? "lightgrey" : "#bfd8ff");
       }
     });
@@ -494,11 +404,6 @@ export default function PairMRT({ titleRefs }) {
     muiTableContainerProps: () => {
       return {
         sx: {},
-      };
-    },
-    muiSelectCheckboxProps: () => {
-      return {
-        disableRipple: true,
       };
     },
     defaultColumn: {
@@ -557,14 +462,6 @@ export default function PairMRT({ titleRefs }) {
         seq1: {},
         seq2: {},
       });
-      const handleActivate = () => {
-        const selectedObject = new Object(table.getSelectedRowModel().flatRows);
-        table.getSelectedRowModel().flatRows.map((row) => {
-          Object.assign(confirmedPairs, selectedObject);
-        });
-        // getIsRowSelected()
-        table.resetRowSelection(true);
-      };
       //   console.log(table.getCoreRowModel().flatRows)
       return (
         <Stack
@@ -580,13 +477,13 @@ export default function PairMRT({ titleRefs }) {
     onClick={handleActivate}>Pair</Button>
     </Box>  */}
           <Stack direction="row" justifyContent="right" gap={1}>
-            <MRT_GlobalFilterTextField
+            <GlobalFilterTextField
               table={table}
-            ></MRT_GlobalFilterTextField>
+            />
             {!largeScreen && (
-              <MRT_ToggleGlobalFilterButton
+              <ToggleGlobalFilterButton
                 table={table}
-              ></MRT_ToggleGlobalFilterButton>
+              />
             )}
 
             {/* <MRT_ToggleFullScreenButton table={table}></MRT_ToggleFullScreenButton> */}
@@ -606,7 +503,7 @@ export default function PairMRT({ titleRefs }) {
             }}
           >
             <Stack direction="column">
-              <MRT_TablePagination table={table}></MRT_TablePagination>
+              <TablePagination table={table} />
             </Stack>
           </Box>
         </Stack>
@@ -699,7 +596,7 @@ export default function PairMRT({ titleRefs }) {
           {row.original.paired_id && (
             <IconButton
               aria-label="undo pair"
-              loading={undoPairOther.isLoading}
+              loading={isLoading}
               onClick={() =>
                 undoPair({ pid: pid, consensus_id: row.original.consensus_id })
               }
@@ -718,6 +615,7 @@ export default function PairMRT({ titleRefs }) {
     onColumnVisibilityChange: setColumnVisibility,
 
     muiSelectCheckboxProps: ({ row }) => ({
+      disableRipple: true,
       sx: { display: row.original.paired_id ? "none" : "flex" },
     }),
     muiTableBodyRowProps: ({ row, table }) => {
@@ -752,18 +650,13 @@ export default function PairMRT({ titleRefs }) {
     // console.log( rowSelection )
     // console.info(selectedRows[0])
 
-    if (selectedRows > 0) {
-      const newTable = selectedRows.map((row, index) => {
-        <tr>{row}</tr>;
-      });
-    }
     if (table.getSelectedRowModel().rows.length === 2) {
       setOpen(true);
     }
     <PairDialog selectedProps={{ selectedRows }}></PairDialog>;
 
     //fetch data based on row selection state
-  }, [table.getState().rowSelection]);
+  }, [selectedRows, table]);
   //  const pairsSelected= projectData?.project?.sequences?.filter((seq)=> (seq.paired_id))
 
   //console.log(pairsSelected)

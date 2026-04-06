@@ -35,11 +35,8 @@ import {
   gridRowsLookupSelector,
   GridToolbarContainer,
   GridToolbarQuickFilter,
-  gridRowSelectionCountSelector,
-  gridRowSelectionIdsSelector,
   useGridApiContext,
   useGridApiRef,
-  useGridSelector,
 } from "@mui/x-data-grid-pro";
 import { Icon } from "components/pages/Icons";
 import {
@@ -322,8 +319,6 @@ export function PairDataGrid() {
         <CustomCell
           count={count}
           setCount={setCount}
-          open={open}
-          setOpen={setOpen}
           setViewerParams={setViewerParams}
           toggleState={toggleState}
           setToggleState={setToggleState}
@@ -455,12 +450,9 @@ export function PairDataGrid() {
 function AlternateButtons(props) {
   const {
     direction,
-    open,
-    params,
     id,
     toggleState,
     setToggleState,
-    handleUndoPair,
   } = props;
   const apiRef = useGridApiContext();
   const isProjectOwner = selectIsProjectOwner();
@@ -565,9 +557,6 @@ function CustomCell(props) {
   const {
     id,
     field,
-    rowNode,
-    setOpen,
-    open,
     toggleState,
     setToggleState,
     handleUndoPair,
@@ -577,12 +566,7 @@ function CustomCell(props) {
   const apiRef = useGridApiContext();
   const params = apiRef.current.getCellParams(id, field);
   const direction = params.row.readType;
-  const ids = apiRef.current.getAllRowIds();
   const isPair = direction === "C";
-  const clickState = ids.reduce((array, id, index) => {
-    array[id] = 0;
-    return array;
-  }, {});
   const [openTooltip, setOpenTooltip] = useState(false);
 
   const handleTooltipClose = () => {
@@ -604,8 +588,6 @@ function CustomCell(props) {
     <Stack direction={"row"} sx={{ height: "100%" }} gap={1}>
       <AlternateButtons
         id={id}
-        params={params}
-        handleUndoPair={handleUndoPair}
         direction={direction}
         toggleState={toggleState}
         setToggleState={setToggleState}
