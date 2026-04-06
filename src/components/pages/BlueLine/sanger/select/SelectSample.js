@@ -197,21 +197,6 @@ function SampleSetGrid() {
     }
   };
   const apiRef = useGridApiRef();
-  const columns = useMemo(() => [
-    {
-      field: "id",
-      flex: 1,
-      renderCell: ListViewCell,
-    },
-    {
-      field: "type",
-    },
-  ], [ListViewCell]);
-
-  const listColDef = {
-    field: "listColumn",
-    renderCell: ListViewCell,
-  };
   const ListViewCell = useCallback((params) => {
     return (
       <Stack
@@ -243,6 +228,21 @@ function SampleSetGrid() {
       </Stack>
     );
   }, [handleAdd, blue])
+  const columns = useMemo(() => [
+    {
+      field: "id",
+      flex: 1,
+      renderCell: ListViewCell,
+    },
+    {
+      field: "type",
+    },
+  ], [ListViewCell]);
+
+  const listColDef = {
+    field: "listColumn",
+    renderCell: ListViewCell,
+  };
   return (
     <Box
       style={{
