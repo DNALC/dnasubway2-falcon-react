@@ -197,16 +197,6 @@ function RefGrid() {
     })),
   ];
 
-  const columns = useMemo(() => [
-    {
-      field: "id",
-      flex: 1,
-      renderCell: ListViewCell,
-    },
-    {
-      field: "type",
-    },
-  ], [ListViewCell]);
   const ListViewCell = useCallback((params) => {
     if (params.row.isGroupParent) {
       const open = openGroups[params.row.groupId];
@@ -254,6 +244,17 @@ function RefGrid() {
       </Stack>
     );
   }, [openGroups, toggleGroup, handleAdd]);
+
+  const columns = useMemo(() => [
+    {
+      field: "id",
+      flex: 1,
+      renderCell: ListViewCell,
+    },
+    {
+      field: "type",
+    },
+  ], [ListViewCell]);
 
   function buildExpandableRows({
     rows,
