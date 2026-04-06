@@ -79,47 +79,45 @@ export default function AppBarMui() {
   const handleConfirmOpen = () => {
     setConfirmOpen(true);
   };
-  const handleGuestLogin = () => {
-    guestLogin()
-      .unwrap()
-      .then((payload) => dispatch(api.endpoints.getProfile.initiate()))
-      .then(() => navigate("/dashboard"))
-      .catch((error) => console.error(error));
-  };
-  const pageLinks = useMemo(
-    () =>
-      profileState
-        ? [
-            <NavButton key="help" link="/help" page="Help" />,
-            <ActionButton
-              key="1"
-              action={handleGuestLogin}
-              page="Continue as Guest"
-            />,
-            <NavButton key="2" link="/create-account" page="Create Account" />,
-            <NavButton key="3" link="/sign-in" page="Sign In" />,
-          ]
-        : [
-            <NavButton key="help" link="/help" page="Help" />,
-            <NavButton key="feedback" link="/feedback" page="Contact Us" />,
-            <NavButton key="4" link="/dashboard" page="Dashboard" />,
-            <MenuButton
-              key="5"
-              label="Create Project"
-              id="create-project"
-              links={[
-                { id: "blue-line", page: "Blue Line", link: "/create/blue" },
-                {
-                  id: "purple-line",
-                  page: "Purple Line (beta)",
-                  link: "/create/purple",
-                },
-              ]}
-            />,
-            <ActionButton key="6" action={handleConfirmOpen} page="Sign Out" />,
-          ],
-    [profileState, handleGuestLogin]
-  );
+  const pageLinks = useMemo(() => {
+    const handleGuestLogin = () => {
+      guestLogin()
+        .unwrap()
+        .then((payload) => dispatch(api.endpoints.getProfile.initiate()))
+        .then(() => navigate("/dashboard"))
+        .catch((error) => console.error(error));
+    }
+    return profileState
+      ? [
+          <NavButton key="help" link="/help" page="Help" />,
+          <ActionButton
+            key="1"
+            action={handleGuestLogin}
+            page="Continue as Guest"
+          />,
+          <NavButton key="2" link="/create-account" page="Create Account" />,
+          <NavButton key="3" link="/sign-in" page="Sign In" />,
+        ]
+      : [
+          <NavButton key="help" link="/help" page="Help" />,
+          <NavButton key="feedback" link="/feedback" page="Contact Us" />,
+          <NavButton key="4" link="/dashboard" page="Dashboard" />,
+          <MenuButton
+            key="5"
+            label="Create Project"
+            id="create-project"
+            links={[
+              { id: "blue-line", page: "Blue Line", link: "/create/blue" },
+              {
+                id: "purple-line",
+                page: "Purple Line (beta)",
+                link: "/create/purple",
+              },
+            ]}
+          />,
+          <ActionButton key="6" action={handleConfirmOpen} page="Sign Out" />,
+        ];
+  }, [profileState, guestLogin, dispatch, navigate]);
   const [open, setOpen] = useState(false);
 
   const handleOpenNavMenu = () => {

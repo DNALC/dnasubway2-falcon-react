@@ -102,21 +102,20 @@ const newTheme = createTheme({
 });
 
 const target = {};
-const confirmedPairs = {};
 export default function PairMRT({ titleRefs }) {
   const theme = useTheme();
   const largeScreen = useMediaQuery(theme.breakpoints.up("md"));
-  const seqs = sequences() || [];
   const pid = selectProjectId();
 
   const [pairSequence] = usePairSequenceMutation();
   const [undoPair, { isLoading }] = useUndoPairMutation();
   const data = useMemo(() => {
+    const seqs = sequences() || [];
     return seqs?.filter(
       (seq) =>
         seq.read_type === "F" || seq.read_type === "R" /*&& !seq.paired_id*/
     );
-  }, [seqs]);
+  }, []);
   //const data = useMemo(()=>projectData?.project?.sequences?.filter((seq) => ((seq.read_type === "F" || seq.read_type === "R") && !seq.paired_id)))
 
   const [open, setOpen] = React.useState(false);

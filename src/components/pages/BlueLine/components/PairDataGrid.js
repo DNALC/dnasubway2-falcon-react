@@ -341,7 +341,7 @@ export function PairDataGrid() {
       field: "readType",
       headerName: "",
     },
-  ], [count, open, toggleState, setCount, setOpen, setViewerParams, setToggleState, handleUndoPair]);
+  ], [count, toggleState, setCount, setViewerParams, setToggleState, handleUndoPair]);
   return (
     <Fragment>
       <Box height={"570px"}>

@@ -59,7 +59,7 @@ const PairTab = () => {
   const [autoPairSequences, { ...autoPairOther }] =
     useAutoPairSequencesMutation();
   const pid = selectProjectId();
-  const seqs = sequences() || [];
+  const seqs = useMemo(() => sequences() || [], []);
   const data = useMemo(() => {
     return seqs?.filter(
       (seq) =>
