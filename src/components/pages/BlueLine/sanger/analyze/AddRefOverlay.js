@@ -107,28 +107,6 @@ function RefGrid() {
   const { data: projectData } = useGetProjectQuery();
   const projectTitle = projectData?.projectInfo?.title ?? "";
   const isForensicProject = /forensic/i.test(projectTitle);
-  const EXPANDABLE_GROUPS = [
-    {
-      id: "haplogroup",
-      label: "Modern Human / By haplogroup",
-      type: "mtDNA",
-      match: (row) => row.name?.startsWith("Haplogroup"),
-      indent: 3,
-      sortOrder: 0,
-    },
-    ...(isForensicProject
-      ? [
-        {
-          id: "geneology",
-          label: "(DNALC Only) Genetic Geneology Activity",
-          type: "mtDNA",
-          match: (row) => row.name?.startsWith("Ozcorp"),
-          indent: 3,
-          sortOrder: 0,
-        },
-      ]
-    : []),
-  ];
   const [openGroups, setOpenGroups] = useState({});
   const apiRef = useGridApiRef();
   const data = apiBlueLine.endpoints.getRefs.useQueryState().data || {};
@@ -179,12 +157,34 @@ function RefGrid() {
   };
 
   const rows = useMemo(() => {
+    const EXPANDABLE_GROUPS = [
+      {
+        id: "haplogroup",
+        label: "Modern Human / By haplogroup",
+        type: "mtDNA",
+        match: (row) => row.name?.startsWith("Haplogroup"),
+        indent: 3,
+        sortOrder: 0,
+      },
+      ...(isForensicProject
+        ? [
+          {
+            id: "geneology",
+            label: "(DNALC Only) Genetic Geneology Activity",
+            type: "mtDNA",
+            match: (row) => row.name?.startsWith("Ozcorp"),
+            indent: 3,
+            sortOrder: 0,
+          },
+        ]
+      : []),
+    ];
     return buildExpandableRows({
       rows: filteredFinalList,
       groups: EXPANDABLE_GROUPS,
       openState: openGroups,
     });
-  }, [filteredFinalList, openGroups, EXPANDABLE_GROUPS]);
+  }, [filteredFinalList, openGroups]);
 
   const [type, setType] = useState("All");
   const predefinedFilters = [
@@ -206,7 +206,7 @@ function RefGrid() {
     {
       field: "type",
     },
-  ], []);
+  ], [ListViewCell]);
   function ListViewCell(params) {
     if (params.row.isGroupParent) {
       const open = openGroups[params.row.groupId];

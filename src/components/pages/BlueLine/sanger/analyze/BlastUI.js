@@ -51,10 +51,6 @@ export default function BlastUI() {
   const clearValue = () => {
     selectRef.current?.clearValue();
   };
-  const loadingClear = () => {
-    setLoading(false);
-    clearValue();
-  };
   const handleChange = (blastSelect) => {
     setSelected(blastSelect.map((item) => item.value));
   };
@@ -137,13 +133,14 @@ export default function BlastUI() {
       setLoading(true);
       setPollingInterval(7000);
     } else if (allSelectedDone) {
-      loadingClear();
+      setLoading(false);
+      clearValue();
       setPollingInterval(0);
     } else {
       setLoading(false);
       setPollingInterval(0);
     }
-  }, [allSelectedDone, allSelectedRun, loadingClear]);
+  }, [allSelectedDone, allSelectedRun]);
   const conditionTest = selected?.length > 0;
   if (!isProjectOwner) return <BlastViewGrid />;
 
