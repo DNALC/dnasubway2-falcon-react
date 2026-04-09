@@ -22,10 +22,8 @@ import { blue, textSecondary } from "../../components/Colors";
 import { Bookmark, Close, DriveFolderUpload } from "@mui/icons-material";
 import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import {
-  api,
   selectProjectId,
   selectProjectResult,
-  useBasecallOutputsQuery,
   useUploadBasecallOutputMutation,
   useDuplicateFileMutation,
 } from "features/api/apiSlice.ts";
@@ -70,10 +68,7 @@ const StyledFormControlLabel = styled((props) => (
 function SequenceRepoDialog(props) {
   const { open, onClose, pid } = props;
   const uid = useAppSelector(selectProjectResult).data.user.uid;
-  const { data: basecallData, isLoading } = useBasecallOutputsQuery();
 
-  const elevatedAccess =
-    api.endpoints.getProfile.useQueryState().data.elevated_access;
   const [uploadBasecall] = useUploadBasecallOutputMutation();
   const [duplicate] = useDuplicateFileMutation();
   const dispatch = useAppDispatch();
@@ -238,15 +233,6 @@ export default function NanoImport() {
   const [uploadDirectory, { ...directoryOther }] =
     useUploadNanoDirectoryMutation();
   const pid = selectProjectId();
-  function arrayBufferToBase64(buffer) {
-    let binary = "";
-    const bytes = new Uint8Array(buffer);
-    const len = bytes.byteLength;
-    for (let i = 0; i < len; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return window.btoa(binary);
-  }
   useEffect(() => {
     const fileInput = fileInputRef.current;
 

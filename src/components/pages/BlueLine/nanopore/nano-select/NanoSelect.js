@@ -1,7 +1,4 @@
-import {
-  createTheme,
-  Stack,
-} from "@mui/material";
+import { Stack } from "@mui/material";
 import { Card } from "react-bootstrap";
 
 import NanoImport from "./NanoImport";

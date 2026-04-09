@@ -120,15 +120,6 @@ function RefGrid() {
     .flat();
   const [uploadReferenceSet] = useUploadReferenceSetMutation();
   const dispatch = useAppDispatch();
-  const handleAdd = async (id) => {
-    try {
-      apiRef.current?.updateRows([{ id: id, inProject: true }]);
-      await uploadReferenceSet({ pid: pid, reference_id: id }).unwrap();
-      dispatch(showSnackbar("Reference data added to project.", "success"));
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const finalList = typeList.map((item) => {
     const inProject = seqs.some(
@@ -148,13 +139,6 @@ function RefGrid() {
       (row) => !row.name?.startsWith("Ozcorp")
     );
   }, [finalList, isForensicProject]);
-
-  const toggleGroup = (id) => {
-    setOpenGroups((s) => ({
-      ...s,
-      [id]: !s[id],
-    }));
-  };
 
   const rows = useMemo(() => {
     const EXPANDABLE_GROUPS = [
@@ -198,6 +182,21 @@ function RefGrid() {
   ];
 
   const ListViewCell = useCallback((params) => {
+    const toggleGroup = (id) => {
+      setOpenGroups((s) => ({
+        ...s,
+        [id]: !s[id],
+      }));
+    };
+    const handleAdd = async (id) => {
+      try {
+        apiRef.current?.updateRows([{ id: id, inProject: true }]);
+        await uploadReferenceSet({ pid: pid, reference_id: id }).unwrap();
+        dispatch(showSnackbar("Reference data added to project.", "success"));
+      } catch (err) {
+        console.error(err);
+      }
+    };
     if (params.row.isGroupParent) {
       const open = openGroups[params.row.groupId];
       return (
@@ -243,7 +242,7 @@ function RefGrid() {
         <Typography>{params.row.name}</Typography>
       </Stack>
     );
-  }, [openGroups, toggleGroup, handleAdd]);
+  }, [setOpenGroups, openGroups, apiRef, dispatch, uploadReferenceSet, pid]);
 
   const columns = useMemo(() => [
     {

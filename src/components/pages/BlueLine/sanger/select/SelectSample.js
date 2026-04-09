@@ -181,23 +181,23 @@ function SampleSetGrid() {
   const [uploadSanger] = useUploadReferenceSetMutation();
   const [uploadNanopore] = useUploadNanoSampleSetMutation();
   const dispatch = useAppDispatch();
-  const handleAdd = async (id) => {
-    try {
-      type === "sanger"
-        ? (await uploadSanger({
-            pid: pid,
-            reference_id: [],
-            sample_id: [id],
-          }).unwrap())
-        : (await uploadNanopore({ pid: pid, set_id: [id] }).unwrap());
-      dispatch(showSnackbar("Sample set uploaded successfully.", "success"));
-    } catch (err) {
-      dispatch(showSnackbar("Error uploading sample set.", "error"));
-      console.error(err);
-    }
-  };
   const apiRef = useGridApiRef();
   const ListViewCell = useCallback((params) => {
+    const handleAdd = async (id) => {
+      try {
+        type === "sanger"
+          ? (await uploadSanger({
+              pid: pid,
+              reference_id: [],
+              sample_id: [id],
+            }).unwrap())
+          : (await uploadNanopore({ pid: pid, set_id: [id] }).unwrap());
+        dispatch(showSnackbar("Sample set uploaded successfully.", "success"));
+      } catch (err) {
+        dispatch(showSnackbar("Error uploading sample set.", "error"));
+        console.error(err);
+      }
+    };
     return (
       <Stack
         direction={"row"}
@@ -227,7 +227,7 @@ function SampleSetGrid() {
         </Stack>
       </Stack>
     );
-  }, [handleAdd, blue])
+  }, [uploadNanopore, uploadSanger, dispatch, pid, type])
   const columns = useMemo(() => [
     {
       field: "id",

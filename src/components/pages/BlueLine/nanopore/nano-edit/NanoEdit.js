@@ -17,7 +17,6 @@ import React, { useState } from "react";
 import { Card } from "react-bootstrap";
 
 import {
-  FilterAlt,
   InfoOutlined,
   SaveAlt,
   ContentCopy,
@@ -210,7 +209,6 @@ export function NanoEdit() {
 
   const seqs = sequences() || [];
 
-  const [index, setIndex] = useState();
   const selectedData = seqs?.find((itm) => itm.file_id === "");
 
   async function writeClipboardText(text) {
@@ -419,7 +417,7 @@ export function NanoEdit() {
               easing={{ enter: "800", exit: "800" }}
             >
               <Box minHeight={"25vh"}>
-                <SequenceView index={index} />
+                <SequenceView />
               </Box>
             </Collapse>
           </Card>
