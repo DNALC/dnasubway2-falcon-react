@@ -1,49 +1,49 @@
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   Button,
   Dialog,
   DialogActions,
-  Drawer,
   IconButton,
   Stack,
-  SwipeableDrawer,
+  TextField,
   Typography,
   useMediaQuery,
 } from "@mui/material";
 import { dynamicURL } from "features/api/apiSlice.ts";
-import React, { useEffect, useState } from "react";
 import igv from "igv/dist/igv.esm.min.js";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 import { Close } from "@mui/icons-material";
 
+
 const fixup = (path) =>
   `${dynamicURL()}${path.startsWith("/") ? "" : "/"}${path}`;
 
-function waitForElm(selector) {
+function waitForElm(selector, root = document) {
   return new Promise((resolve) => {
-    if (document.querySelector(selector)) {
-      return resolve(document.querySelector(selector));
+    const found = root.querySelector(selector);
+    if (found) {
+      return resolve(found);
     }
 
     const observer = new MutationObserver((mutations) => {
-      if (document.querySelector(selector)) {
+      const el = root.querySelector(selector);
+      if (el) {
         observer.disconnect();
-        resolve(document.querySelector(selector));
+        resolve(el);
       }
     });
 
     // If you get "parameter 1 is not of type 'Node'" error, see https://stackoverflow.com/a/77855838/492336
-    observer.observe(document.body, {
+    observer.observe(root, {
       childList: true,
       subtree: true,
     });
   });
 }
 
-async function loadIGV(medakaOutputDir) {
-  const igvDiv = document.getElementById("igv-div");
-
-  if (!medakaOutputDir || !igvDiv) {
+async function loadIGV(medakaOutputDir, igvRef) {
+  if (!medakaOutputDir || !igvRef.current) {
     return;
   }
   const fullMedakaOutputDir = fixup(medakaOutputDir);
@@ -63,16 +63,8 @@ async function loadIGV(medakaOutputDir) {
     },
     //minimumBases: 10
   };
-  igvDiv.innerText = "";
-  const browser = await igv.createBrowser(igvDiv, options);
-  /*const searchInput = browser.$searchInput[0];
-  searchInput.value = "amp:172";
-  const searchIcon = searchInput.nextElementSibling;
-  searchIcon.click();
-  setTimeout(() => {
-      browser.zoomIn();
-      browser.zoomIn();
-  }, 100);*/
+  igvRef.current.innerText = "";
+  igv.createBrowser(igvRef.current, options);
 }
 
 // const headers={
@@ -82,29 +74,31 @@ async function loadIGV(medakaOutputDir) {
 
 // }
 const onLoadPorechop = (ev) => {
-  console.log(ev.target);
-  const body = ev.target.contentDocument?.querySelector("body");
   const iframe = ev.target.contentDocument;
-
-  body.style.color = "#333";
-  body.style.backgroundColor = "white";
-  const blacks =
-    ev.target.contentDocument?.querySelectorAll(".body_foreground");
-  blacks.style.color = "#000000";
+  if (!iframe) return;
+  const body = iframe.querySelector("body");
+  if (body) {
+    body.style.color = "#333";
+    body.style.backgroundColor = "white";
+  }
+  const blacks = iframe.querySelectorAll(".body_foreground");
   const background = iframe.querySelectorAll(".body_background");
-  background.style.backgroundColor = "#FFFFFF";
-  iframe.querySelectorAll(".ansi31").style.fontFamily = "Courier";
-  const greens = ev.target.contentDocument?.querySelectorAll(".ansi32");
-  const reds = ev.target.contentDocument?.querySelectorAll(".ansi31");
+  const greens = iframe.querySelectorAll(".ansi32");
+  const reds = iframe.querySelectorAll(".ansi31");
+  blacks.forEach((el) => (el.style.color = "#000000"));
+  background.forEach((el) => (el.style.backgroundColor = "#FFFFFF"));
+  greens.forEach((green) => (green.style.color = "lightgreen"));
+  reds.forEach((red) => {
+    red.style.fontFamily = "Courier";
+    red.style.color = "lightcoral"
+  });
 
-  greens?.forEach((green) => (green.style.color = "lightgreen"));
-  reds?.forEach((red) => (red.style.color = "lightcoral"));
-  const preElement = ev.target.contentDocument?.querySelector("pre");
+  const preElement = iframe.querySelector("pre");
   if (preElement) {
-    preElement.childNodes?.forEach((node) => {
+    preElement.childNodes.forEach((node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         // Split the text content by new lines, filter out lines with %, and join them back
-        const filteredText = node.nodeValue
+        const filteredText = (node.nodeValue || "")
           .split("\n")
           .filter((line) => !line.includes("%"))
           .map((line) => line.replace("/var/www/vhosts/dnasubway2-django/", ""))
@@ -139,10 +133,12 @@ export function NanoDetailsDialog(props) {
   const fastpHTML = params?.row?.fastpResult?.html_file;
   const porechopHTML = params?.row?.porechopResult?.html_file;
   const [header, setHeader] = useState("");
+  const igvRef = useRef(null);
+
   useEffect(() => {
     if (viewer === "medaka") {
       setHeader("Medaka IGV");
-      setTimeout(() => loadIGV(medakaOutoutDir), 500);
+      setTimeout(() => loadIGV(medakaOutoutDir, igvRef), 500);
     }
     if (viewer === "fastp") {
       setHeader("Fastp Viewer");
@@ -183,10 +179,10 @@ export function NanoDetailsDialog(props) {
           </IconButton>
         </Stack>
       </DrawerHeader>
-
       {params && viewer === "medaka" && (
         <Box sx={{ overflow: "auto", height: "100%" }}>
           <div
+            ref={igvRef}
             id="igv-div"
             style={{ overflow: "hidden", height: "100%" }}
           ></div>
@@ -219,10 +215,7 @@ export function NanoDetailsDialog(props) {
 }
 
 export function NanoDataGridOverlay(props) {
-  const { children, anchor, width = 320, ...other } = props;
-  const isBottomDrawer = anchor === "bottom";
-  const isTouch = useMediaQuery("(hover: none)");
-
+  const { children, anchor, ...other } = props;
   return (
     <Dialog
       {...other}
