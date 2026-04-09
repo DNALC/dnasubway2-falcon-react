@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import {
   Box,
   Button,
@@ -127,7 +127,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
     }
   };
 
-  const loadFiles = async (targetPath) => {
+  const loadFiles = useCallback(async (targetPath) => {
     setSelectedFiles([]);
     try {
       setLoading(true);
@@ -151,7 +151,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [dispatch]);
 
   const goUp = () => {
     const parts = path.split("/");
@@ -212,7 +212,7 @@ function DialogContainer({ onClose, fileNameRegex, fileTypeLimits, ...props }) {
   // -------------------------
   useEffect(() => {
     if (jwt && path) loadFiles(path);
-  }, [jwt, path]);
+  }, [jwt, path, loadFiles]);
 
   // -------------------------
   // Breadcrumb generator
