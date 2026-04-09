@@ -433,7 +433,7 @@ function InfoDrawer() {
         </InfoBody>
         <InfoBody>
           For rules about the metadata file, see <a
-          href="https://use.qiime2.org/en/latest/references/metadata.html"
+          href="https://use.qiime2.org/en/stable/references/metadata.html"
           target="_blank" rel="noreferrer">this link</a>.
         </InfoBody>
       </Stack>
