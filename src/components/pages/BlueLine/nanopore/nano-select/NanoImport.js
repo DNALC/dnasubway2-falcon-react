@@ -272,25 +272,22 @@ export default function NanoImport() {
     const files = event.target.files;
     setLoading(true);
     if (files.length > 0) {
-      const fileContents = {};
-      for (const file of files) {
-        const content = await file.arrayBuffer();
-        const base64Content = arrayBufferToBase64(content);
-        fileContents[file.webkitRelativePath || file.path || file.name] =
-          base64Content;
+      const formData = new FormData();
+      formData.append("pid", pid);
+      if (radioValue === "file") {
+        formData.append("folder", folderName);
       }
+      const paths = [];
+      for (const file of files) {
+        const path = file.webkitRelativePath || file.name;
+        paths.push(path);
+        formData.append("file_data", file);
+      }
+      formData.append("paths", JSON.stringify(paths));
 
       if (radioValue === "file") {
-        let resp;
         try {
-          resp = await uploadFiles({
-            files: fileContents,
-            folder: folderName,
-            pid: pid,
-          }).unwrap();
-          if (resp?.data?.warnings.length > 0) {
-            throw new Error("This file name already exists in your project.");
-          }
+          await uploadFiles(formData);
           setLoading(false);
           dispatch(
             showSnackbar(
@@ -302,18 +299,11 @@ export default function NanoImport() {
         } catch (err) {
           setLoading(false);
 
-          dispatch(showSnackbar(`${err}`, "error"));
+          dispatch(showSnackbar(`${err?.data?.error || "Bad data"}`, "error"));
         }
       } else {
-        let resp;
         try {
-          resp = await uploadDirectory({
-            files: fileContents,
-            pid: pid,
-          }).unwrap();
-          if (resp?.data?.warnings.length > 0) {
-            throw new Error("This file name already exists in your project.");
-          }
+          await uploadDirectory(formData).unwrap();
           dispatch(
             showSnackbar(
               `Your files have been successfully uploaded.`,
@@ -322,7 +312,7 @@ export default function NanoImport() {
           );
           setLoading(false);
         } catch (err) {
-          dispatch(showSnackbar(`${err}`, "error"));
+          dispatch(showSnackbar(`${err?.data?.error || "Bad data"}`, "error"));
           setLoading(false);
         }
       }
@@ -478,6 +468,7 @@ export default function NanoImport() {
                 onChange={handleFileChange}
                 multiple={radioValue === "file"}
                 webkitdirectory={radioValue === "directory" ? "" : undefined}
+                accept=".fq, .fastq, .fastq.gz, .fq.gz"
               />
             </FormControl>
           </Box>
