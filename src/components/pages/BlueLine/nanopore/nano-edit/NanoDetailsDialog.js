@@ -6,9 +6,7 @@ import {
   DialogActions,
   IconButton,
   Stack,
-  TextField,
   Typography,
-  useMediaQuery,
 } from "@mui/material";
 import { dynamicURL } from "features/api/apiSlice.ts";
 import igv from "igv/dist/igv.esm.min.js";
