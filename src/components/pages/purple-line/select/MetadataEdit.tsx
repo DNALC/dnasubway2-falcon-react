@@ -159,7 +159,6 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
   const isProjectOwner = selectIsProjectOwner();
   const [saveMetadata] = useSaveMetadataMutation();
   const { data, error, isLoading } = useGetMetadataContentQuery(metadataId, { skip: !metadataId });
-  const { header_data, load_data } = data || { header_data: [], load_data: [] };
 
   const [headers, setHeaders] = React.useState<string[]>([]);
   const [fields, setFields] = React.useState<string[]>([]);
@@ -234,7 +233,7 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
         ),
       }))
     );
-  }, [headers, fields, columnTypes]);
+  }, [headers, fields, columnTypes, isProjectOwner]);
 
   const [numToAdd, setNumToAdd] = React.useState(1);
 
@@ -350,7 +349,7 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
     } else {
       setColumnTypes(["categorical"].concat(initialColumnTypes));
     }
-  }, [rows, fields]);
+  }, [rows, fields, initialColumnTypes]);
 
   const [anchorEls, setAnchorEls] = React.useState<
     Record<string, HTMLElement | null>
@@ -368,6 +367,27 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
   };
 
   const columnsWithActions: GridColDef[] = React.useMemo(() => {
+    const handleAddRow = (index: number, position: "above" | "below") => {
+      setRows((prev) => {
+        const newRowId = Date.now();
+        const insertAt = position === "above" ? index : index + 1;
+        const newRow = fields.reduce(
+          (acc, f, i) => {
+            if (i === 0 || i === fields.length - 1) {
+              acc[f] = `S${String(insertAt + 1).padStart(2, "0")}`;
+            } else {
+              acc[f] = "";
+            }
+            return acc;
+          },
+          { id: newRowId } as Record<string, any>
+        );
+        const copy = [...prev];
+        copy.splice(insertAt, 0, newRow);
+        return copy;
+      });
+      setInitialColumnTypes([]);
+    };
     const actionsCol: GridColDef = {
       field: "actions",
       headerName: "",
@@ -485,7 +505,7 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
     }));
 
     return [actionsCol, ...baseCols];
-  }, [headers, fields, columnTypes, rows, anchorEls]);
+  }, [headers, fields, columnTypes, rows, anchorEls, isProjectOwner, rowSelectionModel.ids]);
 
   const [renameDialog, setRenameDialog] = React.useState({
     open: false,
@@ -556,8 +576,6 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
     // protect first column and optionally last column
     if (index === 0 || index >= fields.length) return;
 
-    const fieldToRemove = fields[index];
-
     // 1) remove header
     setHeaders((prev) => prev.filter((_, i) => i !== index));
 
@@ -602,27 +620,6 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
         return newRow;
       })
     );
-    setInitialColumnTypes([]);
-  };
-  const handleAddRow = (index: number, position: "above" | "below") => {
-    setRows((prev) => {
-      const newRowId = Date.now();
-      const insertAt = position === "above" ? index : index + 1;
-      const newRow = fields.reduce(
-        (acc, f, i) => {
-          if (i === 0 || i === fields.length - 1) {
-            acc[f] = `S${String(insertAt + 1).padStart(2, "0")}`;
-          } else {
-            acc[f] = "";
-          }
-          return acc;
-        },
-        { id: newRowId } as Record<string, any>
-      );
-      const copy = [...prev];
-      copy.splice(insertAt, 0, newRow);
-      return copy;
-    });
     setInitialColumnTypes([]);
   };
 
@@ -1023,8 +1020,6 @@ export default function MetadataEdit({ metadataId, metadataHasActiveDada2Job }) 
                   return;
               }
               const id = Number(rowEl.dataset.id);
-              const isMultiple = rowSelectionModel.ids.size > 1;
-              const isAllSelected = rowSelectionModel.ids.size === rows.length;
               // Toggle context menu: if open for this row, close it
               const anchorEl = anchorEls[id];
               const isOpen = Boolean(anchorEl);
