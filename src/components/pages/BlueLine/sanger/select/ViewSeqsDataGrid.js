@@ -16,7 +16,7 @@ import {
 } from "@mui/x-data-grid-pro";
 import { ViewSeqsOverlay } from "./ViewSeqsOverlay";
 import { CustomGridCell } from "../../CustomGridCell";
-import { api, sequences } from "features/api/apiSlice.ts";
+import { api } from "features/api/apiSlice.ts";
 
 const StyledGrid = styled(DataGridPro)(({ theme }) => ({
   "& .grid-theme--Group": {
@@ -57,7 +57,10 @@ function getRows(seqs) {
   return rows;
 }
 const useGridRows = () => {
-  const seqs = sequences() || [];
+  const projectData = api.endpoints.getProject.useQueryState()?.data;
+  const seqs = useMemo(() => {
+    return projectData?.sequences || [];
+  }, [projectData?.sequences]);
 
   const [rows, setRows] = useState(getRows(seqs));
   useEffect(() => {
