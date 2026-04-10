@@ -13,6 +13,8 @@ import {
   TableRow,
   TableContainer,
   Paper,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { dynamicURL, useGetProjectQuery } from "features/api/apiSlice.ts";
@@ -89,12 +91,15 @@ function TsvViewer({ tsvSrc }) {
 }
 
 export default function Qiime2ResultsDialog(props) {
-  const { listView, onClose, jobType, jobIndex = 0, resultType, ...other } = props;
+  const { onClose, jobType, jobIndex = 0, resultType, ...other } = props;
   const { data } = useGetProjectQuery();
   const [header, setHeader] = useState("");
   const [iframeSrc, setIframeSrc] = useState("");
   const [pngSrc, setPngSrc] = useState("");
   const [tsvSrc, setTsvSrc] = useState("");
+  const theme = useTheme();
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
+  const listView = isBelowMd;
 
   useEffect(() => {
     if (!data) return;
