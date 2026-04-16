@@ -1,7 +1,7 @@
 //import { CheckBox, Info, InfoOutlined,  } from "@mui/icons-material";
 //import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput, useMediaQuery, useTheme, Typography, FormHelperText, Alert } from "@mui/material";
 import { Stack, Box, Button } from "@mui/material";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 
 import { blue, darkBlue, medGrey, offWhite } from "../../components/Colors.js";
 import MuscleViewer from "./MuscleViewer.js";
@@ -125,7 +125,7 @@ export default function MuscleUI() {
   const pasteOptions = useFilterBySource(allOptions, "paste");
   const savedOptions = useFilterBySource(allOptions, "saved");
 
-  const groupedOptions = [
+  const groupedOptions = useMemo(() => [
     { label: "Blast Hits", options: blastHitOptions },
     { label: "Imported", options: importOptions },
     { label: "Nanopore", options: nanoporeOptions },
@@ -137,7 +137,63 @@ export default function MuscleUI() {
     { label: "Bold", options: boldOptions },
     { label: "GenBank", options: genbankOptions },
     { label: "Saved", options: savedOptions },
-  ];
+  ], [blastHitOptions, importOptions, nanoporeOptions, consensusOptions, refOptions, sampleOptions, uploadOptions, pasteOptions, boldOptions, genbankOptions, savedOptions]);
+  const flatOptions = useMemo(
+    () => groupedOptions.flatMap(g => g.options),
+    [groupedOptions]
+  );
+  const allValues = useMemo(
+    () => flatOptions.map(o => o.value),
+    [flatOptions]
+  );
+  const isAllSelected = selected.length === allValues.length && allValues.length > 0;
+
+  const isNoneSelected = selected.length === 0;
+
+  /*const groupValues = (source) =>
+    flatOptions.filter(o => o.source === source).map(o => o.value);
+
+  const isGroupAllSelected = (source) => {
+    const vals = groupValues(source);
+    return vals.length > 0 && vals.every(v => selected.includes(v));
+  };
+
+  const isGroupNoneSelected = (source) => {
+    const vals = groupValues(source);
+    return vals.every(v => !selected.includes(v));
+  };*/
+
+  const selectAll = () => {
+    setSelected(flatOptions.map(o => o.value));
+  };
+
+  const clearAll = () => {
+    setSelected([]);
+  };
+  /*const selectGroup = (source) => {
+    const vals = groupValues(source);
+    setSelected(prev => Array.from(new Set([...prev, ...vals])));
+  };
+
+  const clearGroup = (source) => {
+    const vals = new Set(groupValues(source));
+    setSelected(prev => prev.filter(v => !vals.has(v)));
+  };
+  const hasOptions = (source) =>
+    flatOptions.some(o => o.source === source);
+
+  const groups = [
+    ["hit", "Blast Hits"],
+    ["import", "Imported"],
+    ["nanopore", "Nanopore"],
+    ["reference", "Reference"],
+    ["sample", "Sample"],
+    ["upload", "Uploaded"],
+    ["paste", "Pasted"],
+    ["bold", "Bold"],
+    ["genbank", "GenBank"],
+    ["saved", "Saved"],
+  ];*/
 
   useEffect(() => {
     if (muscle_job && !muscle_data) {
@@ -185,6 +241,25 @@ export default function MuscleUI() {
           <SelectLabel
             children={"Select at least 3 reads to align"}
           ></SelectLabel>
+          <Stack direction="row" spacing={1.5} p={1} sx={{ flexWrap: "wrap", gap: 1.5 }}>
+            <Stack
+              direction="row"
+              spacing={0.5}
+              alignItems="center"
+              sx={{ flexWrap: "nowrap", borderRadius: 1, px: 0.5 }}
+            >
+              {!isAllSelected && (
+                <Button size="small" onClick={selectAll} sx={{ whiteSpace: 'nowrap', minWidth: 'auto' }}>
+                  Select All
+                </Button>
+              )}
+              {!isNoneSelected && (
+                <Button size="small" onClick={clearAll} sx={{ whiteSpace: 'nowrap', minWidth: 'auto' }}>
+                  Clear All
+                </Button>
+            )}
+            </Stack>
+          </Stack>
           <Stack gap={2} direction={{ xs: "column", sm: "row" }} width={"100%"}>
             <Select
               styles={{
@@ -235,6 +310,7 @@ export default function MuscleUI() {
               closeMenuOnScroll={false}
               blurInputOnSelect={false}
               hideSelectedOptions={false}
+              value={flatOptions.filter(o => selected.includes(o.value))}
             ></Select>
             <Box
               alignContent={"end"}
