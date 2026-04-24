@@ -454,7 +454,7 @@ export default function NanoImport() {
                 onChange={handleFileChange}
                 multiple={radioValue === "file"}
                 webkitdirectory={radioValue === "directory" ? "" : undefined}
-                accept=".fq, .fastq, .fastq.gz, .fq.gz"
+                accept=".fq,.fastq,.gz"
               />
             </FormControl>
           </Box>
