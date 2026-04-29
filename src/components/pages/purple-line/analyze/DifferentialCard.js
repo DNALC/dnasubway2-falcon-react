@@ -232,7 +232,7 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
           onChange={(e) => setTaxalevel(Number(e.target.value))}
         >
           {taxonomyLevels.map((level, index) => (
-            <MenuItem key={level} value={index}>
+            <MenuItem key={level} value={index + 1}>
               {level}
             </MenuItem>
           ))}
