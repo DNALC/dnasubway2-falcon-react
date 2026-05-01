@@ -146,8 +146,7 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
 
   function normalizePrimer(seq) {
     return seq
-      .toUpperCase()
-      .replace(/[^ACGTRYSWKMBDHVN]/gi, "");
+      .toUpperCase();
   }
   const options = [
     {
@@ -192,6 +191,7 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
       options: [
         { value: 'SQK-16S114.24', label: 'SQK-16S114.24' },
         { value: 'SQK-16S024', label: 'SQK-16S024' },
+        { value: 'SQK-MAB114.24', label: 'SQK-MAB114.24' },
       ],
     },
     {
