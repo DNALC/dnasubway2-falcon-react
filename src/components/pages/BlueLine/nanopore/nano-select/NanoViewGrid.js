@@ -220,6 +220,21 @@ function CustomCell(props) {
               {params.row.name}
             </Typography>
           )}
+          {!isProjectOwner && (
+            <Box sx={{ alignContent: "center" }}>
+              <Stack direction={"row"}>
+                <CustomGridMenu
+                  items={[
+                    {
+                      label: "Preview",
+                      onClick: () => handlePreview(),
+                      icon: <Preview />,
+                    },
+                    ]}
+                  / >
+              </Stack>
+            </Box>
+          )}
           {isProjectOwner && (
             <Box sx={{ alignContent: "center" }}>
               {editMode ? (
