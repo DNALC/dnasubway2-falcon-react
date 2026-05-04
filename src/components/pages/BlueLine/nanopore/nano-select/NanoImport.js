@@ -284,8 +284,12 @@ export default function NanoImport() {
           setFolderName("");
         } catch (err) {
           setLoading(false);
+          let errorMessage = err?.data?.error || "Bad data";
 
-          dispatch(showSnackbar(`${err?.data?.error || "Bad data"}`, "error"));
+          if (err?.status === 413) {
+            errorMessage = "The upload is too large for the server to process. Please try smaller files.";
+          }
+          dispatch(showSnackbar(errorMessage, "error"));
         }
       } else {
         try {
@@ -298,7 +302,12 @@ export default function NanoImport() {
           );
           setLoading(false);
         } catch (err) {
-          dispatch(showSnackbar(`${err?.data?.error || "Bad data"}`, "error"));
+          let errorMessage = err?.data?.error || "Bad data";
+
+          if (err?.status === 413) {
+            errorMessage = "The upload is too large for the server to process. Please try smaller files.";
+          }
+          dispatch(showSnackbar(errorMessage, "error"));
           setLoading(false);
         }
       }
