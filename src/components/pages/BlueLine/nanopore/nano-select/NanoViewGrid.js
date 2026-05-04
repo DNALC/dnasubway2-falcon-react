@@ -6,6 +6,11 @@ import React, {
 } from "react";
 import {
   Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   Input,
   Stack,
@@ -32,6 +37,7 @@ import {
   Check,
   Close,
   DriveFileRenameOutline,
+  Preview,
   RemoveCircleOutline,
 } from "@mui/icons-material";
 import {
@@ -59,6 +65,7 @@ const StyledGrid = styled(DataGridPro)(({ theme }) => ({
 function getRows(seqs) {
   const rows = seqs?.map((item) => ({
     id: item.nanopore_sequence_id,
+    firstLines: item.first_lines,
     setName: item.sample_set_name || "Uploaded",
     fromSample: item.sample_set,
     inRepo: item.in_sequence_repository,
@@ -112,6 +119,13 @@ function CustomCell(props) {
   );
   const [editMode, setEditMode] = useState(false);
   const [inputValue, setInputValue] = useState(value);
+  const [previewData, setPreviewData] = useState(null);
+  const handlePreview = () => {
+    setPreviewData(params?.row);
+  };
+  const handleClose = () => {
+    setPreviewData(null); // Clear state to close the dialog
+  };
   const handleRepo = () => {
     const currentVal = params?.row?.inRepo;
     apiRef.current.updateRows([{ id: id, inRepo: !currentVal }]);
@@ -228,6 +242,11 @@ function CustomCell(props) {
                   <CustomGridMenu
                     items={[
                       {
+                        label: "Preview",
+                        onClick: () => handlePreview(),
+                        icon: <Preview />,
+                      },
+                      {
                         label: "Rename Sequence",
                         onClick: () => setEditMode(true),
                         icon: <DriveFileRenameOutline />,
@@ -265,6 +284,38 @@ function CustomCell(props) {
       {/* {filteredDescendantCount > 0 && (
                           <Typography>({filteredDescendantCount})</Typography>
                       )} */}
+      <Dialog
+        open={Boolean(previewData)}
+        onClose={handleClose}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>
+          Preview: {previewData?.name}
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <Typography
+            component="pre"
+            sx={{
+              backgroundColor: '#f5f5f5',
+              padding: 2,
+              borderRadius: 1,
+              fontFamily: 'monospace',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-all'
+            }}
+          >
+            {previewData?.firstLines}
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleClose} color="primary">
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }
