@@ -302,6 +302,7 @@ export default function NanoImport() {
           );
           setLoading(false);
         } catch (err) {
+          console.log(err);
           let errorMessage = err?.data?.error || "Bad data";
 
           if (err?.status === 413) {
