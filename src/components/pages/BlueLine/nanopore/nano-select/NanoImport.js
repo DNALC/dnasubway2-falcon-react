@@ -286,7 +286,7 @@ export default function NanoImport() {
           setLoading(false);
           let errorMessage = err?.data?.error || "Bad data";
 
-          if (err?.status === 413) {
+          if (err?.originalStatus === 413) {
             errorMessage = "The upload is too large for the server to process. Please try smaller files.";
           }
           dispatch(showSnackbar(errorMessage, "error"));
@@ -305,7 +305,7 @@ export default function NanoImport() {
           console.log(err);
           let errorMessage = err?.data?.error || "Bad data";
 
-          if (err?.status === 413) {
+          if (err?.originalStatus === 413) {
             errorMessage = "The upload is too large for the server to process. Please try smaller files.";
           }
           dispatch(showSnackbar(errorMessage, "error"));
