@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
+  DialogContent,
   IconButton,
   Stack,
   Typography,
@@ -16,7 +18,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { Close } from "@mui/icons-material";
+import { Close, Download } from "@mui/icons-material";
 import { dynamicURL, useGetProjectQuery } from "features/api/apiSlice.ts";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
 
@@ -89,6 +91,139 @@ function TsvViewer({ tsvSrc }) {
     </TableContainer>
   );
 }
+
+const DownloadButton = ({ imageUrl, fileName = "result.png" }) => {
+  const handleDownload = async () => {
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed", error);
+    }
+  };
+
+  return (
+    <Button
+      variant="contained"
+      startIcon={<Download />}
+      onClick={handleDownload}
+      sx={{ position: 'absolute', top: 15, right: 50, zIndex: 1000 }}
+    >
+      Download PNG
+    </Button>
+  );
+};
+
+const ZoomableImage = ({ src, alt = "result" }) => {
+  const [scale, setScale] = useState(1);
+  const [isDragging, setIsDragging] = useState(false);
+  const containerRef = useRef(null);
+
+  // Track offsets for panning
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const lastMousePos = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleWheel = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const zoomSpeed = 0.1;
+      const direction = e.deltaY < 0 ? 1 : -1;
+
+      setScale((prev) => {
+        const next = prev + direction * zoomSpeed;
+        return Math.min(Math.max(next, 0.5), 10); // Min 50% to 1000%
+      });
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => container.removeEventListener('wheel', handleWheel);
+  }, []);
+
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    lastMousePos.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+
+    const dx = e.clientX - lastMousePos.current.x;
+    const dy = e.clientY - lastMousePos.current.y;
+
+    setOffset((prev) => ({
+      x: prev.x + dx,
+      y: prev.y + dy,
+    }));
+
+    lastMousePos.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleMouseUp = () => setIsDragging(false);
+
+  return (
+    <Box
+      ref={containerRef}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+      sx={{
+        width: '100%',
+        height: '100%',
+        backgroundColor: '#FFF',
+        overflow: 'hidden', // We handle panning via offsets, not scrollbars
+        position: 'relative',
+        cursor: isDragging ? 'grabbing' : 'grab',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        touchAction: 'none',
+      }}
+    >
+      <Box
+        sx={{
+          transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+          transition: isDragging ? 'none' : 'transform 0.1s ease-out',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '100%',
+          height: '100%',
+        }}
+      >
+        <Box
+          component="img"
+          src={src}
+          alt={alt}
+          draggable={false}
+          sx={{
+            maxWidth: '100%',
+            maxHeight: '100%',
+            objectFit: 'contain',
+            userSelect: 'none',
+            pointerEvents: 'none',
+          }}
+        />
+      </Box>
+    </Box>
+  );
+};
 
 export default function Qiime2ResultsDialog(props) {
   const { onClose, jobType, jobIndex = 0, resultType, ...other } = props;
@@ -191,6 +326,9 @@ export default function Qiime2ResultsDialog(props) {
                 Open in new tab
               </a>
             )}
+            {pngSrc && (
+              <DownloadButton imageUrl={`${dynamicURL()}${pngSrc.startsWith("/") ? "" : "/"}${pngSrc}`} />
+            )}
           </Stack>
           <IconButton onClick={onClose} aria-label="close">
             <Close />
@@ -207,11 +345,20 @@ export default function Qiime2ResultsDialog(props) {
           style={{ border: 0 }}
         />
       ) : pngSrc ? (
-        <img
-          src={`${dynamicURL()}${pngSrc.startsWith("/") ? "" : "/"}${pngSrc}`}
-          alt="result"
-          style={{ width: "100%", height: "100%", objectFit: "contain" }}
-        />
+        <DialogContent
+          sx={{
+            p: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            height: '100%'
+          }}
+        >
+          <ZoomableImage
+            src={`${dynamicURL()}${pngSrc.startsWith("/") ? "" : "/"}${pngSrc}`}
+            alt="result"
+          />
+        </DialogContent>
       ) : tsvSrc ? (
         <TsvViewer tsvSrc={tsvSrc} />
       ) : (
