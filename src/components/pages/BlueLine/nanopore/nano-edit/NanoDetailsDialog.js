@@ -195,7 +195,7 @@ export function NanoDetailsDialog(props) {
         };
       });
     }
-  }, [viewer, fastpHTML, medakaOutputDir]);
+  }, [viewer, fastpHTML, medakaOutputDir, referenceSequence]);
 
   return (
     <NanoDataGridOverlay fullScreen={listView} onClose={onClose} {...other}>
