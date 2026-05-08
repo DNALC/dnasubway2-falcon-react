@@ -87,6 +87,10 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
       value: "regenb_unique",
       label: "rEGEN-B (Unique Sequences)",
     },
+    {
+      value: "coi",
+      label: "COI (Experimental)",
+    },
   ];
 
   const clusteringMethods = [
