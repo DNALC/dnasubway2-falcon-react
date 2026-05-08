@@ -233,11 +233,11 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
       newErrors.rev = "Invalid characters (use IUPAC bases only)";
     }
 
-    if (fwdSeq.length < 15 || fwdSeq.length > 40) {
-      newErrors.fwd = "Primer length should be ~15–40 bp";
+    if (fwdSeq.length < 15 || fwdSeq.length > 50) {
+      newErrors.fwd = "Primer length should be ~15–50 bp";
     }
-    if (revSeq.length < 15 || revSeq.length > 40) {
-      newErrors.rev = "Primer length should be ~15–40 bp";
+    if (revSeq.length < 15 || revSeq.length > 50) {
+      newErrors.rev = "Primer length should be ~15–50 bp";
     }
 
     if (fwdSeq && revSeq && fwdSeq === revSeq) {
