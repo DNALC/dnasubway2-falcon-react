@@ -40,27 +40,63 @@ function waitForElm(selector, root = document) {
   });
 }
 
-async function loadIGV(medakaOutputDir, igvRef) {
+async function loadIGV(medakaOutputDir, igvRef, referenceSequence) {
   if (!medakaOutputDir || !igvRef.current) {
     return;
   }
   const fullMedakaOutputDir = fixup(medakaOutputDir);
-  const options = {
-    reference: {
-      fastaURL: `${fullMedakaOutputDir}/poa.fasta`,
-      indexURL: `${fullMedakaOutputDir}/poa.fasta.fai`,
+  const referenceFastaUrl = referenceSequence ? fixup(referenceSequence) : undefined;
+  const legacyBamUrl = `${fullMedakaOutputDir}/subreads_to_spoa.bam`;
+  let isLegacy = false;
+  try {
+    const response = await fetch(legacyBamUrl, { method: 'HEAD' });
+    isLegacy = response.ok;
+  } catch (err) {
+    console.warn("Reference probe failed, defaulting to new logic", err);
+  }
+  let options;
+  if (isLegacy) {
+    options = {
+      reference: {
+        fastaURL: `${fullMedakaOutputDir}/poa.fasta`,
+        indexURL: `${fullMedakaOutputDir}/poa.fasta.fai`,
+        tracks: [
+          {
+            name: "IGV",
+            type: "alignment",
+            url: `${fullMedakaOutputDir}/subreads_to_spoa.bam`,
+            indexURL: `${fullMedakaOutputDir}/subreads_to_spoa.bam.bai`,
+            height: 550,
+          },
+        ],
+      },
+      //minimumBases: 10
+    };
+  } else {
+    options = {
+      reference: {
+        fastaURL: `${fullMedakaOutputDir}/consensus.fasta`,
+        indexURL: `${fullMedakaOutputDir}/consensus.fasta.fai`,
+      },
       tracks: [
         {
-          name: "IGV",
+          name: "Medaka Consensus Alignments",
           type: "alignment",
-          url: `${fullMedakaOutputDir}/subreads_to_spoa.bam`,
-          indexURL: `${fullMedakaOutputDir}/subreads_to_spoa.bam.bai`,
+          url: `${fullMedakaOutputDir}/calls_to_draft.bam`,
+          indexURL: `${fullMedakaOutputDir}/calls_to_draft.bam.bai`,
           height: 550,
         },
-      ],
-    },
-    //minimumBases: 10
-  };
+        ...(referenceFastaUrl ? [{
+          name: "Reference Sequence",
+          type: "sequence",
+          format: "fasta",
+          url: referenceFastaUrl,
+          indexURL: `${referenceFastaUrl}.fai`,
+          displayMode: "EXPANDED"
+        }] : [])
+      ]
+    };
+  }
   igvRef.current.innerText = "";
   igv.createBrowser(igvRef.current, options);
 }
@@ -127,7 +163,8 @@ export function NanoDetailsDialog(props) {
   const { params, selectedId, listView, onClose, viewer, ...other } = props;
 
   const seqName = params?.row?.name;
-  const medakaOutoutDir = params?.row?.medakaResult?.medaka_output_dir;
+  const medakaOutputDir = params?.row?.medakaResult?.medaka_output_dir;
+  const referenceSequence = params?.row?.medakaResult?.reference_sequence;
   const fastpHTML = params?.row?.fastpResult?.html_file;
   const porechopHTML = params?.row?.porechopResult?.html_file;
   const [header, setHeader] = useState("");
@@ -136,7 +173,7 @@ export function NanoDetailsDialog(props) {
   useEffect(() => {
     if (viewer === "medaka") {
       setHeader("Medaka IGV");
-      setTimeout(() => loadIGV(medakaOutoutDir, igvRef), 500);
+      setTimeout(() => loadIGV(medakaOutputDir, igvRef, referenceSequence), 500);
     }
     if (viewer === "fastp") {
       setHeader("Fastp Viewer");
@@ -158,7 +195,7 @@ export function NanoDetailsDialog(props) {
         };
       });
     }
-  }, [viewer, fastpHTML, medakaOutoutDir]);
+  }, [viewer, fastpHTML, medakaOutputDir]);
 
   return (
     <NanoDataGridOverlay fullScreen={listView} onClose={onClose} {...other}>
