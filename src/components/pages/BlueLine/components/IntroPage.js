@@ -165,6 +165,12 @@ function SequencingOptions({ lineType }) {
   const authorizedUsers = [
     "icohen1",
     "redida01",
+    "skleinberger28",
+    "sslaven28",
+    "skqll",
+    "rileymkemper",
+    "pbelcastro27",
+    "Stefan",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
   const isUnauthorizedPurple = !isAuthorized && isPurple;
