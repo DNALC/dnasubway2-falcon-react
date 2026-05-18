@@ -91,6 +91,14 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
       value: "coi",
       label: "COI (Experimental)",
     },
+    {
+      value: "bold_coi",
+      label: "Bold COI (Experimental)",
+    },
+    {
+      value: "fish_s12",
+      label: "Fish (S12, Experimental)",
+    },
   ];
 
   const clusteringMethods = [
