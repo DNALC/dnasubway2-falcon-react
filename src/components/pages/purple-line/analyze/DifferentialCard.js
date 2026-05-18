@@ -137,8 +137,8 @@ function Content({data, ancomData, isRunning, pollingInterval, setPollingInterva
     });
   };
   const handleSubmitJob = async () => {
-    if (taxalevel < 0 || taxalevel > 7) {
-      dispatch(showSnackbar("Taxonomic Level must be between 0 and 7.", "error"));
+    if (taxalevel < 1 || taxalevel > 7) {
+      dispatch(showSnackbar("Taxonomic Level must be between 1 and 7.", "error"));
       return;
     }
     if (!formula) {
