@@ -153,6 +153,14 @@ export const api = createApi({
       },
       providesTags: (result, error) => [{ type: "Repo" }],
     }),
+
+    getRepo: builder.query({
+      query: (id) => ({
+        url: "repository",
+        params: id,
+      }),
+      providesTags: (result, error) => [{ type: "Repo" }],
+    }),
     getPublicDatafiles: builder.query({
       query: (id) => ({
         url: "get_public_datafiles",
@@ -251,7 +259,63 @@ export const api = createApi({
         method: "POST",
         body: body,
       }),
-      invalidatesTags: [{ type: "Sequences" }],
+      invalidatesTags: [{ type: "Sequences" }, { type: "Repo" }],
+    }),
+    createDatafolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/create_datafolder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
+    }),
+    renameDatafolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/rename_datafolder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
+    }),
+    deleteDatafolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/delete_datafolder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
+    }),
+    addSangerToFolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/add_sanger_to_folder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
+    }),
+    removeSangerFromFolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/remove_sanger_from_folder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
+    }),
+    addNanoporeToFolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/add_nanopore_to_folder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
+    }),
+    removeNanoporeFromFolder: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: `/remove_nanopore_from_folder`,
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: [{ type: "Repo" }],
     }),
     uploadReferenceSet: builder.mutation<Project, ProjectUpdate>({
       query: (body) => ({
@@ -406,7 +470,15 @@ export const {
   useEditProjectMutation,
   useToggleProjectShareMutation,
   useToggleDataFileShareMutation,
+  useCreateDatafolderMutation,
+  useRenameDatafolderMutation,
+  useDeleteDatafolderMutation,
+  useAddSangerToFolderMutation,
+  useRemoveSangerFromFolderMutation,
+  useAddNanoporeToFolderMutation,
+  useRemoveNanoporeFromFolderMutation,
   useUploadReferenceSetMutation,
+  useGetRepoQuery,
   useGetSequenceRepoQuery,
   useGetPublicDatafilesQuery,
   useGetUserIdMutation,

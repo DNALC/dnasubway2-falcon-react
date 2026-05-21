@@ -18,6 +18,10 @@ export const apiBlueLine = api.injectEndpoints({
       query: () => "nanopore_sample_sets",
       providesTags: (result, error) => [{ type: "NanoSample" }],
     }),
+    getMedakaReferences: builder.query({
+      query: () => "medaka_references",
+      transformResponse: (response) => response.references ?? [],
+    }),
     // Sanger sequencing upload types
     pasteFile: builder.mutation({
       query: (body) => ({
@@ -453,6 +457,7 @@ export const {
   useGetRefsQuery,
   useGetNanoSamplesQuery,
   useGetSamplesQuery,
+  useGetMedakaReferencesQuery,
   useUploadNanoSampleSetMutation,
   useRenameNanoporeFileMutation,
   useUndoTrimMutation,

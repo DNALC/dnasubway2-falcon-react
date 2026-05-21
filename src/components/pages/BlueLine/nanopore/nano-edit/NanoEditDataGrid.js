@@ -12,11 +12,18 @@ import {
   GridOverlay,
 } from "@mui/x-data-grid-pro";
 import {
+  Alert,
   Box,
   Button,
   Dialog,
   DialogContent,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
   IconButton,
+  Paper,
+  Radio,
+  RadioGroup,
   Stack,
   TextField,
   Typography,
@@ -28,16 +35,17 @@ import {
 import { NanoEditToolbar } from "./NanoEditToolbar";
 import {
   Close,
+  CloudUpload,
   Loop,
   DoNotDisturb,
   NotStartedOutlined,
   OpenInNew,
-  //Settings,
+  Settings,
 } from "@mui/icons-material";
 import { NanoDetailsDialog } from "./NanoDetailsDialog";
+import { MedakaOptionsDialog } from "./NanoEditToolbar";
 import {
   useRunFastpMutation,
-  useRunMedakaMutation,
   useRunPorechopMutation,
 } from "features/api/blueSlice.ts";
 import {
@@ -124,19 +132,26 @@ export function NanoEditDataGrid() {
   const apiRef = useGridApiRef();
   const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
-  //const [selectedRow, setSelectedRow] = useState("");
-  const selectedRow = { id: 1 };
-  /*const handleOpen = (row) => async () => {
-    setSelectedRow(row);
-    setValues((prev) => ({
-      ...prev,
-      ["report_title"]: row.name,
-    }));
-    setOpen(true);
-  };*/
+  const [selectedRow, setSelectedRow] = useState("");
+  const [selectedId, setSelectedId] = useState(null);
+  const [medakaOpen, setMedakaOpen] = useState(false);
+  const [adapterMode, setAdapterMode] = useState('auto'); 
+  const [adapterSequence, setAdapterSequence] = useState('');
+  const [adapterFile, setAdapterFile] = useState(null);
+  const [adapterError, setAdapterError] = useState('');
+  const [adapterFileContent, setAdapterFileContent] = useState('');
+  const adapterRegex = /^[ACTG]{15,40}$/;
+  const isSubmitDisabled = 
+    (adapterMode === 'sequence' && !adapterRegex.test(adapterSequence)) || 
+    (adapterMode === 'fasta' && !adapterFileContent);
+
+  const handleSequenceChange = (e) => {
+    setAdapterSequence(e.target.value.toUpperCase());
+  };
   const [values, setValues] = useState({
     reads_to_process: 0,            // 0 = no limit (fastp default)
     qualified_quality_phred: 15,
+    average_qual: 0, // 0 = no limit (fastp default)
     length_required: 15,
     length_limit: 0,                // 0 = no limit
     report_title: "fastp report",
@@ -159,7 +174,6 @@ export function NanoEditDataGrid() {
   const pidRef = useRef(pid);
   const [runFastp] = useRunFastpMutation();
   const [runPorechop] = useRunPorechopMutation();
-  const [runMedaka] = useRunMedakaMutation();
 
   const [pollingInterval, setPollingInterval] = useState(0);
   const { data, refetch } = useGetProjectQuery(undefined, {
@@ -214,17 +228,62 @@ export function NanoEditDataGrid() {
     }
   };
 
+  const readFileAsText = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = (e) => reject(e);
+      reader.readAsText(file);
+    });
+  };
+
+  const handleProcessFile = async (file) => {
+    setAdapterFile(file);
+
+    try {
+      const content = await readFileAsText(file);
+      setAdapterFileContent(content);
+    } catch (err) {
+      setAdapterError("Failed to read the file content.");
+    }
+  };
+
+  const handleAdapterFileChange = async (e) => {
+    setAdapterFileContent("");
+    const MAX_FILE_SIZE = 1 * 1024 * 1024;
+    const file = e.target.files[0];
+    setAdapterError('');
+
+    if (file) {
+      // 1. Check size before setting state
+      if (file.size > MAX_FILE_SIZE) {
+        setAdapterError("File is too large. Please upload a FASTA under 1MB.");
+        setAdapterFile(null);
+        return;
+      }
+      await handleProcessFile(file);
+    }
+  };
+
   const handleFastpAdvanced = async () => {
     const nanopore_sequence_id = selectedRow.id;
     const reads_to_process = values.reads_to_process;
     const qualified_quality_phred = values.qualified_quality_phred;
+    const average_qual = values.average_qual;
     const length_required = values.length_required;
     const length_limit = values.length_limit;
     const report_title = values.report_title;
     const pid = pidRef.current;
+    let adapter = "";
+    if (adapterMode === "sequence") {
+      adapter = adapterSequence;
+    }
+    if (adapterMode === "fasta") {
+      adapter = adapterFileContent;
+    }
 
     const params = {
-      pid, nanopore_sequence_id,
+      pid, nanopore_sequence_id, average_qual, adapter,
       reads_to_process, qualified_quality_phred,
       length_required, length_limit, report_title,
     };
@@ -269,17 +328,17 @@ export function NanoEditDataGrid() {
         console.error(err);
       }
     };
-    const handleMedaka = (id) => async () => {
-      const projectId = pidRef.current;
-
-      try {
-        await runMedaka({ pid: projectId, nanopore_sequence_id: id });
-        refetch();
-
-        setPollingInterval(10000);
-      } catch (err) {
-        console.error(err);
-      }
+    const handleMedakaSuccess = () => {
+      refetch();
+      setPollingInterval(10000);
+    };
+    const handleOpen = (row) => async () => {
+      setSelectedRow(row);
+      setValues((prev) => ({
+        ...prev,
+        report_title: row.name,
+      }));
+      setOpen(true);
     };
     return [
       {
@@ -339,7 +398,7 @@ export function NanoEditDataGrid() {
                 }
                 onClick={handleFastp(params.row)}
               />,
-              /*<GridActionsCellItem
+              <GridActionsCellItem
                 label="Run Fastp with Advanced Options"
                 color="info"
                 loading={params.row.fastpStatus === "running"}
@@ -363,7 +422,7 @@ export function NanoEditDataGrid() {
                   </Tooltip>
                 }
                 onClick={handleOpen(params.row)}
-              />,*/
+              />,
             ];
           } else if (params.row.fastpStatus === "not run") {
             return [
@@ -494,7 +553,7 @@ export function NanoEditDataGrid() {
                     <NotStartedOutlined />
                   </Tooltip>
                 }
-                onClick={handleMedaka(params.id)}
+                onClick={() => {setSelectedId(params.id); setMedakaOpen(true);}}
                 disabled={!params.row.porechopResult}
               />,
             ];
@@ -544,8 +603,7 @@ export function NanoEditDataGrid() {
       },
     ];
   },
-  //[apiRef, pidRef, runFastp, runPorechop, runMedaka, refetch, setPollingInterval, isProjectOwner, handleOpen]);
-  [pidRef, runFastp, runPorechop, runMedaka, refetch, setPollingInterval, isProjectOwner]);
+  [pidRef, runFastp, runPorechop, setMedakaOpen, setSelectedId, refetch, setPollingInterval, isProjectOwner, setSelectedRow, setValues, setOpen]);
 
   function CustomOverlay() {
     return (
@@ -674,7 +732,7 @@ export function NanoEditDataGrid() {
               width: "100%",
               display: "flex",
               flexDirection: "column",
-              height: "600px",
+              height: "850px",
             }}
           >
             <Stack spacing={3}>
@@ -699,6 +757,16 @@ export function NanoEditDataGrid() {
               />
 
               <TextField
+                label="Minimum Average Quality (Phred)"
+                type="number"
+                value={values.average_qual}
+                onChange={handleChange("average_qual")}
+                helperText="Reads with average quality scores across their bases lower than this are discarded."
+                slotProps={{ htmlInput: { min: 0, max: 40 }, inputLabel: { shrink: true } }}
+                fullWidth
+              />
+
+              <TextField
                 label="Minimum Read Length Required"
                 type="number"
                 value={values.length_required}
@@ -718,6 +786,40 @@ export function NanoEditDataGrid() {
                 fullWidth
               />
 
+              <FormControl component="fieldset" sx={{ mb: 3 }}>
+                <FormLabel component="legend">Adapter Trimming</FormLabel>
+                <RadioGroup row value={adapterMode} onChange={(e) => setAdapterMode(e.target.value)}>
+                  <FormControlLabel value="auto" control={<Radio />} label="Auto" />
+                  <FormControlLabel value="sequence" control={<Radio />} label="Manual" />
+                  <FormControlLabel value="fasta" control={<Radio />} label="FASTA" />
+                    
+                </RadioGroup>
+              </FormControl>
+              {adapterMode === 'sequence' && (
+                <TextField
+                  fullWidth
+                  label="Adapter Sequence"
+                  value={adapterSequence}
+                  onChange={handleSequenceChange}
+                  error={adapterSequence.length > 0 && !adapterRegex.test(adapterSequence)}
+                  helperText="Enter 15-40 A/C/T/G characters"
+                  inputProps={{ maxLength: 40 }}
+                />
+              )}
+              {adapterMode === 'fasta' && (
+                <Button
+                  variant="outlined"
+                  component="label"
+                  fullWidth
+                  startIcon={<CloudUpload />}
+                  sx={{ py: 2, borderStyle: 'dashed' }}
+                >
+                  {adapterFile ? adapterFile.name : "Upload .FASTA File"}
+                  <input type="file" hidden accept=".fasta,.fa" onChange={handleAdapterFileChange} />
+                </Button>
+              )}
+              {adapterError && <Alert severity="error" sx={{ mb: 2 }}>{adapterError}</Alert>}
+
               <TextField
                 label="Report Title"
                 value={values.report_title}
@@ -725,11 +827,12 @@ export function NanoEditDataGrid() {
                 helperText="Title shown in report, defaults to sequence name."
                 fullWidth
               />
-              <Box><Button onClick={handleFastpAdvanced}>Run Fastp</Button></Box>
+              <Box><Button disabled={isSubmitDisabled} onClick={handleFastpAdvanced}>Run Fastp</Button></Box>
             </Stack>
           </Box>
         </DialogContent>
       </Dialog>
+      <MedakaOptionsDialog open={medakaOpen} handleClose={() => setMedakaOpen(false)} pidRef={pidRef} nanoporeId={selectedId} />
     </Box>
   );
 }
