@@ -171,6 +171,9 @@ function SequencingOptions({ lineType }) {
     "rileymkemper",
     "pbelcastro27",
     "Stefan",
+    "diannagobler",
+    "abbyc_812",
+    "lukeg27",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
   const isUnauthorizedPurple = !isAuthorized && isPurple;
