@@ -161,6 +161,8 @@ export default function Qiime2Selector({
           metadata: job?.metadata_file_id in metadataInfo && metadataInfo[job?.metadata_file_id].length > 0 ? metadataInfo[job?.metadata_file_id][0] : job?.metadata_file_id,
           trimJob: job?.dada2_job || undefined,
           coreMetricsJob: job?.coremetrics_job || undefined,
+          pronameImportJob: job?.proname_import_job || undefined,
+          filterJob: job?.filter_job || undefined,
           minDepth: job?.minDepth,
           maxDepth: job?.maxDepth,
           sdepth: job?.sdepth,
