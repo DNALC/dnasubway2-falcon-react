@@ -1,9 +1,9 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, FormControl, InputLabel, MenuItem, Select, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
 import { selectReadType, selectMetadata, selectIsProjectOwner } from "features/api/apiSlice.ts";
 import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import { useSetJobPrimaryMutation } from "features/api/purpleSlice.ts";
+import { useSetJobPrimaryMutation, useSetJobNameMutation } from "features/api/purpleSlice.ts";
 import JobDetailsModal from "./JobDetailsModal";
 import { useState } from "react";
 
@@ -74,12 +74,43 @@ export default function Qiime2Selector({
   const isProjectOwner = selectIsProjectOwner();
   const readType = selectReadType();
   const [setJobPrimary] = useSetJobPrimaryMutation();
+  const [setJobName] = useSetJobNameMutation();
   const [jobDetailsOpen, setJobDetailsOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState(null);
+  const [jobNameDialogOpen, setJobNameDialogOpen] = useState(false);
+  const [selectedJobIdForName, setSelectedJobIdForName] = useState(null);
+  const [chosenJobName, setChosenJobName] = useState("");
   const handleSetPrimary = async (jobId) => {
     try {
       await setJobPrimary({ job_id: jobId }).unwrap();
       dispatch(showSnackbar("Marked job as primary", "success"));
+    } catch (err) {
+      dispatch(showSnackbar(err?.data?.error || "Failed to mark job as primary", "error"));
+    }
+  }
+  const openJobNameDialog = (jobId: number, currentName = "") => {
+    setSelectedJobIdForName(jobId);
+    setChosenJobName(currentName);
+    setJobNameDialogOpen(true);
+  };
+
+  const closeJobNameDialog = () => {
+    setJobNameDialogOpen(false);
+    setSelectedJobIdForName(null);
+    setChosenJobName("");
+  };
+  const handleSetJobName = async () => {
+    if (!selectedJobIdForName) {
+      return;
+    }
+    if (chosenJobName.length < 1 || chosenJobName.length > 255) {
+      dispatch(showSnackbar("Chosen job name must be 1 to 255 characters.", "error"));
+      return;
+    }
+    try {
+      await setJobName({ job_id: selectedJobIdForName, chosen_name: chosenJobName }).unwrap();
+      dispatch(showSnackbar("Job name updated", "success"));
+      closeJobNameDialog();
     } catch (err) {
       dispatch(showSnackbar(err?.data?.error || "Failed to mark job as primary", "error"));
     }
@@ -185,6 +216,17 @@ export default function Qiime2Selector({
                   </Typography>
                 )}
               </Box>
+              {isProjectOwner && (
+                <Box>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => openJobNameDialog(job.id, job.chosen_name || "")}
+                  >
+                    Choose Job Name
+                  </Button>
+                </Box>
+              )}
 
               {existingParams.length > 0 && (
                 <Accordion sx={{ mt: 1 }} defaultExpanded={false}>
@@ -251,6 +293,17 @@ export default function Qiime2Selector({
               </Typography>
               )}
             </Box>
+            {isProjectOwner && (
+              <Box>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => openJobNameDialog(job.id, job.chosen_name || "")}
+                >
+                  Choose Job Name
+                </Button>
+              </Box>
+            )}
 
             {existingParams.length > 0 && (
               <Accordion sx={{ mt: 1 }} defaultExpanded={false}>
@@ -324,6 +377,39 @@ export default function Qiime2Selector({
         onClose={() => setJobDetailsOpen(false)}
         jid={selectedJobId}
       />
+      <Dialog
+        open={jobNameDialogOpen}
+        onClose={closeJobNameDialog}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Choose Job Name</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            fullWidth
+            margin="dense"
+            label="Job Name"
+            value={chosenJobName}
+            inputProps={{ maxLength: 255 }}
+            onChange={(e) => setChosenJobName(e.target.value)}
+          />
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={closeJobNameDialog}>
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={handleSetJobName}
+            disabled={!chosenJobName.trim()}
+          >
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
