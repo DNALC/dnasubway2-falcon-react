@@ -50,7 +50,9 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
   const handleClassifierChange = (option) => {
     setClassifier(option.value);
   };
-  const [sdepth, setSdepth] = useState(3000);
+  const [sdepth, setSdepth] = useState(data?.project?.suggested_sdepth ?? 3000);
+  const maxSdepth = data?.project?.max_sdepth ?? 20000;
+  const minSdepth = data?.project?.min_sdepth ?? 10;
   useEffect(() => {
     if (pollingInterval > 0 && !isRunning) {
       setPollingInterval(0);
@@ -60,8 +62,8 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
     }
   }, [isRunning, pollingInterval, setPollingInterval]);
   const handleSubmitJob = async () => {
-    if (sdepth < 10 || sdepth > 20000) {
-      dispatch(showSnackbar("Sampling depth must be between 10 and 20000.", "error"));
+    if (sdepth < minSdepth || sdepth > maxSdepth) {
+      dispatch(showSnackbar(`Sampling depth must be between ${minSdepth} and ${maxSdepth}.`, "error"));
       return;
     }
     if (!classifier || !classifierArray.includes(classifier)) {
@@ -137,7 +139,7 @@ function Content({data, coremetricsData, isRunning, pollingInterval, setPollingI
           fullWidth={true}
           onChange={(e) => setSdepth(Number(e.target.value))}
           slots={{ inputLabel: SelectLabel }}
-          slotProps={{ htmlInput: { min: 10, max: 20000 }, inputLabel: { shrink: true } }}
+          slotProps={{ htmlInput: { min: minSdepth, max: maxSdepth }, inputLabel: { shrink: true } }}
         />
       </Box>
       )}
