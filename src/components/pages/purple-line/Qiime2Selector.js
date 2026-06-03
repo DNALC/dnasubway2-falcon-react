@@ -198,7 +198,7 @@ export default function Qiime2Selector({
             >
               <Box display="flex" alignItems="center" gap={1} justifyContent="space-between">
                 <Typography variant="subtitle1" fontWeight={600}>
-                  {job.chosen_name ? job.chosen_name : `${jobName}${job.id}`}
+                  {job.name ? job.name : `${jobName}${job.id}`}
                 </Typography>
                 {job?.primary === false && isProjectOwner && (
                   <Button
@@ -221,7 +221,7 @@ export default function Qiime2Selector({
                   <Button
                     variant="outlined"
                     size="small"
-                    onClick={() => openJobNameDialog(job.id, job.chosen_name || "")}
+                    onClick={() => openJobNameDialog(job.id, job.name || "")}
                   >
                     Choose Job Name
                   </Button>
@@ -298,7 +298,7 @@ export default function Qiime2Selector({
                 <Button
                   variant="outlined"
                   size="small"
-                  onClick={() => openJobNameDialog(job.id, job.chosen_name || "")}
+                  onClick={() => openJobNameDialog(job.id, job.name || "")}
                 >
                   Choose Job Name
                 </Button>
