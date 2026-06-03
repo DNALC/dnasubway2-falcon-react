@@ -150,6 +150,7 @@ export default function Qiime2Selector({
           clusteringIdentity: job?.cluster_id,
           chimeraDB: job?.chimera_db,
           clusteringMethod: job?.clustering_method,
+          minReadsPerCluster: job?.min_reads_per_cluster,
           medakaModel: job?.medaka_model,
         };
 
