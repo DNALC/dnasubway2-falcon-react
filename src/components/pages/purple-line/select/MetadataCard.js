@@ -113,6 +113,7 @@ const MetadataSelector = ({ metadataFiles, projectData }) => {
       if (data.error) errors.push(data.error);
       if (Array.isArray(data.missing_files)) errors.push(...data.missing_files);
       if (Array.isArray(data.extraneous_files)) errors.push(...data.extraneous_files);
+      if (Array.isArray(data.extraneous_files) && data.extraneous_files.includes("File unclassified not found in metadata")) errors.push("Either remove the unclassified file from your project or add metadata for unclassified data");
       dispatch(showSnackbar(errors.length ? errors : ["An error occurred while validating."], "error"));
     }
   };

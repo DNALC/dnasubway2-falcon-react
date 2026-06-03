@@ -174,6 +174,13 @@ function CustomCell(props) {
     setEditMode(false);
   };
 
+  const { data } = useGetProjectQuery(undefined);
+  const pronameImportData = data?.pronameImport;
+  const hasFinishedPronameImport = pronameImportData?.jobs?.some((job) => job?.status === "FINISHED");
+  const pronameImportRunning = pronameImportData && Object.keys(pronameImportData).length > 0 && pronameImportData?.running;
+
+  const pronameImportUsed = hasFinishedPronameImport || pronameImportRunning;
+
   return (
     <Stack
       direction={"row"}
@@ -265,7 +272,7 @@ function CustomCell(props) {
                         label: "Rename Sequence",
                         onClick: () => setEditMode(true),
                         icon: <DriveFileRenameOutline />,
-                        disabled: params.row.fromSample,
+                        disabled: params.row.fromSample || pronameImportUsed,
                       },
                       {
                         label: params.row.inRepo
@@ -283,6 +290,7 @@ function CustomCell(props) {
                         label: "Delete from Project",
                         onClick: () => handleDelete(),
                         icon: <RemoveCircleOutline />,
+                        disabled: pronameImportUsed,
                       },
                     ]}
                   ></CustomGridMenu>

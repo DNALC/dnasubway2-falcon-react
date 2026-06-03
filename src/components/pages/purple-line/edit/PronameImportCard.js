@@ -16,9 +16,9 @@ import SelectLabel from "components/pages/BlueLine/components/SelectLabel";
 import CreatableSelect from "react-select/creatable";
 import Select from "react-select";
 import { darkBlue, medGrey } from "components/pages/BlueLine/components/Colors";
-import { useAppDispatch } from "app/hooks.ts";
+import { useAppDispatch, useAppSelector } from "app/hooks.ts";
 import { showSnackbar } from "features/api/snackbarActions";
-import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectNanoporeSeqs } from "features/api/apiSlice.ts";
+import { selectProjectId, useGetProjectQuery, selectIsProjectOwner, selectMetadata, selectNanoporeSeqs } from "features/api/apiSlice.ts";
 import {
   usePronameImportMutation,
 } from "features/api/purpleSlice.ts";
@@ -217,12 +217,19 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
   const [openJobIndex, setOpenJobIndex] = useState(null);
   const [openResultType, setOpenResultType] = useState("table");
   const [selectedResults, setSelectedResults] = useState({});
+  const metadataInfo = useAppSelector(selectMetadata) || {};
+  const metadataFiles = Object.entries(metadataInfo).map(([id, info]) => ({
+    value: id,
+    label: info[0],
+    validated: info[1],
+  }));
+  const hasAtLeastOneValidated = metadataFiles.some(f => f.validated === true);
   const [pronameImport] = usePronameImportMutation();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
   const nanoporeSeqs = selectNanoporeSeqs();
   const hasNanoporeSeqs = nanoporeSeqs?.length > 0;
-  const canRun = isProjectOwner && hasNanoporeSeqs;
+  const canRun = isProjectOwner && hasAtLeastOneValidated && hasNanoporeSeqs;
   const validatePrimers = (fwdSeq, revSeq) => {
     const newErrors = {};
 
@@ -530,6 +537,9 @@ function NewJob({data, pronameImportData, isRunning, pollingInterval, setPolling
         </Box>)}
         {isProjectOwner && !hasNanoporeSeqs && (
           'Proname Import cannot run without nanopore sequences.'
+        )}
+        {isProjectOwner && !hasAtLeastOneValidated && (
+          'You need at least one validated metadata file. Go back to the Manage step to add and validate one.'
         )}
         {!isRunning && !isProjectOwner && !hasFinishedPronameImport && (
           'Job not yet run.'

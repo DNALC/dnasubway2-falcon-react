@@ -24,6 +24,7 @@ import { ButtonTooltip } from "components/pages/ButtonTooltip";
 import {
   selectProjectId,
   selectProjectResult,
+  useGetProjectQuery,
   useUploadBasecallOutputMutation,
   useDuplicateFileMutation,
 } from "features/api/apiSlice.ts";
@@ -372,6 +373,34 @@ export default function NanoImport() {
     );
   }
   // console.log(directoryOther, filesOther)
+
+  const { data } = useGetProjectQuery(undefined);
+  const pronameImportData = data?.pronameImport;
+  const hasFinishedPronameImport = pronameImportData?.jobs?.some((job) => job?.status === "FINISHED");
+  const pronameImportRunning = pronameImportData && Object.keys(pronameImportData).length > 0 && pronameImportData?.running;
+
+  const pronameImportUsed = hasFinishedPronameImport || pronameImportRunning;
+
+  if (pronameImportUsed) {
+    return (
+      <Card
+        className=" justify-content-start align-content-end text-start flex-fill"
+        style={{ boxShadow: "none" }}
+      >
+        <Card.Header className="pb-3">
+          <div className="h5">Import Nanopore Files</div>
+          <Typography style={{ fontSize: ".95em" }} sx={{ color: textSecondary }}>
+            Add nanopore files to your project
+          </Typography>
+        </Card.Header>
+        <Card.Body style={{ paddingTop: 0 }}>
+          <Typography color="textPrimary">
+            You can not modify Nanopore files once Proname Import is done or while it is running.
+          </Typography>
+        </Card.Body>
+      </Card>
+    );
+  }
 
   return (
     <Card

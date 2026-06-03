@@ -317,7 +317,7 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
         {isProjectOwner && !hasFinishedPronameFilterJob && (
           'Refine Reads cannot run until Filter Reads is finished.'
         )}
-        {isProjectOwner && !hasAtLeastOneValidated && (
+        {isProjectOwner && hasFinishedPronameFilterJob && !hasAtLeastOneValidated && (
           'You need at least one validated metadata file. Go back to the Manage step to add and validate one.'
         )}
         {!isRunning && !isProjectOwner && !hasFinishedPronameRefine && (
