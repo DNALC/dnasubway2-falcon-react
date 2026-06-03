@@ -159,8 +159,8 @@ export default function Qiime2Selector({
         params = {
           ...params,
           metadata: job?.metadata_file_id in metadataInfo && metadataInfo[job?.metadata_file_id].length > 0 ? metadataInfo[job?.metadata_file_id][0] : job?.metadata_file_id,
-          trimJob: job?.dada2_job_id ? "trim" + job?.dada2_job_id : undefined,
-          coreMetricsJob: job?.coremetrics_job_id ? "cm" + job?.coremetrics_job_id : undefined,
+          trimJob: job?.dada2_job || undefined,
+          coreMetricsJob: job?.coremetrics_job || undefined,
           minDepth: job?.minDepth,
           maxDepth: job?.maxDepth,
           sdepth: job?.sdepth,
