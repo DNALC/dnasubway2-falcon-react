@@ -275,7 +275,7 @@ export default function Qiime2Selector({
           >
             <Box display="flex" alignItems="center" gap={1} justifyContent="space-between">
               <Typography variant="subtitle1" fontWeight={600}>
-                {jobName}{job.id}
+                {job.name ? job.name : `${jobName}${job.id}`}
               </Typography>
               {job?.primary === false && isProjectOwner && (
               <Button
