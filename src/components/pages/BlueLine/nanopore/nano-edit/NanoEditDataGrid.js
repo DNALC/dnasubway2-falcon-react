@@ -21,7 +21,6 @@ import {
   FormControlLabel,
   FormLabel,
   IconButton,
-  Paper,
   Radio,
   RadioGroup,
   Stack,
@@ -327,10 +326,6 @@ export function NanoEditDataGrid() {
       } catch (err) {
         console.error(err);
       }
-    };
-    const handleMedakaSuccess = () => {
-      refetch();
-      setPollingInterval(10000);
     };
     const handleOpen = (row) => async () => {
       setSelectedRow(row);
