@@ -107,6 +107,7 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
   ];
   const [form, setForm] = useState({
     chimeraDb: "greengenes2",
+    minReadsPerCluster: 2,
     identity: 0.97,
     clusteringMethod: "vsearch",
     medakaModel: "r1041_e82_400bps_sup_v5.2.0",
@@ -165,12 +166,18 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
     if (!isValidIdentity) {
       newErrors.identity = "Clustering Percent Identity must be a number between 0.0 and 1.0";
     }
+    const minReadsPerCluster = Number(form.minReadsPerCluster);
+
+    if (minReadsPerCluster < 1 || minReadsPerCluster > 1000) {
+      newErrors.minLength = "Minimum reads per cluster must be between 1 and 1000";
+    }
     if (Object.keys(newErrors).length > 0) {
       dispatch(showSnackbar(newErrors?.medakaModel || newErrors?.chimeraDb || newErrors?.clusteringMethod || newErrors?.identity || "Bad data", "error"));
       return;
     }
     const payload = {
       pid,
+      minreadspercluster: minReadsPerCluster,
       chimeradb: form.chimeraDb,
       clusterid: form.identity,
       clusteringmethod: form.clusteringMethod,
@@ -282,7 +289,22 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
               }
             />
           </Grid>
-          <Grid size={{ xs: 12 }}>
+          <Grid size={{ xs: 3 }}>
+            <TextField
+              label="Minimum Reads Per Cluster"
+              type="number"
+              value={form.minReadsPerCluster}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  minReadsPerCluster: e.target.value,
+                }))
+              }
+              inputProps={{ min: 1, max: 1000 }}
+              fullWidth
+            />
+          </Grid>
+          <Grid size={{ xs: 9 }}>
             <SelectLabel>Select Metadata File</SelectLabel>
             <Select
               styles={{
