@@ -290,8 +290,8 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
             />
           </Grid>
           <Grid size={{ xs: 3 }}>
+            <SelectLabel>Minimum Reads Per Cluster</SelectLabel>
             <TextField
-              label="Minimum Reads Per Cluster"
               type="number"
               value={form.minReadsPerCluster}
               onChange={(e) =>
