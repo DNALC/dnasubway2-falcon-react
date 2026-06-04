@@ -55,7 +55,7 @@ function NewJob({data, rarefactionData, isRunning, pollingInterval, setPollingIn
   const maxRarefactionDepth = data?.project?.max_rarefaction_depth ?? 100000;
   const [depthValues, setDepthValues] = useState({
     minDepth: Math.min(1, maxRarefactionDepth),
-    maxDepth: Math.min(3000, maxRarefactionDepth),
+    maxDepth: seqType === "nanopore" ? maxRarefactionDepth : Math.min(3000, maxRarefactionDepth),
   });
   const handleChange = (key) => (e) => {
     const value = Number(e.target.value);

@@ -169,10 +169,10 @@ function NewJob({data, pronameRefineData, isRunning, pollingInterval, setPolling
     const minReadsPerCluster = Number(form.minReadsPerCluster);
 
     if (minReadsPerCluster < 1 || minReadsPerCluster > 1000) {
-      newErrors.minLength = "Minimum reads per cluster must be between 1 and 1000";
+      newErrors.minReadsPerCluster = "Minimum reads per cluster must be between 1 and 1000";
     }
     if (Object.keys(newErrors).length > 0) {
-      dispatch(showSnackbar(newErrors?.medakaModel || newErrors?.chimeraDb || newErrors?.clusteringMethod || newErrors?.identity || "Bad data", "error"));
+      dispatch(showSnackbar(newErrors?.medakaModel || newErrors?.chimeraDb || newErrors?.clusteringMethod || newErrors?.identity || newErrors?.minReadsPerCluster || "Bad data", "error"));
       return;
     }
     const payload = {
