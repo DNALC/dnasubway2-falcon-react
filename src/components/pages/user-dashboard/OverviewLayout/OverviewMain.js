@@ -98,6 +98,7 @@ function RecentMain(props) {
       PHY: "Blue",
       NGS: "Green",
       UB: "Purple",
+      SGA: "Orange",
     };
 
     return (
@@ -163,8 +164,7 @@ const projectOptions = [
   },
   {
     label: "Purple Line",
-    link: "",
-    disabled: true,
+    link: "/create/purple",
   },
 ];
 const sequenceOptions = [
