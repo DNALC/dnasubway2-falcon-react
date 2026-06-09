@@ -50,6 +50,7 @@ const projectTypeCodes = {
   blue: "PHY",
   green: "NGS",
   purple: "UB",
+  orange: "SGA",
 };
 
 export default function ProjectForm(props) {

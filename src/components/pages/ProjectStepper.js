@@ -28,6 +28,9 @@ import { Link } from "react-router-dom";
 import PurpleSelectMain from "./purple-line/select/PurpleSelectMain";
 import PurpleEditMain from "./purple-line/edit/PurpleEditMain";
 import PurpleAnalyzeMain from "./purple-line/analyze/PurpleAnalyzeMain";
+import OrangeSelectMain from "./orange-line/select/OrangeSelectMain";
+import OrangeEditMain from "./orange-line/edit/OrangeEditMain";
+import OrangeAnalyzeMain from "./orange-line/analyze/OrangeAnalyzeMain";
 
 const CustomIcon = styled(SvgIcon)(({ theme }) => ({
   borderRadius: 50,
@@ -76,6 +79,23 @@ const steps = {
     {
       label: "Analyze",
       description: <PurpleAnalyzeMain />,
+      icon: icons[2],
+    },
+  ],
+  orange: [
+    {
+      label: "Select",
+      description: <OrangeSelectMain />,
+      icon: icons[0],
+    },
+    {
+      label: "QC",
+      description: <OrangeEditMain />,
+      icon: icons[1],
+    },
+    {
+      label: "Assembly and Annotation",
+      description: <OrangeAnalyzeMain />,
       icon: icons[2],
     },
   ],

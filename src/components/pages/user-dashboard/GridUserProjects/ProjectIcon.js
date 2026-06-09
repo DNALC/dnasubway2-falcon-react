@@ -1,5 +1,5 @@
 import React, { Fragment } from "react";
-import { blue, green, offWhite, purple } from "../../BlueLine/components/Colors";
+import { blue, green, orange, offWhite, purple } from "../../BlueLine/components/Colors";
 import { Avatar, Badge } from "@mui/material";
 export const PROJECT_TYPE_ICON ={
     'Blue':{
@@ -14,6 +14,12 @@ export const PROJECT_TYPE_ICON ={
         color:purple,
         description:'Metabarcoding Analysis'
 
+    },
+    'Orange':{
+        label:'orange line',
+        letter:"O",
+        color:orange,
+        description:'Small Genome Assembly'
     },
     'Green':{
         label:'green line',

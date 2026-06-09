@@ -1,0 +1,9 @@
+import { Stack } from "@mui/material";
+
+export default function OrangeEditMain() {
+  // Cards go here
+  return (
+    <Stack gap={2} py={2}>
+    </Stack>
+  );
+}

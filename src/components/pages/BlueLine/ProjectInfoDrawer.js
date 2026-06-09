@@ -36,7 +36,7 @@ function InfoFormat(props) {
 }
 
 function DrawerContentProjects() {
-  const { title, description, createdDate, projectType, sequencingType, readType } =
+  const { title, description, createdDate, projectType, sequencingType, readType, annotationType } =
     useAppSelector(selectProjectResult).data.projectInfo;
   const { username } = useAppSelector(selectProjectResult).data.user;
 
@@ -44,6 +44,7 @@ function DrawerContentProjects() {
     PHY: "Blue",
     NGS: "Green",
     UB: "Purple",
+    SGA: "Orange",
   };
   const typeMessage = PROJECT_TYPE_ICON[projectTypes[projectType]];
   const typeValue = `${projectTypes[projectType]} Line: ${typeMessage.description}`;
@@ -67,6 +68,11 @@ function DrawerContentProjects() {
         {projectType === "UB" && <InfoFormat
           label="Read Type"
           value={readType}
+          textTransform="capitalize"
+        ></InfoFormat>}
+        {projectType === "SGA" && <InfoFormat
+          label="Annotation Type"
+          value={annotationType}
           textTransform="capitalize"
         ></InfoFormat>}
       </Stack>

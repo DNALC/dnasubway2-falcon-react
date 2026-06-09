@@ -119,6 +119,10 @@ const routes = [
                 element: <ProjectIntro type="purple" />,
               },
               {
+                path: paths.createOrange,
+                element: <ProjectIntro type="orange" />,
+              },
+              {
                 path: paths.createGreen,
                 element: <CreateGreen />,
               },

@@ -49,6 +49,13 @@ const handleRef =()=>{
                 <Typography display={'flex'} variant="p" color="black" textAlign={'left'}>Metabarcoding Analysis</Typography>
                 </Box>
                 </ButtonBase> 
+                <Divider orientation="vertical" variant="middle" flexItem sx={{mx:2}}/>
+                <ButtonBase  focusRipple sx={{justifyContent:'left'}}>
+                <Box p={1} width={'100%'} flexDirection={'column'} justifyContent={'left'} borderRadius={2} border={`solid 2px ${purple}`}>
+                <Typography noWrap variant="h6" fontFamily={'poppins'} color={purple} textAlign={'left'}>Orange Line:</Typography>
+                <Typography display={'flex'} variant="p" color="black" textAlign={'left'}>Small Genome Assembly</Typography>
+                </Box>
+                </ButtonBase>
                 
             </Stack>
       

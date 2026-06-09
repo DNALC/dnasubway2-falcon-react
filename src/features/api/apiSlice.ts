@@ -25,6 +25,7 @@ export interface Project {
   sequencing_type: string;
   project_type: string;
   read_type: string;
+  annotation_type: string;
   created_date: string;
   username: string;
   uid: unknown;
@@ -57,6 +58,7 @@ export interface DataFormat {
     projectType: string;
     sequencingType: string;
     readType: string;
+    annotationType: string;
   };
   analysis: {
     muscleJob: boolean;
@@ -234,6 +236,7 @@ export const api = createApi({
             projectType: response.project.project_type,
             sequencingType: response.project.sequencing_type,
             readType: response.project.read_type,
+            annotationType: response.project.annotation_type,
           },
         };
       },
@@ -594,6 +597,9 @@ export const selectSequencingType = () =>
   "";
 export const selectReadType = () =>
   api.endpoints.getProject.useQueryState()?.data?.projectInfo.readType ||
+  "";
+export const selectAnnotationType = () =>
+  api.endpoints.getProject.useQueryState()?.data?.projectInfo.annotationType ||
   "";
 export const selectNanoporeSeqs = () =>
   api.endpoints.getProject.useQueryState()?.data?.nanopore || [];

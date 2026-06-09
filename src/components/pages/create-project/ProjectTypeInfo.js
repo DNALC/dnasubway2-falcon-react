@@ -92,6 +92,27 @@ export default function ProjectTypeInfo(props) {
         },
       ],
     },
+    orange: {
+      title: "Orange Line (beta):",
+      subtitle: "Small Genome Assembly",
+      steps: [
+        {
+          icon: <Add />,
+          title: "Select",
+          description: "Metadata and quality control",
+        },
+        {
+          icon: <ModeEdit />,
+          title: "Quality Control",
+          description: "QC with Fastp and Subsampling Reads with Rasusa",
+        },
+        {
+          icon: <Troubleshoot />,
+          title: "Assembly and Annotation",
+          description: "Assembly with Flye, Quality Assessment with QUAST, and Annotation with Prokka or pLannotate",
+        },
+      ],
+    },
     green: {
       title: "Green Line:",
       subtitle: "Genome Assembly",

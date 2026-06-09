@@ -59,6 +59,7 @@ const allPaths = {
   verifyCompleted: `/${rootPaths.createAccountRoot}/verify-completed`,
   createBlue: `/${rootPaths.createRoot}/blue`,
   createPurple: `/${rootPaths.createRoot}/purple`,
+  createOrange: `/${rootPaths.createRoot}/orange`,
   createGreen: `/${rootPaths.createRoot}/green`,
   default: `/${rootPaths.dashboardRoot}/default`,
   projects: `/${rootPaths.dashboardRoot}/projects`,

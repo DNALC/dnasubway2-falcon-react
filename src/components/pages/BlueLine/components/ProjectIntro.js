@@ -12,7 +12,7 @@ import IntroPage from "./IntroPage";
 import { api } from "features/api/apiSlice.ts";
 import IntroComponent from "./IntroComponent";
 import { ArrowBackIos } from "@mui/icons-material";
-import { blue, purple, medGrey, offWhite } from "./Colors";
+import { blue, orange, purple, medGrey, offWhite } from "./Colors";
 import { useNavigate } from "react-router-dom";
 
 /**
@@ -20,7 +20,7 @@ import { useNavigate } from "react-router-dom";
  *
  * @component
  * @param {Object} props - Component props.
- * @param {"blue"|"purple"} props.type - The type of line to display ("blue" for Blue Line, "purple" for Purple Line).
+ * @param {"blue"|"purple"|"orange"} props.type - The type of line to display ("blue" for Blue Line, "purple" for Purple Line, "orange" for Orange Line).
  * @returns {JSX.Element} The rendered page content, including navigation, introduction, and details based on the selected line type.
  */
 function PageContent({ type }) {
@@ -80,16 +80,16 @@ function PageContent({ type }) {
                   sx={{
                     fontWeight: "bold",
                     fontFamily: "poppins",
-                    color: type === "blue" ? blue : type === "purple" ? purple : medGrey,
+                    color: type === "blue" ? blue : type === "purple" ? purple : type === "orange" ? orange : medGrey,
                   }}
                 >
-                  {type.charAt(0).toUpperCase() + type.slice(1)} Line{type === "purple" ? " (Beta)" : ""}:
+                  {type.charAt(0).toUpperCase() + type.slice(1)} Line{type === "purple" || type === "orange" ? " (Beta)" : ""}:
                 </Typography>
                 <Typography
                   variant={matches ? "subtitle1" : "h5"}
-                  sx={{ fontFamily: "poppins", color: type === "blue" ? blue : type === "purple" ? purple : medGrey }}
+                  sx={{ fontFamily: "poppins", color: type === "blue" ? blue : type === "purple" ? purple : type === "orange" ? orange : medGrey }}
                 >
-                  { type === "blue" ? "Determine Sequence Relationships" : type === "purple" ? "Metabarcoding Analysis" : "" }
+                  { type === "blue" ? "Determine Sequence Relationships" : type === "purple" ? "Metabarcoding Analysis" : type === "orange" ? "Small Genome Assembly" : "" }
                 </Typography>
               </Stack>
               <IntroComponent lineType={type} />

@@ -59,6 +59,8 @@ function getRows(projects) {
         ? "Green"
         : item.project_type === "UB"
         ? "Purple"
+        : item.project_type === "SGA"
+        ? "Orange"
         : "Other",
     title: item.title,
     date: item.created_date,
@@ -68,6 +70,7 @@ function getRows(projects) {
     username: item.username,
     seqType: item.sequencing_type,
     readType: item.read_type,
+    annotationType: item.annotation_type,
     public: item.public === true ? "Public" : "Private",
   }));
   return rows;

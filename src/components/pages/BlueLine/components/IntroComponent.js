@@ -16,14 +16,14 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import React from "react";
-import { blue, purple, darkBlue } from "./Colors";
+import { blue, purple, orange, darkBlue } from "./Colors";
 
 const CustomStepIcon = ({ icon, active, lineType }) => {
   // Define custom styles here
   const commonStyles = {
     borderRadius: 50,
     p: 0.75,
-    backgroundColor: lineType === "purple" ? purple : blue, // Use active state for background color
+    backgroundColor: lineType === "purple" ? purple : lineType === "orange" ? orange : blue, // Use active state for background color
     color: "white",
     width: "24px",
     height: "24px",
@@ -134,14 +134,60 @@ const purpleTheme = createTheme({
     },
   },
 });
+const orangeTheme = createTheme({
+  palette: {
+    primary: {
+      main: darkBlue,
+    },
+  },
+  typography: {
+    fontFamily: "poppins",
+    textTranform: "none",
+    button: {
+      textTransform: "none",
+      fontFamily: "poppins",
+    },
+  },
+
+  components: {
+    MuiStepContent: {
+      styleOverrides: {
+        root: { borderLeft: `3px solid ${orange}`, marginLeft: "12px" },
+        last: { borderLeft: "none" },
+      },
+    },
+    MuiStepConnector: {
+      styleOverrides: {
+        root: { borderLeft: `3px solid ${orange}`, marginLeft: "12px" },
+        horizontal: { marginLeft: 0, marginTop: 0 },
+        lineVertical: { borderLeftWidth: 0 },
+        lineHorizontal: { borderColor: orange, borderWidth: 3 },
+      },
+    },
+    MuiStepLabel: {
+      styleOverrides: {
+        vertical: { paddingTop: 0, paddingBottom: 0, flex: "flex-fill" },
+      },
+    },
+    MuiStepIcon: {
+      styleOverrides: {
+        root: {
+          width: "24px",
+          height: "24px",
+          fill: orange,
+        },
+      },
+    },
+  },
+});
 
 export default function IntroComponent({ lineType }) {
   const matches = useMediaQuery(theme.breakpoints.down("md"));
   return (
-    <ThemeProvider theme={lineType === "purple" ? purpleTheme : theme}>
+    <ThemeProvider theme={lineType === "purple" ? purpleTheme : lineType === "orange" ? orangeTheme : theme}>
       <Box
         sx={{
-          WebkitTextFillColor: lineType === "purple" ? purple : blue,
+          WebkitTextFillColor: lineType === "purple" ? purple : lineType === "orange" ? orange : blue,
           alignContent: "center",
           borderRadius: 4,
         }}
@@ -177,13 +223,13 @@ export default function IntroComponent({ lineType }) {
                 )}
               >
                 <Typography variant={matches ? "subtitle1" : "h6"}>
-                  {lineType === "purple" ? "Refine" : "Edit"}
+                  {lineType === "purple" ? "Refine" : lineType === "orange" ? "Quality Control" : "Edit"}
                 </Typography>
               </StepLabel>
               {!matches && (
                 <StepContent>
                   <p>
-                    {lineType === "purple" ? "Clustering sequences" : "View sequences and sequence traces, trim sequences, pair forward and reverse reads, and generate consensus sequences"}
+                    {lineType === "purple" ? "Clustering sequences" : lineType === "orange" ? "QC with Fastp and Subsampling Reads with Rasusa" : "View sequences and sequence traces, trim sequences, pair forward and reverse reads, and generate consensus sequences"}
                   </p>
                 </StepContent>
               )}
@@ -195,13 +241,13 @@ export default function IntroComponent({ lineType }) {
                 )}
               >
                 <Typography variant={matches ? "subtitle1" : "h6"}>
-                  Analyze
+	          {lineType === "orange" ? "Assembly and Annotation" : "Analyze"}
                 </Typography>
               </StepLabel>
               {!matches && (
                 <StepContent>
                   <p>
-                    {lineType === "purple" ? "Alpha and beta diversity" : "Analyze sequences with bioinformatics tools including MUSCLE, BLASTN, and PHYLIP"}
+                    {lineType === "purple" ? "Alpha and beta diversity" : lineType === "orange" ? "Assembly with Flye, Quality Assessment with QUAST, and Annotation with Prokka or pLannotate" : "Analyze sequences with bioinformatics tools including MUSCLE, BLASTN, and PHYLIP"}
                   </p>
                 </StepContent>
               )}

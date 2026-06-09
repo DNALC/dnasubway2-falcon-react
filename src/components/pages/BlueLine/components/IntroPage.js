@@ -18,6 +18,7 @@ import React, { useEffect, useState } from "react";
 import {
   blue,
   purple,
+  orange,
   darkBlue,
   medGrey,
   offWhite,
@@ -137,30 +138,32 @@ const StyledFormControlLabel = styled(FormControlLabel, {
   backgroundColor: offWhite,
   color: darkBlue,
   ".Mui-checked": {
-    color: lineType === "purple" ? `${purple} !important` : `${blue} !important`,
+    color: lineType === "purple" ? `${purple} !important` : lineType === "orange" ? `${orange} !important` : `${blue} !important`,
   },
   ":focus-within": {
     // backgroundColor:blue,
     // color:offWhite,
-    outline: `solid 2px ${lineType === "purple" ? purple : blue} !important`,
+    outline: `solid 2px ${lineType === "purple" ? purple : lineType === "orange" ? orange : blue} !important`,
   },
   variants: [
     {
       props: { checked: true },
 
       style: {
-        color: lineType === "purple" ? purple : blue,
+        color: lineType === "purple" ? purple : lineType === "orange" ? orange : blue,
       },
     },
   ],
 }));
 function SequencingOptions({ lineType }) {
   const [seqType, setSeqType] = React.useState(
-    lineType === "blue" ? "sanger" : "illumina"
+    lineType === "blue" ? "sanger" : lineType === "orange" ? "nanopore" : "illumina"
   );
   const [readType, setReadType] = React.useState("paired");
+  const [annotationType, setAnnotationType] = React.useState("main_genome");
 
   const isPurple = lineType === "purple";
+  const isOrange = lineType === "orange";
   const { username, superuser } = api?.endpoints?.getProfile?.useQueryState()?.data || {};
   const authorizedUsers = [
     "icohen1",
@@ -194,6 +197,7 @@ function SequencingOptions({ lineType }) {
           sx={{ justifyContent: { md: "start", sm: "center", xs: "center" } }}
         >
           {/* Blue: Sanger | Purple: Illumina */}
+	  {!isOrange && 
           <StyledFormControlLabel
             lineType={lineType}
             value={isPurple ? "illumina" : "sanger"}
@@ -204,7 +208,7 @@ function SequencingOptions({ lineType }) {
               </Typography>
             }
             control={<Radio disableRipple />}
-          />
+          />}
 
           {/* Nanopore */}
           <StyledFormControlLabel
@@ -226,10 +230,50 @@ function SequencingOptions({ lineType }) {
         </RadioGroup>
       </FormControl>
 
+      {/* Annotation Type (ONLY orange) */}
+      {isOrange && (
+        <FormControl>
+          <FormLabel sx={{ color: darkBlue, "&.Mui-focused": { color: darkBlue } }}>
+            Annotation Target
+          </FormLabel>
+
+          <RadioGroup
+            row
+            name="annotation-type-group"
+            value={annotationType}
+            onChange={(e) => setAnnotationType(e.target.value)}
+            sx={{ justifyContent: { md: "start", sm: "center", xs: "center" } }}
+          >
+            <StyledFormControlLabel
+              lineType="orange"
+              value="main_genome"
+              checked={annotationType === "main_genome"}
+              label={
+                <Typography fontWeight={500} fontFamily="poppins">
+                  Main Genome
+                </Typography>
+              }
+              control={<Radio disableRipple />}
+            />
+
+            <StyledFormControlLabel
+              lineType="orange"
+              value="plasmid"
+              checked={annotationType === "plasmid"}
+              label={
+                <Typography fontWeight={500} fontFamily="poppins">
+                  Plasmid
+                </Typography>
+              }
+              control={<Radio disableRipple />}
+            />
+          </RadioGroup>
+        </FormControl>
+      )}
       {/* Read Type (ONLY purple) */}
       {isPurple && (
         <FormControl>
-          <FormLabel sx={{ color: darkBlue }}>
+          <FormLabel sx={{ color: darkBlue, "&.Mui-focused": { color: darkBlue } }}>
             Read Type
           </FormLabel>
 
@@ -296,6 +340,7 @@ const IntroPage = ({ lineType }) => {
     blue: "PHY",
     green: "NGS",
     purple: "UB",
+    orange: "SGA",
   };
   const handleCreate = async () => {
     const title = document.getElementById("title")?.value;
@@ -306,12 +351,16 @@ const IntroPage = ({ lineType }) => {
     const read_type = document.querySelector(
       'input[name="read-type-group"]:checked'
     )?.value;
+    const annotation_type = document.querySelector(
+      'input[name="annotation-type-group"]:checked'
+    )?.value;
     const data = {
       title: title,
       description: description,
       sequencing_type: sequencing_type,
       project_type: projectTypeCodes[lineType],
       ...(lineType === "purple" && { read_type }),
+      ...(lineType === "orange" && { annotation_type }),
     };
     let resp;
     try {

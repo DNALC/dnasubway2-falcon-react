@@ -169,6 +169,13 @@ function DrawerContent(props) {
             >
               {params.row.seqType} Sequencing
             </Typography>}
+	    {params.row.type === "Orange" && <Typography
+              fontWeight={500}
+              textTransform={"capitalize"}
+              variant="body2"
+            >
+              {params.row.annotationType}
+            </Typography>}
 	    {params.row.type === "Purple" && <Typography
               fontWeight={500}
               textTransform={"capitalize"}

@@ -18,6 +18,7 @@ import Clarity from "@microsoft/clarity";
 import {
   darkBlue,
   blue as blueColor,
+  orange as orangeColor,
 } from "components/pages/BlueLine/components/Colors";
 import "intro.js/introjs.css";
 import "shepherd.js/dist/css/shepherd.css";
@@ -99,6 +100,7 @@ const App = () => {
       dark: "#212E3F",
       blue: "#0039A6",
       purple: "#B933AD",
+      orange: orangeColor,
       green: "#00933C",
       offWhite: "#F9FAFB",
     },
@@ -304,6 +306,12 @@ const App = () => {
           main: "#512da8",
         },
         name: "purple",
+      }),
+      orange: mainTheme.palette.augmentColor({
+        color: {
+          main: orangeColor,
+        },
+        name: "orange",
       }),
       green: mainTheme.palette.augmentColor({
         color: {

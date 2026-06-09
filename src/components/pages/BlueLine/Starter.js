@@ -12,16 +12,16 @@ import {
   ThemeProvider,
   Typography,
 } from "@mui/material";
-import { purple, medGrey, offWhite } from "./components/Colors";
+import { purple, orange, medGrey, offWhite } from "./components/Colors";
 import { BlueLineMain, LoadingBox } from "./BlueLineMain";
 import { useAppDispatch } from "app/hooks.ts";
 import { api, useGetProjectQuery } from "features/api/apiSlice.ts";
 import FooterContainer from "./Footer";
 import { useNavigate } from "react-router-dom";
 import PurpleLineMain from "../purple-line/PurpleLineMain";
+import OrangeLineMain from "../orange-line/OrangeLineMain";
 import { theme } from "../create-project/Theme";
 
-//import { useLoaderData } from "react-router-dom";
 const purpleTheme = createTheme(theme, {
   palette: {
     secondary: {
@@ -81,28 +81,67 @@ const purpleTheme = createTheme(theme, {
         },
       },
     },
-    // MuiButton: {
-    //   defaultProps: {
-    //     disableFocusRipple: true,
-    //     size: "medium",
-    //     disableElevation: true,
-    //   },
-    //   styleOverrides: {
-    //     root: {
-    //       borderRadius: 6,
-    //       "&:focus-within": {
-    //         outline: `1px solid black`,
-    //         backgroundColor: darkBlue,
-    //         color: offWhite,
-    //         textDecoration: "underline",
-    //       },
-    //     },
-    //     contained: {
-    //       backgroundColor: theme.palette.secondary.main,
-    //       color: offWhite,
-    //     },
-    //   },
-    // },
+  },
+});
+const orangeTheme = createTheme(theme, {
+  palette: {
+    secondary: {
+      main: orange,
+      contrastText: offWhite,
+    },
+  },
+  components: {
+    MuiStepContent: {
+      styleOverrides: {
+        root: {
+          borderLeft: `3px solid ${orange}`,
+          marginLeft: "17px",
+        },
+        last: { borderLeft: "none" },
+      },
+    },
+    MuiStepConnector: {
+      styleOverrides: {
+        root: {
+          borderLeft: `3px solid ${orange}`,
+          marginLeft: "17px",
+        },
+        lineVertical: { borderLeftWidth: 0 },
+      },
+    },
+    MuiStepLabel: {
+      styleOverrides: {
+        vertical: {
+          paddingTop: 0,
+          paddingBottom: 0,
+          flex: "flex-fill",
+          width: "100%",
+          boxSizing: "content-box",
+        },
+      },
+    },
+    MuiStepIcon: {
+      styleOverrides: {
+        root: {
+          width: "24px",
+          height: "24px",
+          fill: purple,
+          boxSizing: "content-box",
+        },
+      },
+    },
+    MuiStepButton: {
+      styleOverrides: {
+        root: {},
+      },
+    },
+    MuiSvgIcon: {
+      styleOverrides: {
+        root: {
+          boxSizing: "content-box",
+        },
+      },
+    },
   },
 });
 
@@ -138,6 +177,7 @@ export const projectTypes = {
   PHY: "blue",
   NGS: "green",
   UB: "purple",
+  SGA: "orange",
 };
 //container that holds the main content of the page (AppBarMui,BlueLineMain , FooterContainer)
 export function Starter() {
@@ -156,6 +196,11 @@ export function Starter() {
       purple: (
         <ThemeProvider theme={purpleTheme}>
           <PurpleLineMain />
+        </ThemeProvider>
+      ),
+      orange: (
+        <ThemeProvider theme={orangeTheme}>
+          <OrangeLineMain />
         </ThemeProvider>
       ),
       green: <div>Green Line Main</div>,
