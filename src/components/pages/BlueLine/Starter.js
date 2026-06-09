@@ -33,7 +33,7 @@ const purpleTheme = createTheme(theme, {
     MuiStepContent: {
       styleOverrides: {
         root: {
-          borderLeft: `3px solid ${theme.palette.secondary.main}`,
+          borderLeft: `3px solid ${purple}`,
           marginLeft: "17px",
         },
         last: { borderLeft: "none" },
@@ -42,7 +42,7 @@ const purpleTheme = createTheme(theme, {
     MuiStepConnector: {
       styleOverrides: {
         root: {
-          borderLeft: `3px solid ${theme.palette.secondary.main}`,
+          borderLeft: `3px solid ${purple}`,
           marginLeft: "17px",
         },
         lineVertical: { borderLeftWidth: 0 },
