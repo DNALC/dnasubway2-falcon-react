@@ -72,11 +72,11 @@ async function loadIGV(medakaOutputDir, igvRef, referenceSequence) {
       },
       //minimumBases: 10
     };
-  } else {
+  } else if (referenceFastaUrl) {
     options = {
       reference: {
-        fastaURL: `${fullMedakaOutputDir}/consensus.fasta`,
-        indexURL: `${fullMedakaOutputDir}/consensus.fasta.fai`,
+        fastaURL: referenceFastaUrl,
+        indexURL: `${referenceFastaUrl}.fai`,
       },
       tracks: [
         {
@@ -86,14 +86,14 @@ async function loadIGV(medakaOutputDir, igvRef, referenceSequence) {
           indexURL: `${fullMedakaOutputDir}/calls_to_draft.bam.bai`,
           height: 550,
         },
-        ...(referenceFastaUrl ? [{
-          name: "Reference Sequence",
+        {
+          name: "Consensus",
           type: "sequence",
           format: "fasta",
-          url: referenceFastaUrl,
-          indexURL: `${referenceFastaUrl}.fai`,
+          url: `${fullMedakaOutputDir}/consensus.fasta`,
+          indexURL: `${fullMedakaOutputDir}/consensus.fasta.fai`,
           displayMode: "EXPANDED"
-        }] : [])
+        }
       ]
     };
   }
