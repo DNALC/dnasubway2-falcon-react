@@ -219,7 +219,7 @@ export function NanoDetailsDialog(props) {
           <div
             ref={igvRef}
             id="igv-div"
-            style={{ overflow: "hidden", height: "100%" }}
+            style={{ overflowX: "hidden", height: "100%" }}
           ></div>
         </Box>
       )}
