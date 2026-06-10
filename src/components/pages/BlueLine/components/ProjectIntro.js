@@ -46,7 +46,7 @@ function PageContent({ type }) {
             size={"small"}
             sx={{
               m: { xs: 2, sm: 4 },
-              color: type === "blue" ? blue : type,
+              color: type === "blue" ? blue : type === "orange" ? orange : type === "purple" ? purple : type,
               textTransform: "none",
               fontFamily: "poppins",
               position: matches ? "absolute" : "relative",
