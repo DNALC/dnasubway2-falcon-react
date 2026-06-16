@@ -102,6 +102,15 @@ async function loadIGV(medakaOutputDir, igvRef, referenceSequence) {
       ]
     };
   } else {
+    const consensusBamUrl = `${fullMedakaOutputDir}/calls_to_consensus.bam`;
+    let hasConsensusBam = false;
+    try {
+      const response = await fetch(consensusBamUrl, { method: 'HEAD' });
+      hasConsensusBam = response.ok;
+    } catch (err) {
+      console.warn("Consensus BAM probe failed, falling back to draft BAM", err);
+    }
+    const targetBamFilename = hasConsensusBam ? "calls_to_consensus.bam" : "calls_to_draft.bam";
     options = {
       reference: {
         fastaURL: `${fullMedakaOutputDir}/consensus.fasta`,
@@ -111,8 +120,8 @@ async function loadIGV(medakaOutputDir, igvRef, referenceSequence) {
         {
           name: "Medaka Consensus Alignments",
           type: "alignment",
-          url: `${fullMedakaOutputDir}/calls_to_draft.bam`,
-          indexURL: `${fullMedakaOutputDir}/calls_to_draft.bam.bai`,
+          url: `${fullMedakaOutputDir}/${targetBamFilename}`,
+          indexURL: `${fullMedakaOutputDir}/${targetBamFilename}.bai`,
           height: 550,
         },
         ...(referenceFastaUrl ? [{
