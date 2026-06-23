@@ -74,7 +74,7 @@ const states = [
 
 Author(s) first name, last name, affiliation (up to four)
 
-Project drop-down: Barcode Suzhou, Barcode Puerto Rico, US Ants, Barcode Long Island, Urban Barcode Project, DNA Subway General Projects
+Project drop-down: Barcode Suzhou, Barcode Puerto Rico, US Ants, Barcode Long Island, Urban Barcode Project, DNA Subway General Projects, Meharry DNALC
 
 Specimen Info including:
 
@@ -327,6 +327,7 @@ function FormContent(props) {
         <MenuItem value="Barcode Puerto Rico">Barcode Puerto Rico</MenuItem>
         <MenuItem value="Urban Barcode Project">Urban Barcode Project</MenuItem>
         <MenuItem value="US Ants">US Ants</MenuItem>
+        <MenuItem value="Meharry DNALC">Meharry DNALC</MenuItem>
       </TextField>
       <TextField
         id="typeOfSample"
