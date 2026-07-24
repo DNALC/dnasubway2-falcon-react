@@ -1,14 +1,15 @@
 //import { CheckBox, Info, InfoOutlined,  } from "@mui/icons-material";
 //import { Button,Dialog, DialogActions, DialogContent,  Checkbox, FormControl, InputLabel, ListItemText, MenuItem, OutlinedInput, useMediaQuery, useTheme, Typography, FormHelperText, Alert } from "@mui/material";
-import { Stack, Box, Button } from "@mui/material";
+import { Box, Button, Dialog, DialogContent, DialogTitle, IconButton, Stack, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import React, { Fragment, useEffect, useMemo, useState } from "react";
 
 import { blue, darkBlue, medGrey, offWhite } from "../../components/Colors.js";
 import MuscleViewer from "./MuscleViewer.js";
+import MSAViewer from "./MSAViewer.js";
 import SelectLabel from "../../components/SelectLabel.js";
 import Select from "react-select";
 import { ButtonTooltip } from "components/pages/ButtonTooltip.js";
-import { FormatListBulleted } from "@mui/icons-material";
+import { Close, FormatListBulleted } from "@mui/icons-material";
 import { AddRefOverlay } from "./AddRefOverlay.js";
 import {
   api,
@@ -60,12 +61,21 @@ export default function MuscleUI() {
   const [pollingInterval, setPollingInterval] = useState(0);
   const [minimumSeqs, setMinimumSeqs] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [viewer, setViewer] = useState("sequence");
   const [selected, setSelected] = React.useState([]);
   const [open, setOpen] = useState(false);
+  const [msaDialogOpen, setMsaDialogOpen] = useState(false);
   const seqs = sequences();
   const pid = selectProjectId();
   const dispatch = useAppDispatch();
   const isProjectOwner = selectIsProjectOwner();
+  useEffect(() => {
+    if (viewer === "table") {
+      setMsaDialogOpen(true);
+    } else {
+      setMsaDialogOpen(false);
+    }
+  }, [viewer]);
   useGetProjectQuery(
     undefined,
     { pollingInterval: pollingInterval, skipPollingIfUnfocused: true }
@@ -233,7 +243,7 @@ export default function MuscleUI() {
                 },
               }}
             >
-              Add Reference Data
+              Add/Remove Reference Data
             </Button>
           </Box>
           <AddRefOverlay open={open} onClose={handleClose}></AddRefOverlay>
@@ -340,11 +350,59 @@ export default function MuscleUI() {
           </Stack>
         </>
       )}
+      <ToggleButtonGroup
+        value={viewer}
+        exclusive
+        size="small"
+        sx={{ mb: 2 }}
+        onChange={(_, newViewer) => {
+          if (newViewer !== null) {
+            setViewer(newViewer);
+          }
+        }}
+      >
+        <ToggleButton value="sequence">
+          Sequence
+        </ToggleButton>
 
+        <ToggleButton value="table">
+          Table
+        </ToggleButton>
+      </ToggleButtonGroup>
       {muscle_job && muscle_data && (
-        <Box my={1} sx={{ containerType: "inline-size", minWidth: 0 }}>
-          <MuscleViewer data={muscle_data} job={muscle_job}></MuscleViewer>
-        </Box>
+        <>
+          {viewer === "sequence" && (
+            <Box my={1} sx={{ containerType: "inline-size", minWidth: 0 }}>
+              <MuscleViewer data={muscle_data} job={muscle_job} />
+            </Box>
+          )}
+          <Dialog
+            open={msaDialogOpen}
+            onClose={() => {
+              setMsaDialogOpen(false);
+              setViewer("sequence");
+            }}
+            maxWidth="xl"
+            fullWidth
+          >
+            <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              Detailed Alignment
+              <IconButton
+                aria-label="close"
+                onClick={() => {
+                  setMsaDialogOpen(false);
+                  setViewer("sequence");
+                }}
+                edge="end"
+              >
+                <Close />
+              </IconButton>
+            </DialogTitle>
+            <DialogContent sx={{ p: 0 }}>
+              <MSAViewer data={muscle_data} />
+            </DialogContent>
+          </Dialog>
+        </>
       )}
     </Stack>
   );

@@ -328,6 +328,14 @@ export const api = createApi({
       }),
       invalidatesTags: ["Project"],
     }),
+    removeReferenceSet: builder.mutation<Project, ProjectUpdate>({
+      query: (body) => ({
+        url: "/remove_reference_sets",
+        method: "POST",
+        body: body,
+      }),
+      invalidatesTags: ["Project"],
+    }),
     deleteProject: builder.mutation({
       query: (body) => ({
         url: "/remove_project",
@@ -481,6 +489,7 @@ export const {
   useAddNanoporeToFolderMutation,
   useRemoveNanoporeFromFolderMutation,
   useUploadReferenceSetMutation,
+  useRemoveReferenceSetMutation,
   useGetRepoQuery,
   useGetSequenceRepoQuery,
   useGetPublicDatafilesQuery,
@@ -600,6 +609,9 @@ export const selectReadType = () =>
   "";
 export const selectAnnotationType = () =>
   api.endpoints.getProject.useQueryState()?.data?.projectInfo.annotationType ||
+  "";
+export const selectProjectType = () =>
+  api.endpoints.getProject.useQueryState()?.data?.projectInfo.projectType ||
   "";
 export const selectNanoporeSeqs = () =>
   api.endpoints.getProject.useQueryState()?.data?.nanopore || [];

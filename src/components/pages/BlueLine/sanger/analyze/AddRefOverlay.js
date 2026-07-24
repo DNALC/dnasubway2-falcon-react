@@ -1,8 +1,12 @@
 import React, { Fragment, useCallback, useMemo, useState } from "react";
 import {
+  Button,
   Chip,
   Dialog,
+  DialogActions,
   DialogContent,
+  DialogContentText,
+  DialogTitle,
   IconButton,
   Stack,
   ToggleButton,
@@ -10,7 +14,7 @@ import {
   Typography,
 } from "@mui/material";
 import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/ProjectDrawer";
-import { Add, Check, Close, ExpandMore } from "@mui/icons-material";
+import { Add, Check, Close, RemoveCircleOutline, ExpandMore } from "@mui/icons-material";
 import { apiBlueLine } from "features/api/blueSlice.ts";
 import {
   DataGridPro,
@@ -20,6 +24,7 @@ import {
   selectProjectId,
   sequences,
   useUploadReferenceSetMutation,
+  useRemoveReferenceSetMutation,
   useGetProjectQuery,
 } from "features/api/apiSlice.ts";
 import { useAppDispatch } from "app/hooks.ts";
@@ -73,7 +78,7 @@ export function AddRefOverlay(props) {
           sx={{ justifyContent: "space-between", width: "100%" }}
         >
           <Typography variant="h6" id="dialog-title">
-            Add Reference Data
+            Add/Remove Reference Data
           </Typography>
           <IconButton aria-label="close" onClick={onClose}>
             <Close />
@@ -108,6 +113,8 @@ function RefGrid() {
   const projectTitle = projectData?.projectInfo?.title ?? "";
   const isForensicProject = /forensic/i.test(projectTitle);
   const [openGroups, setOpenGroups] = useState({});
+  const [openConfirmRemove, setOpenConfirmRemove] = useState(false);
+  const [removeRow, setRemoveRow] = useState(null);
   const apiRef = useGridApiRef();
   const data = apiBlueLine.endpoints.getRefs.useQueryState().data || {};
   const seqs = sequences();
@@ -119,6 +126,7 @@ function RefGrid() {
     })
     .flat();
   const [uploadReferenceSet] = useUploadReferenceSetMutation();
+  const [removeReferenceSet] = useRemoveReferenceSetMutation();
   const dispatch = useAppDispatch();
 
   const finalList = typeList.map((item) => {
@@ -180,6 +188,28 @@ function RefGrid() {
       },
     })),
   ];
+  const handleConfirmRemove = async () => {
+    if (removeRow) {
+      await handleRemove(removeRow.id);
+    }
+    setOpenConfirmRemove(false);
+    setRemoveRow(null);
+  };
+  const handleCancelRemove = () => {
+    setOpenConfirmRemove(false);
+    setRemoveRow(null);
+  };
+  const handleRemove = async (id) => {
+    try {
+      apiRef.current?.updateRows([{ id: id, inProject: false }]);
+      await removeReferenceSet({ pid: pid, reference_id: id }).unwrap();
+      dispatch(showSnackbar("Reference data removed from project.", "success"));
+    } catch (err) {
+      apiRef.current?.updateRows([{ id, inProject: true }]);
+      console.error(err);
+      dispatch(showSnackbar("Failed to remove reference data.", "error"));
+    }
+  };
 
   const ListViewCell = useCallback((params) => {
     const toggleGroup = (id) => {
@@ -194,8 +224,14 @@ function RefGrid() {
         await uploadReferenceSet({ pid: pid, reference_id: id }).unwrap();
         dispatch(showSnackbar("Reference data added to project.", "success"));
       } catch (err) {
+        apiRef.current?.updateRows([{ id, inProject: false }]);
         console.error(err);
+        dispatch(showSnackbar("Failed to add reference data.", "error"));
       }
+    };
+    const confirmRemove = async (row) => {
+        setRemoveRow(row);
+        setOpenConfirmRemove(true);
     };
     if (params.row.isGroupParent) {
       const open = openGroups[params.row.groupId];
@@ -222,18 +258,17 @@ function RefGrid() {
         gap={1}
       >
         <IconButton
-          onClick={() => handleAdd(params.row.id)}
-          disabled={params.row.inProject}
+          onClick={() => params.row.inProject ? confirmRemove(params.row) : handleAdd(params.row.id) }
           // loading={isLoading}
           // loadingIndicator={<CircularProgress disableShrink size={16}></CircularProgress>}
           aria-label={
             params.row.inProject
-              ? "added to project"
+              ? "remove reference data from project"
               : "add reference data to project"
           }
         >
           {params.row.inProject ? (
-            <Check color="success" />
+            <RemoveCircleOutline color="error" />
           ) : (
             <Add sx={{ fill: blue }} />
           )}
@@ -242,7 +277,7 @@ function RefGrid() {
         <Typography>{params.row.name}</Typography>
       </Stack>
     );
-  }, [setOpenGroups, openGroups, apiRef, dispatch, uploadReferenceSet, pid]);
+  }, [setOpenGroups, openGroups, apiRef, dispatch, uploadReferenceSet, pid, setRemoveRow, setOpenConfirmRemove]);
 
   const columns = useMemo(() => [
     {
@@ -314,6 +349,35 @@ function RefGrid() {
   return (
     <Stack gap={1}>
       <Stack direction={"row"}>
+        <Dialog
+          open={openConfirmRemove}
+          onClose={handleCancelRemove}
+          maxWidth="xs"
+          fullWidth
+        >
+          <DialogTitle>Remove reference data?</DialogTitle>
+
+          <DialogContent>
+            <DialogContentText>
+              Remove{" "}
+              <strong>{removeRow?.name}</strong> from this project?
+            </DialogContentText>
+          </DialogContent>
+
+          <DialogActions>
+            <Button onClick={handleCancelRemove}>
+              Cancel
+            </Button>
+
+            <Button
+              color="error"
+              variant="contained"
+              onClick={handleConfirmRemove}
+            >
+              Remove
+            </Button>
+          </DialogActions>
+        </Dialog>
         <ToggleButtonGroup exclusive value={type}>
           {predefinedFilters.map(({ label, filterModel }, index) => {
             return (

@@ -5,6 +5,7 @@ import {
   ClickAwayListener,
   DialogActions,
   DialogContent,
+  Link,
   List,
   ListItem,
   ListItemButton,
@@ -159,6 +160,9 @@ export default function BlastOverlayGrid(props) {
       field: "accession",
       headerName: "Accession #",
       minWidth: 150,
+      renderCell: (params) => (
+        <AccessionCell {...params} />
+      ),
     },
     {
       field: "length",
@@ -300,6 +304,31 @@ function DetailsCell(params) {
       >
         {params.value}
       </Typography>
+    </ButtonBase>
+  );
+}
+
+function AccessionCell(params) {
+  return (
+    <ButtonBase
+      focusVisibleClassName="process-focused"
+      sx={{
+        textAlign: "start",
+        color: blue,
+        fontWeight: "bold",
+        textDecoration: "underline",
+        width: "100%",
+
+        "&.Mui-focusVisible": {
+          outline: `2px solid ${blue}`,
+        },
+      }}
+    >
+      <Link target="_blank" href={`https://www.ncbi.nlm.nih.gov/nuccore/${params.value}`} rel="noopener noreferrer"
+        sx={{ fontWeight: "normal", width: "100%", overflow: "hidden" }}
+      >
+        {params.value}
+      </Link>
     </ButtonBase>
   );
 }
