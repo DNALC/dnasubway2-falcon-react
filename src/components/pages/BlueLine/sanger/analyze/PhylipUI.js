@@ -763,11 +763,11 @@ export default function PhylipUI() {
   return (
     <Stack>
       <InfoAlert>
-        MUSCLE alignment must be completed in order to run PHYLIP
+        MUSCLE alignment must be completed on at least 3 sequences in order to run PHYLIP
       </InfoAlert>
 
       <Stack direction={"row"} gap={2} pt={1}></Stack>
-      {muscleData && (
+      {muscleData && Object.keys(muscleData?.sequences)?.length > 2 && (
         <Stack direction={"column"} mt={1}>
           <Stack width="100%">
             <div className="h5 py-2">PHYLIP ML</div>
