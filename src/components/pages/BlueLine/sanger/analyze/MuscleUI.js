@@ -45,7 +45,7 @@ function useFilterBySource(data, source) {
  * MuscleUI component provides a user interface for selecting and aligning DNA sequences using MUSCLE.
  *
  * Features:
- * - Allows users to select at least three sequence reads from grouped options (e.g., Blast Hits, Imported, Nanopore, etc.).
+ * - Allows users to select at least two sequence reads from grouped options (e.g., Blast Hits, Imported, Nanopore, etc.).
  * - Initiates a MUSCLE alignment job and displays loading state while processing.
  * - Displays the alignment results using the MuscleViewer component once available.
  * - Provides an overlay for adding reference data.
@@ -220,7 +220,7 @@ export default function MuscleUI() {
   }, [muscle_job, muscle_data]);
 
   useEffect(() => {
-    if (selected.length >= 3) {
+    if (selected.length >= 2) {
       setMinimumSeqs(true);
     } else {
       setMinimumSeqs(false);
@@ -249,7 +249,7 @@ export default function MuscleUI() {
           <AddRefOverlay open={open} onClose={handleClose}></AddRefOverlay>
 
           <SelectLabel
-            children={"Select at least 3 reads to align"}
+            children={"Select at least 2 reads to align"}
           ></SelectLabel>
           <Stack direction="row" spacing={1.5} p={1} sx={{ flexWrap: "wrap", gap: 1.5 }}>
             <Stack
@@ -341,7 +341,7 @@ export default function MuscleUI() {
                   },
                 }}
                 tooltipProps={{
-                  title: "Select at least 3 sequences to MUSCLE",
+                  title: "Select at least 2 sequences to MUSCLE",
                 }}
               >
                 MUSCLE
