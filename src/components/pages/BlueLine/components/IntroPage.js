@@ -177,6 +177,8 @@ function SequencingOptions({ lineType }) {
     "diannagobler",
     "abbyc_812",
     "lukeg27",
+    "susan.bush",
+    "jenny.ketterling@mines.edu",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
   const isUnauthorizedPurple = !isAuthorized && isPurple;
