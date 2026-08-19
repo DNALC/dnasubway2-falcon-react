@@ -183,10 +183,10 @@ function SequencingOptions({ lineType }) {
     "MahiShukla",
     "addiegrace",
     "AaronNewman",
-    "John_Poon26",
+    "John_Poon",
     "Bingoismydog",
     "ianhendricks",
-    "kaitlynmcd20@gmail.com",
+    "kaitlynmcd067",
     "lailarajpal",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
