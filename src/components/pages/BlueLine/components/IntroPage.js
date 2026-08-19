@@ -179,6 +179,15 @@ function SequencingOptions({ lineType }) {
     "lukeg27",
     "susan.bush",
     "jenny.ketterling@mines.edu",
+    "AgDolphin",
+    "MahiShukla",
+    "addiegrace",
+    "AaronNewman",
+    "John_Poon26",
+    "Bingoismydog",
+    "ianhendricks",
+    "kaitlynmcd20@gmail.com",
+    "lailarajpal",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
   const isUnauthorizedPurple = !isAuthorized && isPurple;
