@@ -7,11 +7,6 @@ export const externalApi=createApi({
        
     }),
     endpoints:(builder)=>({
-        getSearch: builder.query({
-            query:(query)=>({
-              url:`?q=${encodeURIComponent(query)}&key=AIzaSyAPBaSI8KMJog1cue5RJlk6__VuuA3n2EU&cx=018435877264904384749:ir52msyfye4&searchType=image&num=10&safe=high`   
-            })
-        }),
       getWiki:builder.query({
           query:(query)=>({
             url:`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(query)}&prop=extracts&format=json&exintro=&explaintext=&redirects=true&origin=*`

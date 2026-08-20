@@ -16,6 +16,7 @@ import { DrawerHeader } from "components/pages/user-dashboard/GridUserProjects/P
 import { Close } from "@mui/icons-material";
 import {
   sequences,
+  useGetSearchMutation,
 } from "features/api/apiSlice.ts";
 import { externalApi } from "features/api/externalSlice.ts";
 import BlastOverlayGrid from "./BlastOverlayGrid.js";
@@ -53,7 +54,7 @@ const BlastData = ({ currentId }) => {
   const [modalContent, setModalContent] = useState({});
   const [searchData, setSearchData] = useState(null); // For Google search images
   const seqs = sequences();
-  const [googleData] = externalApi.endpoints.getSearch.useLazyQuery();
+  const [getSearch] = useGetSearchMutation();
   const [wikiData] = externalApi.endpoints.getWiki.useLazyQuery();
   const [eolData] = externalApi.endpoints.getEOL.useLazyQuery();
 
@@ -158,7 +159,7 @@ const BlastData = ({ currentId }) => {
     // Fetch the data from your API (adjust the URL as needed)
     try {
       let resp;
-      resp = await googleData(searchQuery).unwrap();
+      resp = await getSearch({query: searchQuery}).unwrap();
       resp.items && setSearchData(resp);
       // console.log(resp)
     } catch (error) {

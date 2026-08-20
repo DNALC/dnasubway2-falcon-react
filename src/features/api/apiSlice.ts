@@ -470,6 +470,13 @@ export const api = createApi({
         body: body,
       }),
     }),
+    getSearch: builder.mutation({
+      query: (body) => ({
+        url: "google_image_search",
+        method: "POST",
+        body: body,
+      }),
+    }),
   }),
 });
 
@@ -513,6 +520,7 @@ export const {
   useBasecallingJobsQuery,
   useUploadBasecallOutputMutation,
   useResetPasswordMutation,
+  useGetSearchMutation,
 } = api;
 
 export const selectProjectResult = api.endpoints.getProject.select();
