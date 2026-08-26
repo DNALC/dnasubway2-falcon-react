@@ -188,6 +188,14 @@ function SequencingOptions({ lineType }) {
     "ianhendricks",
     "kaitlynmcd067",
     "lailarajpal",
+    "Jacob11_",
+    "TheoS12",
+    "Jay_Kar",
+    "dnalcethanb",
+    "Angilena",
+    "raiinbowpops",
+    "sanjita",
+    "Kier",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
   const isUnauthorizedPurple = !isAuthorized && isPurple;
