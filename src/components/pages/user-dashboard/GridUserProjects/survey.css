@@ -1,0 +1,15 @@
+.smcx-modal, .scmx-embed, .smcx-modal-content {
+  width: 700px !important;
+  min-width: min(300px, 100%) !important;
+  max-width: min(1000px, 100%) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+  overflow: auto;
+}
+
+.smcx-modal .smcx-iframe-container,
+.smcx-modal iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
