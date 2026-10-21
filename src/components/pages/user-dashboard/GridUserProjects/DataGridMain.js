@@ -104,8 +104,10 @@ function a11yProps(index) {
 }
 
 function getCookie(name) {
-  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-  return match ? match[2] : null;
+  const match = document.cookie.match(
+    new RegExp("(?:^|;\\s*)" + name + "=([^;]*)")
+  );
+  return match ? match[1] : null;
 }
 
 export default function DataGridMain({ pagination, listView }) {
@@ -136,10 +138,10 @@ export default function DataGridMain({ pagination, listView }) {
   useEffect(() => {
     if (projects.length > 0) {
       // Only load once per session
-      if (getCookie("surveyMonkeyShown")) return;
+      if (getCookie("surveyMonkeyShown") === "true") return;
 
       // Mark as shown
-      document.cookie = "surveyMonkeyShown=true; path=/";;
+      document.cookie = "surveyMonkeyShown=true; path=/; SameSite=Lax";
 
       (function (t, e, s, o) {
         var n, c, l;
