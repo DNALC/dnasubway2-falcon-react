@@ -1,5 +1,4 @@
 .smcx-modal, .scmx-embed, .smcx-modal-content {
-  width: 700px !important;
   min-width: min(300px, 100%) !important;
   max-width: min(1000px, 100%) !important;
   margin-inline: auto !important;
