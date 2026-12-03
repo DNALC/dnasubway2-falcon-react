@@ -196,6 +196,7 @@ function SequencingOptions({ lineType }) {
     "raiinbowpops",
     "sanjita",
     "Kier",
+    "henger",
   ];
   const isAuthorized = superuser || authorizedUsers.includes(username);
   const isUnauthorizedPurple = !isAuthorized && isPurple;
